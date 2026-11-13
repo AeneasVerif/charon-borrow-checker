@@ -176,8 +176,8 @@ where
     ↳⚡ unwind_continue
     (*(*self)) = move _3._0
     storage_live(_4)
-    _4 = &(*arg)
-    _0 = TraitClause1::clone<'6>(move _4)
+    _4 = &'5 (*arg)
+    _0 = TraitClause1::clone<'7>(move _4)
     ↳⚡ storage_dead(_3)
         storage_dead(arg)
         storage_dead(self)
@@ -274,15 +274,21 @@ where
     Outlives0: (T: '_0),
 {
     let mut _0: T; // return
-    let arg: &'1 T; // arg #1
-    let x: &'5 mut (dyn Modifiable<T> + '6); // local
-    let mut _3: &'8 mut Box<i32>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, {built_in impl Destruct for i32}, {built_in impl Destruct for Global}]; // anonymous local
-    let mut _4: &'9 mut Box<i32>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, {built_in impl Destruct for i32}, {built_in impl Destruct for Global}]; // anonymous local
+    let arg: &'5 T; // arg #1
+    let x: &'9 mut (dyn Modifiable<T> + '10); // local
+        where x :< &'0 mut (dyn Modifiable<T> + '1);
+        where x := &'2 mut (dyn Modifiable<T> + '3);
+    let mut _3: &'12 mut Box<i32>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, {built_in impl Destruct for i32}, {built_in impl Destruct for Global}]; // anonymous local
+    let mut _4: &'13 mut Box<i32>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, {built_in impl Destruct for i32}, {built_in impl Destruct for Global}]; // anonymous local
     let mut _5: Box<i32>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, {built_in impl Destruct for i32}, {built_in impl Destruct for Global}]; // anonymous local
-    let mut _6: &'10 mut (dyn Modifiable<T> + '11); // anonymous local
-    let mut _7: &'12 T; // anonymous local
+    let mut _6: &'14 mut (dyn Modifiable<T> + '15); // anonymous local
+    let mut _7: &'16 T; // anonymous local
 
     storage_live(_0)
+    set T: '0
+    set T: '2
+    set '1: '0
+    set '3: '2
     storage_live(x)
     storage_live(_3)
     storage_live(_4)
@@ -290,24 +296,25 @@ where
     _5 = new<i32>[{built_in impl Sized for i32}, {built_in impl Destruct for i32}](const 199i32)
     ↳⚡ storage_dead(arg)
         unwind_continue
-    _4 = &mut _5
-    _3 = &mut (*_4)
-    x = unsize_cast<&'13 mut (dyn Modifiable<T> + '14), &impl_Modifiable_for_Box_i32_Global::{vtable}<T>[TraitClause0, TraitClause1, TraitClause2]>(move _3)
+    _4 = &'17 mut _5
+    _3 = &'18 mut (*_4)
+    x = unsize_cast<&'19 mut (dyn Modifiable<T> + '20), &impl_Modifiable_for_Box_i32_Global::{vtable}<T>[TraitClause0, TraitClause1, TraitClause2]>(move _3)
     storage_dead(_3)
+    fake_read(x)
     storage_dead(_4)
     storage_live(_6)
-    _6 = &two-phase-mut (*x) with_metadata(read x.metadata)
+    _6 = &'22 two-phase-mut (*x) with_metadata(read x.metadata)
     storage_live(_7)
-    _7 = &(*arg)
-    _0 = (read (*_6.metadata).method_modify)<'23, '24>(move _6, move _7)
-    ↳⚡ drop[impl_Destruct_for_Box::drop_glue<'25, i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, {built_in impl Destruct for i32}, {built_in impl Destruct for Global}]] _5
+    _7 = &'23 (*arg)
+    _0 = (read (*_6.metadata).method_modify)<'31, '32>(move _6, move _7)
+    ↳⚡ drop[impl_Destruct_for_Box::drop_glue<'33, i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, {built_in impl Destruct for i32}, {built_in impl Destruct for Global}]] _5
         ↳⚡ storage_dead(arg)
             unwind_terminate
         storage_dead(arg)
         unwind_continue
     storage_dead(_7)
     storage_dead(_6)
-    drop[impl_Destruct_for_Box::drop_glue<'26, i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, {built_in impl Destruct for i32}, {built_in impl Destruct for Global}]] _5
+    drop[impl_Destruct_for_Box::drop_glue<'34, i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, {built_in impl Destruct for i32}, {built_in impl Destruct for Global}]] _5
     ↳⚡ storage_dead(arg)
         unwind_continue
     storage_dead(_5)
@@ -325,14 +332,14 @@ fn main()
     let _3: &'2 i32; // anonymous local
     let mut _4: &'3 i32; // anonymous local
     let mut _5: &'4 i32; // anonymous local
-    let mut _6: &'9 i32; // anonymous local
+    let mut _6: &'11 i32; // anonymous local
     let mut _7: i32; // anonymous local
 
     storage_live(_5)
     storage_live(_6)
     storage_live(_7)
     _7 = const 42i32
-    _6 = &_7
+    _6 = &'12 _7
     _5 = move _6
     storage_live(_0)
     storage_live(_4)
@@ -341,9 +348,9 @@ fn main()
     storage_live(_2)
     storage_live(_3)
     _4 = move _5
-    _3 = &(*_4)
-    _2 = &(*_3)
-    _1 = modify_trait_object<'8, i32>[{built_in impl Sized for i32}, impl_Clone_for_i32, {built_in impl Destruct for i32}](move _2)
+    _3 = &'5 (*_4)
+    _2 = &'6 (*_3)
+    _1 = modify_trait_object<'10, i32>[{built_in impl Sized for i32}, impl_Clone_for_i32, {built_in impl Destruct for i32}](move _2)
     ↳⚡ storage_dead(_4)
         unwind_continue
     storage_dead(_2)

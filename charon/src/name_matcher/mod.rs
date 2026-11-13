@@ -141,11 +141,11 @@ impl Pattern {
             return true;
         }
         match ty.kind() {
-            TyKind::Adt(tref) => {
+            TyKind::Adt(tref, _) => {
                 let type_name = ctx.item_name(tref.id);
                 self.matches_with_generics(ctx, type_name, Some(&tref.generics))
             }
-            TyKind::Array(ty, len, _) => {
+            TyKind::Array(ty, len, ..) => {
                 let type_name = Name::from_path(&["Array"]);
                 let args = GenericArgs {
                     regions: [].into(),
@@ -155,7 +155,7 @@ impl Pattern {
                 };
                 self.matches_with_generics(ctx, &type_name, Some(&args))
             }
-            TyKind::Slice(ty, _) => {
+            TyKind::Slice(ty, ..) => {
                 let type_name = Name::from_path(&["Slice"]);
                 let args = GenericArgs {
                     regions: [].into(),
@@ -173,7 +173,13 @@ impl Pattern {
             ),
             TyKind::TypeVar(..)
             | TyKind::Never
+            | TyKind::MovedOut
+            | TyKind::MaybeMovedOut(_)
+            | TyKind::Bottom
             | TyKind::Ref(..)
+            | TyKind::Loan(..)
+            | TyKind::Reserved(..)
+            | TyKind::TwoPhaseLoan { .. }
             | TyKind::RawPtr(..)
             | TyKind::TraitType(..)
             | TyKind::DynTrait(..)
@@ -317,7 +323,7 @@ impl PatTy {
     pub fn matches_ty(&self, ctx: &TranslatedCrate, ty: &Ty) -> bool {
         match (self, ty.kind()) {
             (PatTy::Pat(p), _) => p.matches_ty(ctx, ty),
-            (PatTy::Ref(pat_mtbl, p_ty), TyKind::Ref(_, ty, ty_mtbl)) => {
+            (PatTy::Ref(pat_mtbl, p_ty), TyKind::Ref(ty_mtbl, _, ty, _)) => {
                 pat_mtbl == ty_mtbl && p_ty.matches_ty(ctx, ty)
             }
             _ => false,

@@ -1,0 +1,218 @@
+# Final LLBC before serialization:
+
+// Full name: core::cell::Cell
+#[diagnostic_item("Cell")]
+pub opaque type Cell<T>
+
+struct () {}
+
+// Full name: test_crate::Invariant
+struct Invariant<'a> {
+  _0: Cell<&'a u32>,
+}
+
+// Full name: test_crate::unannotated
+#[charon::borrow_check(should_pass, does_pass)]
+fn unannotated<'a, 'b>(a: Invariant<'a>, b: Invariant<'b>)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let a: Invariant<'0>; // arg #1
+        where a :< Invariant<'a>;
+    let b: Invariant<'1>; // arg #2
+        where b :< Invariant<'b>;
+    let mut value: Invariant<'2>; // local
+    let mut _4: Invariant<'3>; // anonymous local
+
+    set a := Invariant<'a>
+    set b := Invariant<'b>
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(value)
+    lifetime_start('0)
+    value = move a
+    set a := ∅
+    set value := Invariant<'a>
+    fake_read(value)
+    storage_live(_4)
+    lifetime_start('1)
+    _4 = move b
+    set b := ∅
+    set _4 := Invariant<'b>
+    lifetime_start('3)
+    value = move _4
+    set _4 := ∅
+    set value := Invariant<'b>
+    storage_dead(_4)
+    _0 = const ()
+    storage_dead(value)
+    storage_dead(b)
+    storage_dead(a)
+    return
+}
+
+// Full name: test_crate::annotated
+#[charon::borrow_check(should_fail, does_fail)]
+fn annotated<'a, 'b>(a: Invariant<'a>, b: Invariant<'b>)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let a: Invariant<'1>; // arg #1
+        where a :< Invariant<'a>;
+    let b: Invariant<'2>; // arg #2
+        where b :< Invariant<'b>;
+    let mut value: Invariant<'3>; // local
+        where value :< Invariant<'a>;
+        where value := Invariant<'a>;
+    let mut _4: Invariant<'4>; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    set a := Invariant<'a>
+    set b := Invariant<'b>
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(value)
+    lifetime_start('1)
+    lifetime_start('9)
+    set 'a <= '9
+    set '9 <= 'a
+    value = move a
+    set a := ∅
+    set value := Invariant<'a>
+    fake_read(value)
+    storage_live(_4)
+    lifetime_start('2)
+    _4 = move b
+    set b := ∅
+    set _4 := Invariant<'b>
+    lifetime_start('4)
+    lifetime_start('10)
+    set 'a <= '10
+    set '10 <= 'a
+    set '10 <= 'b
+    set 'b <= '10
+    value = move _4
+    set _4 := ∅
+    set value := Invariant<'b>
+    storage_dead(_4)
+    _0 = const ()
+    storage_dead(value)
+    storage_dead(b)
+    storage_dead(a)
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    return
+}
+
+// Full name: test_crate::argument
+#[charon::borrow_check(should_fail, does_fail)]
+fn argument<'a, 'b>(value: Invariant<'a>, b: Invariant<'b>)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut value: Invariant<'1>; // arg #1
+        where value :< Invariant<'a>;
+    let b: Invariant<'2>; // arg #2
+        where b :< Invariant<'b>;
+    let mut _3: Invariant<'3>; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    set value := Invariant<'a>
+    set b := Invariant<'b>
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_3)
+    lifetime_start('2)
+    _3 = move b
+    set b := ∅
+    set _3 := Invariant<'b>
+    lifetime_start('3)
+    lifetime_start('7)
+    set 'a <= '7
+    set '7 <= 'a
+    set '7 <= 'b
+    set 'b <= '7
+    value = move _3
+    set _3 := ∅
+    set value := Invariant<'b>
+    storage_dead(_3)
+    _0 = const ()
+    storage_dead(b)
+    storage_dead(value)
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    return
+}
+
+// Full name: test_crate::annotated_reborrow
+fn annotated_reborrow<'a>(a: &'a u32)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let a: &'0 u32; // arg #1
+        where a :< &'a u32;
+    let mut value: &'1 u32; // local
+        where value :< &'a u32;
+        where value := &'a u32;
+    let r: &'2 mut &'3 u32; // local
+    let mut _4: &'4 u32; // anonymous local
+
+    set a := &'a u32
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(value)
+    lifetime_start('0)
+    lifetime_start('5)
+    lifetime_start('6)
+    set '6 <= '5
+    set '5 <= '6
+    set '6 <= 'a
+    lifetime_start('7)
+    set 'a <= '7
+    set '7 <= 'a
+    value = copy a
+    set value := &'a u32
+    fake_read(value)
+    storage_live(r)
+    lifetime_start('1)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('10)
+    set 'a <= '10
+    set '10 <= 'a
+    set '10 <= '9
+    r = &'8 mut value
+    set value := mut_loan '8 &'9 u32
+    set r := &'8 mut (&'9 u32 | &'a u32)
+    fake_read(r)
+    storage_live(_4)
+    lifetime_start('11)
+    lifetime_start('12)
+    set '12 <= '11
+    set '11 <= '12
+    set '12 <= 'a
+    _4 = copy a
+    set _4 := &'a u32
+    lifetime_start('4)
+    (*r) = move _4
+    set _4 := ∅
+    storage_dead(_4)
+    lifetime_start('13)
+    set 'a <= '13
+    set '13 <= 'a
+    set value :< &'9 u32
+    set '9 <= 'a
+    set r :< ⊥
+    lifetime_end('8)
+    _ = (*value)
+    _0 = const ()
+    storage_dead(r)
+    storage_dead(value)
+    storage_dead(a)
+    return
+}
+
+
+

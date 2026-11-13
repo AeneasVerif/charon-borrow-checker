@@ -1,0 +1,389 @@
+# Final LLBC before serialization:
+
+// Full name: core::marker::MetaSized
+#[fundamental]
+#[lang_item(MetaSized)]
+pub trait MetaSized<Self>
+
+// Full name: core::cell::RefCell
+#[diagnostic_item("RefCell")]
+pub opaque type RefCell<T>
+where
+    TraitClause0: (T: MetaSized),
+
+// Full name: core::cell::BorrowMutError
+#[non_exhaustive]
+pub struct BorrowMutError {}
+
+// Full name: core::marker::Sized
+#[fundamental]
+#[lang_item(Sized)]
+pub trait Sized<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+// Full name: core::cell::{RefCell<T>[TraitClause0::ImpliedClause0]}::new
+pub fn new<T>(_1: T) -> RefCell<T>[TraitClause0::ImpliedClause0]
+where
+    TraitClause0: (T: Sized),
+= <opaque>
+
+// Full name: core::result::Result
+#[diagnostic_item("Result")]
+pub enum Result<T, E>
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (E: Sized),
+{
+  Ok { _0: T },
+  Err { _0: E },
+}
+
+// Full name: core::cell::RefMut
+#[diagnostic_item("RefCellRefMut")]
+pub opaque type RefMut<mut 'b, T>
+where
+    TraitClause0: (T: MetaSized),
+    Outlives0: (T: 'b),
+    Outlives1: (T: 'b),
+
+// Full name: core::cell::{RefCell<T>[TraitClause0]}::try_borrow_mut
+pub fn try_borrow_mut<'_0, T>(_1: &'_0 RefCell<T>[TraitClause0]) -> Result<RefMut<'_0, T>[TraitClause0], BorrowMutError>[{built_in impl Sized for RefMut<'_0, T>[TraitClause0]}, {built_in impl Sized for BorrowMutError}]
+where
+    TraitClause0: (T: MetaSized),
+    Outlives0: (T: '_0),
+= <opaque>
+
+struct () {}
+
+// Full name: core::cell::RefMut::{impl Destruct for RefMut<'b, T>[TraitClause0]}::drop_glue
+unsafe fn drop_glue<mut 'b, '_1, T>(_1: &'_1 mut (⊥ | RefMut<'b, T>[TraitClause0]))
+where
+    TraitClause0: (T: MetaSized),
+    Outlives0: (T: 'b),
+    Outlives1: ('b: '_1),
+    Outlives2: (T: '_1),
+= <opaque>
+
+// Full name: core::cell::{impl DerefMut for RefMut<'_0, T>[TraitClause0]}::deref_mut
+pub fn deref_mut<'_0, '_1, T>(_1: &'_1 mut RefMut<'_0, T>[TraitClause0]) -> &'_1 mut T
+where
+    TraitClause0: (T: MetaSized),
+    Outlives0: (T: '_0),
+    Outlives1: ('_0: '_1),
+    Outlives2: (T: '_1),
+= <opaque>
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::mem::drop
+#[diagnostic_item("mem_drop")]
+pub fn drop<T>(_1: T)
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (T: Destruct),
+= <opaque>
+
+// Full name: test_crate::consumed_guard
+#[charon::borrow_check(should_pass, does_pass)]
+fn consumed_guard()
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let cell: RefCell<u8>[{built_in impl MetaSized for u8}]; // local
+    let result: Result<RefMut<'0, u8>[{built_in impl MetaSized for u8}], BorrowMutError>[{built_in impl Sized for RefMut<'3, u8>[{built_in impl MetaSized for u8}]}, {built_in impl Sized for BorrowMutError}]; // local
+    let mut _3: &'4 RefCell<u8>[{built_in impl MetaSized for u8}]; // anonymous local
+    let _4: (); // anonymous local
+    let mut guard: RefMut<'5, u8>[{built_in impl MetaSized for u8}]; // local
+    let mut _6: &'6 mut u8; // anonymous local
+    let mut _7: &'7 mut RefMut<'8, u8>[{built_in impl MetaSized for u8}]; // anonymous local
+    let _8: (); // anonymous local
+    let mut _9: RefCell<u8>[{built_in impl MetaSized for u8}]; // anonymous local
+    let mut _10: bool; // anonymous local
+
+    storage_live(_0)
+    storage_live(_10)
+    _0 = ()
+    set _0 := ()
+    _10 = const false
+    set _10 := bool
+    storage_live(cell)
+    cell = new<u8>[{built_in impl Sized for u8}](const 0u8)
+    ↳⚡ set _0 := ()
+        set cell := ∅
+        set _10 := bool
+        storage_dead(_10)
+        storage_dead(cell)
+        storage_dead(_0)
+        unwind_continue
+    set cell := RefCell<u8>[{built_in impl MetaSized for u8}]
+    set _0 := ()
+    set _10 := bool
+    fake_read(cell)
+    storage_live(result)
+    storage_live(_3)
+    lifetime_start('9)
+    _3 = &'9 cell
+    set cell := shared_loan '9 RefCell<u8>[{built_in impl MetaSized for u8}]
+    set _3 := &'9 RefCell<u8>[{built_in impl MetaSized for u8}]
+    _10 = const true
+    lifetime_start('10)
+    set '10 <= '9
+    result = try_borrow_mut<'10, u8>[{built_in impl MetaSized for u8}](move _3)
+    ↳⚡ set _3 := ∅
+        set _0 := ()
+        set cell := shared_loan '9 RefCell<u8>[{built_in impl MetaSized for u8}]
+        set result := ∅
+        set _10 := bool
+        storage_dead(_10)
+        storage_dead(_3)
+        storage_dead(result)
+        set cell :< RefCell<u8>[{built_in impl MetaSized for u8}]
+        lifetime_end('9)
+        storage_dead(cell)
+        storage_dead(_0)
+        unwind_continue
+    set result := Result<RefMut<'10, u8>[{built_in impl MetaSized for u8}], BorrowMutError>[{built_in impl Sized for RefMut<'10, u8>[{built_in impl MetaSized for u8}]}, {built_in impl Sized for BorrowMutError}]
+    set _3 := ∅
+    set _0 := ()
+    set cell := shared_loan '9 RefCell<u8>[{built_in impl MetaSized for u8}]
+    set _10 := bool
+    storage_dead(_3)
+    fake_read(result)
+    storage_live(_4)
+    match result {
+        Result::Ok => {
+            set result := Result<RefMut<'10, u8>[{built_in impl MetaSized for u8}], BorrowMutError>[{built_in impl Sized for RefMut<'10, u8>[{built_in impl MetaSized for u8}]}, {built_in impl Sized for BorrowMutError}]::Ok { .. }
+            set _0 := ()
+            set cell := shared_loan '9 RefCell<u8>[{built_in impl MetaSized for u8}]
+            set _4 := ∅
+            set _10 := bool
+            storage_live(guard)
+            lifetime_start('0)
+            lifetime_start('1)
+            lifetime_start('2)
+            lifetime_start('3)
+            lifetime_start('11)
+            guard = move (result as variant Result::Ok)._0
+            set result := Result<RefMut<'10, u8>[{built_in impl MetaSized for u8}], BorrowMutError>[{built_in impl Sized for RefMut<'10, u8>[{built_in impl MetaSized for u8}]}, {built_in impl Sized for BorrowMutError}]::Ok { _0: ∅, .. }
+            set guard := RefMut<'10, u8>[{built_in impl MetaSized for u8}]
+            storage_live(_6)
+            storage_live(_7)
+            lifetime_start('5)
+            lifetime_start('12)
+            lifetime_start('13)
+            _7 = &'12 mut guard
+            set guard := mut_loan '12 RefMut<'13, u8>[{built_in impl MetaSized for u8}]
+            set _7 := &'12 mut (RefMut<'13, u8>[{built_in impl MetaSized for u8}] | RefMut<'10, u8>[{built_in impl MetaSized for u8}])
+            set '13 <= '10
+            lifetime_start('14)
+            lifetime_start('15)
+            set '15 <= '14
+            set '15 <= '12
+            set '14 <= '10
+            set '13 <= '14
+            _6 = deref_mut<'14, '15, u8>[{built_in impl MetaSized for u8}](move _7)
+            ↳⚡ set _7 := ∅
+                set _0 := ()
+                set cell := shared_loan '9 RefCell<u8>[{built_in impl MetaSized for u8}]
+                set result := Result<RefMut<'10, u8>[{built_in impl MetaSized for u8}], BorrowMutError>[{built_in impl Sized for RefMut<'10, u8>[{built_in impl MetaSized for u8}]}, {built_in impl Sized for BorrowMutError}]::Ok { _0: ∅, .. }
+                set _4 := ∅
+                set guard := mut_loan '12 RefMut<'13, u8>[{built_in impl MetaSized for u8}]
+                set _6 := ∅
+                set _10 := bool
+                set guard :< RefMut<'13, u8>[{built_in impl MetaSized for u8}]
+                lifetime_end('12)
+                lifetime_start('18)
+                lifetime_start('19)
+                set '19 <= '18
+                set '18 <= '13
+                drop[drop_glue<'18, '19, u8>[{built_in impl MetaSized for u8}]] guard
+                ↳⚡ set guard := ⊥
+                    set _0 := ()
+                    set cell := shared_loan '9 RefCell<u8>[{built_in impl MetaSized for u8}]
+                    set result := Result<RefMut<'10, u8>[{built_in impl MetaSized for u8}], BorrowMutError>[{built_in impl Sized for RefMut<'10, u8>[{built_in impl MetaSized for u8}]}, {built_in impl Sized for BorrowMutError}]::Ok { _0: ∅, .. }
+                    set _4 := ∅
+                    set _6 := ∅
+                    set _7 := ∅
+                    set _10 := bool
+                    storage_dead(_10)
+                    unwind_terminate
+                set guard := ⊥
+                set _0 := ()
+                set cell := shared_loan '9 RefCell<u8>[{built_in impl MetaSized for u8}]
+                set result := Result<RefMut<'10, u8>[{built_in impl MetaSized for u8}], BorrowMutError>[{built_in impl Sized for RefMut<'10, u8>[{built_in impl MetaSized for u8}]}, {built_in impl Sized for BorrowMutError}]::Ok { _0: ∅, .. }
+                set _4 := ∅
+                set _6 := ∅
+                set _7 := ∅
+                set _10 := bool
+                set cell :< (shared_loan '9 RefCell<u8>[{built_in impl MetaSized for u8}])?
+                set result :< ⊥
+                set _4 :< ()?
+                set _0 := ()
+                set cell := (shared_loan '9 RefCell<u8>[{built_in impl MetaSized for u8}])?
+                set result := ⊥
+                set _4 := ()?
+                set guard := ⊥
+                set _6 := ∅
+                set _7 := ∅
+                set _8 := ∅
+                set _9 := ∅
+                set _10 := bool
+                storage_dead(_10)
+                storage_dead(_9)
+                storage_dead(_8)
+                storage_dead(_7)
+                storage_dead(_6)
+                storage_dead(guard)
+                storage_dead(_4)
+                storage_dead(result)
+                set cell :< RefCell<u8>[{built_in impl MetaSized for u8}]?
+                lifetime_end('9)
+                storage_dead(cell)
+                storage_dead(_0)
+                unwind_continue
+            set _6 := &'15 mut u8
+            set _7 := ∅
+            set _0 := ()
+            set cell := shared_loan '9 RefCell<u8>[{built_in impl MetaSized for u8}]
+            set result := Result<RefMut<'10, u8>[{built_in impl MetaSized for u8}], BorrowMutError>[{built_in impl Sized for RefMut<'10, u8>[{built_in impl MetaSized for u8}]}, {built_in impl Sized for BorrowMutError}]::Ok { _0: ∅, .. }
+            set _4 := ∅
+            set guard := mut_loan '12 RefMut<'13, u8>[{built_in impl MetaSized for u8}]
+            set _10 := bool
+            storage_dead(_7)
+            (*_6) = const 1u8
+            storage_dead(_6)
+            _4 = const ()
+            set _4 := ()
+            set guard :< RefMut<'13, u8>[{built_in impl MetaSized for u8}]
+            lifetime_end('12)
+            lifetime_start('16)
+            lifetime_start('17)
+            set '17 <= '16
+            set '16 <= '13
+            drop[drop_glue<'16, '17, u8>[{built_in impl MetaSized for u8}]] guard
+            ↳⚡ set guard := ⊥
+                set _0 := ()
+                set cell := shared_loan '9 RefCell<u8>[{built_in impl MetaSized for u8}]
+                set result := Result<RefMut<'10, u8>[{built_in impl MetaSized for u8}], BorrowMutError>[{built_in impl Sized for RefMut<'10, u8>[{built_in impl MetaSized for u8}]}, {built_in impl Sized for BorrowMutError}]::Ok { _0: ∅, .. }
+                set _4 := ()
+                set _10 := bool
+                set cell :< (shared_loan '9 RefCell<u8>[{built_in impl MetaSized for u8}])?
+                set result :< ⊥
+                set _4 :< ()?
+                set _0 := ()
+                set cell := (shared_loan '9 RefCell<u8>[{built_in impl MetaSized for u8}])?
+                set result := ⊥
+                set _4 := ()?
+                set guard := ⊥
+                set _6 := ∅
+                set _7 := ∅
+                set _8 := ∅
+                set _9 := ∅
+                set _10 := bool
+                storage_dead(_10)
+                storage_dead(_9)
+                storage_dead(_8)
+                storage_dead(_7)
+                storage_dead(_6)
+                storage_dead(guard)
+                storage_dead(_4)
+                storage_dead(result)
+                set cell :< RefCell<u8>[{built_in impl MetaSized for u8}]?
+                lifetime_end('9)
+                storage_dead(cell)
+                storage_dead(_0)
+                unwind_continue
+            set guard := ⊥
+            set _0 := ()
+            set cell := shared_loan '9 RefCell<u8>[{built_in impl MetaSized for u8}]
+            set result := Result<RefMut<'10, u8>[{built_in impl MetaSized for u8}], BorrowMutError>[{built_in impl Sized for RefMut<'10, u8>[{built_in impl MetaSized for u8}]}, {built_in impl Sized for BorrowMutError}]::Ok { _0: ∅, .. }
+            set _4 := ()
+            set _10 := bool
+            storage_dead(guard)
+            set result :< ⊥
+        },
+        _ => {
+            set result := Result<RefMut<'10, u8>[{built_in impl MetaSized for u8}], BorrowMutError>[{built_in impl Sized for RefMut<'10, u8>[{built_in impl MetaSized for u8}]}, {built_in impl Sized for BorrowMutError}]::Err { .. }
+            set _0 := ()
+            set cell := shared_loan '9 RefCell<u8>[{built_in impl MetaSized for u8}]
+            set _4 := ∅
+            set _10 := bool
+            _4 = const ()
+            set _4 := ()
+            set result :< ⊥
+        },
+    }
+    set _0 := ()
+    set cell := shared_loan '9 RefCell<u8>[{built_in impl MetaSized for u8}]
+    set result := ⊥
+    set _4 := ()
+    set _10 := bool
+    storage_dead(_4)
+    storage_live(_8)
+    storage_live(_9)
+    set cell :< RefCell<u8>[{built_in impl MetaSized for u8}]
+    lifetime_end('9)
+    _9 = move cell
+    set cell := ∅
+    set _9 := RefCell<u8>[{built_in impl MetaSized for u8}]
+    _8 = drop<RefCell<u8>[{built_in impl MetaSized for u8}]>[{built_in impl Sized for RefCell<u8>[{built_in impl MetaSized for u8}]}, {built_in impl Destruct for RefCell<u8>[{built_in impl MetaSized for u8}]}](move _9)
+    ↳⚡ set _9 := ∅
+        set _0 := ()
+        set cell := ∅
+        set result := ⊥
+        set _8 := ∅
+        set _10 := bool
+        lifetime_start('9)
+        set cell :< (shared_loan '9 RefCell<u8>[{built_in impl MetaSized for u8}])?
+        set _4 :< ()?
+        set guard :< ⊥
+        set _0 := ()
+        set cell := (shared_loan '9 RefCell<u8>[{built_in impl MetaSized for u8}])?
+        set result := ⊥
+        set _4 := ()?
+        set guard := ⊥
+        set _6 := ∅
+        set _7 := ∅
+        set _8 := ∅
+        set _9 := ∅
+        set _10 := bool
+        storage_dead(_10)
+        storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(guard)
+        storage_dead(_4)
+        storage_dead(result)
+        set cell :< RefCell<u8>[{built_in impl MetaSized for u8}]?
+        lifetime_end('9)
+        storage_dead(cell)
+        storage_dead(_0)
+        unwind_continue
+    set _8 := ()
+    set _9 := ∅
+    set _0 := ()
+    set cell := ∅
+    set result := ⊥
+    set _10 := bool
+    storage_dead(_9)
+    storage_dead(_8)
+    _0 = const ()
+    _10 = const false
+    storage_dead(result)
+    storage_dead(cell)
+    storage_dead(_10)
+    return
+}
+
+
+

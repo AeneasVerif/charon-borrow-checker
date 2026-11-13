@@ -1,0 +1,586 @@
+# Final LLBC before serialization:
+
+// Full name: core::iter::adapters::map::Map
+pub opaque type Map<I, F>
+
+struct (_,)<A> {
+  _0: A,
+}
+
+// Full name: core::ops::function::FnOnce
+#[fundamental]
+#[lang_item(FnOnce)]
+pub trait FnOnce<Self, Args>
+{
+    type Output
+    fn call_once;
+    vtable: core::ops::function::FnOnce::{vtable}<Args, Self::Output>
+}
+
+// Full name: core::ops::function::FnMut
+#[fundamental]
+#[lang_item(FnMut)]
+pub trait FnMut<Self, Args>
+{
+    proof ImpliedClause0: (Self: FnOnce<Args>)
+    fn call_mut<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::ops::function::FnMut::{vtable}<Args, Self::ImpliedClause0::Output>
+}
+
+struct () {}
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::option::Option
+#[lang_item(Option)]
+#[diagnostic_item("Option")]
+pub enum Option<T> {
+  None,
+  Some { _0: T },
+}
+
+// Full name: core::iter::traits::iterator::Iterator
+#[lang_item(Iterator)]
+#[diagnostic_item("Iterator")]
+pub trait Iterator<Self>
+{
+    type Item
+    fn next<'_0_1, Outlives0: (Self: '_0_1)>;
+    fn count<TraitClause0_1: (Self: Destruct), TraitClause1_1: (Self::Item: Destruct)> = core::iter::traits::iterator::Iterator::count<Self>[Self, TraitClause0_1, TraitClause1_1]
+    fn map<B, F, TraitClause0_1: (F: FnMut<(Self::Item,)>), TypeConstraint0: TraitClause0_1::ImpliedClause0::Output = B> = core::iter::traits::iterator::Iterator::map<Self, B, F>[Self, TraitClause0_1]
+    vtable: core::iter::traits::iterator::Iterator::{vtable}<Self::Item>
+}
+
+// Full name: core::iter::adapters::map::{impl Iterator for Map<I, F>}::count
+pub fn impl_Iterator_for_Map::count<B, I, F>(_1: Map<I, F>) -> usize
+where
+    TraitClause0: (I: Iterator),
+    TraitClause1: (F: FnMut<(TraitClause0::Item,)>),
+    TraitClause2: (Map<I, F>: Destruct),
+    TraitClause3: (B: Destruct),
+    TypeConstraint0: TraitClause1::ImpliedClause0::Output = B,
+= <opaque>
+
+pub fn core::iter::traits::iterator::Iterator::count<Self>(_1: Self) -> usize
+where
+    TraitClause0: (Self: Iterator),
+    TraitClause1: (Self: Destruct),
+    TraitClause2: (TraitClause0::Item: Destruct),
+= <opaque>
+
+#[diagnostic_item("IteratorMap")]
+pub fn core::iter::traits::iterator::Iterator::map<Self, B, F>(_1: Self, _2: F) -> Map<Self, F>
+where
+    TraitClause0: (Self: Iterator),
+    TraitClause1: (F: FnMut<(TraitClause0::Item,)>),
+    TypeConstraint0: TraitClause1::ImpliedClause0::Output = B,
+= <opaque>
+
+// Full name: core::mem::drop
+#[diagnostic_item("mem_drop")]
+pub fn drop<T>(_1: T)
+where
+    TraitClause0: (T: Destruct),
+= <opaque>
+
+// Full name: core::mem::{impl FnMut<(T,)> for drop<T>[TraitClause0]}::call_mut
+#[diagnostic_item("mem_drop")]
+pub extern "rust-call" fn call_mut<'_0, T>(_1: &'_0 mut drop<T>[TraitClause0], _2: (T,))
+where
+    TraitClause0: (T: Destruct),
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: core::mem::{impl FnOnce<(T,)> for drop<T>[TraitClause0]}::call_once
+#[diagnostic_item("mem_drop")]
+pub extern "rust-call" fn call_once<T>(_1: drop<T>[TraitClause0], _2: (T,))
+where
+    TraitClause0: (T: Destruct),
+= <opaque>
+
+// Full name: core::mem::{impl FnOnce<(T,)> for drop<T>[TraitClause0]}
+impl<T> FnOnce<(T,)> for drop<T>[TraitClause0]
+where
+    TraitClause0: (T: Destruct),
+{
+    type Output = ()
+    fn call_once = call_once<T>[TraitClause0]
+    vtable: lazy
+}
+
+// Full name: core::mem::{impl FnMut<(T,)> for drop<T>[TraitClause0]}
+impl<T> FnMut<(T,)> for drop<T>[TraitClause0]
+where
+    TraitClause0: (T: Destruct),
+{
+    proof ImpliedClause0: (drop<T>[TraitClause0]: FnOnce<(T,)>) = {impl FnOnce<(T,)> for drop<T>[TraitClause0]}<T>[TraitClause0]
+    fn call_mut<'_0_1> = call_mut<'_0_1, T>[TraitClause0]
+    vtable: lazy
+}
+
+// Full name: core::slice::iter::Iter
+#[diagnostic_item("SliceIter")]
+pub opaque type Iter<'a, T>
+where
+    Outlives0: (T: 'a),
+    Outlives1: (T: 'a),
+
+// Full name: core::slice::iter::{impl Iterator for Iter<'a, T>}::map
+#[diagnostic_item("IteratorMap")]
+pub fn impl_Iterator_for_Iter::map<'a, T, B, F>(_1: Iter<'a, T>, _2: F) -> Map<Iter<'a, T>, F>
+where
+    TraitClause0: (F: FnMut<(&'a T,)>),
+    Outlives0: (T: 'a),
+    TypeConstraint0: TraitClause0::ImpliedClause0::Output = B,
+= <opaque>
+
+// Full name: core::slice::iter::{impl Iterator for Iter<'a, T>}::count
+pub fn impl_Iterator_for_Iter::count<'a, T>(_1: Iter<'a, T>) -> usize
+where
+    Outlives0: (T: 'a),
+= <opaque>
+
+// Full name: core::slice::iter::{impl Iterator for Iter<'a, T>}::next
+pub fn impl_Iterator_for_Iter::next<'a, '_1, T>(_1: &'_1 mut Iter<'a, T>) -> Option<&'a T>
+where
+    Outlives0: (T: 'a),
+    Outlives1: ('a: '_1),
+    Outlives2: (T: '_1),
+= <opaque>
+
+// Full name: core::slice::iter::{impl Iterator for Iter<'a, T>}
+impl<'a, T> "impl_Iterator_for_Iter" Iterator for Iter<'a, T>
+where
+    Outlives0: (T: 'a),
+{
+    type Item = &'a T
+    fn next<'_0_1> = impl_Iterator_for_Iter::next<'a, '_0_1, T>
+    fn count<TraitClause0_1: (Iter<'a, T>: Destruct), TraitClause1_1: (&'a T: Destruct)> = impl_Iterator_for_Iter::count<'a, T>
+    fn map<B, F, TraitClause0_1: (F: FnMut<(&'a T,)>), TypeConstraint0: TraitClause0_1::ImpliedClause0::Output = B> = impl_Iterator_for_Iter::map<'a, T, B, F>[TraitClause0_1]
+    vtable: lazy
+}
+
+// Full name: core::slice::{[T]}::iter
+#[diagnostic_item("slice_iter")]
+pub fn iter<'_0, T>(_1: &'_0 [T]) -> Iter<'_0, T>
+where
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: test_crate::map_drop::{promoted_const}
+fn {promoted_const}() -> &'static [i32; 1usize]
+{
+    let mut _0: &'0 [i32; 1usize]; // return
+        where _0 :< &'static [i32; 1usize];
+    let mut _1: [i32; 1usize]; // anonymous local
+
+    storage_live(_0)
+    storage_live(_1)
+    _1 = [const 42i32]
+    set _1 := [i32; 1usize]
+    lifetime_start('1)
+    lifetime_start('2)
+    set 'static <= '2
+    set '2 <= '1
+    _0 = &'1 _1
+    set _1 := shared_loan '1 [i32; 1usize]
+    set _0 := &'1 [i32; 1usize]
+    lifetime_start('3)
+    set 'static <= '3
+    set _0 :< &'static [i32; 1usize]
+    return
+}
+
+// Full name: test_crate::map_drop::{promoted_const}
+const {promoted_const}: &'static [i32; 1usize] = {promoted_const}()
+
+// Full name: test_crate::map_drop
+pub fn map_drop()
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let _1: usize; // anonymous local
+    let mut _2: Map<Iter<'0, i32>, drop<&'1 i32>[{built_in impl Destruct for &'2 i32}]>; // anonymous local
+    let mut _3: Iter<'3, i32>; // anonymous local
+    let mut _4: &'4 [i32]; // anonymous local
+    let mut _5: &'5 [i32; 1usize]; // anonymous local
+    let mut _6: &'6 [i32; 1usize]; // anonymous local
+
+    storage_live(_0)
+    storage_live(_6)
+    _0 = ()
+    set _0 := ()
+    storage_live(_1)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    _6 = const {promoted_const}
+    set _6 := &'static [i32; 1usize]
+    lifetime_start('6)
+    lifetime_start('7)
+    set '7 <= 'static
+    _5 = &'7 (*_6)
+    set _5 := &'7 [i32; 1usize]
+    lifetime_start('8)
+    lifetime_start('5)
+    set '8 <= '7
+    _4 = unsize_cast<&'8 [i32], 1usize>(move _5)
+    set _5 := ∅
+    set _4 := &'7 [i32]
+    storage_dead(_5)
+    lifetime_start('9)
+    set '9 <= '7
+    _3 = iter<'9, i32>(move _4)
+    ↳⚡ set _4 := ∅
+        set _0 := ()
+        set _1 := ∅
+        set _2 := ∅
+        set _3 := ∅
+        set _6 := &'static [i32; 1usize]
+        storage_dead(_6)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    set _3 := Iter<'9, i32>
+    set _4 := ∅
+    set _0 := ()
+    set _1 := ∅
+    set _2 := ∅
+    set _6 := &'static [i32; 1usize]
+    storage_dead(_4)
+    lifetime_start('10)
+    lifetime_start('11)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('14)
+    set '11 <= '12
+    set '12 <= '11
+    set '13 <= '14
+    set '14 <= '13
+    set '11 <= '13
+    set '13 <= '11
+    set '10 <= '13
+    set '13 <= '10
+    lifetime_start('15)
+    lifetime_start('16)
+    set '15 <= '16
+    set '16 <= '15
+    lifetime_start('17)
+    lifetime_start('18)
+    set '17 <= '18
+    set '18 <= '17
+    set '10 <= '9
+    set '11 <= '17
+    set '17 <= '11
+    _2 = impl_Iterator_for_Iter::map<'10, i32, (), drop<&'11 i32>[{built_in impl Destruct for &'12 i32}]>[{impl FnMut<(T,)> for drop<T>[TraitClause0]}<&'13 i32>[{built_in impl Destruct for &'14 i32}]](move _3, const drop<&'15 i32>[{built_in impl Destruct for &'16 i32}])
+    ↳⚡ set _3 := ∅
+        set _0 := ()
+        set _1 := ∅
+        set _2 := ∅
+        set _6 := &'static [i32; 1usize]
+        storage_dead(_6)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    set _2 := Map<Iter<'10, i32>, drop<&'11 i32>[{built_in impl Destruct for &'12 i32}]>
+    set _3 := ∅
+    set _0 := ()
+    set _1 := ∅
+    set _6 := &'static [i32; 1usize]
+    storage_dead(_3)
+    lifetime_start('19)
+    lifetime_start('20)
+    lifetime_start('21)
+    lifetime_start('22)
+    lifetime_start('23)
+    lifetime_start('24)
+    set '20 <= '21
+    set '21 <= '20
+    set '19 <= '22
+    set '22 <= '19
+    set '23 <= '24
+    set '24 <= '23
+    set '20 <= '23
+    set '23 <= '20
+    set '22 <= '23
+    set '23 <= '22
+    set '19 <= '10
+    set '11 <= '20
+    _1 = impl_Iterator_for_Map::count<(), Iter<'19, i32>, drop<&'20 i32>[{built_in impl Destruct for &'21 i32}]>[impl_Iterator_for_Iter<'22, i32>, {impl FnMut<(T,)> for drop<T>[TraitClause0]}<&'23 i32>[{built_in impl Destruct for &'24 i32}], {built_in impl Destruct for Map<Iter<'19, i32>, drop<&'20 i32>[{built_in impl Destruct for &'21 i32}]>}, {built_in impl Destruct for ()}](move _2)
+    ↳⚡ set _2 := ∅
+        set _0 := ()
+        set _1 := ∅
+        set _6 := &'static [i32; 1usize]
+        storage_dead(_6)
+        storage_dead(_2)
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    set _1 := usize
+    set _2 := ∅
+    set _0 := ()
+    set _6 := &'static [i32; 1usize]
+    storage_dead(_2)
+    storage_dead(_1)
+    _0 = const ()
+    storage_dead(_6)
+    return
+}
+
+// Full name: test_crate::consume
+fn consume<'a>(_1: &'a u32)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut _1: &'0 u32; // arg #1
+        where _1 :< &'a u32;
+
+    set _1 := &'a u32
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    _0 = const ()
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::copy_item
+pub fn copy_item<'a>(x: &'a u32)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: &'0 u32; // arg #1
+        where x :< &'a u32;
+    let f: consume<'1>; // local
+    let g: consume<'2>; // local
+    let _4: (); // anonymous local
+    let mut _5: consume<'3>; // anonymous local
+    let mut _6: &'4 u32; // anonymous local
+    let _7: (); // anonymous local
+    let mut _8: consume<'5>; // anonymous local
+    let mut _9: &'6 u32; // anonymous local
+
+    set x := &'a u32
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(f)
+    f = const consume<'a>
+    set f := consume<'a>
+    fake_read(f)
+    storage_live(g)
+    lifetime_start('1)
+    lifetime_start('7)
+    lifetime_start('8)
+    set '8 <= '7
+    set '7 <= '8
+    set '8 <= 'a
+    set 'a <= '8
+    g = copy f
+    set g := consume<'a>
+    fake_read(g)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('9)
+    lifetime_start('10)
+    set '10 <= '9
+    set '9 <= '10
+    set '10 <= 'a
+    set 'a <= '10
+    _5 = copy f
+    set _5 := consume<'a>
+    storage_live(_6)
+    lifetime_start('0)
+    lifetime_start('11)
+    set '11 <= 'a
+    _6 = &'11 (*x)
+    set _6 := &'11 u32
+    lifetime_start('3)
+    set '3 <= 'a
+    set 'a <= '3
+    set _5 :< consume<'3>
+    set '3 <= '11
+    _4 = consume<'3>(move _6)
+    ↳⚡ set _6 := ∅
+        set _0 := ()
+        set x := &'a u32
+        set f := consume<'a>
+        set g := consume<'a>
+        set _4 := ∅
+        set _5 := consume<'3>
+        storage_dead(x)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(g)
+        storage_dead(f)
+        storage_dead(_0)
+        unwind_continue
+    set _4 := ()
+    set _6 := ∅
+    set _0 := ()
+    set x := &'a u32
+    set f := consume<'a>
+    set g := consume<'a>
+    set _5 := consume<'3>
+    storage_dead(_6)
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_live(_7)
+    storage_live(_8)
+    lifetime_start('2)
+    lifetime_start('12)
+    lifetime_start('13)
+    set '13 <= '12
+    set '12 <= '13
+    set '13 <= 'a
+    set 'a <= '13
+    _8 = copy g
+    set _8 := consume<'a>
+    storage_live(_9)
+    lifetime_start('0)
+    lifetime_start('14)
+    set '14 <= 'a
+    _9 = &'14 (*x)
+    set _9 := &'14 u32
+    lifetime_start('5)
+    set '5 <= 'a
+    set 'a <= '5
+    set _8 :< consume<'5>
+    set '5 <= '14
+    _7 = consume<'5>(move _9)
+    ↳⚡ set _9 := ∅
+        set _0 := ()
+        set x := &'a u32
+        set f := consume<'a>
+        set g := consume<'a>
+        set _7 := ∅
+        set _8 := consume<'5>
+        storage_dead(x)
+        storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(_7)
+        storage_dead(g)
+        storage_dead(f)
+        storage_dead(_0)
+        unwind_continue
+    set _7 := ()
+    set _9 := ∅
+    set _0 := ()
+    set x := &'a u32
+    set f := consume<'a>
+    set g := consume<'a>
+    set _8 := consume<'5>
+    storage_dead(_9)
+    storage_dead(_8)
+    storage_dead(_7)
+    _0 = const ()
+    storage_dead(g)
+    storage_dead(f)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::require_static
+fn require_static<T>(_1: T)
+where
+    Outlives0: (T: 'static),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut _1: T; // arg #1
+        where _1 :< T;
+
+    set _1 := T
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    _0 = const ()
+    lifetime_start('0)
+    drop[{built_in impl Destruct for T}::drop_glue<'0>] _1
+    ↳⚡ set _1 := ⊥
+        set _0 := ()
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    set _1 := ⊥
+    set _0 := ()
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::invalid_instantiation
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn invalid_instantiation<'a>(x: &'a u32)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: &'1 u32; // arg #1
+        where x :< &'a u32;
+    let f: require_static<&'4 u32>; // local
+    let _3: (); // anonymous local
+    let mut _4: require_static<&'5 u32>; // anonymous local
+    let mut _5: &'6 u32; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    set x := &'a u32
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    set 'static <= 'a
+    set 'a: 'static
+    storage_live(f)
+    f = const require_static<&'a u32>
+    set f := require_static<&'a u32>
+    fake_read(f)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('4)
+    lifetime_start('15)
+    lifetime_start('12)
+    set 'static <= '15
+    set 'static <= '12
+    set '12 <= '15
+    set '15 <= '12
+    set '12 <= 'a
+    _4 = copy f
+    set _4 := require_static<&'a u32>
+    storage_live(_5)
+    lifetime_start('1)
+    lifetime_start('16)
+    set '16 <= 'a
+    _5 = &'16 (*x)
+    set _5 := &'16 u32
+    lifetime_start('5)
+    set 'static <= '5
+    set '5 <= 'a
+    set _4 :< require_static<&'5 u32>
+    set _4 := require_static<&'5 u32>
+    set '5 <= '16
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    _3 = require_static<&'5 u32>(move _5)
+    ↳⚡ storage_dead(x)
+        unwind_continue
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    _0 = const ()
+    storage_dead(f)
+    storage_dead(x)
+    return
+}
+
+
+

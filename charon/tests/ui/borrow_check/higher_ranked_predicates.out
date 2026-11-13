@@ -1,0 +1,721 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+// Full name: test_crate::Trait
+trait Trait<'a, Self>
+{
+    fn get<'_0_1, Outlives0: (Self: '_0_1)>;
+    fn get_from<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: test_crate::Trait::{vtable}<'a>
+}
+
+// Full name: test_crate::clause
+#[charon::borrow_check(should_pass, does_pass)]
+fn clause<'a, '_1, T>(x: &'_1 T) -> &'a u32
+where
+    TraitClause0: for<'b> (T: Trait<'b>),
+    Outlives0: (T: '_1),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32;
+    let x: &'1 T; // arg #1
+        where x :< &'_1 T;
+    let _2: &'2 u32; // anonymous local
+    let mut _3: &'3 T; // anonymous local
+
+    set x := &'_1 T
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('1)
+    lifetime_start('4)
+    set '4 <= '_1
+    _3 = &'4 (*x)
+    set _3 := &'4 T
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('7)
+    set '6 <= '5
+    set '5 <= '6
+    set '7 <= 'lub<T>
+    set '7 <= '4
+    _2 = TraitClause0<'5>::get<'7>(move _3)
+    ↳⚡ set _3 := ∅
+        set _0 := ∅
+        set x := &'_1 T
+        set _2 := ∅
+        storage_dead(x)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set _2 := &'6 u32
+    set _3 := ∅
+    set _0 := ∅
+    set x := &'_1 T
+    lifetime_start('2)
+    lifetime_start('8)
+    set '8 <= '6
+    lifetime_start('9)
+    set 'a <= '9
+    set '9 <= '8
+    _0 = &'8 (*_2)
+    set _0 := &'8 u32
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('10)
+    set 'a <= '10
+    set '10 <= 'a
+    set _0 :< &'a u32
+    return
+}
+
+// Full name: test_crate::Parent
+trait Parent<Self>
+{
+    proof ImpliedClause0: for<'a> (Self: Trait<'a>)
+    vtable: test_crate::Parent::{vtable}
+}
+
+// Full name: test_crate::parent_clause
+#[charon::borrow_check(should_pass, does_pass)]
+fn parent_clause<'a, '_1, T>(x: &'_1 T) -> &'a u32
+where
+    TraitClause0: (T: Parent),
+    Outlives0: (T: '_1),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32;
+    let x: &'1 T; // arg #1
+        where x :< &'_1 T;
+    let _2: &'2 u32; // anonymous local
+    let mut _3: &'3 T; // anonymous local
+
+    set x := &'_1 T
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('1)
+    lifetime_start('4)
+    set '4 <= '_1
+    _3 = &'4 (*x)
+    set _3 := &'4 T
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('7)
+    set '6 <= '5
+    set '5 <= '6
+    set '7 <= 'lub<T>
+    set '7 <= '4
+    _2 = TraitClause0::ImpliedClause0<'5>::get<'7>(move _3)
+    ↳⚡ set _3 := ∅
+        set _0 := ∅
+        set x := &'_1 T
+        set _2 := ∅
+        storage_dead(x)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set _2 := &'6 u32
+    set _3 := ∅
+    set _0 := ∅
+    set x := &'_1 T
+    lifetime_start('2)
+    lifetime_start('8)
+    set '8 <= '6
+    lifetime_start('9)
+    set 'a <= '9
+    set '9 <= '8
+    _0 = &'8 (*_2)
+    set _0 := &'8 u32
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('10)
+    set 'a <= '10
+    set '10 <= 'a
+    set _0 :< &'a u32
+    return
+}
+
+// Full name: test_crate::HasItem
+trait HasItem<Self>
+{
+    type Item<U>
+    where
+        proof ImpliedClause0: for<'b> (Self::Item<U>: Trait<'b>);
+    non-dyn-compatible
+}
+
+// Full name: test_crate::item_clause
+#[charon::borrow_check(should_pass, does_pass)]
+fn item_clause<'a, '_1, T>(x: &'_1 TraitClause0::Item<()>) -> &'a u32
+where
+    TraitClause0: (T: HasItem),
+    Outlives0: (TraitClause0::Item<()>: '_1),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32;
+    let x: &'1 TraitClause0::Item<()>; // arg #1
+        where x :< &'_1 TraitClause0::Item<()>;
+    let _2: &'2 u32; // anonymous local
+    let mut _3: &'3 TraitClause0::Item<()>; // anonymous local
+
+    set x := &'_1 TraitClause0::Item<()>
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('1)
+    lifetime_start('4)
+    set '4 <= '_1
+    _3 = &'4 (*x) with_metadata(read x.metadata)
+    set _3 := &'4 TraitClause0::Item<()>
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('7)
+    set '6 <= '5
+    set '5 <= '6
+    set '7 <= 'lub<TraitClause0::Item<()>>
+    set '7 <= '4
+    _2 = TraitClause0::Item<()>::ImpliedClause0<'5>::get<'7>(move _3)
+    ↳⚡ set _3 := ∅
+        set _0 := ∅
+        set x := &'_1 TraitClause0::Item<()>
+        set _2 := ∅
+        storage_dead(x)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set _2 := &'6 u32
+    set _3 := ∅
+    set _0 := ∅
+    set x := &'_1 TraitClause0::Item<()>
+    lifetime_start('2)
+    lifetime_start('8)
+    set '8 <= '6
+    lifetime_start('9)
+    set 'a <= '9
+    set '9 <= '8
+    _0 = &'8 (*_2)
+    set _0 := &'8 u32
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('10)
+    set 'a <= '10
+    set '10 <= 'a
+    set _0 :< &'a u32
+    return
+}
+
+// Full name: test_crate::clause_input
+#[charon::borrow_check(should_pass, does_pass)]
+fn clause_input<'a, '_1, T>(x: &'_1 T, value: &'a u32) -> &'a u32
+where
+    TraitClause0: for<'b> (T: Trait<'b>),
+    Outlives0: (T: '_1),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32;
+    let x: &'1 T; // arg #1
+        where x :< &'_1 T;
+    let value: &'2 u32; // arg #2
+        where value :< &'a u32;
+    let _3: &'3 u32; // anonymous local
+    let mut _4: &'4 T; // anonymous local
+    let mut _5: &'5 u32; // anonymous local
+
+    set x := &'_1 T
+    set value := &'a u32
+    storage_live(_0)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('1)
+    lifetime_start('6)
+    set '6 <= '_1
+    _4 = &'6 (*x)
+    set _4 := &'6 T
+    storage_live(_5)
+    lifetime_start('2)
+    lifetime_start('7)
+    set '7 <= 'a
+    _5 = &'7 (*value)
+    set _5 := &'7 u32
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('10)
+    set '9 <= '8
+    set '8 <= '9
+    set '10 <= 'lub<T>
+    set '10 <= '6
+    set '9 <= '7
+    _3 = TraitClause0<'8>::get_from<'10>(move _4, move _5)
+    ↳⚡ set _4 := ∅
+        set _5 := ∅
+        set _0 := ∅
+        set x := &'_1 T
+        set value := &'a u32
+        set _3 := ∅
+        storage_dead(value)
+        storage_dead(x)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_0)
+        unwind_continue
+    set _3 := &'9 u32
+    set _4 := ∅
+    set _5 := ∅
+    set _0 := ∅
+    set x := &'_1 T
+    set value := &'a u32
+    lifetime_start('3)
+    lifetime_start('11)
+    set '11 <= '9
+    lifetime_start('12)
+    set 'a <= '12
+    set '12 <= '11
+    _0 = &'11 (*_3)
+    set _0 := &'11 u32
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(value)
+    storage_dead(x)
+    lifetime_start('13)
+    set 'a <= '13
+    set '13 <= 'a
+    set _0 :< &'a u32
+    return
+}
+
+// Full name: test_crate::clause_leak
+#[charon::borrow_check(should_fail, does_fail)]
+fn clause_leak<'b, 'a, '_2, T>(x: &'_2 T, value: &'a u32) -> &'b u32
+where
+    TraitClause0: for<'c> (T: Trait<'c>),
+    Outlives0: (T: '_2),
+{
+    let mut _0: &'1 u32; // return
+        where _0 :< &'b u32;
+    let x: &'3 T; // arg #1
+        where x :< &'_2 T;
+    let value: &'4 u32; // arg #2
+        where value :< &'a u32;
+    let _3: &'5 u32; // anonymous local
+    let mut _4: &'6 T; // anonymous local
+    let mut _5: &'7 u32; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    set x := &'_2 T
+    set value := &'a u32
+    storage_live(_0)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('3)
+    lifetime_start('8)
+    set '8 <= '_2
+    _4 = &'8 (*x)
+    set _4 := &'8 T
+    storage_live(_5)
+    lifetime_start('4)
+    lifetime_start('9)
+    set '9 <= 'a
+    _5 = &'9 (*value)
+    set _5 := &'9 u32
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('17)
+    set '13 <= '12
+    set '12 <= '13
+    set '17 <= 'lub<T>
+    set '17 <= '8
+    set '13 <= '9
+    _3 = TraitClause0<'12>::get_from<'17>(move _4, move _5)
+    ↳⚡ storage_dead(value)
+        storage_dead(x)
+        unwind_continue
+    set _3 := &'13 u32
+    set _4 := ∅
+    set _5 := ∅
+    set _0 := ∅
+    set x := &'_2 T
+    set value := &'a u32
+    set _3 := &'13 u32
+    set _4 := ∅
+    set _5 := ∅
+    lifetime_start('5)
+    lifetime_start('18)
+    set '18 <= '13
+    lifetime_start('23)
+    set 'b <= '23
+    set '23 <= '18
+    _0 = &'18 (*_3)
+    set _0 := &'18 u32
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(value)
+    storage_dead(x)
+    lifetime_start('24)
+    set 'b <= '24
+    set '24 <= 'b
+    set _0 :< &'b u32
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    return
+}
+
+// Full name: test_crate::parent_clause_leak
+#[charon::borrow_check(should_fail, does_fail)]
+fn parent_clause_leak<'b, 'a, '_2, T>(x: &'_2 T, value: &'a u32) -> &'b u32
+where
+    TraitClause0: (T: Parent),
+    Outlives0: (T: '_2),
+{
+    let mut _0: &'1 u32; // return
+        where _0 :< &'b u32;
+    let x: &'3 T; // arg #1
+        where x :< &'_2 T;
+    let value: &'4 u32; // arg #2
+        where value :< &'a u32;
+    let _3: &'5 u32; // anonymous local
+    let mut _4: &'6 T; // anonymous local
+    let mut _5: &'7 u32; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    set x := &'_2 T
+    set value := &'a u32
+    storage_live(_0)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('3)
+    lifetime_start('8)
+    set '8 <= '_2
+    _4 = &'8 (*x)
+    set _4 := &'8 T
+    storage_live(_5)
+    lifetime_start('4)
+    lifetime_start('9)
+    set '9 <= 'a
+    _5 = &'9 (*value)
+    set _5 := &'9 u32
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('17)
+    set '13 <= '12
+    set '12 <= '13
+    set '17 <= 'lub<T>
+    set '17 <= '8
+    set '13 <= '9
+    _3 = TraitClause0::ImpliedClause0<'12>::get_from<'17>(move _4, move _5)
+    ↳⚡ storage_dead(value)
+        storage_dead(x)
+        unwind_continue
+    set _3 := &'13 u32
+    set _4 := ∅
+    set _5 := ∅
+    set _0 := ∅
+    set x := &'_2 T
+    set value := &'a u32
+    set _3 := &'13 u32
+    set _4 := ∅
+    set _5 := ∅
+    lifetime_start('5)
+    lifetime_start('18)
+    set '18 <= '13
+    lifetime_start('23)
+    set 'b <= '23
+    set '23 <= '18
+    _0 = &'18 (*_3)
+    set _0 := &'18 u32
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(value)
+    storage_dead(x)
+    lifetime_start('24)
+    set 'b <= '24
+    set '24 <= 'b
+    set _0 :< &'b u32
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    return
+}
+
+// Full name: test_crate::item_clause_leak
+#[charon::borrow_check(should_fail, does_fail)]
+fn item_clause_leak<'b, 'a, '_2, T>(x: &'_2 TraitClause0::Item<()>, value: &'a u32) -> &'b u32
+where
+    TraitClause0: (T: HasItem),
+    Outlives0: (TraitClause0::Item<()>: '_2),
+{
+    let mut _0: &'1 u32; // return
+        where _0 :< &'b u32;
+    let x: &'3 TraitClause0::Item<()>; // arg #1
+        where x :< &'_2 TraitClause0::Item<()>;
+    let value: &'4 u32; // arg #2
+        where value :< &'a u32;
+    let _3: &'5 u32; // anonymous local
+    let mut _4: &'6 TraitClause0::Item<()>; // anonymous local
+    let mut _5: &'7 u32; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    set x := &'_2 TraitClause0::Item<()>
+    set value := &'a u32
+    storage_live(_0)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('3)
+    lifetime_start('8)
+    set '8 <= '_2
+    _4 = &'8 (*x) with_metadata(read x.metadata)
+    set _4 := &'8 TraitClause0::Item<()>
+    storage_live(_5)
+    lifetime_start('4)
+    lifetime_start('9)
+    set '9 <= 'a
+    _5 = &'9 (*value)
+    set _5 := &'9 u32
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('17)
+    set '13 <= '12
+    set '12 <= '13
+    set '17 <= 'lub<TraitClause0::Item<()>>
+    set '17 <= '8
+    set '13 <= '9
+    _3 = TraitClause0::Item<()>::ImpliedClause0<'12>::get_from<'17>(move _4, move _5)
+    ↳⚡ storage_dead(value)
+        storage_dead(x)
+        unwind_continue
+    set _3 := &'13 u32
+    set _4 := ∅
+    set _5 := ∅
+    set _0 := ∅
+    set x := &'_2 TraitClause0::Item<()>
+    set value := &'a u32
+    set _3 := &'13 u32
+    set _4 := ∅
+    set _5 := ∅
+    lifetime_start('5)
+    lifetime_start('18)
+    set '18 <= '13
+    lifetime_start('23)
+    set 'b <= '23
+    set '23 <= '18
+    _0 = &'18 (*_3)
+    set _0 := &'18 u32
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(value)
+    storage_dead(x)
+    lifetime_start('24)
+    set 'b <= '24
+    set '24 <= 'b
+    set _0 :< &'b u32
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    return
+}
+
+// Full name: test_crate::ordinary_clause
+fn ordinary_clause<'a, '_1, T>(x: &'_1 T) -> &'a u32
+where
+    TraitClause0: (T: Trait<'a>),
+    Outlives0: (T: '_1),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32;
+    let x: &'1 T; // arg #1
+        where x :< &'_1 T;
+    let mut _2: &'2 T; // anonymous local
+
+    set x := &'_1 T
+    storage_live(_0)
+    storage_live(_2)
+    lifetime_start('1)
+    lifetime_start('3)
+    set '3 <= '_1
+    _2 = &'3 (*x)
+    set _2 := &'3 T
+    lifetime_start('4)
+    lifetime_start('5)
+    set '4 <= 'a
+    set 'a <= '4
+    set '5 <= 'lub<T>
+    set '5 <= '3
+    _0 = TraitClause0::get<'5>(move _2)
+    ↳⚡ set _2 := ∅
+        set _0 := ∅
+        set x := &'_1 T
+        storage_dead(x)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    lifetime_start('6)
+    set 'a <= '6
+    set '6 <= '4
+    set _0 := &'4 u32
+    set _2 := ∅
+    set x := &'_1 T
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('7)
+    set 'a <= '7
+    set '7 <= 'a
+    set _0 :< &'a u32
+    return
+}
+
+// Full name: test_crate::OrdinaryParent
+trait OrdinaryParent<'a, Self>
+{
+    proof ImpliedClause0: (Self: Trait<'a>)
+    vtable: test_crate::OrdinaryParent::{vtable}<'a>
+}
+
+// Full name: test_crate::ordinary_parent_clause
+fn ordinary_parent_clause<'a, '_1, T>(x: &'_1 T) -> &'a u32
+where
+    TraitClause0: (T: OrdinaryParent<'a>),
+    Outlives0: (T: '_1),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32;
+    let x: &'1 T; // arg #1
+        where x :< &'_1 T;
+    let mut _2: &'2 T; // anonymous local
+
+    set x := &'_1 T
+    storage_live(_0)
+    storage_live(_2)
+    lifetime_start('1)
+    lifetime_start('3)
+    set '3 <= '_1
+    _2 = &'3 (*x)
+    set _2 := &'3 T
+    lifetime_start('4)
+    lifetime_start('5)
+    set '4 <= 'a
+    set 'a <= '4
+    set '5 <= 'lub<T>
+    set '5 <= '3
+    _0 = TraitClause0::ImpliedClause0::get<'5>(move _2)
+    ↳⚡ set _2 := ∅
+        set _0 := ∅
+        set x := &'_1 T
+        storage_dead(x)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    lifetime_start('6)
+    set 'a <= '6
+    set '6 <= '4
+    set _0 := &'4 u32
+    set _2 := ∅
+    set x := &'_1 T
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('7)
+    set 'a <= '7
+    set '7 <= 'a
+    set _0 :< &'a u32
+    return
+}
+
+// Full name: test_crate::OrdinaryItem
+trait OrdinaryItem<Self>
+{
+    type Item<U>
+    where
+        proof ImpliedClause0: (Self::Item<U>: Trait<'static>);
+    non-dyn-compatible
+}
+
+// Full name: test_crate::ordinary_item_clause
+fn ordinary_item_clause<'_0, T>(x: &'_0 TraitClause0::Item<()>) -> &'static u32
+where
+    TraitClause0: (T: OrdinaryItem),
+    Outlives0: (TraitClause0::Item<()>: '_0),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'static u32;
+    let x: &'1 TraitClause0::Item<()>; // arg #1
+        where x :< &'_0 TraitClause0::Item<()>;
+    let _2: &'2 u32; // anonymous local
+    let mut _3: &'3 TraitClause0::Item<()>; // anonymous local
+
+    set x := &'_0 TraitClause0::Item<()>
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('1)
+    lifetime_start('4)
+    set '4 <= '_0
+    _3 = &'4 (*x) with_metadata(read x.metadata)
+    set _3 := &'4 TraitClause0::Item<()>
+    lifetime_start('5)
+    lifetime_start('6)
+    set 'static <= '5
+    set '6 <= 'lub<TraitClause0::Item<()>>
+    set '6 <= '4
+    _2 = TraitClause0::Item<()>::ImpliedClause0::get<'6>(move _3)
+    ↳⚡ set _3 := ∅
+        set _0 := ∅
+        set x := &'_0 TraitClause0::Item<()>
+        set _2 := ∅
+        storage_dead(x)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set _2 := &'5 u32
+    set _3 := ∅
+    set _0 := ∅
+    set x := &'_0 TraitClause0::Item<()>
+    lifetime_start('2)
+    lifetime_start('7)
+    set '7 <= '5
+    lifetime_start('8)
+    set 'static <= '8
+    set '8 <= '7
+    _0 = &'7 (*_2)
+    set _0 := &'7 u32
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('9)
+    set 'static <= '9
+    set _0 :< &'static u32
+    return
+}
+
+// Full name: test_crate::Family
+trait Family<'a, Self>
+{
+    type Item
+    vtable: test_crate::Family::{vtable}<'a, Self::Item>
+}
+
+// Full name: test_crate::signature_projection
+#[charon::borrow_check(should_pass, does_fail)]
+fn signature_projection<'a, T>(x: TraitClause1<'_, '_>::Item) -> TraitClause1<'_, '_>::Item
+where
+    TraitClause0: (TraitClause1<'_, '_>::Item: Trait<'a>),
+    TraitClause1: for<'b, 'unused> (T: Family<'b>),
+{
+    let mut _0: TraitClause1<'3, '4>::Item; // return
+    let x: TraitClause1<'6, '7>::Item; // arg #1
+
+    // error: BorrowCheck("erased lifetime")
+    storage_live(_0)
+    _0 = move x
+    storage_dead(x)
+    return
+}
+
+
+

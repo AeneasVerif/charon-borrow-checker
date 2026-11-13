@@ -271,7 +271,7 @@ pub fn destructure<'a>(input: &'a Either<(u32, u64)>[{built_in impl Sized for (u
 
     storage_live(_0)
     storage_live(_3)
-    _3 = &(*input)
+    _3 = &'7 (*input)
     match (*_3) {
         Either::Left => {
         },
@@ -283,9 +283,9 @@ pub fn destructure<'a>(input: &'a Either<(u32, u64)>[{built_in impl Sized for (u
         },
     }
     storage_live(x)
-    x = &((*_3) as variant Either::Left)._0._0
+    x = &'10 ((*_3) as variant Either::Left)._0._0
     storage_dead(_3)
-    _0 = &(*x)
+    _0 = &'11 (*x)
     storage_dead(x)
     storage_dead(input)
     return
@@ -756,9 +756,9 @@ pub fn ref_annotations(value: &'static u32)
     storage_live(_0)
     _0 = ()
     storage_live(x)
-    x = &value
+    x = &'10 value
     storage_live(y)
-    y = &mut value
+    y = &'11 mut value
     _0 = ()
     storage_dead(y)
     storage_dead(x)
@@ -790,11 +790,11 @@ pub fn shared_projected_annotation(value: &'static u32)
     storage_live(y)
     storage_live(_4)
     // Both locals must share the same inferred annotation lifetime.
-    _4 = &(*value)
+    _4 = &'7 (*value)
     x = move _4
     storage_dead(_4)
     storage_live(_5)
-    _5 = &(*value)
+    _5 = &'8 (*value)
     y = move _5
     storage_dead(_5)
     _0 = ()
@@ -821,11 +821,11 @@ pub fn multiple_projected_annotations(value: &'static u32)
     _0 = ()
     storage_live(_3)
     storage_live(_4)
-    _4 = &(*value)
+    _4 = &'11 (*value)
     _3 = Foo { _0: move _4 }
     storage_dead(_4)
     storage_live(x)
-    x = &_3._0
+    x = &'14 _3._0
     _0 = ()
     storage_dead(x)
     storage_dead(_3)
@@ -876,7 +876,7 @@ pub fn branch_annotation(value_1: &'static u32, condition: bool) -> &'static u32
         value_5 = copy value_1
         fake_read(value_5)
         storage_live(_6)
-        _6 = &(*value_5)
+        _6 = &'13 (*value_5)
         x = move _6
         storage_dead(_6)
         storage_dead(value_5)
@@ -885,8 +885,8 @@ pub fn branch_annotation(value_1: &'static u32, condition: bool) -> &'static u32
         storage_live(_8)
         storage_live(_9)
         _9 = const 0u32
-        _8 = &_9
-        _7 = &(*_8)
+        _8 = &'14 _9
+        _7 = &'15 (*_8)
         x = move _7
         storage_dead(_7)
         storage_dead(_9)

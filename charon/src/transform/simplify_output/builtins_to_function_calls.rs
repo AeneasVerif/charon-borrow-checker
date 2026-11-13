@@ -87,9 +87,9 @@ fn transform_operation(std_items: &Transform, ctx: &TransformCtx, statement: &mu
                 operand,
             ),
         ) => {
-            if let (TyKind::Ref(_, src_ty, src_kind), TyKind::Ref(_, tgt_ty, tgt_kind)) =
+            if let (TyKind::Ref(src_kind, _, src_ty, _), TyKind::Ref(tgt_kind, _, tgt_ty, _)) =
                 (operand.ty().kind(), tgt_ty.kind())
-                && let TyKind::Array(elem_ty, len, elem_ty_is_sized) = src_ty.kind()
+                && let TyKind::Array(elem_ty, len, elem_ty_is_sized, _) = src_ty.kind()
                 && let TyKind::Slice(..) = tgt_ty.kind()
             {
                 // In MIR terminology, we go from &[T; l] to &[T] which means we
@@ -203,8 +203,8 @@ impl<'a, 'b> IndexVisitor<'a, 'b> {
         };
 
         let (ty, len, ty_is_sized) = match subplace.ty.kind() {
-            TyKind::Array(ty, len, ty_is_sized) => (ty.clone(), Some(len.clone()), ty_is_sized),
-            TyKind::Slice(ty, ty_is_sized) => (ty.clone(), None, ty_is_sized),
+            TyKind::Array(ty, len, ty_is_sized, _) => (ty.clone(), Some(len.clone()), ty_is_sized),
+            TyKind::Slice(ty, ty_is_sized, _) => (ty.clone(), None, ty_is_sized),
             _ => unreachable!("Indexing can only be done on arrays or slices"),
         };
 
@@ -242,13 +242,14 @@ impl<'a, 'b> IndexVisitor<'a, 'b> {
         let output_inner_ty = if matches!(pe, Index { .. }) {
             ty.clone()
         } else {
-            TyKind::Slice(ty.clone(), ty_is_sized.clone()).into_ty()
+            TyKind::Slice(ty.clone(), ty_is_sized.clone(), None).into_ty()
         };
         let output_ty = {
             TyKind::Ref(
+                RefKind::mutable(mut_access),
                 Region::Erased,
                 output_inner_ty.clone(),
-                RefKind::mutable(mut_access),
+                None,
             )
             .into_ty()
         };
@@ -281,7 +282,7 @@ impl<'a, 'b> IndexVisitor<'a, 'b> {
                 let Some(range_ref) = index_ty.as_adt().cloned() else {
                     return;
                 };
-                let range_ty = TyKind::Adt(range_ref.clone()).into_ty();
+                let range_ty = TyKind::Adt(range_ref.clone(), None).into_ty();
                 let range_var = self.ctx.fresh_var(None, range_ty);
                 self.ctx.insert_assn_stmt(
                     range_var.clone(),
@@ -420,7 +421,7 @@ impl<'a, 'b> IndexVisitor<'a, 'b> {
         let output_var =
             if matches!(pe, Subslice { .. }) && matches!(place.ty().kind(), TyKind::Array(..)) {
                 let array_ref_ty =
-                    TyKind::Ref(Region::Erased, place.ty().clone(), mutability).into_ty();
+                    TyKind::Ref(mutability, Region::Erased, place.ty().clone(), None).into_ty();
                 let array_ref_var = self.ctx.fresh_var(None, array_ref_ty.clone());
                 self.ctx.insert_assn_stmt(
                     array_ref_var.clone(),

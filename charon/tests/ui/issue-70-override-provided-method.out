@@ -95,23 +95,23 @@ fn main()
     let mut _4: &'3 Option<i32>[{built_in impl Sized for i32}]; // anonymous local
     let mut _5: &'4 Option<i32>[{built_in impl Sized for i32}]; // anonymous local
     let mut _6: &'5 Option<i32>[{built_in impl Sized for i32}]; // anonymous local
-    let mut _7: &'6 Option<i32>[{built_in impl Sized for i32}]; // anonymous local
-    let mut _8: &'15 Option<i32>[{built_in impl Sized for i32}]; // anonymous local
+    let mut _7: &'7 Option<i32>[{built_in impl Sized for i32}]; // anonymous local
+    let mut _8: &'17 Option<i32>[{built_in impl Sized for i32}]; // anonymous local
     let mut _9: Option<i32>[{built_in impl Sized for i32}]; // anonymous local
-    let mut _10: &'16 Option<i32>[{built_in impl Sized for i32}]; // anonymous local
+    let mut _10: &'19 Option<i32>[{built_in impl Sized for i32}]; // anonymous local
     let mut _11: Option<i32>[{built_in impl Sized for i32}]; // anonymous local
 
     storage_live(_7)
     storage_live(_10)
     storage_live(_11)
     _11 = Option::Some { _0: const 1i32 }
-    _10 = &_11
+    _10 = &'20 _11
     _7 = move _10
     storage_live(_6)
     storage_live(_8)
     storage_live(_9)
     _9 = Option::Some { _0: const 1i32 }
-    _8 = &_9
+    _8 = &'18 _9
     _6 = move _8
     storage_live(_0)
     storage_live(_4)
@@ -120,11 +120,11 @@ fn main()
     storage_live(_1)
     storage_live(_2)
     _5 = move _6
-    _2 = &(*_5)
+    _2 = &'6 (*_5)
     storage_live(_3)
     _4 = move _7
-    _3 = &(*_4)
-    _1 = impl_PartialEq_Option_for_Option::eq<'13, '14, i32>[{built_in impl Sized for i32}, impl_PartialEq_i32_for_i32](move _2, move _3)
+    _3 = &'8 (*_4)
+    _1 = impl_PartialEq_Option_for_Option::eq<'15, '16, i32>[{built_in impl Sized for i32}, impl_PartialEq_i32_for_i32](move _2, move _3)
     ↳⚡ storage_dead(_5)
         storage_dead(_4)
         unwind_continue
@@ -198,13 +198,13 @@ pub fn impl_PartialOrd_Foo_for_Foo::partial_cmp<'_0, '_1>(self: &'_0 Foo, other:
     storage_live(_0)
     storage_live(_3)
     storage_live(_4)
-    _4 = &(*self)._0
-    _3 = &(*_4)
+    _4 = &'8 (*self)._0
+    _3 = &'9 (*_4)
     storage_live(_5)
     storage_live(_6)
-    _6 = &(*other)._0
-    _5 = &(*_6)
-    _0 = impl_PartialOrd_u32_for_u32::partial_cmp<'14, '15>(move _3, move _5)
+    _6 = &'10 (*other)._0
+    _5 = &'11 (*_6)
+    _0 = impl_PartialOrd_u32_for_u32::partial_cmp<'18, '19>(move _3, move _5)
     ↳⚡ storage_dead(other)
         storage_dead(self)
         unwind_continue

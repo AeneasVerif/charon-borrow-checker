@@ -1,0 +1,97 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+// Full name: test_crate::union_fields::U
+pub union U {
+  a: u32,
+  b: u32,
+}
+
+// Full name: test_crate::union_fields::bad
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn bad<'_0>(x: &'_0 mut U) -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let x: &'1 mut U; // arg #1
+        where x :< &'_0 mut U;
+    let r: &'3 u32; // local
+
+    // error: Unsupported("union field access")
+    set x := &'_0 mut U
+    storage_live(_0)
+    storage_live(r)
+    r = &'4 (*x).a
+    // error: Unsupported("union field access")
+    fake_read(r)
+    (*x).b = const 1u32
+    _0 = copy (*r)
+    storage_dead(r)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::union_fields::write
+#[charon::borrow_check(should_pass, does_fail)]
+pub fn write<'_0>(x: &'_0 mut U)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: &'1 mut U; // arg #1
+        where x :< &'_0 mut U;
+
+    // error: Unsupported("union field access")
+    set x := &'_0 mut U
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    (*x).a = const 1u32
+    // error: Unsupported("union field access")
+    _0 = const ()
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::struct_fields_control::S
+pub struct S {
+  a: u32,
+  b: u32,
+}
+
+// Full name: test_crate::struct_fields_control::good
+pub fn good<'_0>(x: &'_0 mut S) -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let x: &'0 mut S; // arg #1
+        where x :< &'_0 mut S;
+    let r: &'1 u32; // local
+
+    set x := &'_0 mut S
+    storage_live(_0)
+    storage_live(r)
+    lifetime_start('0)
+    lifetime_start('2)
+    lifetime_start('3)
+    set '_0 <= '3
+    set '3 <= '_0
+    r = &'2 (*x).a
+    set x := &'_0 mut (S | S { a: shared_loan '2 u32, .. })
+    set r := &'2 u32
+    fake_read(r)
+    lifetime_start('4)
+    set '_0 <= '4
+    set '4 <= '_0
+    (*x).b = const 1u32
+    lifetime_start('1)
+    _0 = copy (*r)
+    set _0 := u32
+    storage_dead(r)
+    set '2 <= '_0
+    storage_dead(x)
+    return
+}
+
+
+

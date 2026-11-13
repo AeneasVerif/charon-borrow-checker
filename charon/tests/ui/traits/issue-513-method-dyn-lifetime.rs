@@ -11,3 +11,11 @@ impl Use<dyn Trait + 'static> for () {
     // definition, ignoring that the user chose a more general signature.
     fn method<'a>(context: &'a (dyn Trait + 'a)) {}
 }
+
+trait Reordered {
+    fn method<'a, 'b>(x: &'a (dyn Trait + 'a), y: &'b (dyn Trait + 'b));
+}
+
+impl Reordered for () {
+    fn method<'b, 'a>(x: &'a (dyn Trait + 'a), y: &'b (dyn Trait + 'b)) {}
+}

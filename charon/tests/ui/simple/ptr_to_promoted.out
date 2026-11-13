@@ -12,14 +12,14 @@ fn main()
     let mut _4: *const u8; // anonymous local
     let mut _5: &'2 u8; // anonymous local
     let mut _6: &'3 u8; // anonymous local
-    let mut _7: &'4 u8; // anonymous local
+    let mut _7: &'5 u8; // anonymous local
     let mut _8: u8; // anonymous local
 
     storage_live(_6)
     storage_live(_7)
     storage_live(_8)
     _8 = const 0u8
-    _7 = &_8
+    _7 = &'6 _8
     _6 = move _7
     storage_live(_0)
     storage_live(_5)
@@ -27,7 +27,7 @@ fn main()
     storage_live(x)
     storage_live(_2)
     _5 = move _6
-    _2 = &(*_5)
+    _2 = &'4 (*_5)
     x = &raw const (*_2)
     storage_dead(_2)
     storage_live(_3)

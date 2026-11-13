@@ -1,0 +1,145 @@
+# Final LLBC before serialization:
+
+// Full name: core::alloc::layout::Layout
+#[lang_item(AllocLayout)]
+pub opaque type Layout
+
+// Full name: core::alloc::AllocError
+pub struct AllocError {}
+
+struct () {}
+
+// Full name: core::result::Result
+#[diagnostic_item("Result")]
+pub enum Result<T, E> {
+  Ok { _0: T },
+  Err { _0: E },
+}
+
+// Full name: core::ptr::non_null::NonNull
+#[lang_item(NonNull)]
+pub opaque type NonNull<T>
+
+// Full name: core::alloc::Allocator
+pub unsafe trait Allocator<Self>
+{
+    fn allocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    fn deallocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::alloc::Allocator::{vtable}
+}
+
+// Full name: alloc::alloc::Global
+#[lang_item(GlobalAlloc)]
+pub struct Global {}
+
+// Full name: alloc::alloc::{impl Allocator for Global}::deallocate
+#[track_caller]
+pub unsafe fn deallocate<'_0>(_1: &'_0 Global, _2: NonNull<u8>, _3: Layout)
+= <opaque>
+
+// Full name: alloc::alloc::{impl Allocator for Global}::allocate
+#[track_caller]
+pub fn allocate<'_0>(_1: &'_0 Global, _2: Layout) -> Result<NonNull<[u8]>, AllocError>
+= <opaque>
+
+// Full name: alloc::alloc::{impl Allocator for Global}
+unsafe impl "impl_Allocator_for_Global" Allocator for Global {
+    fn allocate<'_0_1> = allocate<'_0_1>
+    fn deallocate<'_0_1> = deallocate<'_0_1>
+    vtable: lazy
+}
+
+// Full name: alloc::boxed::Box
+#[fundamental]
+#[lang_item(OwnedBox)]
+pub opaque type Box<T, A>
+where
+    TraitClause0: (A: Allocator),
+
+// Full name: alloc::string::String
+#[lang_item(String)]
+pub opaque type String
+
+// Full name: alloc::string::String::{impl Destruct for String}::drop_glue
+unsafe fn drop_glue<'_0>(_1: &'_0 mut (⊥ | String))
+= <opaque>
+
+struct (_, _)<A, B> {
+  _0: A,
+  _1: B,
+}
+
+// Full name: test_crate::take_pointee
+#[charon::borrow_check(should_pass, does_pass)]
+fn take_pointee(value: Box<String, Global>[impl_Allocator_for_Global]) -> String
+{
+    let mut _0: String; // return
+        where _0 :< String;
+    let value: Box<String, Global>[impl_Allocator_for_Global]; // arg #1
+        where value :< Box<String, Global>[impl_Allocator_for_Global];
+
+    set value := Box<String, Global>[impl_Allocator_for_Global]
+    storage_live(_0)
+    _0 = move (*value)
+    set value := Box<String, Global>[impl_Allocator_for_Global] { 0: ∅, .. }
+    set _0 := String
+    drop_empty_box value
+    ↳⚡ set value := ⊥
+        set _0 := String
+        storage_dead(value)
+        storage_dead(_0)
+        unwind_continue
+    set value := ⊥
+    set _0 := String
+    storage_dead(value)
+    return
+}
+
+// Full name: test_crate::take_field
+#[charon::borrow_check(should_pass, does_pass)]
+fn take_field(value: Box<(String, String), Global>[impl_Allocator_for_Global]) -> String
+{
+    let mut _0: String; // return
+        where _0 :< String;
+    let value: Box<(String, String), Global>[impl_Allocator_for_Global]; // arg #1
+        where value :< Box<(String, String), Global>[impl_Allocator_for_Global];
+
+    set value := Box<(String, String), Global>[impl_Allocator_for_Global]
+    storage_live(_0)
+    _0 = move (*value)._0
+    set value := Box<(String, String), Global>[impl_Allocator_for_Global] { 0: (∅, String), .. }
+    set _0 := String
+    lifetime_start('0)
+    drop[drop_glue<'0>] (*value)._1
+    ↳⚡ set value := Box<(String, String), Global>[impl_Allocator_for_Global] { 0: (∅, ⊥), .. }
+        set _0 := String
+        drop_empty_box value
+        ↳⚡ set value := ⊥
+            set _0 := String
+            storage_dead(value)
+            unwind_terminate
+        set value := ⊥
+        set _0 := String
+        set _0 := String
+        set value := ⊥
+        storage_dead(value)
+        storage_dead(_0)
+        unwind_continue
+    set value := Box<(String, String), Global>[impl_Allocator_for_Global] { 0: (∅, ⊥), .. }
+    set _0 := String
+    drop_empty_box value
+    ↳⚡ set value := ⊥
+        set _0 := String
+        set _0 := String
+        set value := ⊥
+        storage_dead(value)
+        storage_dead(_0)
+        unwind_continue
+    set value := ⊥
+    set _0 := String
+    storage_dead(value)
+    return
+}
+
+
+

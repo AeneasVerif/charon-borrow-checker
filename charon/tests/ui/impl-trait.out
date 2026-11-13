@@ -86,21 +86,21 @@ pub fn get_ty<'_0>(self: &'_0 ()) -> &'_0 u32
     let _2: &'4 u32; // anonymous local
     let mut _3: &'5 u32; // anonymous local
     let mut _4: &'6 u32; // anonymous local
-    let mut _5: &'7 u32; // anonymous local
+    let mut _5: &'9 u32; // anonymous local
     let mut _6: u32; // anonymous local
 
     storage_live(_4)
     storage_live(_5)
     storage_live(_6)
     _6 = const 42u32
-    _5 = &_6
+    _5 = &'10 _6
     _4 = move _5
     storage_live(_0)
     storage_live(_3)
     storage_live(_2)
     _3 = move _4
-    _2 = &(*_3)
-    _0 = &(*_2)
+    _2 = &'7 (*_3)
+    _0 = &'8 (*_2)
     storage_dead(_2)
     storage_dead(_3)
     storage_dead(self)
@@ -151,12 +151,12 @@ fn use_foo()
     storage_live(_3)
     storage_live(_4)
     storage_live(_5)
-    _5 = &foo
-    _4 = get_ty<'8>(move _5)
+    _5 = &'5 foo
+    _4 = get_ty<'9>(move _5)
     ↳⚡ unwind_continue
-    _3 = &(*_4) with_metadata(read _4.metadata)
+    _3 = &'11 (*_4) with_metadata(read _4.metadata)
     storage_dead(_5)
-    _2 = impl_Clone_for_u32::clone<'13>(move _3)
+    _2 = impl_Clone_for_u32::clone<'15>(move _3)
     ↳⚡ unwind_continue
     storage_dead(_3)
     storage_dead(_4)
@@ -233,26 +233,26 @@ where
     storage_live(_3)
     storage_live(_4)
     storage_live(_5)
-    _5 = &foo
-    _4 = TraitClause1::ImpliedClause2::get_ty<'6>(move _5)
-    ↳⚡ conditional_drop[{built_in impl Destruct for TraitClause1::make_foo_ty}::drop_glue<'7>] foo
+    _5 = &'5 foo
+    _4 = TraitClause1::ImpliedClause2::get_ty<'7>(move _5)
+    ↳⚡ conditional_drop[{built_in impl Destruct for TraitClause1::make_foo_ty}::drop_glue<'8>] foo
         ↳⚡ unwind_terminate
         unwind_continue
-    _3 = &(*_4) with_metadata(read _4.metadata)
+    _3 = &'9 (*_4) with_metadata(read _4.metadata)
     storage_dead(_5)
-    _2 = TraitClause1::ImpliedClause2::ImpliedClause2::clone<'9>(move _3)
-    ↳⚡ conditional_drop[{built_in impl Destruct for TraitClause1::make_foo_ty}::drop_glue<'7>] foo
+    _2 = TraitClause1::ImpliedClause2::ImpliedClause2::clone<'11>(move _3)
+    ↳⚡ conditional_drop[{built_in impl Destruct for TraitClause1::make_foo_ty}::drop_glue<'8>] foo
         ↳⚡ unwind_terminate
         unwind_continue
     storage_dead(_3)
-    conditional_drop[{built_in impl Destruct for TraitClause1::ImpliedClause2::Type}::drop_glue<'10>] _2
-    ↳⚡ conditional_drop[{built_in impl Destruct for TraitClause1::make_foo_ty}::drop_glue<'7>] foo
+    conditional_drop[{built_in impl Destruct for TraitClause1::ImpliedClause2::Type}::drop_glue<'12>] _2
+    ↳⚡ conditional_drop[{built_in impl Destruct for TraitClause1::make_foo_ty}::drop_glue<'8>] foo
         ↳⚡ unwind_terminate
         unwind_continue
     storage_dead(_4)
     storage_dead(_2)
     _0 = ()
-    conditional_drop[{built_in impl Destruct for TraitClause1::make_foo_ty}::drop_glue<'11>] foo
+    conditional_drop[{built_in impl Destruct for TraitClause1::make_foo_ty}::drop_glue<'13>] foo
     ↳⚡ unwind_continue
     storage_dead(foo)
     return
@@ -301,7 +301,7 @@ where
     storage_live(x)
     x = noretag move tupled_args._0
     storage_live(_4)
-    _4 = &(*x)
+    _4 = &'19 (*x)
     _0 = WrapClone { _0: move _4 }
     storage_dead(_4)
     storage_dead(x)
@@ -323,7 +323,7 @@ pub fn use_wrap()
     let _6: &'23 u32; // anonymous local
     let mut _7: &'24 u32; // anonymous local
     let mut _8: &'25 u32; // anonymous local
-    let mut _9: &'40 u32; // anonymous local
+    let mut _9: &'42 u32; // anonymous local
     let mut _10: u32; // anonymous local
 
     storage_live(_0)
@@ -337,7 +337,7 @@ pub fn use_wrap()
     storage_live(_9)
     storage_live(_10)
     _10 = const 42u32
-    _9 = &_10
+    _9 = &'43 _10
     _8 = move _9
     fake_read(f)
     storage_live(_2)
@@ -347,10 +347,10 @@ pub fn use_wrap()
     storage_live(_5)
     storage_live(_6)
     _7 = move _8
-    _6 = &(*_7)
-    _5 = &(*_6)
+    _6 = &'26 (*_7)
+    _5 = &'27 (*_6)
     _4 = (move _5,)
-    _2 = call_once<'31, u32>[{built_in impl Sized for u32}](move _3, move _4)
+    _2 = call_once<'33, u32>[{built_in impl Sized for u32}](move _3, move _4)
     ↳⚡ storage_dead(_7)
         unwind_continue
     storage_dead(_5)

@@ -135,8 +135,8 @@ fn destruct<'_0>(x: &'_0 (dyn Display + '_0)) -> String
 
     storage_live(_0)
     storage_live(_2)
-    _2 = &(*x) with_metadata(read x.metadata)
-    _0 = to_string<'31, (dyn Display + '17)>[{built_in impl MetaSized for (dyn Display + '19)}, Display<(dyn Display + '20)>](move _2)
+    _2 = &'8 (*x) with_metadata(read x.metadata)
+    _0 = to_string<'32, (dyn Display + '18)>[{built_in impl MetaSized for (dyn Display + '20)}, Display<(dyn Display + '21)>](move _2)
     ↳⚡ storage_dead(x)
         unwind_continue
     storage_dead(_2)

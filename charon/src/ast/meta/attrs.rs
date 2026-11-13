@@ -54,6 +54,9 @@ pub enum Attribute {
     Builtin(from_rustc::AttributeKind),
     /// None of the above.
     Unknown(RawAttribute),
+    /// Record the desired and current borrow-checking outcomes for this function,
+    /// e.g. `#[charon::borrow_check(should_pass, does_fail)]`.
+    BorrowCheck { should_pass: bool, does_pass: bool },
 }
 
 /// A general attribute.

@@ -99,12 +99,13 @@ let unit_type_decl_id : type_decl_id = TypeDeclId.of_int 0
 (** The unit type *)
 let mk_unit_ty : ty =
   TAdt
-    {
-      id = unit_type_decl_id;
-      generics =
-        { regions = []; types = []; const_generics = []; trait_refs = [] };
-      builtin = Some TTuple;
-    }
+    ( {
+        id = unit_type_decl_id;
+        generics =
+          { regions = []; types = []; const_generics = []; trait_refs = [] };
+        builtin = Some TTuple;
+      },
+      None )
 
 (** Return [true] if a {!type:Charon.Types.ty} is actually [unit]. The 0-tuple
     takes no arguments, so it is the same type before and after
@@ -113,7 +114,7 @@ let ty_is_unit (ty : ty) : bool = ty = mk_unit_ty
 
 let ty_as_opt_adt (ty : ty) : type_decl_ref option =
   match ty with
-  | TAdt tref -> Some tref
+  | TAdt (tref, _) -> Some tref
   | _ -> None
 
 let ty_is_adt (ty : ty) : bool = Option.is_some (ty_as_opt_adt ty)
@@ -125,7 +126,7 @@ let ty_as_adt (ty : ty) : type_decl_ref =
 
 let ty_as_builtin_adt_opt (ty : ty) : (builtin_adt * generic_args) option =
   match ty with
-  | TAdt { builtin = Some id; generics; _ } -> Some (id, generics)
+  | TAdt ({ builtin = Some id; generics; _ }, _) -> Some (id, generics)
   | _ -> None
 
 let ty_is_builtin_adt (ty : ty) : bool =
@@ -138,7 +139,7 @@ let ty_as_builtin_adt (ty : ty) : builtin_adt * generic_args =
 
 let ty_as_opt_array (ty : ty) : (ty * constant_expr) option =
   match ty with
-  | TArray (ty, len, _) -> Some (ty, len)
+  | TArray (ty, len, _, _) -> Some (ty, len)
   | _ -> None
 
 let ty_is_array (ty : ty) : bool = Option.is_some (ty_as_opt_array ty)
@@ -150,7 +151,7 @@ let ty_as_array (ty : ty) : ty * constant_expr =
 
 let ty_as_opt_slice (ty : ty) : ty option =
   match ty with
-  | TSlice (ty, _) -> Some ty
+  | TSlice (ty, _, _) -> Some ty
   | _ -> None
 
 let ty_is_slice (ty : ty) : bool = Option.is_some (ty_as_opt_slice ty)
@@ -162,17 +163,17 @@ let ty_as_slice (ty : ty) : ty =
 
 let ty_as_ref (ty : ty) : region * ty * ref_kind =
   match ty with
-  | TRef (r, ref_ty, kind) -> (r, ref_ty, kind)
+  | TRef (kind, r, ref_ty, _) -> (r, ref_ty, kind)
   | _ -> raise (Failure "Unreachable")
 
 let ty_is_custom_adt (ty : ty) : bool =
   match ty with
-  | TAdt { builtin = None; _ } -> true
+  | TAdt ({ builtin = None; _ }, _) -> true
   | _ -> false
 
 let ty_as_custom_adt (ty : ty) : TypeDeclId.id * generic_args =
   match ty with
-  | TAdt { id; generics; builtin = None } -> (id, generics)
+  | TAdt ({ id; generics; builtin = None }, _) -> (id, generics)
   | _ -> raise (Failure "Unreachable")
 
 let ty_as_scalar (ty : ty) : scalar_type =
@@ -272,8 +273,8 @@ let mk_usize_ty : ty = TScalar (TInteger (Unsigned Usize))
 
 let ty_as_opt_box (box_ty : ty) : ty option =
   match box_ty with
-  | TAdt { generics = { types = [ boxed_ty ]; _ }; builtin = Some TBox; _ } ->
-      Some boxed_ty
+  | TAdt ({ generics = { types = [ boxed_ty ]; _ }; builtin = Some TBox; _ }, _)
+    -> Some boxed_ty
   | _ -> None
 
 let ty_is_box (box_ty : ty) : bool = Option.is_some (ty_as_opt_box box_ty)
@@ -288,21 +289,22 @@ let ty_as_box (box_ty : ty) : ty =
     borrow kind, etc.) *)
 let ty_get_ref (ty : ty) : region * ty * ref_kind =
   match ty with
-  | TRef (r, ty, ref_kind) -> (r, ty, ref_kind)
+  | TRef (ref_kind, r, ty, _) -> (r, ty, ref_kind)
   | _ -> raise (Failure "Not a ref type")
 
 let mk_ref_ty (r : region) (ty : ty) (ref_kind : ref_kind) : ty =
-  TRef (r, ty, ref_kind)
+  TRef (ref_kind, r, ty, None)
 
 (** Make a box type. [Box] is declared like any other ADT, so the caller has to
     supply the id of its declaration. *)
 let mk_box_ty (box_id : type_decl_id) (ty : ty) : ty =
   TAdt
-    {
-      id = box_id;
-      generics = mk_generic_args_from_types [ ty ];
-      builtin = Some TBox;
-    }
+    ( {
+        id = box_id;
+        generics = mk_generic_args_from_types [ ty ];
+        builtin = Some TBox;
+      },
+      None )
 
 (* TODO: move region set manipulation to aeneas *)
 

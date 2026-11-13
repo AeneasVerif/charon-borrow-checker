@@ -1,0 +1,1416 @@
+# Final LLBC before serialization:
+
+// Full name: core::clone::Clone
+#[lang_item(Clone)]
+#[diagnostic_item("Clone")]
+pub trait Clone<Self>
+{
+    fn clone<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::clone::impls::{impl Clone for u32}::clone
+pub fn impl_Clone_for_u32::clone<'_0>(_1: &'_0 u32) -> u32
+= <opaque>
+
+// Full name: core::clone::impls::{impl Clone for u32}
+impl "impl_Clone_for_u32" Clone for u32 {
+    fn clone<'_0_1> = impl_Clone_for_u32::clone<'_0_1>
+    non-dyn-compatible
+}
+
+struct (_, _)<A, B> {
+  _0: A,
+  _1: B,
+}
+
+// Full name: core::marker::Copy
+#[lang_item(Copy)]
+#[diagnostic_item("Copy")]
+pub trait Copy<Self>
+{
+    proof ImpliedClause0: (Self: Clone)
+    non-dyn-compatible
+}
+
+// Full name: core::intrinsics::add_with_overflow
+#[rustc_intrinsic]
+pub fn add_with_overflow<T>(x_1: T, y_2: T) -> (T, bool)
+where
+    TraitClause0: (T: Copy),
+= <intrinsic:add_with_overflow>
+
+// Full name: core::marker::{impl Copy for u32}
+impl "impl_Copy_for_u32" Copy for u32 {
+    proof ImpliedClause0: (u32: Clone) = impl_Clone_for_u32
+    non-dyn-compatible
+}
+
+struct () {}
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+struct (_,)<A> {
+  _0: A,
+}
+
+// Full name: test_crate::HasValue
+trait HasValue<Self>
+{
+    type Value
+    vtable: test_crate::HasValue::{vtable}<Self::Value>
+}
+
+// Full name: test_crate::reference
+fn reference<'a, T>(x: &'a u32) -> &'a u32
+where
+    TraitClause0: (T: HasValue),
+    TypeConstraint0: TraitClause0::Value = &'a u32,
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32;
+    let x: &'1 u32; // arg #1
+        where x :< &'a u32;
+
+    set x := &'a u32
+    storage_live(_0)
+    lifetime_start('1)
+    lifetime_start('2)
+    lifetime_start('3)
+    set '3 <= '2
+    set '2 <= '3
+    set '3 <= 'a
+    lifetime_start('4)
+    set 'a <= '4
+    set '4 <= 'a
+    _0 = copy x
+    set _0 := &'a u32
+    storage_dead(x)
+    lifetime_start('5)
+    set 'a <= '5
+    set '5 <= 'a
+    return
+}
+
+// Full name: test_crate::function_pointer
+fn function_pointer<'a, T>(f: fn<'b where 'a: 'b>(&'b &'a u32)) -> fn<'b where 'a: 'b>(&'b &'a u32)
+where
+    TraitClause0: (T: HasValue),
+    TypeConstraint0: TraitClause0::Value = &'a u32,
+{
+    let mut _0: fn<'_0_1 where '0: '_0_1>(&'_0_1 &'0 u32); // return
+        where _0 :< fn<'b where 'a: 'b>(&'b &'a u32);
+    let f: fn<'_0_1 where '1: '_0_1>(&'_0_1 &'1 u32); // arg #1
+        where f :< fn<'b where 'a: 'b>(&'b &'a u32);
+
+    set f := fn<'b where 'a: 'b>(&'b &'a u32)
+    storage_live(_0)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('2)
+    lifetime_start('3)
+    set '3 <= '2
+    set '2 <= '3
+    set '3 <= 'a
+    set 'a <= '3
+    set '0 <= 'a
+    set 'a <= '0
+    lifetime_start('4)
+    set 'a <= '4
+    set '4 <= 'a
+    _0 = subtype<fn<'_0_1 where '0: '_0_1>(&'_0_1 &'0 u32)>(copy f)
+    set _0 := fn<'_0_1 where '0: '_0_1>(&'_0_1 &'0 u32)
+    storage_dead(f)
+    lifetime_start('5)
+    set 'a <= '5
+    set '5 <= 'a
+    set _0 :< fn<'b where 'a: 'b>(&'b &'a u32)
+    return
+}
+
+// Full name: test_crate::{impl HasValue for &'a u32}
+impl<'a> HasValue for &'a u32 {
+    type Value = &'a u32
+    vtable: lazy
+}
+
+// Full name: test_crate::identity
+fn identity<T>(x: TraitClause0::Value) -> TraitClause0::Value
+where
+    TraitClause0: (T: HasValue),
+{
+    let mut _0: TraitClause0::Value; // return
+        where _0 :< TraitClause0::Value;
+    let x: TraitClause0::Value; // arg #1
+        where x :< TraitClause0::Value;
+
+    set x := TraitClause0::Value
+    storage_live(_0)
+    _0 = move x
+    set x := ∅
+    set _0 := TraitClause0::Value
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::call
+fn call<'a>(x: &'a u32) -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let x: &'0 u32; // arg #1
+        where x :< &'a u32;
+    let y: &'1 u32; // local
+    let mut _3: &'2 u32; // anonymous local
+
+    set x := &'a u32
+    storage_live(_0)
+    storage_live(y)
+    storage_live(_3)
+    lifetime_start('0)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '4 <= '3
+    set '3 <= '4
+    set '4 <= 'a
+    _3 = copy x
+    set _3 := &'a u32
+    lifetime_start('5)
+    set 'a <= '5
+    set '5 <= 'a
+    y = identity<&'a u32>[{impl HasValue for &'a u32}<'5>](move _3)
+    ↳⚡ set _3 := ∅
+        set _0 := ∅
+        set x := &'a u32
+        set y := ∅
+        storage_dead(x)
+        storage_dead(_3)
+        storage_dead(y)
+        storage_dead(_0)
+        unwind_continue
+    set y := &'5 u32
+    set _3 := ∅
+    set _0 := ∅
+    set x := &'a u32
+    storage_dead(_3)
+    fake_read(y)
+    lifetime_start('1)
+    _0 = copy (*y)
+    set _0 := u32
+    storage_dead(y)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::cannot_extend
+#[charon::borrow_check(should_fail, does_fail)]
+fn cannot_extend<'a, T>(x: &'a u32) -> &'static u32
+where
+    TraitClause0: (T: HasValue),
+    TypeConstraint0: TraitClause0::Value = &'a u32,
+{
+    let mut _0: &'1 u32; // return
+        where _0 :< &'static u32;
+    let x: &'2 u32; // arg #1
+        where x :< &'a u32;
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    set x := &'a u32
+    storage_live(_0)
+    lifetime_start('2)
+    lifetime_start('3)
+    set '3 <= 'a
+    lifetime_start('7)
+    set 'static <= '7
+    set '7 <= '3
+    _0 = &'3 (*x)
+    set _0 := &'3 u32
+    storage_dead(x)
+    lifetime_start('8)
+    set 'static <= '8
+    set _0 :< &'static u32
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    return
+}
+
+// Full name: test_crate::Lending
+trait Lending<Self>
+{
+    type Item<'a>
+    non-dyn-compatible
+}
+
+// Full name: test_crate::Lender
+struct Lender {}
+
+// Full name: test_crate::{impl Lending for Lender}
+impl "impl_Lending_for_Lender" Lending for Lender {
+    type Item<'a> = &'a u32
+    non-dyn-compatible
+}
+
+// Full name: test_crate::lend
+fn lend<'a, T>(anchor: &'a (), value: TraitClause0::Item<'a>) -> TraitClause0::Item<'a>
+where
+    TraitClause0: (T: Lending),
+{
+    let mut _0: TraitClause0::Item<'0>; // return
+        where _0 :< TraitClause0::Item<'a>;
+    let anchor: &'1 (); // arg #1
+        where anchor :< &'a ();
+    let value: TraitClause0::Item<'2>; // arg #2
+        where value :< TraitClause0::Item<'a>;
+
+    set anchor := &'a ()
+    set value := TraitClause0::Item<'a>
+    storage_live(_0)
+    lifetime_start('2)
+    lifetime_start('3)
+    set 'a <= '3
+    set '3 <= 'a
+    _0 = move value
+    set value := ∅
+    set _0 := TraitClause0::Item<'a>
+    storage_dead(value)
+    storage_dead(anchor)
+    lifetime_start('4)
+    set 'a <= '4
+    set '4 <= 'a
+    return
+}
+
+// Full name: test_crate::bound_projection
+fn bound_projection() -> fn<'b>(&'b (), &'b u32) -> &'b u32
+{
+    let mut _0: fn<'_0_1>(&'_0_1 (), &'_0_1 u32) -> &'_0_1 u32; // return
+        where _0 :< fn<'b>(&'b (), &'b u32) -> &'b u32;
+
+    storage_live(_0)
+    lifetime_start('0)
+    _0 = fn_def_to_fn_ptr(const lend<'0, Lender>[impl_Lending_for_Lender])
+    set _0 := fn<'a>(&'a (), &'a u32) -> &'a u32
+    set _0 :< fn<'b>(&'b (), &'b u32) -> &'b u32
+    return
+}
+
+// Full name: test_crate::nested
+fn nested<T>(f: fn<'a>(TraitClause0::Item<'a>))
+where
+    TraitClause0: (T: Lending),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let f: fn<'_0_1>(TraitClause0::Item<'_0_1>); // arg #1
+        where f :< fn<'a>(TraitClause0::Item<'a>);
+
+    set f := fn<'a>(TraitClause0::Item<'a>)
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    _0 = const ()
+    storage_dead(f)
+    return
+}
+
+// Full name: test_crate::nested_binders
+fn nested_binders() -> fn(fn<'b>(&'b u32))
+{
+    let mut _0: fn(fn<'_0_2>(&'_0_2 u32)); // return
+        where _0 :< fn(fn<'b>(&'b u32));
+
+    storage_live(_0)
+    _0 = fn_def_to_fn_ptr(const nested<Lender>[impl_Lending_for_Lender])
+    set _0 := fn(fn<'a>(&'a u32))
+    set _0 :< fn(fn<'b>(&'b u32))
+    return
+}
+
+// Full name: test_crate::Next
+trait Next<Self>
+{
+    proof ImpliedClause0: (Self::Next: HasValue)
+    type Next
+    vtable: test_crate::Next::{vtable}<Self::Next>
+}
+
+// Full name: test_crate::projection_chain
+fn projection_chain<'a, T>(value: &'a u32) -> &'a u32
+where
+    TraitClause0: (T: Next),
+    TypeConstraint0: TraitClause0::Next = &'a u32,
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32;
+    let value: &'1 u32; // arg #1
+        where value :< &'a u32;
+
+    set value := &'a u32
+    storage_live(_0)
+    lifetime_start('1)
+    lifetime_start('2)
+    lifetime_start('3)
+    set '3 <= '2
+    set '2 <= '3
+    set '3 <= 'a
+    lifetime_start('4)
+    set 'a <= '4
+    set '4 <= 'a
+    _0 = copy value
+    set _0 := &'a u32
+    storage_dead(value)
+    lifetime_start('5)
+    set 'a <= '5
+    set '5 <= 'a
+    return
+}
+
+// Full name: test_crate::projected_field
+fn projected_field<'a, T>(value: (&'a u32, u32)) -> &'a u32
+where
+    TraitClause0: (T: HasValue),
+    TypeConstraint0: TraitClause0::Value = (&'a u32, u32),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32;
+    let value: (&'1 u32, u32); // arg #1
+        where value :< (&'a u32, u32);
+    let mut _2: (&'2 u32, u32); // anonymous local
+    let mut _3: (&'3 u32, u32); // anonymous local
+
+    set value := (&'a u32, u32)
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('1)
+    lifetime_start('4)
+    lifetime_start('5)
+    set '5 <= '4
+    set '4 <= '5
+    set '5 <= 'a
+    _3 = copy value
+    set _3 := (&'a u32, u32)
+    _2 = identity<T>[TraitClause0](move _3)
+    ↳⚡ set _3 := ∅
+        set _0 := ∅
+        set value := (&'a u32, u32)
+        set _2 := ∅
+        storage_dead(value)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set _2 := (&'a u32, u32)
+    set _3 := ∅
+    set _0 := ∅
+    set value := (&'a u32, u32)
+    storage_dead(_3)
+    lifetime_start('2)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    set '8 <= '7
+    set '7 <= '8
+    set '8 <= 'a
+    lifetime_start('9)
+    set 'a <= '9
+    set '9 <= 'a
+    _0 = copy _2._0
+    set _0 := &'a u32
+    storage_dead(_2)
+    storage_dead(value)
+    lifetime_start('10)
+    set 'a <= '10
+    set '10 <= 'a
+    return
+}
+
+// Full name: test_crate::projected_mutation
+fn projected_mutation<'a, T>(value_1: &'a mut u32)
+where
+    TraitClause0: (T: HasValue),
+    TypeConstraint0: TraitClause0::Value = &'a mut u32,
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut value_1: &'0 mut u32; // arg #1
+        where value_1 :< &'a mut u32;
+    let value_2: &'1 mut u32; // local
+    let mut _3: &'2 mut u32; // anonymous local
+
+    set value_1 := &'a mut u32
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(value_2)
+    storage_live(_3)
+    lifetime_start('0)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '4 <= '3
+    lifetime_start('5)
+    set 'a <= '5
+    set '5 <= 'a
+    _3 = &'3 two-phase-mut (*value_1)
+    set value_1 := &'a mut (u32 | two_phase_loan '4 (u32 | u32) '3 u32)
+    set _3 := reserved '4 (&'3 mut u32)
+    lifetime_start('6)
+    set 'a <= '6
+    set '6 <= 'a
+    set value_1 :< &'a mut (u32 | mut_loan '3 u32)
+    set _3 :< &'3 mut u32
+    lifetime_end('4)
+    set 'a <= '3
+    value_2 = identity<T>[TraitClause0](move _3)
+    ↳⚡ set _3 := ∅
+        set _0 := ()
+        set value_1 := &'a mut (u32 | mut_loan '3 u32)
+        set value_2 := ∅
+        set '3 <= 'a
+        storage_dead(value_1)
+        storage_dead(_3)
+        storage_dead(value_2)
+        storage_dead(_0)
+        unwind_continue
+    set value_2 := &'a mut u32
+    set _3 := ∅
+    set _0 := ()
+    set value_1 := &'a mut (u32 | mut_loan '3 u32)
+    storage_dead(_3)
+    fake_read(value_2)
+    (*value_2) = const 42u32
+    _0 = const ()
+    storage_dead(value_2)
+    set '3 <= 'a
+    storage_dead(value_1)
+    return
+}
+
+// Full name: test_crate::WithValue
+struct WithValue<T>
+where
+    TraitClause0: (T: HasValue),
+{
+  value: TraitClause0::Value,
+}
+
+// Full name: test_crate::projected_struct_mutation
+fn projected_struct_mutation<'a, T>(value: WithValue<T>[TraitClause0])
+where
+    TraitClause0: (T: HasValue),
+    TypeConstraint0: TraitClause0::Value = &'a mut u32,
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut value: WithValue<T>[TraitClause0]; // arg #1
+        where value :< WithValue<T>[TraitClause0];
+    let reborrow: &'0 mut u32; // local
+    let mut _3: (u32, bool); // anonymous local
+
+    set value := WithValue<T>[TraitClause0]
+    storage_live(_0)
+    storage_live(_3)
+    _0 = ()
+    set _0 := ()
+    (*value.value) = const 42u32
+    storage_live(reborrow)
+    lifetime_start('1)
+    lifetime_start('2)
+    reborrow = &'2 mut (*value.value)
+    set value := WithValue<T>[TraitClause0] { value: &'a mut (u32 | mut_loan '2 u32), .. }
+    set reborrow := &'2 mut u32
+    fake_read(reborrow)
+    _3 = add_with_overflow<u32>[impl_Copy_for_u32](copy (*reborrow), const 1u32)
+    ↳⚡ set _0 := ()
+        set value := WithValue<T>[TraitClause0] { value: &'a mut (u32 | mut_loan '2 u32), .. }
+        set reborrow := &'2 mut u32
+        set _3 := ∅
+        undefined_behavior
+    set _3 := (u32, bool)
+    set _0 := ()
+    set value := WithValue<T>[TraitClause0] { value: &'a mut (u32 | mut_loan '2 u32), .. }
+    set reborrow := &'2 mut u32
+    assert(move _3._1 == false) (overflow) else panic
+    ↳⚡ set _3 := (u32, ∅)
+        set _0 := ()
+        set value := WithValue<T>[TraitClause0] { value: &'a mut (u32 | mut_loan '2 u32), .. }
+        set reborrow := &'2 mut u32
+        storage_dead(_3)
+        set '2 <= 'a
+        storage_dead(value)
+        storage_dead(reborrow)
+        storage_dead(_0)
+        unwind_continue
+    set _3 := (u32, ∅)
+    set _0 := ()
+    set value := WithValue<T>[TraitClause0] { value: &'a mut (u32 | mut_loan '2 u32), .. }
+    set reborrow := &'2 mut u32
+    (*reborrow) = move _3._0
+    set _3 := (∅, ∅)
+    _0 = const ()
+    storage_dead(reborrow)
+    storage_dead(_3)
+    set '2 <= 'a
+    storage_dead(value)
+    return
+}
+
+// Full name: test_crate::Callback
+struct Callback<T>
+where
+    TraitClause0: (T: Lending),
+{
+  callback: fn<'a>(TraitClause0::Item<'a>),
+}
+
+// Full name: test_crate::projected_callback
+fn projected_callback<'_0>(callback: Callback<Lender>[impl_Lending_for_Lender], value: &'_0 u32)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let callback: Callback<Lender>[impl_Lending_for_Lender]; // arg #1
+        where callback :< Callback<Lender>[impl_Lending_for_Lender];
+    let value: &'0 u32; // arg #2
+        where value :< &'_0 u32;
+    let _3: (); // anonymous local
+    let mut _4: fn<'_0_1>(&'_0_1 u32); // anonymous local
+    let mut _5: &'1 u32; // anonymous local
+
+    set callback := Callback<Lender>[impl_Lending_for_Lender]
+    set value := &'_0 u32
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_3)
+    storage_live(_4)
+    _4 = copy callback.callback
+    set _4 := fn<'a>(&'a u32)
+    storage_live(_5)
+    lifetime_start('0)
+    lifetime_start('2)
+    set '2 <= '_0
+    _5 = &'2 (*value)
+    set _5 := &'2 u32
+    lifetime_start('3)
+    set '3 <= '2
+    _3 = (move _4)<'3>(move _5)
+    ↳⚡ set _4 := ∅
+        set _5 := ∅
+        set _0 := ()
+        set callback := Callback<Lender>[impl_Lending_for_Lender]
+        set value := &'_0 u32
+        set _3 := ∅
+        storage_dead(value)
+        storage_dead(callback)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_0)
+        unwind_continue
+    set _3 := ()
+    set _4 := ∅
+    set _5 := ∅
+    set _0 := ()
+    set callback := Callback<Lender>[impl_Lending_for_Lender]
+    set value := &'_0 u32
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    _0 = const ()
+    storage_dead(value)
+    storage_dead(callback)
+    return
+}
+
+// Full name: test_crate::cannot_escape_binder
+#[charon::borrow_check(should_fail, does_fail)]
+fn cannot_escape_binder(f: fn<'a>(&'a u32) -> &'a u32) -> &'static u32
+{
+    let mut _0: &'1 u32; // return
+        where _0 :< &'static u32;
+    let f: fn<'_0_1>(&'_0_1 u32) -> &'_0_1 u32; // arg #1
+        where f :< fn<'a>(&'a u32) -> &'a u32;
+    let value: u32; // local
+    let _3: &'2 u32; // anonymous local
+    let mut _4: fn<'_0_1>(&'_0_1 u32) -> &'_0_1 u32; // anonymous local
+    let mut _5: &'3 u32; // anonymous local
+    let _6: &'4 u32; // anonymous local
+
+    // error: BorrowCheck("cannot end lifetime 'static")
+    set f := fn<'a>(&'a u32) -> &'a u32
+    storage_live(_0)
+    storage_live(value)
+    value = const 0u32
+    set value := u32
+    fake_read(value)
+    storage_live(_3)
+    storage_live(_4)
+    _4 = copy f
+    set _4 := fn<'a>(&'a u32) -> &'a u32
+    storage_live(_5)
+    storage_live(_6)
+    lifetime_start('5)
+    _6 = &'5 value
+    set value := shared_loan '5 u32
+    set _6 := &'5 u32
+    lifetime_start('4)
+    lifetime_start('6)
+    set '6 <= '5
+    _5 = &'6 (*_6)
+    set _5 := &'6 u32
+    lifetime_start('7)
+    set '7 <= '6
+    _3 = (move _4)<'7>(move _5)
+    ↳⚡ storage_dead(f)
+        unwind_continue
+    set _3 := &'7 u32
+    set _4 := ∅
+    set _5 := ∅
+    set _0 := ∅
+    set f := fn<'a>(&'a u32) -> &'a u32
+    set value := shared_loan '5 u32
+    set _3 := &'7 u32
+    set _4 := ∅
+    set _5 := ∅
+    set _6 := &'5 u32
+    lifetime_start('2)
+    lifetime_start('8)
+    set '8 <= '7
+    lifetime_start('10)
+    set 'static <= '10
+    set '10 <= '8
+    _0 = &'8 (*_3)
+    set _0 := &'8 u32
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(value)
+    // error: BorrowCheck("cannot end lifetime 'static")
+    storage_dead(_6)
+    storage_dead(_3)
+    storage_dead(f)
+    return
+}
+
+// Full name: test_crate::higher_ranked_equality
+#[charon::borrow_check(should_fail, does_fail)]
+fn higher_ranked_equality<T>(value: &'static u32) -> &'static u32
+where
+    TraitClause0: for<'a> (T: Lending),
+    TypeConstraint0: for<'a> TraitClause0<'_>::Item = &'a u32,
+{
+    let mut _0: &'4 u32; // return
+    let value: &'5 u32; // arg #1
+    let unit: (); // local
+    let _3: &'6 u32; // anonymous local
+    let mut _4: &'8 (); // anonymous local
+    let _5: &'9 (); // anonymous local
+    let mut _6: &'10 u32; // anonymous local
+
+    // error: BorrowCheck("erased lifetime")
+    storage_live(_0)
+    storage_live(unit)
+    unit = ()
+    fake_read(unit)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    _5 = &'11 unit
+    _4 = &'12 (*_5)
+    storage_live(_6)
+    _6 = &'13 (*value)
+    _3 = lend<'21, T>[TraitClause0<'2>](move _4, move _6)
+    ↳⚡ storage_dead(value)
+        unwind_continue
+    _0 = &'22 (*_3)
+    storage_dead(_6)
+    storage_dead(_4)
+    storage_dead(unit)
+    storage_dead(_5)
+    storage_dead(_3)
+    storage_dead(value)
+    return
+}
+
+// Full name: test_crate::nested_value
+fn nested_value<'x, T>(anchor: &'x (), f: fn<'y where TraitClause0::Value: 'y>(&'y TraitClause0::Value))
+where
+    TraitClause0: (T: HasValue),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let anchor: &'0 (); // arg #1
+        where anchor :< &'x ();
+    let f: fn<'_0_1 where TraitClause0::Value: '_0_1>(&'_0_1 TraitClause0::Value); // arg #2
+        where f :< fn<'y where TraitClause0::Value: 'y>(&'y TraitClause0::Value);
+
+    set anchor := &'x ()
+    set f := fn<'y where TraitClause0::Value: 'y>(&'y TraitClause0::Value)
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    _0 = const ()
+    storage_dead(f)
+    storage_dead(anchor)
+    return
+}
+
+// Full name: test_crate::cannot_infer_projection_argument_outlives
+#[charon::borrow_check(should_fail, does_fail)]
+fn cannot_infer_projection_argument_outlives<'a, 'b, T>(_1: &'a TraitClause0::Item<'b>, x: &'b ()) -> &'a ()
+where
+    TraitClause0: (T: Lending),
+    Outlives0: (TraitClause0::Item<'b>: 'a),
+{
+    let mut _0: &'1 (); // return
+        where _0 :< &'a ();
+    let mut _1: &'5 TraitClause0::Item<'6>; // arg #1
+        where _1 :< &'a TraitClause0::Item<'b>;
+    let x: &'7 (); // arg #2
+        where x :< &'b ();
+
+    // error: BorrowCheck("undeclared outlives relation 'b: 'a")
+    set _1 := &'a TraitClause0::Item<'b>
+    set x := &'b ()
+    storage_live(_0)
+    lifetime_start('7)
+    lifetime_start('8)
+    set '8 <= 'b
+    lifetime_start('14)
+    set 'a <= '14
+    set '14 <= '8
+    _0 = &'8 (*x)
+    set _0 := &'8 ()
+    storage_dead(x)
+    storage_dead(_1)
+    lifetime_start('15)
+    set 'a <= '15
+    set '15 <= 'a
+    set _0 :< &'a ()
+    // error: BorrowCheck("undeclared outlives relation 'b: 'a")
+    return
+}
+
+// Full name: test_crate::HasValueWithArg
+trait HasValueWithArg<Self>
+{
+    type Value<T>
+    non-dyn-compatible
+}
+
+// Full name: test_crate::projection_argument_has_own_bounds
+fn projection_argument_has_own_bounds<'a, 'b, T>(_1: TraitClause0::Value<&'a &'b ()>, x: &'b ()) -> &'a ()
+where
+    TraitClause0: (T: HasValueWithArg),
+    Outlives0: ('b: 'a),
+{
+    let mut _0: &'0 (); // return
+        where _0 :< &'a ();
+    let mut _1: TraitClause0::Value<&'1 &'2 ()>; // arg #1
+        where _1 :< TraitClause0::Value<&'a &'b ()>;
+    let x: &'3 (); // arg #2
+        where x :< &'b ();
+
+    set _1 := TraitClause0::Value<&'a &'b ()>
+    set x := &'b ()
+    storage_live(_0)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '4 <= 'b
+    lifetime_start('5)
+    set 'a <= '5
+    set '5 <= '4
+    _0 = &'4 (*x)
+    set _0 := &'4 ()
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    set '8 <= 'lub<TraitClause0::Value<&'6 &'7 ()>>
+    set '6 <= 'a
+    set '7 <= 'b
+    set 'a <= '6
+    set 'b <= '7
+    drop[{built_in impl Destruct for TraitClause0::Value<&'6 &'7 ()>}::drop_glue<'8>] _1
+    ↳⚡ set _1 := ⊥
+        set _0 := &'4 ()
+        set x := &'b ()
+        storage_dead(x)
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    set _1 := ⊥
+    set _0 := &'4 ()
+    set x := &'b ()
+    storage_dead(x)
+    storage_dead(_1)
+    lifetime_start('9)
+    set 'a <= '9
+    set '9 <= 'a
+    set _0 :< &'a ()
+    return
+}
+
+// Full name: test_crate::scoped_equality
+fn scoped_equality<'a, T>() -> fn<'x>(&'x (), fn<'y where 'a: 'y>(&'y &'a u32))
+where
+    TraitClause0: (T: HasValue),
+    TypeConstraint0: TraitClause0::Value = &'a u32,
+{
+    let mut _0: fn<'_0_1>(&'_0_1 (), fn<'_0_2 where '0: '_0_2>(&'_0_2 &'0 u32)); // return
+        where _0 :< fn<'x>(&'x (), fn<'y where 'a: 'y>(&'y &'a u32));
+
+    storage_live(_0)
+    lifetime_start('1)
+    lifetime_start('2)
+    set '2 <= 'a
+    set 'a <= '2
+    _0 = fn_def_to_fn_ptr(const nested_value<'1, T>[TraitClause0])
+    set _0 := fn<'x>(&'x (), fn<'y where &'a u32: 'y>(&'y &'a u32))
+    lifetime_start('3)
+    set '3 <= 'a
+    set 'a <= '3
+    set _0 :< fn<'x>(&'x (), fn<'y where 'a: 'y>(&'y &'a u32))
+    return
+}
+
+// Full name: test_crate::join
+fn join<'a, T>(flag: bool, x: &'a u32) -> &'a u32
+where
+    TraitClause0: (T: HasValue),
+    TypeConstraint0: TraitClause0::Value = &'a u32,
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32;
+    let flag: bool; // arg #1
+        where flag :< bool;
+    let x: &'1 u32; // arg #2
+        where x :< &'a u32;
+    let y: &'2 u32; // local
+    let mut _4: bool; // anonymous local
+    let mut _5: &'3 u32; // anonymous local
+    let _6: &'4 u32; // anonymous local
+
+    set flag := bool
+    set x := &'a u32
+    storage_live(_0)
+    storage_live(y)
+    storage_live(_4)
+    _4 = copy flag
+    set _4 := bool
+    if move _4 {
+        set _4 := ∅
+        set _0 := ∅
+        set flag := bool
+        set x := &'a u32
+        set y := ∅
+        storage_live(_5)
+        lifetime_start('1)
+        lifetime_start('5)
+        lifetime_start('6)
+        set '6 <= '5
+        set '5 <= '6
+        set '6 <= 'a
+        _5 = copy x
+        set _5 := &'a u32
+        y = identity<T>[TraitClause0](move _5)
+        ↳⚡ set _5 := ∅
+            set _0 := ∅
+            set flag := bool
+            set x := &'a u32
+            set y := ∅
+            set _4 := ∅
+            storage_dead(x)
+            storage_dead(flag)
+            storage_dead(_5)
+            storage_dead(_4)
+            storage_dead(y)
+            storage_dead(_0)
+            unwind_continue
+        set y := &'a u32
+        set _5 := ∅
+        set _0 := ∅
+        set flag := bool
+        set x := &'a u32
+        set _4 := ∅
+        storage_dead(_5)
+        lifetime_start('7)
+        set 'a <= '7
+        set '7 <= 'a
+    } else {
+        set _4 := ∅
+        set _0 := ∅
+        set flag := bool
+        set x := &'a u32
+        set y := ∅
+        storage_live(_6)
+        lifetime_start('1)
+        lifetime_start('8)
+        lifetime_start('9)
+        set '9 <= '8
+        set '8 <= '9
+        set '9 <= 'a
+        _6 = copy x
+        set _6 := &'a u32
+        lifetime_start('4)
+        lifetime_start('10)
+        set '10 <= 'a
+        y = &'10 (*_6)
+        set y := &'10 u32
+        storage_dead(_6)
+        lifetime_start('11)
+        set 'a <= '11
+        set '11 <= 'a
+        set 'a <= '10
+        set y :< &'a u32
+    }
+    set _0 := ∅
+    set flag := bool
+    set x := &'a u32
+    set y := &'a u32
+    set _4 := ∅
+    storage_dead(_4)
+    fake_read(y)
+    lifetime_start('2)
+    lifetime_start('12)
+    set '12 <= 'a
+    lifetime_start('13)
+    set 'a <= '13
+    set '13 <= '12
+    _0 = &'12 (*y)
+    set _0 := &'12 u32
+    storage_dead(y)
+    storage_dead(x)
+    storage_dead(flag)
+    lifetime_start('14)
+    set 'a <= '14
+    set '14 <= 'a
+    set _0 :< &'a u32
+    return
+}
+
+// Full name: test_crate::cannot_extend_call
+#[charon::borrow_check(should_fail, does_fail)]
+fn cannot_extend_call<'a, T>(x: &'a u32) -> &'static u32
+where
+    TraitClause0: (T: HasValue),
+    TypeConstraint0: TraitClause0::Value = &'a u32,
+{
+    let mut _0: &'1 u32; // return
+        where _0 :< &'static u32;
+    let x: &'2 u32; // arg #1
+        where x :< &'a u32;
+    let _2: &'3 u32; // anonymous local
+    let mut _3: &'4 u32; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    set x := &'a u32
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('2)
+    lifetime_start('7)
+    lifetime_start('6)
+    set '6 <= '7
+    set '7 <= '6
+    set '6 <= 'a
+    _3 = copy x
+    set _3 := &'a u32
+    _2 = identity<T>[TraitClause0](move _3)
+    ↳⚡ storage_dead(x)
+        unwind_continue
+    set _2 := &'a u32
+    set _3 := ∅
+    set _0 := ∅
+    set x := &'a u32
+    set _2 := &'a u32
+    set _3 := ∅
+    lifetime_start('3)
+    lifetime_start('8)
+    set '8 <= 'a
+    lifetime_start('12)
+    set 'static <= '12
+    set '12 <= '8
+    _0 = &'8 (*_2)
+    set _0 := &'8 u32
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('13)
+    set 'static <= '13
+    set _0 :< &'static u32
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    return
+}
+
+// Full name: test_crate::wrap
+fn wrap<T>(value: TraitClause0::Value) -> (TraitClause0::Value,)
+where
+    TraitClause0: (T: HasValue),
+{
+    let mut _0: (TraitClause0::Value,); // return
+        where _0 :< (TraitClause0::Value,);
+    let value: TraitClause0::Value; // arg #1
+        where value :< TraitClause0::Value;
+    let mut _2: TraitClause0::Value; // anonymous local
+
+    set value := TraitClause0::Value
+    storage_live(_0)
+    storage_live(_2)
+    _2 = move value
+    set value := ∅
+    set _2 := TraitClause0::Value
+    _0 = (move _2,)
+    set _2 := ∅
+    set _0 := (TraitClause0::Value,)
+    storage_dead(_2)
+    storage_dead(value)
+    set _0 :< (TraitClause0::Value,)
+    return
+}
+
+// Full name: test_crate::end_nested_projection
+fn end_nested_projection()
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut value: u32; // local
+    let wrapped: (&'0 u32,); // local
+    let mut _3: &'1 u32; // anonymous local
+    let _4: &'2 u32; // anonymous local
+    let _read: u32; // local
+
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(value)
+    value = const 0u32
+    set value := u32
+    fake_read(value)
+    storage_live(wrapped)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('3)
+    _4 = &'3 value
+    set value := shared_loan '3 u32
+    set _4 := &'3 u32
+    lifetime_start('2)
+    lifetime_start('4)
+    set '4 <= '3
+    _3 = &'4 (*_4)
+    set _3 := &'4 u32
+    lifetime_start('5)
+    lifetime_start('6)
+    set '5 <= '6
+    set '6 <= '5
+    set '6 <= '4
+    wrapped = wrap<&'5 u32>[{impl HasValue for &'a u32}<'6>](move _3)
+    ↳⚡ set _3 := ∅
+        set _0 := ()
+        set value := shared_loan '3 u32
+        set wrapped := ∅
+        set _4 := &'3 u32
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(wrapped)
+        set value :< u32
+        lifetime_end('3)
+        storage_dead(value)
+        storage_dead(_0)
+        unwind_continue
+    set wrapped := (&'6 u32,)
+    set _3 := ∅
+    set _0 := ()
+    set value := shared_loan '3 u32
+    set _4 := &'3 u32
+    storage_dead(_3)
+    fake_read(wrapped)
+    storage_dead(_4)
+    storage_live(_read)
+    lifetime_start('0)
+    lifetime_start('7)
+    _read = copy (*wrapped._0)
+    set _read := u32
+    fake_read(_read)
+    set value :< u32
+    set wrapped :< (⊥,)
+    lifetime_end('6)
+    lifetime_end('3)
+    value = const 1u32
+    _0 = const ()
+    storage_dead(_read)
+    storage_dead(wrapped)
+    storage_dead(value)
+    return
+}
+
+// Full name: test_crate::use_ended_nested_projection
+#[charon::borrow_check(should_fail, does_fail)]
+fn use_ended_nested_projection() -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let mut value: u32; // local
+    let wrapped: (&'5 u32,); // local
+    let mut _3: &'6 u32; // anonymous local
+    let _4: &'7 u32; // anonymous local
+
+    // error: BorrowCheck("cannot project a bottom")
+    storage_live(_0)
+    storage_live(value)
+    value = const 0u32
+    set value := u32
+    fake_read(value)
+    storage_live(wrapped)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('9)
+    _4 = &'9 value
+    set value := shared_loan '9 u32
+    set _4 := &'9 u32
+    lifetime_start('7)
+    lifetime_start('10)
+    set '10 <= '9
+    _3 = &'10 (*_4)
+    set _3 := &'10 u32
+    lifetime_start('2)
+    lifetime_start('1)
+    set '2 <= '1
+    set '1 <= '2
+    set '1 <= '10
+    wrapped = wrap<&'2 u32>[{impl HasValue for &'a u32}<'1>](move _3)
+    ↳⚡ unwind_continue
+    set wrapped := (&'1 u32,)
+    set _3 := ∅
+    set _0 := ∅
+    set value := shared_loan '9 u32
+    set wrapped := (&'1 u32,)
+    set _3 := ∅
+    set _4 := &'9 u32
+    storage_dead(_3)
+    fake_read(wrapped)
+    storage_dead(_4)
+    set value :< u32
+    set wrapped :< (⊥,)
+    lifetime_end('1)
+    lifetime_end('9)
+    value = const 1u32
+    _0 = copy (*wrapped._0)
+    // error: BorrowCheck("cannot project a bottom")
+    storage_dead(wrapped)
+    storage_dead(value)
+    return
+}
+
+// Full name: test_crate::keep_nested_pointer
+fn keep_nested_pointer<T>(f: fn<'a>(&'a (), fn<'b>(TraitClause0::Item<'b>))) -> fn<'a>(&'a (), fn<'b>(TraitClause0::Item<'b>))
+where
+    TraitClause0: (T: Lending),
+{
+    let mut _0: fn<'_0_1>(&'_0_1 (), fn<'_0_2>(TraitClause0::Item<'_0_2>)); // return
+        where _0 :< fn<'a>(&'a (), fn<'b>(TraitClause0::Item<'b>));
+    let f: fn<'_0_1>(&'_0_1 (), fn<'_0_2>(TraitClause0::Item<'_0_2>)); // arg #1
+        where f :< fn<'a>(&'a (), fn<'b>(TraitClause0::Item<'b>));
+
+    set f := fn<'a>(&'a (), fn<'b>(TraitClause0::Item<'b>))
+    storage_live(_0)
+    _0 = copy f
+    set _0 := fn<'a>(&'a (), fn<'b>(TraitClause0::Item<'b>))
+    storage_dead(f)
+    return
+}
+
+// Full name: test_crate::join_nested_pointers
+fn join_nested_pointers(flag: bool, f_2: fn<'a>(&'a (), fn<'b>(&'b u32)), g: fn<'a>(&'a (), fn<'b>(&'b u32))) -> fn<'a>(&'a (), fn<'b>(&'b u32))
+{
+    let mut _0: fn<'_0_1>(&'_0_1 (), fn<'_0_2>(&'_0_2 u32)); // return
+        where _0 :< fn<'a>(&'a (), fn<'b>(&'b u32));
+    let flag: bool; // arg #1
+        where flag :< bool;
+    let f_2: fn<'_0_1>(&'_0_1 (), fn<'_0_2>(&'_0_2 u32)); // arg #2
+        where f_2 :< fn<'a>(&'a (), fn<'b>(&'b u32));
+    let g: fn<'_0_1>(&'_0_1 (), fn<'_0_2>(&'_0_2 u32)); // arg #3
+        where g :< fn<'a>(&'a (), fn<'b>(&'b u32));
+    let f_4: fn<'_0_1>(&'_0_1 (), fn<'_0_2>(&'_0_2 u32)); // local
+    let mut _5: fn<'_0_1>(&'_0_1 (), fn<'_0_2>(&'_0_2 u32)); // anonymous local
+    let selected: fn<'_0_1>(&'_0_1 (), fn<'_0_2>(&'_0_2 u32)); // local
+    let mut _7: bool; // anonymous local
+    let mut _8: fn<'_0_1>(&'_0_1 (), fn<'_0_2>(&'_0_2 u32)); // anonymous local
+
+    set flag := bool
+    set f_2 := fn<'a>(&'a (), fn<'b>(&'b u32))
+    set g := fn<'a>(&'a (), fn<'b>(&'b u32))
+    storage_live(_0)
+    storage_live(f_4)
+    storage_live(_5)
+    _5 = copy f_2
+    set _5 := fn<'a>(&'a (), fn<'b>(&'b u32))
+    f_4 = keep_nested_pointer<Lender>[impl_Lending_for_Lender](move _5)
+    ↳⚡ set _5 := ∅
+        set _0 := ∅
+        set flag := bool
+        set f_2 := fn<'a>(&'a (), fn<'b>(&'b u32))
+        set g := fn<'a>(&'a (), fn<'b>(&'b u32))
+        set f_4 := ∅
+        storage_dead(g)
+        storage_dead(f_2)
+        storage_dead(flag)
+        storage_dead(_5)
+        storage_dead(f_4)
+        storage_dead(_0)
+        unwind_continue
+    set f_4 := fn<'a>(&'a (), fn<'b>(&'b u32))
+    set _5 := ∅
+    set _0 := ∅
+    set flag := bool
+    set f_2 := fn<'a>(&'a (), fn<'b>(&'b u32))
+    set g := fn<'a>(&'a (), fn<'b>(&'b u32))
+    storage_dead(_5)
+    fake_read(f_4)
+    storage_live(selected)
+    storage_live(_7)
+    _7 = copy flag
+    set _7 := bool
+    if move _7 {
+        set _7 := ∅
+        set _0 := ∅
+        set flag := bool
+        set f_2 := fn<'a>(&'a (), fn<'b>(&'b u32))
+        set g := fn<'a>(&'a (), fn<'b>(&'b u32))
+        set f_4 := fn<'a>(&'a (), fn<'b>(&'b u32))
+        set selected := ∅
+        selected = copy f_4
+        set selected := fn<'a>(&'a (), fn<'b>(&'b u32))
+    } else {
+        set _7 := ∅
+        set _0 := ∅
+        set flag := bool
+        set f_2 := fn<'a>(&'a (), fn<'b>(&'b u32))
+        set g := fn<'a>(&'a (), fn<'b>(&'b u32))
+        set f_4 := fn<'a>(&'a (), fn<'b>(&'b u32))
+        set selected := ∅
+        selected = copy g
+        set selected := fn<'a>(&'a (), fn<'b>(&'b u32))
+        set selected :< fn<'a>(&'a (), fn<'b>(&'b u32))
+    }
+    set _0 := ∅
+    set flag := bool
+    set f_2 := fn<'a>(&'a (), fn<'b>(&'b u32))
+    set g := fn<'a>(&'a (), fn<'b>(&'b u32))
+    set f_4 := fn<'a>(&'a (), fn<'b>(&'b u32))
+    set selected := fn<'a>(&'a (), fn<'b>(&'b u32))
+    set _7 := ∅
+    storage_dead(_7)
+    fake_read(selected)
+    storage_live(_8)
+    _8 = copy selected
+    set _8 := fn<'a>(&'a (), fn<'b>(&'b u32))
+    _0 = keep_nested_pointer<Lender>[impl_Lending_for_Lender](move _8)
+    ↳⚡ set _8 := ∅
+        set _0 := ∅
+        set flag := bool
+        set f_2 := fn<'a>(&'a (), fn<'b>(&'b u32))
+        set g := fn<'a>(&'a (), fn<'b>(&'b u32))
+        set f_4 := fn<'a>(&'a (), fn<'b>(&'b u32))
+        set selected := fn<'a>(&'a (), fn<'b>(&'b u32))
+        storage_dead(g)
+        storage_dead(f_2)
+        storage_dead(flag)
+        storage_dead(_8)
+        storage_dead(selected)
+        storage_dead(f_4)
+        storage_dead(_0)
+        unwind_continue
+    set _0 := fn<'a>(&'a (), fn<'b>(&'b u32))
+    set _8 := ∅
+    set flag := bool
+    set f_2 := fn<'a>(&'a (), fn<'b>(&'b u32))
+    set g := fn<'a>(&'a (), fn<'b>(&'b u32))
+    set f_4 := fn<'a>(&'a (), fn<'b>(&'b u32))
+    set selected := fn<'a>(&'a (), fn<'b>(&'b u32))
+    storage_dead(_8)
+    storage_dead(selected)
+    storage_dead(f_4)
+    storage_dead(g)
+    storage_dead(f_2)
+    storage_dead(flag)
+    set _0 :< fn<'a>(&'a (), fn<'b>(&'b u32))
+    return
+}
+
+// Full name: test_crate::require_static_value
+fn require_static_value<T>(value: TraitClause0::Value)
+where
+    TraitClause0: (T: HasValue),
+    Outlives0: ((TraitClause0::Value,): 'static),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let value: TraitClause0::Value; // arg #1
+        where value :< TraitClause0::Value;
+
+    set value := TraitClause0::Value
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    _0 = const ()
+    lifetime_start('0)
+    drop[{built_in impl Destruct for TraitClause0::Value}::drop_glue<'0>] value
+    ↳⚡ set value := ⊥
+        set _0 := ()
+        storage_dead(value)
+        storage_dead(_0)
+        unwind_continue
+    set value := ⊥
+    set _0 := ()
+    storage_dead(value)
+    return
+}
+
+// Full name: test_crate::cannot_hide_nested_lifetime
+#[charon::borrow_check(should_fail, does_fail)]
+fn cannot_hide_nested_lifetime<'a, T>(value: &'a u32)
+where
+    TraitClause0: (T: HasValue),
+    TypeConstraint0: TraitClause0::Value = &'a u32,
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let value: &'1 u32; // arg #1
+        where value :< &'a u32;
+    let _2: (); // anonymous local
+    let mut _3: &'2 u32; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    set value := &'a u32
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    set 'static <= 'a
+    set 'a: 'static
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('1)
+    lifetime_start('5)
+    lifetime_start('4)
+    set '4 <= '5
+    set '5 <= '4
+    set '4 <= 'a
+    _3 = copy value
+    set _3 := &'a u32
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    _2 = require_static_value<T>[TraitClause0](move _3)
+    ↳⚡ storage_dead(value)
+        unwind_continue
+    storage_dead(_3)
+    storage_dead(_2)
+    _0 = const ()
+    storage_dead(value)
+    return
+}
+
+
+

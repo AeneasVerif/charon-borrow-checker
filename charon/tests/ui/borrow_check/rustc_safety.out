@@ -1,0 +1,1064 @@
+# Final LLBC before serialization:
+
+// Full name: core::alloc::layout::Layout
+#[lang_item(AllocLayout)]
+pub opaque type Layout
+
+// Full name: core::alloc::AllocError
+pub struct AllocError {}
+
+struct () {}
+
+// Full name: core::result::Result
+#[diagnostic_item("Result")]
+pub enum Result<T, E> {
+  Ok { _0: T },
+  Err { _0: E },
+}
+
+// Full name: core::ptr::non_null::NonNull
+#[lang_item(NonNull)]
+pub opaque type NonNull<T>
+
+// Full name: core::alloc::Allocator
+pub unsafe trait Allocator<Self>
+{
+    fn allocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    fn deallocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::alloc::Allocator::{vtable}
+}
+
+// Full name: core::fmt::Error
+pub struct Error {}
+
+// Full name: core::fmt::Formatter
+#[diagnostic_item("Formatter")]
+pub opaque type Formatter<mut 'a>
+where
+    Outlives0: ('a: 'a),
+
+// Full name: core::fmt::Arguments
+#[lang_item(FormatArguments)]
+pub opaque type Arguments<'a>
+
+// Full name: core::fmt::rt::Argument
+#[lang_item(FormatArgument)]
+pub opaque type Argument<'a>
+
+pub unsafe fn core::fmt::{Arguments<'a>}::new<'a, const N : usize, const M : usize>(_1: &'a [u8; N], _2: &'a [Argument<'a>; M]) -> Arguments<'a>
+= <opaque>
+
+// Full name: core::fmt::Display
+#[diagnostic_item("Display")]
+pub trait Display<Self>
+{
+    fn fmt<'_0_1, '_1_1, '_2_1, Outlives0: (Self: '_0_1), Outlives1: ('_2_1: '_1_1)>;
+    vtable: core::fmt::Display::{vtable}
+}
+
+// Full name: core::fmt::rt::{Argument<'_0>}::new_display
+pub fn new_display<'_0, '_1, T>(_1: &'_1 T) -> Argument<'_1>
+where
+    TraitClause0: (T: Display),
+    Outlives0: (T: '_1),
+= <opaque>
+
+// Full name: core::ops::drop::Drop
+#[lang_item(Drop)]
+pub trait Drop<Self>
+{
+    fn drop<'_0_1, Outlives0: (Self: '_0_1)> = core::ops::drop::Drop::drop<'_0_1, Self>[Self]
+    vtable: core::ops::drop::Drop::{vtable}
+}
+
+pub fn core::ops::drop::Drop::drop<'_0, Self>(_1: &'_0 mut Self)
+where
+    TraitClause0: (Self: Drop),
+    Outlives0: (Self: '_0),
+= <opaque>
+
+struct str {
+  _0: [u8],
+}
+
+// Full name: core::str::{str}::as_bytes
+pub fn as_bytes<'_0>(_1: &'_0 str) -> &'_0 [u8]
+= <opaque>
+
+// Full name: std::io::stdio::_print
+pub fn _print<'_0>(_1: Arguments<'_0>)
+= <opaque>
+
+// Full name: alloc::alloc::Global
+#[lang_item(GlobalAlloc)]
+pub struct Global {}
+
+// Full name: alloc::alloc::{impl Allocator for Global}::deallocate
+#[track_caller]
+pub unsafe fn deallocate<'_0>(_1: &'_0 Global, _2: NonNull<u8>, _3: Layout)
+= <opaque>
+
+// Full name: alloc::alloc::{impl Allocator for Global}::allocate
+#[track_caller]
+pub fn allocate<'_0>(_1: &'_0 Global, _2: Layout) -> Result<NonNull<[u8]>, AllocError>
+= <opaque>
+
+// Full name: alloc::alloc::{impl Allocator for Global}
+unsafe impl "impl_Allocator_for_Global" Allocator for Global {
+    fn allocate<'_0_1> = allocate<'_0_1>
+    fn deallocate<'_0_1> = deallocate<'_0_1>
+    vtable: lazy
+}
+
+// Full name: alloc::boxed::Box
+#[fundamental]
+#[lang_item(OwnedBox)]
+pub opaque type Box<T, A>
+where
+    TraitClause0: (A: Allocator),
+
+// Full name: alloc::boxed::Box::{impl Destruct for Box<T, A>[TraitClause0]}::drop_glue
+unsafe fn impl_Destruct_for_Box::drop_glue<'_0, T, A>(_1: &'_0 mut (⊥ | Box<T, A>[TraitClause0]))
+where
+    TraitClause0: (A: Allocator),
+    Outlives0: (T: '_0),
+    Outlives1: (A: '_0),
+= <opaque>
+
+#[track_caller]
+#[diagnostic_item("box_new")]
+pub fn alloc::boxed::{Box<T, Global>[impl_Allocator_for_Global]}::new<T>(_1: T) -> Box<T, Global>[impl_Allocator_for_Global]
+= <opaque>
+
+// Full name: alloc::string::String
+#[lang_item(String)]
+pub opaque type String
+
+// Full name: alloc::string::String::{impl Destruct for String}::drop_glue
+unsafe fn impl_Destruct_for_String::drop_glue<'_0>(_1: &'_0 mut (⊥ | String))
+= <opaque>
+
+#[diagnostic_item("string_new")]
+pub fn alloc::string::{String}::new() -> String
+= <opaque>
+
+// Full name: alloc::string::{impl Display for String}::fmt
+pub fn fmt<'_0, '_1, '_2>(_1: &'_0 String, _2: &'_1 mut Formatter<'_2>) -> Result<(), Error>
+where
+    Outlives0: ('_2: '_1),
+= <opaque>
+
+// Full name: alloc::string::{impl Display for String}
+impl "impl_Display_for_String" Display for String {
+    fn fmt<'_0_1, '_1_1, '_2_1> = fmt<'_0_1, '_1_1, '_2_1>
+    vtable: lazy
+}
+
+// Full name: alloc::string::{impl Deref for String}::deref
+pub fn deref<'_0>(_1: &'_0 String) -> &'_0 str
+= <opaque>
+
+struct (_,)<A> {
+  _0: A,
+}
+
+// Full name: test_crate::drop_before_return::Replace
+pub struct Replace<mut 'a> {
+  _0: &'a mut Box<u32, Global>[impl_Allocator_for_Global],
+}
+
+// Full name: test_crate::drop_before_return::{impl Drop for Replace<'_0>}::drop
+pub fn impl_Drop_for_Replace::drop<'_0, '_1>(self: &'_1 mut Replace<'_0>)
+where
+    Outlives0: ('_0: '_1),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let self: &'0 mut Replace<'1>; // arg #1
+        where self :< &'_1 mut Replace<'_0>;
+    let mut _2: Box<u32, Global>[impl_Allocator_for_Global]; // anonymous local
+
+    set self := &'_1 mut Replace<'_0>
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_2)
+    _2 = alloc::boxed::{Box<T, Global>[impl_Allocator_for_Global]}::new<u32>(const 0u32)
+    ↳⚡ set _0 := ()
+        set self := &'_1 mut Replace<'_0>
+        set _2 := ∅
+        storage_dead(self)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set _2 := Box<u32, Global>[impl_Allocator_for_Global]
+    set _0 := ()
+    set self := &'_1 mut Replace<'_0>
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '_1 <= '3
+    set '_0 <= '4
+    set '4 <= '_0
+    set '3 <= '_1
+    drop[impl_Destruct_for_Box::drop_glue<'2, u32, Global>[impl_Allocator_for_Global]] (*(*self)._0)
+    ↳⚡ set self := &'_1 mut (Replace<'_0> | Replace<'_0> { _0: &'_0 mut (Box<u32, Global>[impl_Allocator_for_Global] | ⊥), .. })
+        set _0 := ()
+        set _2 := Box<u32, Global>[impl_Allocator_for_Global]
+        lifetime_start('7)
+        lifetime_start('8)
+        set '_1 <= '7
+        set '_0 <= '8
+        set '8 <= '_0
+        set '7 <= '_1
+        (*(*self)._0) = move _2
+        set _2 := ∅
+        set self := &'_1 mut (Replace<'_0> | Replace<'_0> { _0: &'_0 mut Box<u32, Global>[impl_Allocator_for_Global], .. })
+        storage_dead(self)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set self := &'_1 mut (Replace<'_0> | Replace<'_0> { _0: &'_0 mut (Box<u32, Global>[impl_Allocator_for_Global] | ⊥), .. })
+    set _0 := ()
+    set _2 := Box<u32, Global>[impl_Allocator_for_Global]
+    lifetime_start('5)
+    lifetime_start('6)
+    set '_1 <= '5
+    set '_0 <= '6
+    set '6 <= '_0
+    set '5 <= '_1
+    (*(*self)._0) = move _2
+    set _2 := ∅
+    set self := &'_1 mut (Replace<'_0> | Replace<'_0> { _0: &'_0 mut Box<u32, Global>[impl_Allocator_for_Global], .. })
+    storage_dead(_2)
+    _0 = const ()
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::drop_before_return::Replace::{impl Destruct for Replace<'a>}::drop_glue
+unsafe fn impl_Destruct_for_Replace::drop_glue<mut 'a, '_1>(_1: &'_1 mut (⊥ | Replace<'a>))
+where
+    Outlives0: ('a: '_1),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let _1: &'0 mut Replace<'a>; // arg #1
+        where _1 :< &'_1 mut (⊥ | Replace<'a>);
+    let mut _2: &'1 mut Replace<'a>; // anonymous local
+    let mut _3: (); // anonymous local
+
+    set _1 := &'_1 mut (⊥ | Replace<'a>)
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    _0 = ()
+    set _0 := ()
+    lifetime_start('0)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '_1 <= '4
+    set '4 <= '_1
+    set 'a <= '3
+    _2 = &'2 mut (*_1)
+    set _1 := &'_1 mut (⊥ | mut_loan '2 Replace<'3>)
+    set _2 := &'2 mut (Replace<'3> | Replace<'a>)
+    set '3 <= 'a
+    lifetime_start('5)
+    lifetime_start('6)
+    set '6 <= '5
+    set '6 <= '2
+    set '5 <= 'a
+    set '3 <= '5
+    _3 = impl_Drop_for_Replace::drop<'5, '6>(move _2)
+    ↳⚡ set _2 := ∅
+        set _0 := ()
+        set _1 := &'_1 mut (⊥ | mut_loan '2 Replace<'3>)
+        set _3 := ∅
+        storage_dead(_3)
+        storage_dead(_2)
+        set '2 <= '_1
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    set _3 := ()
+    set _2 := ∅
+    set _0 := ()
+    set _1 := &'_1 mut (⊥ | mut_loan '2 Replace<'3>)
+    storage_dead(_3)
+    storage_dead(_2)
+    set '2 <= '_1
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::drop_before_return::{impl Drop for Replace<'_0>}
+impl<'_0> "impl_Drop_for_Replace" Drop for Replace<'_0> {
+    fn drop<'_0_1> = impl_Drop_for_Replace::drop<'_0, '_0_1>
+    vtable: lazy
+}
+
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn test_crate::drop_before_return::bad<'_0>(x: &'_0 mut Box<u32, Global>[impl_Allocator_for_Global]) -> &'_0 u32
+{
+    let mut _0: &'1 u32; // return
+        where _0 :< &'_0 u32;
+    let x: &'3 mut Box<u32, Global>[impl_Allocator_for_Global]; // arg #1
+        where x :< &'_0 mut Box<u32, Global>[impl_Allocator_for_Global];
+    let guard: Replace<'5>; // local
+    let mut _3: &'6 mut Box<u32, Global>[impl_Allocator_for_Global]; // anonymous local
+    let _4: &'7 u32; // anonymous local
+
+    // error: BorrowCheck("cannot end lifetime '_0 which comes from the function signature")
+    set x := &'_0 mut Box<u32, Global>[impl_Allocator_for_Global]
+    storage_live(_0)
+    storage_live(guard)
+    storage_live(_3)
+    lifetime_start('3)
+    lifetime_start('9)
+    lifetime_start('23)
+    set '23 <= '9
+    lifetime_start('24)
+    set '_0 <= '24
+    set '24 <= '_0
+    _3 = &'9 two-phase-mut (*x)
+    set x := &'_0 mut (Box<u32, Global>[impl_Allocator_for_Global] | two_phase_loan '23 (Box<u32, Global>[impl_Allocator_for_Global] | Box<u32, Global>[impl_Allocator_for_Global]) '9 Box<u32, Global>[impl_Allocator_for_Global])
+    set _3 := reserved '23 (&'9 mut Box<u32, Global>[impl_Allocator_for_Global])
+    lifetime_start('10)
+    lifetime_start('6)
+    lifetime_start('25)
+    set '_0 <= '25
+    set '25 <= '_0
+    set x :< &'_0 mut (Box<u32, Global>[impl_Allocator_for_Global] | mut_loan '9 Box<u32, Global>[impl_Allocator_for_Global])
+    set _3 :< &'9 mut Box<u32, Global>[impl_Allocator_for_Global]
+    lifetime_end('23)
+    set '10 <= '9
+    lifetime_start('23)
+    guard = Replace { _0: move _3 }
+    set _3 := ∅
+    set guard := Replace<'10> { _0: reserved '23 (&'9 mut Box<u32, Global>[impl_Allocator_for_Global]), .. }
+    storage_dead(_3)
+    fake_read(guard)
+    storage_live(_4)
+    set guard :< Replace<'10> { _0: &'9 mut Box<u32, Global>[impl_Allocator_for_Global], .. }
+    lifetime_end('23)
+    lifetime_start('5)
+    lifetime_start('11)
+    lifetime_start('12)
+    _4 = &'12 (*(*guard._0))
+    set guard := Replace<'10> { _0: &'9 mut (Box<u32, Global>[impl_Allocator_for_Global] | Box<u32, Global>[impl_Allocator_for_Global] { 0: shared_loan '12 u32, .. }), .. }
+    set _4 := &'12 u32
+    lifetime_start('7)
+    lifetime_start('13)
+    set '13 <= '12
+    lifetime_start('26)
+    set '_0 <= '26
+    set '26 <= '13
+    _0 = &'13 (*_4)
+    set _0 := &'13 u32
+    set '12 <= '9
+    lifetime_start('16)
+    lifetime_start('17)
+    set '17 <= '16
+    set '16 <= '9
+    // error: BorrowCheck("cannot end lifetime '_0 which comes from the function signature")
+    drop[impl_Destruct_for_Replace::drop_glue<'16, '17>] guard
+    ↳⚡ storage_dead(x)
+        unwind_continue
+    storage_dead(guard)
+    storage_dead(_4)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::move_from_observing_drop::D
+pub struct D {
+  _0: String,
+}
+
+// Full name: test_crate::move_from_observing_drop::{impl Drop for D}::drop
+pub fn impl_Drop_for_D::drop<'_0>(self: &'_0 mut D)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let self: &'0 mut D; // arg #1
+        where self :< &'_0 mut D;
+    let _2: (); // anonymous local
+    let _3: (); // anonymous local
+    let mut _4: Arguments<'1>; // anonymous local
+    let args_5: (&'2 String,); // local
+    let mut _6: &'3 String; // anonymous local
+    let args_7: [Argument<'4>; 1usize]; // local
+    let mut _8: Argument<'5>; // anonymous local
+    let mut _9: &'6 String; // anonymous local
+    let mut _10: &'7 [u8; 4usize]; // anonymous local
+    let _11: &'8 [u8; 4usize]; // anonymous local
+    let mut _12: &'9 [Argument<'10>; 1usize]; // anonymous local
+    let _13: &'11 [Argument<'12>; 1usize]; // anonymous local
+
+    set self := &'_0 mut D
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(args_5)
+    storage_live(_6)
+    lifetime_start('0)
+    lifetime_start('13)
+    lifetime_start('14)
+    set '_0 <= '14
+    set '14 <= '_0
+    _6 = &'13 (*self)._0
+    set self := &'_0 mut (D | D { _0: shared_loan '13 String, .. })
+    set _6 := &'13 String
+    lifetime_start('15)
+    lifetime_start('3)
+    set '15 <= '13
+    args_5 = (move _6,)
+    set _6 := ∅
+    set args_5 := (&'13 String,)
+    storage_dead(_6)
+    fake_read(args_5)
+    storage_live(args_7)
+    storage_live(_8)
+    storage_live(_9)
+    lifetime_start('2)
+    lifetime_start('16)
+    lifetime_start('17)
+    set '17 <= '13
+    _9 = &'17 (*args_5._0)
+    set _9 := &'17 String
+    lifetime_start('18)
+    lifetime_start('19)
+    set '19 <= '17
+    _8 = new_display<'18, '19, String>[impl_Display_for_String](move _9)
+    ↳⚡ set _9 := ∅
+        set _0 := ()
+        set self := &'_0 mut (D | D { _0: shared_loan '13 String, .. })
+        set _2 := ∅
+        set _3 := ∅
+        set _4 := ∅
+        set args_5 := (&'13 String,)
+        set args_7 := ∅
+        set _8 := ∅
+        set '13 <= '_0
+        storage_dead(self)
+        storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(args_7)
+        storage_dead(args_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set _8 := Argument<'19>
+    set _9 := ∅
+    set _0 := ()
+    set self := &'_0 mut (D | D { _0: shared_loan '13 String, .. })
+    set _2 := ∅
+    set _3 := ∅
+    set _4 := ∅
+    set args_5 := (&'13 String,)
+    set args_7 := ∅
+    storage_dead(_9)
+    lifetime_start('20)
+    lifetime_start('5)
+    lifetime_start('21)
+    set '21 <= '19
+    args_7 = [move _8]
+    set _8 := ∅
+    set args_7 := [Argument<'21>; 1usize]
+    storage_dead(_8)
+    fake_read(args_7)
+    storage_live(_10)
+    storage_live(_11)
+    _11 = const &[192u8, 1u8, 10u8, 0u8]
+    set _11 := &'static [u8; 4usize]
+    lifetime_start('8)
+    lifetime_start('22)
+    set '22 <= 'static
+    _10 = &'22 (*_11)
+    set _10 := &'22 [u8; 4usize]
+    storage_live(_12)
+    storage_live(_13)
+    lifetime_start('4)
+    lifetime_start('23)
+    _13 = &'23 args_7
+    set args_7 := shared_loan '23 [Argument<'21>; 1usize]
+    set _13 := &'23 [Argument<'21>; 1usize]
+    lifetime_start('11)
+    lifetime_start('12)
+    lifetime_start('24)
+    lifetime_start('25)
+    set '25 <= '23
+    _12 = &'25 (*_13)
+    set _12 := &'25 [Argument<'21>; 1usize]
+    lifetime_start('26)
+    set '26 <= '22
+    set '26 <= '25
+    set '26 <= '21
+    _4 = core::fmt::{Arguments<'a>}::new<'26, 4usize, 1usize>(move _10, move _12)
+    ↳⚡ set _10 := ∅
+        set _12 := ∅
+        set _0 := ()
+        set self := &'_0 mut (D | D { _0: shared_loan '13 String, .. })
+        set _2 := ∅
+        set _3 := ∅
+        set _4 := ∅
+        set args_5 := (&'13 String,)
+        set args_7 := shared_loan '23 [Argument<'21>; 1usize]
+        set _11 := &'static [u8; 4usize]
+        set _13 := &'23 [Argument<'21>; 1usize]
+        set '13 <= '_0
+        storage_dead(self)
+        storage_dead(_13)
+        storage_dead(_12)
+        storage_dead(_11)
+        storage_dead(_10)
+        set args_7 :< [Argument<'21>; 1usize]
+        lifetime_end('23)
+        storage_dead(args_7)
+        storage_dead(args_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set _4 := Arguments<'26>
+    set _10 := ∅
+    set _12 := ∅
+    set _0 := ()
+    set self := &'_0 mut (D | D { _0: shared_loan '13 String, .. })
+    set _2 := ∅
+    set _3 := ∅
+    set args_5 := (&'13 String,)
+    set args_7 := shared_loan '23 [Argument<'21>; 1usize]
+    set _11 := &'static [u8; 4usize]
+    set _13 := &'23 [Argument<'21>; 1usize]
+    storage_dead(_13)
+    storage_dead(_12)
+    storage_dead(_11)
+    storage_dead(_10)
+    lifetime_start('27)
+    set '27 <= '26
+    _3 = _print<'27>(move _4)
+    ↳⚡ set _4 := ∅
+        set _0 := ()
+        set self := &'_0 mut (D | D { _0: shared_loan '13 String, .. })
+        set _2 := ∅
+        set _3 := ∅
+        set args_5 := (&'13 String,)
+        set args_7 := shared_loan '23 [Argument<'21>; 1usize]
+        set '13 <= '_0
+        storage_dead(self)
+        set args_7 :< [Argument<'21>; 1usize]
+        lifetime_end('23)
+        storage_dead(args_7)
+        storage_dead(args_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set _3 := ()
+    set _4 := ∅
+    set _0 := ()
+    set self := &'_0 mut (D | D { _0: shared_loan '13 String, .. })
+    set _2 := ∅
+    set args_5 := (&'13 String,)
+    set args_7 := shared_loan '23 [Argument<'21>; 1usize]
+    storage_dead(_4)
+    set args_7 :< [Argument<'21>; 1usize]
+    lifetime_end('23)
+    storage_dead(args_7)
+    storage_dead(args_5)
+    storage_dead(_3)
+    _2 = const ()
+    set _2 := ()
+    storage_dead(_2)
+    _0 = const ()
+    set '13 <= '_0
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::move_from_observing_drop::D::{impl Destruct for D}::drop_glue
+unsafe fn impl_Destruct_for_D::drop_glue<'_0>(_1: &'_0 mut (⊥ | D))
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let _1: &'0 mut D; // arg #1
+        where _1 :< &'_0 mut (⊥ | D);
+    let mut _2: &'1 mut D; // anonymous local
+    let mut _3: (); // anonymous local
+
+    set _1 := &'_0 mut (⊥ | D)
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    _0 = ()
+    set _0 := ()
+    lifetime_start('0)
+    lifetime_start('2)
+    lifetime_start('3)
+    set '_0 <= '3
+    set '3 <= '_0
+    _2 = &'2 mut (*_1)
+    set _1 := &'_0 mut (⊥ | mut_loan '2 D)
+    set _2 := &'2 mut D
+    lifetime_start('4)
+    set '4 <= '2
+    _3 = impl_Drop_for_D::drop<'4>(move _2)
+    ↳⚡ set _2 := ∅
+        set _0 := ()
+        set _1 := &'_0 mut (⊥ | mut_loan '2 D)
+        set _3 := ∅
+        lifetime_start('9)
+        set '_0 <= '9
+        set '9 <= '_0
+        set _1 :< &'_0 mut (⊥ | D)
+        lifetime_end('2)
+        lifetime_start('10)
+        lifetime_start('11)
+        set '_0 <= '11
+        set '11 <= '_0
+        drop[impl_Destruct_for_String::drop_glue<'10>] (*_1)._0
+        ↳⚡ set _1 := &'_0 mut (⊥ | D { _0: ⊥, .. })
+            set _0 := ()
+            set _2 := ∅
+            set _3 := ∅
+            storage_dead(_3)
+            storage_dead(_2)
+            storage_dead(_1)
+            unwind_terminate
+        set _1 := &'_0 mut (⊥ | D { _0: ⊥, .. })
+        set _0 := ()
+        set _2 := ∅
+        set _3 := ∅
+        lifetime_start('12)
+        set '_0 <= '12
+        set '12 <= '_0
+        set _3 :< ()?
+        set _0 := ()
+        set _1 := &'_0 mut (⊥ | D { _0: ⊥, .. })
+        set _2 := ∅
+        set _3 := ()?
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    set _3 := ()
+    set _2 := ∅
+    set _0 := ()
+    set _1 := &'_0 mut (⊥ | mut_loan '2 D)
+    lifetime_start('5)
+    set '_0 <= '5
+    set '5 <= '_0
+    set _1 :< &'_0 mut (⊥ | D)
+    lifetime_end('2)
+    lifetime_start('6)
+    lifetime_start('7)
+    set '_0 <= '7
+    set '7 <= '_0
+    drop[impl_Destruct_for_String::drop_glue<'6>] (*_1)._0
+    ↳⚡ set _1 := &'_0 mut (⊥ | D { _0: ⊥, .. })
+        set _0 := ()
+        set _2 := ∅
+        set _3 := ()
+        lifetime_start('8)
+        set '_0 <= '8
+        set '8 <= '_0
+        set _3 :< ()?
+        set _0 := ()
+        set _1 := &'_0 mut (⊥ | D { _0: ⊥, .. })
+        set _2 := ∅
+        set _3 := ()?
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    set _1 := &'_0 mut (⊥ | D { _0: ⊥, .. })
+    set _0 := ()
+    set _2 := ∅
+    set _3 := ()
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::move_from_observing_drop::{impl Drop for D}
+impl "impl_Drop_for_D" Drop for D {
+    fn drop<'_0_1> = impl_Drop_for_D::drop<'_0_1>
+    vtable: lazy
+}
+
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn test_crate::move_from_observing_drop::bad(d: D) -> String
+{
+    let mut _0: String; // return
+        where _0 :< String;
+    let d: D; // arg #1
+        where d :< D;
+
+    // error: BorrowCheck("∅ is not a subtype of String")
+    set d := D
+    storage_live(_0)
+    _0 = move d._0
+    set d := D { _0: ∅, .. }
+    set _0 := String
+    lifetime_start('0)
+    // error: BorrowCheck("∅ is not a subtype of String")
+    drop[impl_Destruct_for_D::drop_glue<'0>] d
+    ↳⚡ storage_dead(d)
+        unwind_continue
+    storage_dead(d)
+    return
+}
+
+// Full name: test_crate::overwrite_aliased_string
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn overwrite_aliased_string(s: &'static mut String) -> u8
+{
+    let mut _0: u8; // return
+        where _0 :< u8;
+    let s: &'3 mut String; // arg #1
+        where s :< &'static mut String;
+    let alias: &'4 mut String; // local
+        where alias :< &'static mut String;
+        where alias := &'static mut String;
+    let inner: &'6 str; // local
+        where inner :< &'0 str;
+        where inner := &'1 str;
+    let _4: &'7 str; // anonymous local
+    let mut _5: &'9 String; // anonymous local
+    let _6: &'12 &'13 mut String; // anonymous local
+    let mut _7: String; // anonymous local
+    let mut _8: &'15 [u8]; // anonymous local
+    let mut _9: &'16 str; // anonymous local
+    let _10: usize; // anonymous local
+    let mut _11: usize; // anonymous local
+    let mut _12: bool; // anonymous local
+
+    // error: BorrowCheck("cannot end lifetime 'static")
+    set s := &'static mut String
+    storage_live(_0)
+    storage_live(_11)
+    storage_live(_12)
+    storage_live(alias)
+    lifetime_start('3)
+    lifetime_start('18)
+    lifetime_start('41)
+    set 'static <= '41
+    lifetime_start('42)
+    set 'static <= '42
+    set '42 <= '18
+    alias = &'18 mut (*s)
+    set s := &'static mut (String | mut_loan '18 String)
+    set alias := &'18 mut String
+    fake_read(alias)
+    storage_live(inner)
+    storage_live(_4)
+    storage_live(_5)
+    storage_live(_6)
+    lifetime_start('4)
+    lifetime_start('19)
+    lifetime_start('43)
+    set 'static <= '43
+    _6 = &'19 alias
+    set alias := shared_loan '19 &'18 mut String
+    set _6 := &'19 &'18 mut String
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('20)
+    lifetime_start('21)
+    set '21 <= '19
+    set '21 <= '18
+    _5 = &'21 (*(*_6))
+    set _5 := &'21 String
+    lifetime_start('25)
+    set '25 <= '21
+    _4 = deref<'25>(move _5)
+    ↳⚡ storage_dead(_12)
+        storage_dead(_11)
+        storage_dead(s)
+        unwind_continue
+    set _4 := &'25 str
+    set _5 := ∅
+    set _0 := ∅
+    set s := &'static mut (String | mut_loan '18 String)
+    set alias := shared_loan '19 &'18 mut String
+    set inner := ∅
+    set _4 := &'25 str
+    set _5 := ∅
+    set _6 := &'19 &'18 mut String
+    set _11 := ∅
+    set _12 := ∅
+    lifetime_start('7)
+    lifetime_start('26)
+    set '26 <= '25
+    lifetime_start('44)
+    lifetime_start('0)
+    set '0 <= '44
+    lifetime_start('1)
+    set '1 <= '44
+    set '44 <= '1
+    set '44 <= '26
+    inner = &'26 (*_4) with_metadata(read _4.metadata)
+    set inner := &'26 str
+    storage_dead(_5)
+    fake_read(inner)
+    storage_dead(_6)
+    storage_dead(_4)
+    storage_live(_7)
+    _7 = alloc::string::{String}::new()
+    ↳⚡ storage_dead(_12)
+        storage_dead(_11)
+        storage_dead(s)
+        unwind_continue
+    set _7 := String
+    set _0 := ∅
+    set s := &'static mut (String | mut_loan '18 String)
+    set alias := shared_loan '19 &'18 mut String
+    set inner := &'26 str
+    set _7 := String
+    set _11 := ∅
+    set _12 := ∅
+    // error: BorrowCheck("cannot end lifetime 'static")
+    drop[impl_Destruct_for_String::drop_glue<'27>] (*s)
+    ↳⚡ (*s) = move _7
+        storage_dead(_12)
+        storage_dead(_11)
+        storage_dead(s)
+        unwind_continue
+    (*s) = move _7
+    storage_dead(_7)
+    storage_live(_8)
+    storage_live(_9)
+    _9 = &'28 (*inner) with_metadata(read inner.metadata)
+    _8 = as_bytes<'32>(move _9)
+    ↳⚡ storage_dead(_12)
+        storage_dead(_11)
+        storage_dead(s)
+        unwind_continue
+    storage_dead(_9)
+    storage_live(_10)
+    _10 = const 0usize
+    _11 = noretag copy _8.metadata
+    _12 = copy _10 < copy _11
+    assert(move _12 == true) (bounds_check) else panic
+    ↳⚡ storage_dead(_12)
+        storage_dead(_11)
+        storage_dead(s)
+        unwind_continue
+    _0 = copy (*_8)[copy _10]
+    storage_dead(inner)
+    storage_dead(alias)
+    storage_dead(_10)
+    storage_dead(_8)
+    storage_dead(_12)
+    storage_dead(_11)
+    storage_dead(s)
+    return
+}
+
+// Full name: test_crate::opaque_local
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn opaque_local(short: u32, out: &'static u32) -> &'_ u32
+{
+    let mut _0: &'0 u32; // return
+    let short: u32; // arg #1
+    let out: &'1 u32; // arg #2
+    let _3: (); // anonymous local
+    let mut _4: bool; // anonymous local
+
+    // error: BorrowCheck("erased lifetime")
+    storage_live(_0)
+    storage_live(_3)
+    storage_live(_4)
+    _4 = const true
+    if move _4 {
+    } else {
+        _3 = const ()
+        storage_dead(_4)
+        storage_dead(_3)
+        _0 = &'3 (*out)
+        storage_dead(out)
+        storage_dead(short)
+        return
+    }
+    _0 = &'2 short
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(out)
+    storage_dead(short)
+    return
+}
+
+// Full name: test_crate::inherent_bound::Foo
+pub struct Foo<'a, 'b>
+where
+    Outlives0: ('b: 'a),
+    Outlives1: ('b: 'a),
+{
+  _0: &'a &'b u32,
+}
+
+// Full name: test_crate::inherent_bound::{Foo<'a, 'b>}::shorten
+fn shorten<'a, 'b>(_1: &'b u32) -> &'a u32
+where
+    Outlives0: ('b: 'a),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32;
+    let mut _1: &'1 u32; // arg #1
+        where _1 :< &'b u32;
+
+    set _1 := &'b u32
+    storage_live(_0)
+    panic(std::panicking::begin_panic)
+    ↳⚡ set _0 := ∅
+        set _1 := &'b u32
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+}
+
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn test_crate::inherent_bound::bad<'a, 'b>(x: &'b u32) -> &'a u32
+{
+    let mut _0: &'1 u32; // return
+        where _0 :< &'a u32;
+    let x: &'2 u32; // arg #1
+        where x :< &'b u32;
+    let _2: &'3 u32; // anonymous local
+    let mut _3: &'4 u32; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'b: 'a")
+    set x := &'b u32
+    storage_live(_0)
+    set 'a <= 'b
+    set 'b: 'a
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('2)
+    lifetime_start('5)
+    set '5 <= 'b
+    _3 = &'5 (*x)
+    set _3 := &'5 u32
+    set 'b <= '5
+    // error: BorrowCheck("undeclared outlives relation 'b: 'a")
+    _2 = shorten<'a, 'b>(move _3)
+    ↳⚡ storage_dead(x)
+        unwind_continue
+    _0 = &'12 (*_2)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::X
+fn X() -> u8
+{
+    let mut _0: u8; // return
+        where _0 :< u8;
+
+    storage_live(_0)
+    _0 = const 3u8
+    set _0 := u8
+    return
+}
+
+// Full name: test_crate::X
+thread_local X: u8 = X()
+
+// Full name: test_crate::thread_local_escape
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn thread_local_escape() -> &'static u8
+{
+    let mut _0: &'1 u8; // return
+        where _0 :< &'static u8;
+    let _1: &'2 u8; // anonymous local
+
+    // error: Unsupported("borrow of a thread-local static")
+    storage_live(_0)
+    storage_live(_1)
+    lifetime_start('5)
+    _1 = &'5 X
+    // error: Unsupported("borrow of a thread-local static")
+    _0 = &'6 (*_1)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::thread_local_short_borrow
+#[charon::borrow_check(should_pass, does_fail)]
+pub fn thread_local_short_borrow() -> u8
+{
+    let mut _0: u8; // return
+        where _0 :< u8;
+    let r: &'1 u8; // local
+
+    // error: Unsupported("borrow of a thread-local static")
+    storage_live(_0)
+    storage_live(r)
+    lifetime_start('4)
+    r = &'4 X
+    // error: Unsupported("borrow of a thread-local static")
+    fake_read(r)
+    _0 = copy (*r)
+    storage_dead(r)
+    return
+}
+
+// Full name: test_crate::PROCESS_STATIC
+fn PROCESS_STATIC() -> u8
+{
+    let mut _0: u8; // return
+        where _0 :< u8;
+
+    storage_live(_0)
+    _0 = const 3u8
+    set _0 := u8
+    return
+}
+
+// Full name: test_crate::PROCESS_STATIC
+static PROCESS_STATIC: u8 = PROCESS_STATIC()
+
+// Full name: test_crate::process_static_borrow
+pub fn process_static_borrow() -> &'static u8
+{
+    let mut _0: &'0 u8; // return
+        where _0 :< &'static u8;
+    let _1: &'1 u8; // anonymous local
+
+    storage_live(_0)
+    storage_live(_1)
+    lifetime_start('2)
+    _1 = &'2 PROCESS_STATIC
+    set _1 := &'2 u8
+    lifetime_start('1)
+    lifetime_start('3)
+    set '3 <= '2
+    lifetime_start('4)
+    set 'static <= '4
+    set '4 <= '3
+    _0 = &'3 (*_1)
+    set _0 := &'3 u8
+    storage_dead(_1)
+    lifetime_start('5)
+    set 'static <= '5
+    set _0 :< &'static u8
+    return
+}
+
+
+

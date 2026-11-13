@@ -237,6 +237,13 @@ pub enum BorrowckStatement {
     SetType(PlaceTypeConstraint),
     /// Require an outlives predicate to hold.
     SetOutlives(OutlivesPred),
+    /// Start a body-local lifetime. If the lifetime was already live, this forgets it then
+    /// re-starts it. In particular, we forget any relationships it may have had with other lifetimes.
+    LifetimeStart(Region),
+    /// End a body-local lifetime. This kills any borrows tied to that lifetime.
+    LifetimeEnd(Region),
+    /// Record that the first region now outlives the second.
+    NowOutlives(Region, Region),
 }
 
 /// (U)LLBC is a language with side-effects: a statement may abort in a way that isn't tracked by
@@ -347,6 +354,14 @@ impl Body {
             Body::Unstructured(body) => &body.locals,
             _ => panic!("called `locals` on a missing body"),
         }
+    }
+}
+
+impl<T> GExprBody<T> {
+    pub fn fresh_body_region(&mut self) -> Region {
+        let r = Region::Body(RegionId::new(self.bound_body_regions));
+        self.bound_body_regions += 1;
+        r
     }
 }
 

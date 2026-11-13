@@ -87,6 +87,19 @@ and abort_kind_of_postcard (ctx : of_postcard_ctx) (st : postcard_state) :
      | 2 -> Ok AbortUnwindTerminate
      | _ -> Error ("unknown enum variant tag: " ^ string_of_int __tag))
 
+and adt_override_of_postcard (ctx : of_postcard_ctx) (st : postcard_state) :
+    (adt_override, string) result =
+  combine_error_msgs st __FUNCTION__
+    (let* variant = option_of_postcard variant_id_of_postcard ctx st in
+     let* field_types =
+       (fun ctx st ->
+         Result.map FieldId.map_of_indexed_list
+           (opt_indexed_map_of_postcard field_id_of_postcard ty_of_postcard ctx
+              st))
+         ctx st
+     in
+     Ok ({ variant; field_types } : adt_override))
+
 and aggregate_kind_of_postcard (ctx : of_postcard_ctx) (st : postcard_state) :
     (aggregate_kind, string) result =
   combine_error_msgs st __FUNCTION__
@@ -320,6 +333,16 @@ and borrowck_statement_of_postcard (ctx : of_postcard_ctx) (st : postcard_state)
      | 2 ->
          let* _0 = outlives_pred_of_postcard ctx st in
          Ok (SetOutlives _0)
+     | 3 ->
+         let* _0 = region_of_postcard ctx st in
+         Ok (LifetimeStart _0)
+     | 4 ->
+         let* _0 = region_of_postcard ctx st in
+         Ok (LifetimeEnd _0)
+     | 5 ->
+         let* _0 = region_of_postcard ctx st in
+         let* _1 = region_of_postcard ctx st in
+         Ok (NowOutlives (_0, _1))
      | _ -> Error ("unknown enum variant tag: " ^ string_of_int __tag))
 
 and branch_id_of_postcard (ctx : of_postcard_ctx) (st : postcard_state) :
@@ -1241,9 +1264,10 @@ and rvalue_of_postcard (ctx : of_postcard_ctx) (st : postcard_state) :
          Ok (Use (_0, _1))
      | 1 ->
          let* place = place_of_postcard ctx st in
+         let* lifetime = region_of_postcard ctx st in
          let* kind = borrow_kind_of_postcard ctx st in
          let* ptr_metadata = operand_of_postcard ctx st in
-         Ok (RvRef (place, kind, ptr_metadata))
+         Ok (RvRef (place, lifetime, kind, ptr_metadata))
      | 2 ->
          let* place = place_of_postcard ctx st in
          let* kind = ref_kind_of_postcard ctx st in
@@ -1291,6 +1315,13 @@ and scalar_type_of_postcard (ctx : of_postcard_ctx) (st : postcard_state) :
      | 3 -> Ok TChar
      | _ -> Error ("unknown enum variant tag: " ^ string_of_int __tag))
 
+and slice_override_of_postcard (ctx : of_postcard_ctx) (st : postcard_state) :
+    (slice_override, string) result =
+  combine_error_msgs st __FUNCTION__
+    (let* index = symbolic_val_of_postcard ctx st in
+     let* value = ty_of_postcard ctx st in
+     Ok ({ index; value } : slice_override))
+
 and span_of_postcard (ctx : of_postcard_ctx) (st : postcard_state) :
     (span, string) result =
   combine_error_msgs st __FUNCTION__
@@ -1335,6 +1366,10 @@ and switch_scrutinee_of_postcard (ctx : of_postcard_ctx) (st : postcard_state) :
          let* _0 = place_of_postcard ctx st in
          Ok (SwitchDiscriminant _0)
      | _ -> Error ("unknown enum variant tag: " ^ string_of_int __tag))
+
+and symbolic_val_of_postcard (ctx : of_postcard_ctx) (st : postcard_state) :
+    (symbolic_val, string) result =
+  combine_error_msgs st __FUNCTION__ (u32_of_postcard ctx st)
 
 and trait_assoc_ty_impl_of_postcard (ctx : of_postcard_ctx)
     (st : postcard_state) : (trait_assoc_ty_impl, string) result =
@@ -1476,19 +1511,23 @@ and ty_kind_of_postcard (ctx : of_postcard_ctx) (st : postcard_state) :
          let* _0 = ty_of_postcard ctx st in
          let* _1 = constant_expr_of_postcard ctx st in
          let* _2 = option_of_postcard trait_ref_of_postcard ctx st in
-         Ok (TArray (_0, _1, _2))
+         let* _3 = option_of_postcard slice_override_of_postcard ctx st in
+         Ok (TArray (_0, _1, _2, _3))
      | 2 ->
          let* _0 = ty_of_postcard ctx st in
          let* _1 = option_of_postcard trait_ref_of_postcard ctx st in
-         Ok (TSlice (_0, _1))
+         let* _2 = option_of_postcard slice_override_of_postcard ctx st in
+         Ok (TSlice (_0, _1, _2))
      | 3 ->
          let* _0 = type_decl_ref_of_postcard ctx st in
-         Ok (TAdt _0)
+         let* _1 = option_of_postcard adt_override_of_postcard ctx st in
+         Ok (TAdt (_0, _1))
      | 4 ->
-         let* _0 = region_of_postcard ctx st in
-         let* _1 = ty_of_postcard ctx st in
-         let* _2 = ref_kind_of_postcard ctx st in
-         Ok (TRef (_0, _1, _2))
+         let* _0 = ref_kind_of_postcard ctx st in
+         let* _1 = region_of_postcard ctx st in
+         let* _2 = ty_of_postcard ctx st in
+         let* _3 = option_of_postcard ty_of_postcard ctx st in
+         Ok (TRef (_0, _1, _2, _3))
      | 5 ->
          let* _0 = ty_of_postcard ctx st in
          let* _1 = ref_kind_of_postcard ctx st in
@@ -1507,18 +1546,40 @@ and ty_kind_of_postcard (ctx : of_postcard_ctx) (st : postcard_state) :
          let* _1 = type_pattern_of_postcard ctx st in
          Ok (TPattern (_0, _1))
      | 10 -> Ok TNever
-     | 11 ->
+     | 11 -> Ok TMovedOut
+     | 12 ->
+         let* _0 = ty_of_postcard ctx st in
+         Ok (TMaybeMovedOut _0)
+     | 13 -> Ok TBottom
+     | 14 ->
+         let* _0 = region_of_postcard ctx st in
+         let* _1 = ty_of_postcard ctx st in
+         let* _2 = borrow_kind_of_postcard ctx st in
+         Ok (TLoan (_0, _1, _2))
+     | 15 ->
+         let* shared_for = region_of_postcard ctx st in
+         let* current = ty_of_postcard ctx st in
+         let* promised = ty_of_postcard ctx st in
+         let* mut_region = region_of_postcard ctx st in
+         let* mut_loaned = ty_of_postcard ctx st in
+         Ok
+           (TTwoPhaseLoan (shared_for, current, promised, mut_region, mut_loaned))
+     | 16 ->
+         let* _0 = region_of_postcard ctx st in
+         let* _1 = ty_of_postcard ctx st in
+         Ok (TReserved (_0, _1))
+     | 17 ->
          let* _0 = de_bruijn_var_of_postcard type_var_id_of_postcard ctx st in
          Ok (TVar _0)
-     | 12 ->
+     | 18 ->
          let* _0 = trait_ref_of_postcard ctx st in
          let* _1 = assoc_type_id_of_postcard ctx st in
          let* _2 = generic_args_of_postcard ctx st in
          Ok (TTraitType (_0, _1, _2))
-     | 13 ->
+     | 19 ->
          let* _0 = ty_of_postcard ctx st in
          Ok (TPtrMetadata _0)
-     | 14 ->
+     | 20 ->
          let* _0 = string_of_postcard ctx st in
          Ok (TError _0)
      | _ -> Error ("unknown enum variant tag: " ^ string_of_int __tag))
@@ -2010,6 +2071,10 @@ and attribute_of_postcard (ctx : of_postcard_ctx) (st : postcard_state) :
      | 10 ->
          let* _0 = raw_attribute_of_postcard ctx st in
          Ok (AttrUnknown _0)
+     | 11 ->
+         let* should_pass = bool_of_postcard ctx st in
+         let* does_pass = bool_of_postcard ctx st in
+         Ok (AttrBorrowCheck (should_pass, does_pass))
      | _ -> Error ("unknown enum variant tag: " ^ string_of_int __tag))
 
 and rustc_attribute_kind_of_postcard (ctx : of_postcard_ctx)
@@ -2231,6 +2296,7 @@ and cli_options_of_postcard (ctx : of_postcard_ctx) (st : postcard_state) :
      let* no_serialize = bool_of_postcard ctx st in
      let* skip_borrowck = bool_of_postcard ctx st in
      let* erase_body_lifetimes = bool_of_postcard ctx st in
+     let* charon_borrow_check = bool_of_postcard ctx st in
      let* no_typecheck = bool_of_postcard ctx st in
      let* no_normalize = bool_of_postcard ctx st in
      let* no_reorder_decls = bool_of_postcard ctx st in
@@ -2298,6 +2364,7 @@ and cli_options_of_postcard (ctx : of_postcard_ctx) (st : postcard_state) :
           no_serialize;
           skip_borrowck;
           erase_body_lifetimes;
+          charon_borrow_check;
           no_typecheck;
           no_normalize;
           no_reorder_decls;
@@ -3272,10 +3339,11 @@ and preset_of_postcard (ctx : of_postcard_ctx) (st : postcard_state) :
      | 0 -> Ok OldDefaults
      | 1 -> Ok RawMir
      | 2 -> Ok Fast
-     | 3 -> Ok Aeneas
-     | 4 -> Ok Eurydice
-     | 5 -> Ok Soteria
-     | 6 -> Ok Tests
+     | 3 -> Ok BorrowCheck
+     | 4 -> Ok Aeneas
+     | 5 -> Ok Eurydice
+     | 6 -> Ok Soteria
+     | 7 -> Ok Tests
      | _ -> Error ("unknown enum variant tag: " ^ string_of_int __tag))
 
 and ptr_metadata_of_postcard (ctx : of_postcard_ctx) (st : postcard_state) :

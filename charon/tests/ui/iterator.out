@@ -5687,10 +5687,10 @@ fn main()
         storage_live(_7)
         storage_live(_8)
         storage_live(_9)
-        _9 = &mut iter_6
-        _8 = &two-phase-mut (*_9)
-        _7 = impl_Iterator_for_IntoIter::next<'109, i32, 7usize>[{built_in impl Sized for i32}](move _8)
-        ↳⚡ conditional_drop[drop_glue<'110, i32, 7usize>[{built_in impl Sized for i32}]] iter_6
+        _9 = &'106 mut iter_6
+        _8 = &'107 two-phase-mut (*_9)
+        _7 = impl_Iterator_for_IntoIter::next<'111, i32, 7usize>[{built_in impl Sized for i32}](move _8)
+        ↳⚡ conditional_drop[drop_glue<'112, i32, 7usize>[{built_in impl Sized for i32}]] iter_6
             ↳⚡ storage_dead(_58)
                 storage_dead(_57)
                 storage_dead(_56)
@@ -5702,7 +5702,7 @@ fn main()
                 storage_dead(_33)
                 storage_dead(_12)
                 unwind_terminate
-            conditional_drop[drop_glue<'111, i32, 7usize>[{built_in impl Sized for i32}]] _3
+            conditional_drop[drop_glue<'113, i32, 7usize>[{built_in impl Sized for i32}]] _3
             ↳⚡ storage_dead(_58)
                 storage_dead(_57)
                 storage_dead(_56)
@@ -5747,8 +5747,8 @@ fn main()
     }
     storage_dead(_9)
     storage_dead(_7)
-    conditional_drop[drop_glue<'112, i32, 7usize>[{built_in impl Sized for i32}]] iter_6
-    ↳⚡ conditional_drop[drop_glue<'111, i32, 7usize>[{built_in impl Sized for i32}]] _3
+    conditional_drop[drop_glue<'114, i32, 7usize>[{built_in impl Sized for i32}]] iter_6
+    ↳⚡ conditional_drop[drop_glue<'113, i32, 7usize>[{built_in impl Sized for i32}]] _3
         ↳⚡ storage_dead(_58)
             storage_dead(_57)
             storage_dead(_56)
@@ -5772,7 +5772,7 @@ fn main()
         storage_dead(_12)
         unwind_continue
     storage_dead(iter_6)
-    conditional_drop[drop_glue<'113, i32, 7usize>[{built_in impl Sized for i32}]] _3
+    conditional_drop[drop_glue<'115, i32, 7usize>[{built_in impl Sized for i32}]] _3
     ↳⚡ storage_dead(_58)
         storage_dead(_57)
         storage_dead(_56)
@@ -5789,11 +5789,11 @@ fn main()
     storage_live(_14)
     storage_live(_15)
     storage_live(_16)
-    _16 = &a
+    _16 = &'116 a
     _15 = as_slice<'_, i32, 7usize>[{built_in impl Sized for i32}](move _16)
     ↳⚡ undefined_behavior
     storage_dead(_16)
-    _14 = iter<'118, i32>[{built_in impl Sized for i32}](move _15)
+    _14 = iter<'121, i32>[{built_in impl Sized for i32}](move _15)
     ↳⚡ storage_dead(_58)
         storage_dead(_57)
         storage_dead(_56)
@@ -5806,7 +5806,7 @@ fn main()
         storage_dead(_12)
         unwind_continue
     storage_dead(_15)
-    _13 = impl_IntoIterator_for_T::into_iter<Iter<'130, i32>[{built_in impl Sized for i32}]>[{built_in impl Sized for Iter<'130, i32>[{built_in impl Sized for i32}]}, impl_Iterator_for_Iter<'130, i32>[{built_in impl Sized for i32}]](move _14)
+    _13 = impl_IntoIterator_for_T::into_iter<Iter<'133, i32>[{built_in impl Sized for i32}]>[{built_in impl Sized for Iter<'133, i32>[{built_in impl Sized for i32}]}, impl_Iterator_for_Iter<'133, i32>[{built_in impl Sized for i32}]](move _14)
     ↳⚡ storage_dead(_58)
         storage_dead(_57)
         storage_dead(_56)
@@ -5825,9 +5825,9 @@ fn main()
         storage_live(_18)
         storage_live(_19)
         storage_live(_20)
-        _20 = &mut iter_17
-        _19 = &two-phase-mut (*_20)
-        _18 = impl_Iterator_for_Iter::next<'150, '154, i32>[{built_in impl Sized for i32}](move _19)
+        _20 = &'150 mut iter_17
+        _19 = &'152 two-phase-mut (*_20)
+        _18 = impl_Iterator_for_Iter::next<'155, '159, i32>[{built_in impl Sized for i32}](move _19)
         ↳⚡ storage_dead(_58)
             storage_dead(_57)
             storage_dead(_56)
@@ -5851,10 +5851,10 @@ fn main()
         v_21 = copy (_18 as variant Option::Some)._0
         storage_live(_22)
         storage_live(_23)
-        _23 = &two-phase-mut i
+        _23 = &'168 two-phase-mut i
         storage_live(_24)
         _24 = copy v_21
-        _22 = add_assign<'168, '172>(move _23, move _24)
+        _22 = add_assign<'174, '178>(move _23, move _24)
         ↳⚡ storage_dead(_58)
             storage_dead(_57)
             storage_dead(_56)
@@ -5882,11 +5882,11 @@ fn main()
     storage_live(_26)
     storage_live(_27)
     storage_live(_28)
-    _28 = &a
+    _28 = &'179 a
     _27 = as_slice<'_, i32, 7usize>[{built_in impl Sized for i32}](move _28)
     ↳⚡ undefined_behavior
     storage_dead(_28)
-    _26 = chunks<'177, i32>[{built_in impl Sized for i32}](move _27, const 2usize)
+    _26 = chunks<'184, i32>[{built_in impl Sized for i32}](move _27, const 2usize)
     ↳⚡ storage_dead(_58)
         storage_dead(_57)
         storage_dead(_56)
@@ -5899,7 +5899,7 @@ fn main()
         storage_dead(_12)
         unwind_continue
     storage_dead(_27)
-    _25 = impl_IntoIterator_for_T::into_iter<Chunks<'189, i32>[{built_in impl Sized for i32}]>[{built_in impl Sized for Chunks<'189, i32>[{built_in impl Sized for i32}]}, impl_Iterator_for_Chunks<'189, i32>[{built_in impl Sized for i32}]](move _26)
+    _25 = impl_IntoIterator_for_T::into_iter<Chunks<'196, i32>[{built_in impl Sized for i32}]>[{built_in impl Sized for Chunks<'196, i32>[{built_in impl Sized for i32}]}, impl_Iterator_for_Chunks<'196, i32>[{built_in impl Sized for i32}]](move _26)
     ↳⚡ storage_dead(_58)
         storage_dead(_57)
         storage_dead(_56)
@@ -5918,9 +5918,9 @@ fn main()
         storage_live(_30)
         storage_live(_31)
         storage_live(_32)
-        _32 = &mut iter_29
-        _31 = &two-phase-mut (*_32)
-        _30 = impl_Iterator_for_Chunks::next<'209, '213, i32>[{built_in impl Sized for i32}](move _31)
+        _32 = &'213 mut iter_29
+        _31 = &'215 two-phase-mut (*_32)
+        _30 = impl_Iterator_for_Chunks::next<'218, '222, i32>[{built_in impl Sized for i32}](move _31)
         ↳⚡ storage_dead(_58)
             storage_dead(_57)
             storage_dead(_56)
@@ -5954,11 +5954,11 @@ fn main()
     storage_live(_35)
     storage_live(_36)
     storage_live(_37)
-    _37 = &a
+    _37 = &'223 a
     _36 = as_slice<'_, i32, 7usize>[{built_in impl Sized for i32}](move _37)
     ↳⚡ undefined_behavior
     storage_dead(_37)
-    _35 = chunks_exact<'218, i32>[{built_in impl Sized for i32}](move _36, const 2usize)
+    _35 = chunks_exact<'228, i32>[{built_in impl Sized for i32}](move _36, const 2usize)
     ↳⚡ storage_dead(_58)
         storage_dead(_57)
         storage_dead(_56)
@@ -5971,7 +5971,7 @@ fn main()
         storage_dead(_12)
         unwind_continue
     storage_dead(_36)
-    _34 = impl_IntoIterator_for_T::into_iter<ChunksExact<'230, i32>[{built_in impl Sized for i32}]>[{built_in impl Sized for ChunksExact<'230, i32>[{built_in impl Sized for i32}]}, impl_Iterator_for_ChunksExact<'230, i32>[{built_in impl Sized for i32}]](move _35)
+    _34 = impl_IntoIterator_for_T::into_iter<ChunksExact<'240, i32>[{built_in impl Sized for i32}]>[{built_in impl Sized for ChunksExact<'240, i32>[{built_in impl Sized for i32}]}, impl_Iterator_for_ChunksExact<'240, i32>[{built_in impl Sized for i32}]](move _35)
     ↳⚡ storage_dead(_58)
         storage_dead(_57)
         storage_dead(_56)
@@ -5990,9 +5990,9 @@ fn main()
         storage_live(_39)
         storage_live(_40)
         storage_live(_41)
-        _41 = &mut iter_38
-        _40 = &two-phase-mut (*_41)
-        _39 = impl_Iterator_for_ChunksExact::next<'250, '254, i32>[{built_in impl Sized for i32}](move _40)
+        _41 = &'257 mut iter_38
+        _40 = &'259 two-phase-mut (*_41)
+        _39 = impl_Iterator_for_ChunksExact::next<'262, '266, i32>[{built_in impl Sized for i32}](move _40)
         ↳⚡ storage_dead(_58)
             storage_dead(_57)
             storage_dead(_56)
@@ -6027,9 +6027,9 @@ fn main()
     fake_read(expected)
     storage_live(_44)
     storage_live(_45)
-    _45 = &i
+    _45 = &'267 i
     storage_live(_46)
-    _46 = &expected
+    _46 = &'268 expected
     _44 = (move _45, move _46)
     storage_dead(_46)
     storage_dead(_45)
@@ -6054,12 +6054,12 @@ fn main()
         _53 = move kind
         storage_live(_54)
         storage_live(_55)
-        _55 = &(*left_val)
-        _54 = &(*_55)
+        _55 = &'282 (*left_val)
+        _54 = &'283 (*_55)
         storage_live(_56)
         storage_live(_57)
-        _57 = &(*right_val)
-        _56 = &(*_57)
+        _57 = &'284 (*right_val)
+        _56 = &'285 (*_57)
         storage_live(_58)
         _58 = Option::None {  }
         panic(core::panicking::assert_failed)

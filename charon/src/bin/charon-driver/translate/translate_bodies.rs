@@ -827,6 +827,7 @@ impl<'tcx> BlockTransCtx<'tcx, '_, '_, '_> {
                 };
                 Ok(Rvalue::Ref {
                     place,
+                    lifetime: self.translate_erased_region(),
                     kind,
                     // Will be fixed by the cleanup pass `insert_ptr_metadata`.
                     ptr_metadata: Self::missing_ptr_metadata(),
@@ -914,7 +915,7 @@ impl<'tcx> BlockTransCtx<'tcx, '_, '_, '_> {
                     raise_error!(self, span, "unsupported phantom dereference in MIR place");
                 }
                 Field(index, _) => {
-                    let TyKind::Adt(tref) = place.ty().kind() else {
+                    let TyKind::Adt(tref, _) = place.ty().kind() else {
                         raise_error!(
                             self,
                             span,
@@ -1124,7 +1125,20 @@ impl<'tcx> BlockTransCtx<'tcx, '_, '_, '_> {
                     mir::WithRetag::Yes => WithRetag::Yes,
                     mir::WithRetag::No => WithRetag::No,
                 };
-                Ok(Rvalue::Use(self.translate_operand(span, operand)?, retag))
+                let operand = self.translate_operand(span, operand)?;
+                let src_ty = operand.ty();
+                // Rustc sometimes implicitly casts fn ptrs on use. We make the cast explicit.
+                if src_ty != tgt_ty
+                    && matches!(src_ty.kind(), TyKind::FnPtr(_))
+                    && matches!(tgt_ty.kind(), TyKind::FnPtr(_))
+                {
+                    Ok(Rvalue::UnaryOp(
+                        UnOp::Cast(CastKind::Subtype(tgt_ty.clone())),
+                        operand,
+                    ))
+                } else {
+                    Ok(Rvalue::Use(operand, retag))
+                }
             }
             mir::Rvalue::CopyForDeref(place) => {
                 // A read of a pointer, used only for derefing it. The pointer need not be `Copy`.
@@ -1137,7 +1151,7 @@ impl<'tcx> BlockTransCtx<'tcx, '_, '_, '_> {
                     hax::solve_copy(&self.hax_state, rust_ty)
                 };
                 let operand = self.translate_operand(span, operand)?;
-                let TyKind::Array(elem_ty, len, ty_is_sized) = tgt_ty.kind() else {
+                let TyKind::Array(elem_ty, len, ty_is_sized, _) = tgt_ty.kind() else {
                     raise_error!(self, span, "array repeat has non-array type")
                 };
                 if let Some(copy_proof) = copy_proof {
@@ -1179,6 +1193,7 @@ impl<'tcx> BlockTransCtx<'tcx, '_, '_, '_> {
                 let borrow_kind = self.translate_borrow_kind(span, *borrow_kind)?;
                 Ok(Rvalue::Ref {
                     place,
+                    lifetime: self.translate_erased_region(),
                     kind: borrow_kind,
                     // Will be fixed by the cleanup pass `insert_ptr_metadata`.
                     ptr_metadata: Self::missing_ptr_metadata(),
@@ -1393,7 +1408,7 @@ impl<'tcx> BlockTransCtx<'tcx, '_, '_, '_> {
                     mir::AggregateKind::Array(ty) => {
                         let t_ty = self.translate_rustc_ty(span, ty)?;
                         let len = ConstantExpr::mk_usize(operands_t.len() as u128);
-                        let TyKind::Array(_, _, ty_is_sized) = tgt_ty.kind() else {
+                        let TyKind::Array(_, _, ty_is_sized, _) = tgt_ty.kind() else {
                             raise_error!(self, span, "array aggregate has non-array type")
                         };
                         if operands_t.len() >= 2 && operands_t.iter().all(Operand::is_const) {
@@ -1444,7 +1459,7 @@ impl<'tcx> BlockTransCtx<'tcx, '_, '_, '_> {
                                 self.user_type_annotations.translate_annotation(user_ty)
                         {
                             // Use the type annotation if there is one.
-                            let TyKind::Adt(tref) = ty.kind() else {
+                            let TyKind::Adt(tref, _) = ty.kind() else {
                                 raise_error!(self, span, "aggregate annotation has non-ADT type");
                             };
                             tref.clone()
@@ -1988,6 +2003,18 @@ impl<'tcx> BlockTransCtx<'tcx, '_, '_, '_> {
             // function, so we statically know which function is getting called.
             TyKind::FnDef(fn_ptr) => {
                 let fn_ptr = self.erase_region_binder(fn_ptr.clone());
+                // The direct call below discards the operand. Keep the requirement that its
+                // type matches the function being called, including its lifetime arguments.
+                if let Operand::Copy(place, _) | Operand::Move(place) | Operand::Read(place) = op {
+                    self.statements.push(Statement::new(
+                        span,
+                        StatementKind::Borrowck(BorrowckStatement::SetType(PlaceTypeConstraint {
+                            ty: place.ty().clone(),
+                            place,
+                            variance: Variance::Covariant,
+                        })),
+                    ));
+                }
                 FnOperand::Regular(fn_ptr)
             }
             // Otherwise, we're calling a function pointer.

@@ -409,7 +409,7 @@ impl Ty {
     ) -> InhabitedPredicate {
         match self.kind() {
             TyKind::Never => InhabitedPredicate::mk_false(),
-            TyKind::Array(ty, len, _) => match len.as_usize_literal() {
+            TyKind::Array(ty, len, ..) => match len.as_usize_literal() {
                 Some(0) => InhabitedPredicate::mk_true(),
                 Some(_) => ty.inhabited_predicate(krate, for_target),
                 None => InhabitedPredicateKind::Or(vec![
@@ -418,7 +418,7 @@ impl Ty {
                 ])
                 .into_pred(),
             },
-            TyKind::Adt(ty_ref)
+            TyKind::Adt(ty_ref, _)
                 if let Some(decl) = krate.type_decls.get(ty_ref.id)
                     && let Some(layout) = if let Some(target) = for_target {
                         decl.layout.get(target)
@@ -428,12 +428,18 @@ impl Ty {
             {
                 layout.inhabited.clone().substitute(&ty_ref.generics)
             }
-            TyKind::TypeVar(_) | TyKind::TraitType(..) | TyKind::Adt(_) => {
+            TyKind::TypeVar(_) | TyKind::TraitType(..) | TyKind::Adt(..) => {
                 InhabitedPredicateKind::GenericType(self.clone()).into_pred()
             }
+            TyKind::MovedOut | TyKind::Bottom | TyKind::MaybeMovedOut(..) => {
+                panic!("The Bottom type does not have a well-defined inhabitedness")
+            }
+            TyKind::Loan(_, ty, _) => ty.inhabited_predicate(krate, for_target),
+            TyKind::TwoPhaseLoan { current, .. } => current.inhabited_predicate(krate, for_target),
             TyKind::Scalar(_)
             | TyKind::Slice(..)
             | TyKind::Ref(..)
+            | TyKind::Reserved(..)
             | TyKind::RawPtr(..)
             | TyKind::FnDef(..)
             | TyKind::FnPtr(..)

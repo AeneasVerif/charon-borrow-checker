@@ -1,0 +1,128 @@
+# Final LLBC before serialization:
+
+// Full name: core::alloc::layout::Layout
+#[lang_item(AllocLayout)]
+pub opaque type Layout
+
+// Full name: core::alloc::AllocError
+pub struct AllocError {}
+
+struct () {}
+
+// Full name: core::result::Result
+#[diagnostic_item("Result")]
+pub enum Result<T, E> {
+  Ok { _0: T },
+  Err { _0: E },
+}
+
+// Full name: core::ptr::non_null::NonNull
+#[lang_item(NonNull)]
+pub opaque type NonNull<T>
+
+// Full name: core::alloc::Allocator
+pub unsafe trait Allocator<Self>
+{
+    fn allocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    fn deallocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::alloc::Allocator::{vtable}
+}
+
+// Full name: core::alloc::{impl Allocator for &'_0 A}::deallocate
+pub unsafe fn deallocate<'_0, '_1, A>(_1: &'_1 &'_0 A, _2: NonNull<u8>, _3: Layout)
+where
+    TraitClause0: (A: Allocator),
+    Outlives0: ('_0: '_1),
+    Outlives1: (A: '_0),
+= <opaque>
+
+// Full name: core::alloc::{impl Allocator for &'_0 A}::allocate
+pub fn allocate<'_0, '_1, A>(_1: &'_1 &'_0 A, _2: Layout) -> Result<NonNull<[u8]>, AllocError>
+where
+    TraitClause0: (A: Allocator),
+    Outlives0: ('_0: '_1),
+    Outlives1: (A: '_0),
+= <opaque>
+
+// Full name: core::alloc::{impl Allocator for &'_0 A}
+unsafe impl<'_0, A> Allocator for &'_0 A
+where
+    TraitClause0: (A: Allocator),
+    Outlives0: (A: '_0),
+{
+    fn allocate<'_0_1> = allocate<'_0, '_0_1, A>[TraitClause0]
+    fn deallocate<'_0_1> = deallocate<'_0, '_0_1, A>[TraitClause0]
+    vtable: lazy
+}
+
+// Full name: alloc::boxed::Box
+#[fundamental]
+#[lang_item(OwnedBox)]
+pub opaque type Box<T, A>
+where
+    TraitClause0: (A: Allocator),
+
+// Full name: alloc::boxed::{Box<T, A>[TraitClause0]}::new_in
+pub fn new_in<T, A>(_1: T, _2: A) -> Box<T, A>[TraitClause0]
+where
+    TraitClause0: (A: Allocator),
+= <opaque>
+
+// Full name: test_crate::extend_allocator
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn extend_allocator<'_0, A>(a: &'_0 A) -> Box<u32, &'static A>[{impl Allocator for &'_0 A}<'_, A>[TraitClause0]]
+where
+    TraitClause0: (A: Allocator),
+    Outlives0: (A: 'static),
+    Outlives1: (A: '_0),
+{
+    let mut _0: Box<u32, &'8 A>[{impl Allocator for &'_0 A}<'9, A>[TraitClause0]]; // return
+    let a: &'11 A; // arg #1
+    let mut b: Box<u32, &'12 A>[{impl Allocator for &'_0 A}<'13, A>[TraitClause0]]; // local
+    let mut _3: &'15 A; // anonymous local
+
+    // error: BorrowCheck("erased lifetime")
+    storage_live(_0)
+    set A: '2
+    storage_live(b)
+    storage_live(_3)
+    _3 = copy a
+    b = new_in<u32, &'2 A>[{impl Allocator for &'_0 A}<'1, A>[TraitClause0]](const 1u32, move _3)
+    ↳⚡ storage_dead(a)
+        unwind_continue
+    storage_dead(_3)
+    fake_read(b)
+    (*b) = const 2u32
+    _0 = move b
+    storage_dead(b)
+    storage_dead(a)
+    return
+}
+
+// Full name: test_crate::without_override
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn without_override<'_0, A>(a: &'_0 A) -> Box<u32, &'static A>[{impl Allocator for &'_0 A}<'_, A>[TraitClause0]]
+where
+    TraitClause0: (A: Allocator),
+    Outlives0: (A: 'static),
+    Outlives1: (A: '_0),
+{
+    let mut _0: Box<u32, &'8 A>[{impl Allocator for &'_0 A}<'9, A>[TraitClause0]]; // return
+    let a: &'11 A; // arg #1
+    let mut _2: &'12 A; // anonymous local
+
+    // error: BorrowCheck("erased lifetime")
+    storage_live(_0)
+    set A: '2
+    storage_live(_2)
+    _2 = &'13 (*a)
+    _0 = new_in<u32, &'2 A>[{impl Allocator for &'_0 A}<'1, A>[TraitClause0]](const 1u32, move _2)
+    ↳⚡ storage_dead(a)
+        unwind_continue
+    storage_dead(_2)
+    storage_dead(a)
+    return
+}
+
+
+

@@ -112,8 +112,8 @@ unsafe fn drop_glue<'_0>(_1: &'_0 mut Foo)
     storage_live(_2)
     storage_live(_3)
     _0 = ()
-    _2 = &mut (*_1)
-    _3 = impl_Drop_for_Foo::drop<'6>(move _2)
+    _2 = &'3 mut (*_1)
+    _3 = impl_Drop_for_Foo::drop<'7>(move _2)
     ↳⚡ unwind_continue
     return
 }
@@ -168,10 +168,10 @@ fn main()
     _3 = move _4._0
     storage_dead(_3)
     storage_live(_5)
-    _5 = &f
+    _5 = &'3 f
     storage_dead(_5)
     _0 = ()
-    conditional_drop[drop_glue<'3>] f
+    conditional_drop[drop_glue<'4>] f
     ↳⚡ unwind_continue
     storage_dead(f)
     return

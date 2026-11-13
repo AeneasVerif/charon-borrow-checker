@@ -87,7 +87,7 @@ impl Evaluator<'_> {
                 u128::from(*self.target_info().primitive_alignments.get(scalar)?),
             ),
             TyKind::Never => (0, 1),
-            TyKind::Ref(_, pointee, _) | TyKind::RawPtr(pointee, _) => {
+            TyKind::Ref(_, _, pointee, _) | TyKind::RawPtr(pointee, _) => {
                 let width = match pointee.get_ptr_metadata(self.krate) {
                     PtrMetadata::None => 1,
                     PtrMetadata::Length | PtrMetadata::VTable(_) => 2,
@@ -95,16 +95,16 @@ impl Evaluator<'_> {
                 };
                 (width * u128::from(ptr_size), u128::from(ptr_size))
             }
-            TyKind::Array(elem, len, _) => {
+            TyKind::Array(elem, len, _, _) => {
                 let (size, align) = self.size_align_of(elem)?;
                 (size * len.as_usize_literal()?, align)
             }
-            TyKind::Slice(elem, _) => {
+            TyKind::Slice(elem, _, _) => {
                 let (size, align) = self.size_align_of(elem)?;
                 (size * SLICE_LENGTH, align)
             }
             TyKind::DynTrait(_) => (DYN_SIZE, DYN_ALIGN),
-            TyKind::Adt(ty_ref) => {
+            TyKind::Adt(ty_ref, _) => {
                 let layout = self.layout_of(ty_ref.id)?;
                 (
                     self.eval_exact(layout.size.chosen.as_ref()?)?,

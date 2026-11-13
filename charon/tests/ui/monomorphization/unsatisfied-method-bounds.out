@@ -57,17 +57,17 @@ fn main()
     let mut _5: &'4 B; // anonymous local
     let mut _6: &'5 A; // anonymous local
     let mut _7: &'6 A; // anonymous local
-    let mut _8: &'11 B; // anonymous local
-    let mut _9: &'16 A; // anonymous local
+    let mut _8: &'12 B; // anonymous local
+    let mut _9: &'18 A; // anonymous local
     let mut _10: A; // anonymous local
-    let mut _11: &'17 B; // anonymous local
+    let mut _11: &'20 B; // anonymous local
     let mut _12: B; // anonymous local
 
     storage_live(_7)
     storage_live(_9)
     storage_live(_10)
     _10 = A {  }
-    _9 = &_10
+    _9 = &'19 _10
     _7 = move _9
     storage_live(_0)
     storage_live(_5)
@@ -76,8 +76,8 @@ fn main()
     storage_live(_1)
     storage_live(_2)
     _6 = move _7
-    _2 = &(*_6)
-    _1 = method::<A><'10>(move _2)
+    _2 = &'7 (*_6)
+    _1 = method::<A><'11>(move _2)
     ↳⚡ storage_dead(_6)
         storage_dead(_5)
         unwind_continue
@@ -85,15 +85,15 @@ fn main()
     storage_live(_11)
     storage_live(_12)
     _12 = B {  }
-    _11 = &_12
+    _11 = &'21 _12
     _8 = move _11
     storage_dead(_2)
     storage_dead(_1)
     storage_live(_3)
     storage_live(_4)
     _5 = move _8
-    _4 = &(*_5)
-    _3 = method::<B><'15>(move _4)
+    _4 = &'13 (*_5)
+    _3 = method::<B><'17>(move _4)
     ↳⚡ storage_dead(_6)
         storage_dead(_5)
         unwind_continue

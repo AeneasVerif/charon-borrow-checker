@@ -570,13 +570,13 @@ and match_pattern_with_scalar_type (pty : pattern) (ty : T.scalar_type) : bool =
 and match_expr_with_ty (ctx : ctx) (c : match_config) (m : maps) (pty : expr)
     (ty : T.ty) : bool =
   match (pty, ty) with
-  | EComp pid, TAdt tref ->
+  | EComp pid, TAdt (tref, _) ->
       match_pattern_with_type_decl_id ctx c m pid tref.id tref.builtin
         tref.generics
   | EComp pid, TScalar scalar -> match_pattern_with_scalar_type pid scalar
   | EPrimAdt (pid, pgenerics), ty -> begin
       match (pid, ty) with
-      | TArray, TArray (ty, len, _) ->
+      | TArray, TArray (ty, len, _, _) ->
           let generics : T.generic_args =
             {
               types = [ ty ];
@@ -586,7 +586,7 @@ and match_expr_with_ty (ctx : ctx) (c : match_config) (m : maps) (pty : expr)
             }
           in
           match_generic_args ctx c m pgenerics generics
-      | TSlice, TSlice (ty, _) ->
+      | TSlice, TSlice (ty, _, _) ->
           let generics : T.generic_args =
             {
               types = [ ty ];
@@ -596,12 +596,12 @@ and match_expr_with_ty (ctx : ctx) (c : match_config) (m : maps) (pty : expr)
             }
           in
           match_generic_args ctx c m pgenerics generics
-      | TTuple, TAdt ({ builtin = Some TTuple; _ } as tref) ->
+      | TTuple, TAdt (({ builtin = Some TTuple; _ } as tref), _) ->
           match_generic_args ctx c m pgenerics
             (Substitute.type_decl_ref_generics ctx.crate.type_decls tref)
       | _ -> false
     end
-  | ERef (pr, pty, prk), TRef (r, ty, rk) ->
+  | ERef (pr, pty, prk), TRef (rk, r, ty, _) ->
       match_region c m pr r
       && match_expr_with_ty ctx c m pty ty
       && match_ref_kind prk rk
@@ -968,7 +968,7 @@ and trait_decl_ref_to_pattern (ctx : ctx) (c : to_pat_config)
 and ty_to_pattern_aux (ctx : ctx) (c : to_pat_config) (m : constraints)
     (ty : T.ty) : expr =
   match ty with
-  | TAdt tref -> (
+  | TAdt (tref, _) -> (
       match tref.builtin with
       | None ->
           (* Lookup the declaration *)
@@ -991,7 +991,7 @@ and ty_to_pattern_aux (ctx : ctx) (c : to_pat_config) (m : constraints)
   | TVar v -> EVar (type_var_to_pattern m v)
   | TNever -> ENever
   | TScalar scalar -> scalar_type_to_pattern c scalar
-  | TRef (r, ty, rk) ->
+  | TRef (rk, r, ty, _) ->
       ERef
         ( region_to_pattern m r,
           ty_to_pattern_aux ctx c m ty,
@@ -1020,7 +1020,7 @@ and ty_to_pattern_aux (ctx : ctx) (c : to_pat_config) (m : constraints)
       EArrow (inputs, output)
   | TRawPtr (ty, RMut) -> ERawPtr (Mut, ty_to_pattern_aux ctx c m ty)
   | TRawPtr (ty, RShared) -> ERawPtr (Not, ty_to_pattern_aux ctx c m ty)
-  | TArray (ty, len, _) ->
+  | TArray (ty, len, _, _) ->
       let generics =
         generic_args_to_pattern ctx c m
           {
@@ -1031,7 +1031,7 @@ and ty_to_pattern_aux (ctx : ctx) (c : to_pat_config) (m : constraints)
           }
       in
       EPrimAdt (TArray, generics)
-  | TSlice (ty, _) ->
+  | TSlice (ty, _, _) ->
       let generics =
         generic_args_to_pattern ctx c m
           { types = [ ty ]; const_generics = []; regions = []; trait_refs = [] }

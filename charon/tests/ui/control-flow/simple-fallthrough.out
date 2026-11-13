@@ -79,8 +79,8 @@ fn foo(opt: Option<u32>[{built_in impl Sized for u32}])
     match opt {
         Option::Some => {
             storage_live(x_5)
-            x_5 = &(opt as variant Option::Some)._0
-            _3 = &shallow opt
+            x_5 = &'4 (opt as variant Option::Some)._0
+            _3 = &'5 shallow opt
             storage_live(_6)
             storage_live(_7)
             _7 = copy (*x_5)

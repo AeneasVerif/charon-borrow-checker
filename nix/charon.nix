@@ -24,6 +24,7 @@ let
   craneArgs = {
     inherit cargoLock;
     src = cleanedUpSrc;
+    buildInputs = [ zlib rustToolchain.compiler.llvm ];
     # RUSTFLAGS overrides .cargo/config.toml, so repeat the recursion limit here.
     RUSTFLAGS = "-D warnings -Zmin-recursion-limit=256";
     postPatch = ''
@@ -40,9 +41,6 @@ craneLib.buildPackage (
   craneArgs
     // rec {
     CHARON_GIT_COMMIT = charonCommit;
-    buildInputs = [
-      zlib
-    ];
     # It's important to pass the same `RUSTFLAGS` to dependencies otherwise we'll have to rebuild them.
     cargoArtifacts = craneLib.buildDepsOnly craneArgs;
 

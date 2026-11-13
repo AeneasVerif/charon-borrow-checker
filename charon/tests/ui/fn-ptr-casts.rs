@@ -41,6 +41,18 @@ fn from_fn_ptr(f: for<'a, 'b> fn(&'a u8, &'b u8) -> &'a u8) {
     let _: for<'x, 'y> unsafe fn(&'y u8, &'x u8) -> &'y u8 = f;
 }
 
+fn borrow_after_subtyping<'a>(
+    x: &'a u8,
+    more_general: for<'b> fn(&'b u8) -> &'b u8,
+    less_general: fn(&'a u8) -> &'a u8,
+) -> &'a u8 {
+    let mut f = less_general;
+    f = more_general;
+    let f_ref = &mut f;
+    *f_ref = less_general;
+    f(x)
+}
+
 fn nested_binder(f: for<'a> fn(for<'b> fn(&'a u8, &'b u8))) {
     let _: for<'x> unsafe fn(for<'y> fn(&'x u8, &'y u8)) = f;
 }

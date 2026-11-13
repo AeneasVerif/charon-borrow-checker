@@ -127,7 +127,7 @@ impl<'a> GenerateCtx<'a> {
                 _ => "int".to_string(),
             },
             TyKind::Scalar(ScalarTy::Float(_)) => "float_of_json".to_string(),
-            TyKind::Adt(tref) => {
+            TyKind::Adt(tref, _) => {
                 let mut args = tref
                     .generics
                     .types

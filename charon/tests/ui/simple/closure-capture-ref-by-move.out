@@ -46,17 +46,17 @@ fn foo()
     x = const 0i32
     fake_read(x)
     storage_live(rx)
-    rx = &mut x
+    rx = &'10 mut x
     fake_read(rx)
     storage_live(closure)
     closure = {closure} { _0: move rx }
     fake_read(closure)
     storage_live(_4)
     storage_live(_5)
-    _5 = &mut closure
+    _5 = &'13 mut closure
     storage_live(_6)
     _6 = ()
-    _4 = call_mut<'19, '29>(move _5, move _6)
+    _4 = call_mut<'21, '31>(move _5, move _6)
     ↳⚡ unwind_continue
     storage_dead(_6)
     storage_dead(_5)

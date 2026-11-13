@@ -9,11 +9,15 @@ struct Rng {}
 fn next_u64<'_0>(self: &'_0 mut Rng)
 {
     let mut _0: (); // return
-    let self: &'1 mut Rng; // arg #1
+        where _0 :< ();
+    let self: &'0 mut Rng; // arg #1
+        where self :< &'_0 mut Rng;
 
+    set self := &'_0 mut Rng
     storage_live(_0)
     _0 = ()
-    _0 = ()
+    set _0 := ()
+    _0 = const ()
     storage_dead(self)
     return
 }
@@ -27,19 +31,36 @@ struct {closure}<'_0> {
 fn new<'_0>(rng: &'_0 mut Rng)
 {
     let mut _0: (); // return
-    let rng: &'1 mut Rng; // arg #1
-    let mut _2: {closure}<'5>; // anonymous local
-    let mut _3: &'6 mut Rng; // anonymous local
+        where _0 :< ();
+    let rng: &'0 mut Rng; // arg #1
+        where rng :< &'_0 mut Rng;
+    let mut _2: {closure}<'1>; // anonymous local
+    let mut _3: &'2 mut Rng; // anonymous local
 
+    set rng := &'_0 mut Rng
     storage_live(_0)
     _0 = ()
+    set _0 := ()
     storage_live(_2)
     storage_live(_3)
-    _3 = &uniq (*rng)
+    lifetime_start('0)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '_0 <= '4
+    set '4 <= '_0
+    _3 = &'3 uniq (*rng)
+    set rng := &'_0 mut (Rng | mut_loan '3 Rng)
+    set _3 := &'3 mut Rng
+    lifetime_start('5)
+    lifetime_start('2)
+    set '5 <= '3
     _2 = {closure} { _0: move _3 }
+    set _3 := ∅
+    set _2 := {closure}<'5> { _0: &'3 mut Rng, .. }
     storage_dead(_3)
     storage_dead(_2)
-    _0 = ()
+    _0 = const ()
+    set '3 <= '_0
     storage_dead(rng)
     return
 }
@@ -50,24 +71,63 @@ where
     Outlives0: ('_0: '_1),
 {
     let mut _0: (); // return
-    let mut _1: &'5 mut {closure}<'_0>; // arg #1
+        where _0 :< ();
+    let mut _1: &'0 mut {closure}<'_0>; // arg #1
+        where _1 :< &'_1 mut {closure}<'_0>;
     let mut tupled_args: (); // arg #2
+        where tupled_args :< ();
     let _3: (); // anonymous local
-    let mut _4: &'6 mut Rng; // anonymous local
+    let mut _4: &'1 mut Rng; // anonymous local
 
+    set _1 := &'_1 mut {closure}<'_0>
+    set tupled_args := ()
     storage_live(_0)
     _0 = ()
+    set _0 := ()
     storage_live(_3)
     storage_live(_4)
-    _4 = &two-phase-mut (*(*_1)._0)
-    _3 = next_u64<'11>(move _4)
-    ↳⚡ storage_dead(tupled_args)
+    lifetime_start('0)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '4 <= '3
+    lifetime_start('5)
+    set '_1 <= '5
+    set '5 <= '_1
+    _4 = &'3 two-phase-mut (*(*_1)._0)
+    set _1 := &'_1 mut ({closure}<'_0> | {closure}<'_0> { _0: &'_0 mut (Rng | two_phase_loan '4 (Rng | Rng) '3 Rng), .. })
+    set _4 := reserved '4 (&'3 mut Rng)
+    lifetime_start('6)
+    lifetime_start('7)
+    set '_1 <= '7
+    set '7 <= '_1
+    set _1 :< &'_1 mut ({closure}<'_0> | {closure}<'_0> { _0: &'_0 mut (Rng | mut_loan '3 Rng), .. })
+    set _4 :< &'3 mut Rng
+    lifetime_end('4)
+    set '6 <= '3
+    _3 = next_u64<'6>(move _4)
+    ↳⚡ set _4 := ∅
+        set _0 := ()
+        set _1 := &'_1 mut ({closure}<'_0> | {closure}<'_0> { _0: &'_0 mut (Rng | mut_loan '3 Rng), .. })
+        set tupled_args := ()
+        set _3 := ∅
+        storage_dead(tupled_args)
+        set '3 <= '_1
         storage_dead(_1)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_0)
         unwind_continue
+    set _3 := ()
+    set _4 := ∅
+    set _0 := ()
+    set _1 := &'_1 mut ({closure}<'_0> | {closure}<'_0> { _0: &'_0 mut (Rng | mut_loan '3 Rng), .. })
+    set tupled_args := ()
     storage_dead(_4)
     storage_dead(_3)
-    _0 = ()
+    _0 = const ()
     storage_dead(tupled_args)
+    set '3 <= '_1
     storage_dead(_1)
     return
 }

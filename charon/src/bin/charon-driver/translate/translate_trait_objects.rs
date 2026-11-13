@@ -420,9 +420,10 @@ impl<'tcx> ItemTransCtx<'tcx, '_> {
                         })?;
                     let vtbl_struct = self.erase_region_binder(vtbl_struct);
                     let ty = Ty::new(TyKind::Ref(
-                        Region::Static,
-                        Ty::new(TyKind::Adt(vtbl_struct)),
                         RefKind::Shared,
+                        Region::Static,
+                        Ty::new(TyKind::Adt(vtbl_struct, None)),
+                        None,
                     ));
                     let name = format!("super_trait_{}", supertrait_counter.next().unwrap());
                     (name, ty)
@@ -630,9 +631,9 @@ impl<'tcx> ItemTransCtx<'tcx, '_> {
                 ctx.translate_vtable_struct_ref(span, tref)
             })?;
             let vtbl_ty = self.erase_region_binder(vtbl_ty);
-            TyKind::Adt(vtbl_ty).into_ty()
+            TyKind::Adt(vtbl_ty, None).into_ty()
         };
-        let ty = TyKind::Ref(Region::Static, vtbl_ty.clone(), RefKind::Shared).into_ty();
+        let ty = TyKind::Ref(RefKind::Shared, Region::Static, vtbl_ty.clone(), None).into_ty();
 
         let fn_trait_impl = recognize_fn_trait_impl_proof(trait_proof);
         let kind = match &trait_proof.kind {
@@ -837,7 +838,7 @@ impl<'tcx> ItemTransCtx<'tcx, '_> {
 
         let (src, vtable_struct_ref) = self.get_vtable_instance_info(span, impl_def, impl_kind)?;
 
-        let ty = Ty::new(TyKind::Adt(vtable_struct_ref.clone()));
+        let ty = Ty::new(TyKind::Adt(vtable_struct_ref.clone(), None));
         let size = Size::from_expr(SizeExpr::size_of(&ty));
         let align = Size::from_expr(SizeExpr::align_of(&ty));
         let kind = if item_meta.opacity.with_private_contents().is_opaque() {
@@ -1281,9 +1282,10 @@ impl<'tcx> ItemTransCtx<'tcx, '_> {
         let target_self_ref = {
             let impl_trait = self.translate_trait_ref(span, &trait_pred.trait_ref)?;
             TyKind::Ref(
+                RefKind::Mut,
                 borrow_region,
                 impl_trait.generics.types[0].clone(),
-                RefKind::Mut,
+                None,
             )
             .into_ty()
         };
@@ -1355,7 +1357,7 @@ impl<'tcx> ItemTransCtx<'tcx, '_> {
                         let rid = self.the_only_binder().closure_call_method_region.unwrap();
                         let region = Region::Var(DeBruijnVar::new_at_zero(rid));
                         let mutability = RefKind::mutable(target_kind == ClosureKind::FnMut);
-                        TyKind::Ref(region, state_ty, mutability).into_ty()
+                        TyKind::Ref(mutability, region, state_ty, None).into_ty()
                     }
                 }
             };

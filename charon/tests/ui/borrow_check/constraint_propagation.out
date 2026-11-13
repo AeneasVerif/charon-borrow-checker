@@ -1,0 +1,4922 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+struct (_, _, _)<A, B, C> {
+  _0: A,
+  _1: B,
+  _2: C,
+}
+
+// Full name: test_crate::Foo
+struct Foo {}
+
+// Full name: test_crate::consume
+fn consume(_1: Foo)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut _1: Foo; // arg #1
+        where _1 :< Foo;
+
+    set _1 := Foo
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    _0 = const ()
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::move_out_reaches_nested_exits
+fn move_out_reaches_nested_exits(b0: bool, b1: bool, b2: bool, b3: bool)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut b0: bool; // arg #1
+        where b0 :< bool;
+    let mut b1: bool; // arg #2
+        where b1 :< bool;
+    let mut b2: bool; // arg #3
+        where b2 :< bool;
+    let mut b3: bool; // arg #4
+        where b3 :< bool;
+    let mut x: Foo; // local
+    let mut _6: (); // anonymous local
+    let mut _7: bool; // anonymous local
+    let _8: (); // anonymous local
+    let mut _9: bool; // anonymous local
+    let _10: (); // anonymous local
+    let mut _11: bool; // anonymous local
+    let _12: (); // anonymous local
+    let mut _13: bool; // anonymous local
+    let mut _14: Foo; // anonymous local
+    let _15: (); // anonymous local
+    let mut _16: Foo; // anonymous local
+
+    set b0 := bool
+    set b1 := bool
+    set b2 := bool
+    set b3 := bool
+    storage_live(_0)
+    storage_live(_6)
+    _0 = ()
+    set _0 := ()
+    storage_live(x)
+    x = Foo {  }
+    set x := Foo { .. }
+    fake_read(x)
+    set x :< Foo { .. }?
+    set _6 :< ()?
+    loop {
+        set _0 := ()
+        set b0 := bool
+        set b1 := bool
+        set b2 := bool
+        set b3 := bool
+        set x := Foo { .. }?
+        set _6 := ()?
+        storage_live(_7)
+        _7 = copy b0
+        set _7 := bool
+        if move _7 {
+            set _7 := ∅
+            set _0 := ()
+            set b0 := bool
+            set b1 := bool
+            set b2 := bool
+            set b3 := bool
+            set x := Foo { .. }?
+            set _6 := ()?
+            storage_live(_8)
+            loop {
+                set _0 := ()
+                set b0 := bool
+                set b1 := bool
+                set b2 := bool
+                set b3 := bool
+                set x := Foo { .. }?
+                set _6 := ()?
+                set _7 := ∅
+                set _8 := ∅
+                storage_live(_9)
+                _9 = copy b1
+                set _9 := bool
+                if move _9 {
+                    set _9 := ∅
+                    set _0 := ()
+                    set b0 := bool
+                    set b1 := bool
+                    set b2 := bool
+                    set b3 := bool
+                    set x := Foo { .. }?
+                    set _6 := ()?
+                    set _7 := ∅
+                    set _8 := ∅
+                    storage_live(_10)
+                    loop {
+                        set _0 := ()
+                        set b0 := bool
+                        set b1 := bool
+                        set b2 := bool
+                        set b3 := bool
+                        set x := Foo { .. }?
+                        set _6 := ()?
+                        set _7 := ∅
+                        set _8 := ∅
+                        set _9 := ∅
+                        set _10 := ∅
+                        storage_live(_11)
+                        _11 = copy b2
+                        set _11 := bool
+                        if move _11 {
+                            set _11 := ∅
+                            set _0 := ()
+                            set b0 := bool
+                            set b1 := bool
+                            set b2 := bool
+                            set b3 := bool
+                            set x := Foo { .. }?
+                            set _6 := ()?
+                            set _7 := ∅
+                            set _8 := ∅
+                            set _9 := ∅
+                            set _10 := ∅
+                            storage_live(_12)
+                            loop {
+                                set _0 := ()
+                                set b0 := bool
+                                set b1 := bool
+                                set b2 := bool
+                                set b3 := bool
+                                set x := Foo { .. }?
+                                set _6 := ()?
+                                set _7 := ∅
+                                set _8 := ∅
+                                set _9 := ∅
+                                set _10 := ∅
+                                set _11 := ∅
+                                set _12 := ∅
+                                storage_live(_13)
+                                _13 = copy b3
+                                set _13 := bool
+                                if move _13 {
+                                    set _13 := ∅
+                                    set _0 := ()
+                                    set b0 := bool
+                                    set b1 := bool
+                                    set b2 := bool
+                                    set b3 := bool
+                                    set x := Foo { .. }?
+                                    set _6 := ()?
+                                    set _7 := ∅
+                                    set _8 := ∅
+                                    set _9 := ∅
+                                    set _10 := ∅
+                                    set _11 := ∅
+                                    set _12 := ∅
+                                    storage_live(_14)
+                                    _14 = Foo {  }
+                                    set _14 := Foo { .. }
+                                    x = move _14
+                                    set _14 := ∅
+                                    set x := Foo { .. }
+                                    storage_dead(_14)
+                                    storage_live(_15)
+                                    storage_live(_16)
+                                    _16 = move x
+                                    set x := ∅
+                                    set _16 := Foo { .. }
+                                    _15 = consume(move _16)
+                                    ↳⚡ set _16 := ∅
+                                        set _0 := ()
+                                        set b0 := bool
+                                        set b1 := bool
+                                        set b2 := bool
+                                        set b3 := bool
+                                        set x := ∅
+                                        set _6 := ()?
+                                        set _7 := ∅
+                                        set _8 := ∅
+                                        set _9 := ∅
+                                        set _10 := ∅
+                                        set _11 := ∅
+                                        set _12 := ∅
+                                        set _13 := ∅
+                                        set _15 := ∅
+                                        storage_dead(_6)
+                                        storage_dead(b3)
+                                        storage_dead(b2)
+                                        storage_dead(b1)
+                                        storage_dead(b0)
+                                        storage_dead(_16)
+                                        storage_dead(_15)
+                                        storage_dead(_13)
+                                        storage_dead(_12)
+                                        storage_dead(_11)
+                                        storage_dead(_10)
+                                        storage_dead(_9)
+                                        storage_dead(_8)
+                                        storage_dead(_7)
+                                        storage_dead(x)
+                                        storage_dead(_0)
+                                        unwind_continue
+                                    set _15 := ()
+                                    set _16 := ∅
+                                    set _0 := ()
+                                    set b0 := bool
+                                    set b1 := bool
+                                    set b2 := bool
+                                    set b3 := bool
+                                    set x := ∅
+                                    set _6 := ()?
+                                    set _7 := ∅
+                                    set _8 := ∅
+                                    set _9 := ∅
+                                    set _10 := ∅
+                                    set _11 := ∅
+                                    set _12 := ∅
+                                    set _13 := ∅
+                                    storage_dead(_16)
+                                    storage_dead(_15)
+                                    b3 = const false
+                                    _6 = const ()
+                                    set _6 := ()
+                                    storage_dead(_13)
+                                    set x :< Foo { .. }?
+                                    set _6 :< ()?
+                                    continue 0
+                                } else {
+                                    break 0
+                                }
+                            }
+                            set _13 := ∅
+                            set _0 := ()
+                            set b0 := bool
+                            set b1 := bool
+                            set b2 := bool
+                            set b3 := bool
+                            set x := Foo { .. }?
+                            set _6 := ()?
+                            set _7 := ∅
+                            set _8 := ∅
+                            set _9 := ∅
+                            set _10 := ∅
+                            set _11 := ∅
+                            set _12 := ∅
+                            _12 = const ()
+                            set _12 := ()
+                            storage_dead(_13)
+                            storage_dead(_12)
+                            b2 = const false
+                            _6 = const ()
+                            set _6 := ()
+                            storage_dead(_11)
+                            set _6 :< ()?
+                            continue 0
+                        } else {
+                            break 0
+                        }
+                    }
+                    set _11 := ∅
+                    set _0 := ()
+                    set b0 := bool
+                    set b1 := bool
+                    set b2 := bool
+                    set b3 := bool
+                    set x := Foo { .. }?
+                    set _6 := ()?
+                    set _7 := ∅
+                    set _8 := ∅
+                    set _9 := ∅
+                    set _10 := ∅
+                    _10 = const ()
+                    set _10 := ()
+                    storage_dead(_11)
+                    storage_dead(_10)
+                    b1 = const false
+                    _6 = const ()
+                    set _6 := ()
+                    storage_dead(_9)
+                    set _6 :< ()?
+                    continue 0
+                } else {
+                    break 0
+                }
+            }
+            set _9 := ∅
+            set _0 := ()
+            set b0 := bool
+            set b1 := bool
+            set b2 := bool
+            set b3 := bool
+            set x := Foo { .. }?
+            set _6 := ()?
+            set _7 := ∅
+            set _8 := ∅
+            _8 = const ()
+            set _8 := ()
+            storage_dead(_9)
+            storage_dead(_8)
+            b0 = const false
+            _6 = const ()
+            set _6 := ()
+            storage_dead(_7)
+            set _6 :< ()?
+            continue 0
+        } else {
+            break 0
+        }
+    }
+    set _7 := ∅
+    set _0 := ()
+    set b0 := bool
+    set b1 := bool
+    set b2 := bool
+    set b3 := bool
+    set x := Foo { .. }?
+    set _6 := ()?
+    _0 = const ()
+    storage_dead(_7)
+    storage_dead(x)
+    storage_dead(_6)
+    storage_dead(b3)
+    storage_dead(b2)
+    storage_dead(b1)
+    storage_dead(b0)
+    return
+}
+
+// Full name: test_crate::reborrow_reaches_nested_exits
+#[charon::borrow_check(should_pass, does_pass)]
+fn reborrow_reaches_nested_exits<'_0, '_1>(p_1: &'_0 mut u32, q: &'_1 mut u32, b0: bool, b1: bool, b2: bool, b3: bool)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let p_1: &'0 mut u32; // arg #1
+        where p_1 :< &'_0 mut u32;
+    let q: &'1 mut u32; // arg #2
+        where q :< &'_1 mut u32;
+    let mut b0: bool; // arg #3
+        where b0 :< bool;
+    let mut b1: bool; // arg #4
+        where b1 :< bool;
+    let mut b2: bool; // arg #5
+        where b2 :< bool;
+    let mut b3: bool; // arg #6
+        where b3 :< bool;
+    let mut p_7: &'2 mut u32; // local
+    let mut _8: (); // anonymous local
+    let mut _9: bool; // anonymous local
+    let _10: (); // anonymous local
+    let mut _11: bool; // anonymous local
+    let _12: (); // anonymous local
+    let mut _13: bool; // anonymous local
+    let _14: (); // anonymous local
+    let mut _15: bool; // anonymous local
+    let mut _16: &'3 mut u32; // anonymous local
+    let mut _17: &'4 mut u32; // anonymous local
+
+    set p_1 := &'_0 mut u32
+    set q := &'_1 mut u32
+    set b0 := bool
+    set b1 := bool
+    set b2 := bool
+    set b3 := bool
+    storage_live(_0)
+    storage_live(_8)
+    _0 = ()
+    set _0 := ()
+    storage_live(p_7)
+    lifetime_start('0)
+    p_7 = move p_1
+    set p_1 := ∅
+    set p_7 := &'_0 mut u32
+    fake_read(p_7)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('7)
+    set '_1 <= '7
+    set '7 <= '_1
+    set q :< &'_1 mut (u32 | mut_loan '5 u32)
+    set '6 <= '_0
+    set p_7 :< &'6 mut u32
+    set _8 :< ()?
+    loop {
+        set _0 := ()
+        set p_1 := ∅
+        set q := &'_1 mut (u32 | mut_loan '5 u32)
+        set b0 := bool
+        set b1 := bool
+        set b2 := bool
+        set b3 := bool
+        set p_7 := &'6 mut u32
+        set _8 := ()?
+        storage_live(_9)
+        _9 = copy b0
+        set _9 := bool
+        if move _9 {
+            set _9 := ∅
+            set _0 := ()
+            set p_1 := ∅
+            set q := &'_1 mut (u32 | mut_loan '5 u32)
+            set b0 := bool
+            set b1 := bool
+            set b2 := bool
+            set b3 := bool
+            set p_7 := &'6 mut u32
+            set _8 := ()?
+            (*p_7) = const 1u32
+            storage_live(_10)
+            lifetime_start('8)
+            lifetime_start('9)
+            set '_1 <= '9
+            set '9 <= '_1
+            set '8 <= '6
+            set p_7 :< &'8 mut u32
+            loop {
+                set _0 := ()
+                set p_1 := ∅
+                set q := &'_1 mut (u32 | mut_loan '5 u32)
+                set b0 := bool
+                set b1 := bool
+                set b2 := bool
+                set b3 := bool
+                set p_7 := &'8 mut u32
+                set _8 := ()?
+                set _9 := ∅
+                set _10 := ∅
+                storage_live(_11)
+                _11 = copy b1
+                set _11 := bool
+                if move _11 {
+                    set _11 := ∅
+                    set _0 := ()
+                    set p_1 := ∅
+                    set q := &'_1 mut (u32 | mut_loan '5 u32)
+                    set b0 := bool
+                    set b1 := bool
+                    set b2 := bool
+                    set b3 := bool
+                    set p_7 := &'8 mut u32
+                    set _8 := ()?
+                    set _9 := ∅
+                    set _10 := ∅
+                    (*p_7) = const 1u32
+                    storage_live(_12)
+                    lifetime_start('10)
+                    lifetime_start('11)
+                    set '_1 <= '11
+                    set '11 <= '_1
+                    set '10 <= '8
+                    set p_7 :< &'10 mut u32
+                    loop {
+                        set _0 := ()
+                        set p_1 := ∅
+                        set q := &'_1 mut (u32 | mut_loan '5 u32)
+                        set b0 := bool
+                        set b1 := bool
+                        set b2 := bool
+                        set b3 := bool
+                        set p_7 := &'10 mut u32
+                        set _8 := ()?
+                        set _9 := ∅
+                        set _10 := ∅
+                        set _11 := ∅
+                        set _12 := ∅
+                        storage_live(_13)
+                        _13 = copy b2
+                        set _13 := bool
+                        if move _13 {
+                            set _13 := ∅
+                            set _0 := ()
+                            set p_1 := ∅
+                            set q := &'_1 mut (u32 | mut_loan '5 u32)
+                            set b0 := bool
+                            set b1 := bool
+                            set b2 := bool
+                            set b3 := bool
+                            set p_7 := &'10 mut u32
+                            set _8 := ()?
+                            set _9 := ∅
+                            set _10 := ∅
+                            set _11 := ∅
+                            set _12 := ∅
+                            (*p_7) = const 1u32
+                            storage_live(_14)
+                            lifetime_start('12)
+                            lifetime_start('13)
+                            set '_1 <= '13
+                            set '13 <= '_1
+                            set '12 <= '10
+                            set p_7 :< &'12 mut u32
+                            loop {
+                                set _0 := ()
+                                set p_1 := ∅
+                                set q := &'_1 mut (u32 | mut_loan '5 u32)
+                                set b0 := bool
+                                set b1 := bool
+                                set b2 := bool
+                                set b3 := bool
+                                set p_7 := &'12 mut u32
+                                set _8 := ()?
+                                set _9 := ∅
+                                set _10 := ∅
+                                set _11 := ∅
+                                set _12 := ∅
+                                set _13 := ∅
+                                set _14 := ∅
+                                storage_live(_15)
+                                _15 = copy b3
+                                set _15 := bool
+                                if move _15 {
+                                    set _15 := ∅
+                                    set _0 := ()
+                                    set p_1 := ∅
+                                    set q := &'_1 mut (u32 | mut_loan '5 u32)
+                                    set b0 := bool
+                                    set b1 := bool
+                                    set b2 := bool
+                                    set b3 := bool
+                                    set p_7 := &'12 mut u32
+                                    set _8 := ()?
+                                    set _9 := ∅
+                                    set _10 := ∅
+                                    set _11 := ∅
+                                    set _12 := ∅
+                                    set _13 := ∅
+                                    set _14 := ∅
+                                    (*p_7) = const 1u32
+                                    storage_live(_16)
+                                    storage_live(_17)
+                                    lifetime_start('14)
+                                    set '_1 <= '14
+                                    set '14 <= '_1
+                                    set q :< &'_1 mut u32
+                                    set p_7 :< ⊥
+                                    lifetime_end('5)
+                                    lifetime_end('12)
+                                    lifetime_start('1)
+                                    lifetime_start('5)
+                                    lifetime_start('15)
+                                    set '_1 <= '15
+                                    set '15 <= '_1
+                                    _17 = &'5 mut (*q)
+                                    set q := &'_1 mut (u32 | mut_loan '5 u32)
+                                    set _17 := &'5 mut u32
+                                    lifetime_start('4)
+                                    lifetime_start('16)
+                                    _16 = &'16 mut (*_17)
+                                    set _17 := &'5 mut (u32 | mut_loan '16 u32)
+                                    set _16 := &'16 mut u32
+                                    lifetime_start('3)
+                                    p_7 = move _16
+                                    set _16 := ∅
+                                    set p_7 := &'16 mut u32
+                                    storage_dead(_16)
+                                    storage_dead(_17)
+                                    b3 = const false
+                                    _8 = const ()
+                                    set _8 := ()
+                                    storage_dead(_15)
+                                    lifetime_start('12)
+                                    lifetime_start('17)
+                                    set '_1 <= '17
+                                    set '17 <= '_1
+                                    set p_7 :< &'12 mut u32
+                                    set _8 :< ()?
+                                    continue 0
+                                } else {
+                                    break 0
+                                }
+                            }
+                            set _15 := ∅
+                            set _0 := ()
+                            set p_1 := ∅
+                            set q := &'_1 mut (u32 | mut_loan '5 u32)
+                            set b0 := bool
+                            set b1 := bool
+                            set b2 := bool
+                            set b3 := bool
+                            set p_7 := &'12 mut u32
+                            set _8 := ()?
+                            set _9 := ∅
+                            set _10 := ∅
+                            set _11 := ∅
+                            set _12 := ∅
+                            set _13 := ∅
+                            set _14 := ∅
+                            _14 = const ()
+                            set _14 := ()
+                            storage_dead(_15)
+                            storage_dead(_14)
+                            b2 = const false
+                            _8 = const ()
+                            set _8 := ()
+                            storage_dead(_13)
+                            lifetime_start('10)
+                            lifetime_start('18)
+                            set '_1 <= '18
+                            set '18 <= '_1
+                            set '10 <= '12
+                            set p_7 :< &'10 mut u32
+                            set _8 :< ()?
+                            continue 0
+                        } else {
+                            break 0
+                        }
+                    }
+                    set _13 := ∅
+                    set _0 := ()
+                    set p_1 := ∅
+                    set q := &'_1 mut (u32 | mut_loan '5 u32)
+                    set b0 := bool
+                    set b1 := bool
+                    set b2 := bool
+                    set b3 := bool
+                    set p_7 := &'10 mut u32
+                    set _8 := ()?
+                    set _9 := ∅
+                    set _10 := ∅
+                    set _11 := ∅
+                    set _12 := ∅
+                    _12 = const ()
+                    set _12 := ()
+                    storage_dead(_13)
+                    storage_dead(_12)
+                    b1 = const false
+                    _8 = const ()
+                    set _8 := ()
+                    storage_dead(_11)
+                    lifetime_start('8)
+                    lifetime_start('19)
+                    set '_1 <= '19
+                    set '19 <= '_1
+                    set '8 <= '10
+                    set p_7 :< &'8 mut u32
+                    set _8 :< ()?
+                    continue 0
+                } else {
+                    break 0
+                }
+            }
+            set _11 := ∅
+            set _0 := ()
+            set p_1 := ∅
+            set q := &'_1 mut (u32 | mut_loan '5 u32)
+            set b0 := bool
+            set b1 := bool
+            set b2 := bool
+            set b3 := bool
+            set p_7 := &'8 mut u32
+            set _8 := ()?
+            set _9 := ∅
+            set _10 := ∅
+            _10 = const ()
+            set _10 := ()
+            storage_dead(_11)
+            storage_dead(_10)
+            b0 = const false
+            _8 = const ()
+            set _8 := ()
+            storage_dead(_9)
+            lifetime_start('6)
+            lifetime_start('20)
+            set '_1 <= '20
+            set '20 <= '_1
+            set '6 <= '8
+            set p_7 :< &'6 mut u32
+            set _8 :< ()?
+            continue 0
+        } else {
+            break 0
+        }
+    }
+    set _9 := ∅
+    set _0 := ()
+    set p_1 := ∅
+    set q := &'_1 mut (u32 | mut_loan '5 u32)
+    set b0 := bool
+    set b1 := bool
+    set b2 := bool
+    set b3 := bool
+    set p_7 := &'6 mut u32
+    set _8 := ()?
+    _0 = const ()
+    storage_dead(_9)
+    storage_dead(p_7)
+    storage_dead(_8)
+    storage_dead(b3)
+    storage_dead(b2)
+    storage_dead(b1)
+    storage_dead(b0)
+    set '5 <= '_1
+    storage_dead(q)
+    storage_dead(p_1)
+    return
+}
+
+// Full name: test_crate::Ref
+type Ref<'a> = &'a mut &'a u32
+
+// Full name: test_crate::tie
+fn tie<'a>(x: &'a mut &'a u32) -> &'a mut &'a u32
+{
+    let mut _0: &'0 mut &'1 u32; // return
+        where _0 :< &'a mut &'a u32;
+    let x: &'2 mut &'3 u32; // arg #1
+        where x :< &'a mut &'a u32;
+    let mut _2: &'4 mut &'5 u32; // anonymous local
+
+    set x := &'a mut &'a u32
+    storage_live(_0)
+    storage_live(_2)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('10)
+    set 'a <= '9
+    set 'a <= '10
+    set '10 <= 'a
+    set '9 <= 'a
+    set '10 <= '8
+    _2 = &'7 mut (*x)
+    set x := &'a mut (&'a u32 | mut_loan '7 &'8 u32)
+    set _2 := &'7 mut (&'8 u32 | &'a u32)
+    lifetime_start('4)
+    lifetime_start('5)
+    lifetime_start('11)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('14)
+    lifetime_start('15)
+    set 'a <= '14
+    set 'a <= '15
+    set '15 <= 'a
+    set '14 <= '12
+    set '13 <= '15
+    _0 = &'12 mut (*_2)
+    set _2 := &'7 mut (&'8 u32 | mut_loan '12 &'13 u32)
+    set _0 := &'12 mut (&'13 u32 | &'a u32)
+    set '12 <= '7
+    set '8 <= '13
+    storage_dead(_2)
+    set '7 <= 'a
+    storage_dead(x)
+    lifetime_start('16)
+    lifetime_start('17)
+    set 'a <= '16
+    set 'a <= '17
+    set '17 <= 'a
+    set '16 <= 'a
+    set _0 :< &'a mut &'a u32
+    return
+}
+
+// Full name: test_crate::Witness
+struct Witness<'a> {
+  _0: &'a u32,
+}
+
+// Full name: test_crate::link_with_witness
+fn link_with_witness<'a, 'b>(p: &'a mut &'b mut &'b u32, anchor: &'a mut &'a u32) -> (&'a mut &'b mut &'b u32, &'a mut &'a u32, Witness<'a>)
+where
+    Outlives0: ('b: 'a),
+{
+    let mut _0: (&'0 mut &'1 mut &'2 u32, &'3 mut &'4 u32, Witness<'5>); // return
+        where _0 :< (&'a mut &'b mut &'b u32, &'a mut &'a u32, Witness<'a>);
+    let p: &'6 mut &'7 mut &'8 u32; // arg #1
+        where p :< &'a mut &'b mut &'b u32;
+    let anchor: &'9 mut &'10 u32; // arg #2
+        where anchor :< &'a mut &'a u32;
+    let witness: Witness<'11>; // local
+    let mut _4: &'12 u32; // anonymous local
+    let mut _5: &'13 mut &'14 mut &'15 u32; // anonymous local
+    let mut _6: &'16 mut &'17 u32; // anonymous local
+    let mut _7: Witness<'18>; // anonymous local
+
+    set p := &'a mut &'b mut &'b u32
+    set anchor := &'a mut &'a u32
+    storage_live(_0)
+    storage_live(witness)
+    storage_live(_4)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('19)
+    lifetime_start('20)
+    set '20 <= 'a
+    _4 = &'20 (*(*anchor))
+    set _4 := &'20 u32
+    lifetime_start('21)
+    lifetime_start('12)
+    set '21 <= '20
+    witness = Witness { _0: move _4 }
+    set _4 := ∅
+    set witness := Witness<'21> { _0: &'20 u32, .. }
+    storage_dead(_4)
+    fake_read(witness)
+    storage_live(_5)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('22)
+    lifetime_start('23)
+    lifetime_start('24)
+    lifetime_start('25)
+    lifetime_start('26)
+    lifetime_start('27)
+    lifetime_start('28)
+    lifetime_start('29)
+    set 'a <= '27
+    set 'b <= '28
+    set 'b <= '29
+    set '29 <= 'b
+    set '28 <= 'b
+    set '27 <= 'a
+    set '28 <= '25
+    set '29 <= '26
+    set '26 <= '29
+    _5 = &'24 mut (*p)
+    set p := &'a mut (&'b mut &'b u32 | mut_loan '24 &'25 mut &'26 u32)
+    set _5 := &'24 mut (&'25 mut &'26 u32 | &'b mut &'b u32)
+    storage_live(_6)
+    lifetime_start('30)
+    lifetime_start('31)
+    lifetime_start('32)
+    lifetime_start('33)
+    lifetime_start('34)
+    set 'a <= '33
+    set 'a <= '34
+    set '34 <= 'a
+    set '33 <= 'a
+    set '34 <= '32
+    _6 = &'31 mut (*anchor)
+    set anchor := &'a mut (&'a u32 | mut_loan '31 &'32 u32)
+    set _6 := &'31 mut (&'32 u32 | &'a u32)
+    storage_live(_7)
+    lifetime_start('11)
+    _7 = move witness
+    set witness := ∅
+    set _7 := Witness<'21> { _0: &'20 u32, .. }
+    set '25 <= 'b
+    set '32 <= 'a
+    lifetime_start('35)
+    lifetime_start('36)
+    lifetime_start('37)
+    lifetime_start('38)
+    lifetime_start('39)
+    lifetime_start('40)
+    lifetime_start('13)
+    lifetime_start('14)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('17)
+    lifetime_start('18)
+    set '35 <= '24
+    set '36 <= 'b
+    set '37 <= 'b
+    set 'b <= '37
+    set '25 <= '36
+    set '38 <= '31
+    set '39 <= 'a
+    set '32 <= '39
+    set '40 <= '20
+    lifetime_start('41)
+    lifetime_start('42)
+    lifetime_start('43)
+    lifetime_start('44)
+    lifetime_start('45)
+    lifetime_start('46)
+    set 'a <= '41
+    set 'b <= '42
+    set 'b <= '43
+    set '43 <= 'b
+    set '42 <= 'b
+    set 'a <= '44
+    set 'a <= '45
+    set '45 <= 'a
+    set 'a <= '46
+    set '41 <= '24
+    set '44 <= '31
+    set '46 <= '20
+    _0 = (move _5, move _6, move _7)
+    set _5 := ∅
+    set _6 := ∅
+    set _7 := ∅
+    set _0 := (&'24 mut (&'25 mut &'26 u32 | &'b mut &'b u32), &'31 mut (&'32 u32 | &'a u32), Witness<'21> { _0: &'20 u32, .. })
+    storage_dead(_7)
+    storage_dead(_6)
+    storage_dead(_5)
+    storage_dead(witness)
+    set '31 <= 'a
+    storage_dead(anchor)
+    set '24 <= 'a
+    storage_dead(p)
+    lifetime_start('47)
+    lifetime_start('48)
+    lifetime_start('49)
+    lifetime_start('50)
+    lifetime_start('51)
+    lifetime_start('52)
+    set 'a <= '47
+    set 'b <= '48
+    set 'b <= '49
+    set '49 <= 'b
+    set '48 <= 'b
+    set 'a <= '50
+    set 'a <= '51
+    set '51 <= 'a
+    set 'a <= '52
+    set '47 <= 'a
+    set '50 <= 'a
+    set '52 <= 'a
+    set _0 :< (&'a mut &'b mut &'b u32, &'a mut &'a u32, Witness<'a>)
+    return
+}
+
+// Full name: test_crate::restoration_chain_with_witnesses
+fn restoration_chain_with_witnesses(branch: u32)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let branch: u32; // arg #1
+        where branch :< u32;
+    let stable: u32; // local
+    let mut source0: u32; // local
+    let mut refsource0: &'0 u32; // local
+    let replacement0: &'1 mut &'2 u32; // local
+    let mut _6: &'3 mut &'4 u32; // anonymous local
+    let mut _7: &'5 mut &'6 u32; // anonymous local
+    let mut source1: u32; // local
+    let mut refsource1: &'7 u32; // local
+    let replacement1: &'8 mut &'9 u32; // local
+    let mut _11: &'10 mut &'11 u32; // anonymous local
+    let mut _12: &'12 mut &'13 u32; // anonymous local
+    let mut source2: u32; // local
+    let mut refsource2: &'14 u32; // local
+    let replacement2: &'15 mut &'16 u32; // local
+    let mut _16: &'17 mut &'18 u32; // anonymous local
+    let mut _17: &'19 mut &'20 u32; // anonymous local
+    let mut source3: u32; // local
+    let mut refsource3: &'21 u32; // local
+    let replacement3: &'22 mut &'23 u32; // local
+    let mut _21: &'24 mut &'25 u32; // anonymous local
+    let mut _22: &'26 mut &'27 u32; // anonymous local
+    let mut refstable: &'28 u32; // local
+    let mut slot4: &'29 mut &'30 u32; // local
+    let mut _25: &'31 mut &'32 u32; // anonymous local
+    let mut _26: &'33 mut &'34 u32; // anonymous local
+    let mut anchor4: &'35 u32; // local
+    let p4: &'36 mut &'37 mut &'38 u32; // local
+    let initial3: &'39 mut &'40 u32; // local
+    let witness4: Witness<'41>; // local
+    let mut _31: (&'42 mut &'43 mut &'44 u32, &'45 mut &'46 u32, Witness<'47>); // anonymous local
+    let mut _32: &'48 mut &'49 mut &'50 u32; // anonymous local
+    let mut _33: &'51 mut &'52 mut &'53 u32; // anonymous local
+    let mut _34: &'54 mut &'55 u32; // anonymous local
+    let mut _35: &'56 mut &'57 u32; // anonymous local
+    let mut slot3: &'58 mut &'59 u32; // local
+    let mut anchor3: &'60 u32; // local
+    let p3: &'61 mut &'62 mut &'63 u32; // local
+    let initial2: &'64 mut &'65 u32; // local
+    let witness3: Witness<'66>; // local
+    let mut _41: (&'67 mut &'68 mut &'69 u32, &'70 mut &'71 u32, Witness<'72>); // anonymous local
+    let mut _42: &'73 mut &'74 mut &'75 u32; // anonymous local
+    let mut _43: &'76 mut &'77 mut &'78 u32; // anonymous local
+    let mut _44: &'79 mut &'80 u32; // anonymous local
+    let mut _45: &'81 mut &'82 u32; // anonymous local
+    let mut slot2: &'83 mut &'84 u32; // local
+    let mut anchor2: &'85 u32; // local
+    let p2: &'86 mut &'87 mut &'88 u32; // local
+    let initial1: &'89 mut &'90 u32; // local
+    let witness2: Witness<'91>; // local
+    let mut _51: (&'92 mut &'93 mut &'94 u32, &'95 mut &'96 u32, Witness<'97>); // anonymous local
+    let mut _52: &'98 mut &'99 mut &'100 u32; // anonymous local
+    let mut _53: &'101 mut &'102 mut &'103 u32; // anonymous local
+    let mut _54: &'104 mut &'105 u32; // anonymous local
+    let mut _55: &'106 mut &'107 u32; // anonymous local
+    let mut slot1: &'108 mut &'109 u32; // local
+    let mut anchor1: &'110 u32; // local
+    let p1: &'111 mut &'112 mut &'113 u32; // local
+    let initial0: &'114 mut &'115 u32; // local
+    let witness1: Witness<'116>; // local
+    let mut _61: (&'117 mut &'118 mut &'119 u32, &'120 mut &'121 u32, Witness<'122>); // anonymous local
+    let mut _62: &'123 mut &'124 mut &'125 u32; // anonymous local
+    let mut _63: &'126 mut &'127 mut &'128 u32; // anonymous local
+    let mut _64: &'129 mut &'130 u32; // anonymous local
+    let mut _65: &'131 mut &'132 u32; // anonymous local
+    let mut slot0: &'133 mut &'134 u32; // local
+    let mut anchor0: &'135 u32; // local
+    let p0: &'136 mut &'137 mut &'138 u32; // local
+    let initial_unused: &'139 mut &'140 u32; // local
+    let witness0: Witness<'141>; // local
+    let mut _71: (&'142 mut &'143 mut &'144 u32, &'145 mut &'146 u32, Witness<'147>); // anonymous local
+    let mut _72: &'148 mut &'149 mut &'150 u32; // anonymous local
+    let mut _73: &'151 mut &'152 mut &'153 u32; // anonymous local
+    let mut _74: &'154 mut &'155 u32; // anonymous local
+    let mut _75: &'156 mut &'157 u32; // anonymous local
+    let mut _76: &'158 mut &'159 u32; // anonymous local
+    let mut _77: &'160 mut &'161 u32; // anonymous local
+    let mut _78: &'162 mut &'163 u32; // anonymous local
+    let mut _79: &'164 mut &'165 u32; // anonymous local
+    let mut _80: bool; // anonymous local
+    let mut _81: u32; // anonymous local
+    let _end: &'166 mut &'167 u32; // local
+    let mut _83: (); // anonymous local
+    let mut _84: bool; // anonymous local
+    let mut _85: u32; // anonymous local
+    let mut _86: bool; // anonymous local
+    let mut _87: u32; // anonymous local
+    let mut _88: bool; // anonymous local
+    let mut _89: u32; // anonymous local
+
+    set branch := u32
+    storage_live(_0)
+    storage_live(_83)
+    _0 = ()
+    set _0 := ()
+    storage_live(stable)
+    stable = const 0u32
+    set stable := u32
+    fake_read(stable)
+    storage_live(source0)
+    source0 = const 0u32
+    set source0 := u32
+    fake_read(source0)
+    storage_live(refsource0)
+    lifetime_start('168)
+    refsource0 = &'168 source0
+    set source0 := shared_loan '168 u32
+    set refsource0 := &'168 u32
+    fake_read(refsource0)
+    storage_live(replacement0)
+    storage_live(_6)
+    storage_live(_7)
+    lifetime_start('0)
+    lifetime_start('169)
+    lifetime_start('170)
+    _7 = &'169 mut refsource0
+    set refsource0 := mut_loan '169 &'170 u32
+    set _7 := &'169 mut (&'170 u32 | &'168 u32)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('171)
+    lifetime_start('172)
+    lifetime_start('173)
+    lifetime_start('174)
+    set '174 <= '172
+    _6 = &'172 two-phase-mut (*_7)
+    set _7 := &'169 mut (&'170 u32 | two_phase_loan '174 (&'173 u32 | &'168 u32) '172 &'173 u32)
+    set _6 := reserved '174 (&'172 mut &'173 u32)
+    lifetime_start('175)
+    set _6 :< &'172 mut &'173 u32
+    set '173 <= '168
+    set _7 :< &'169 mut (&'170 u32 | mut_loan '172 &'173 u32)
+    lifetime_end('174)
+    set '175 <= '172
+    set '175 <= '173
+    set '173 <= '175
+    replacement0 = tie<'175>(move _6)
+    ↳⚡ set _6 := ∅
+        set _0 := ()
+        set branch := u32
+        set stable := u32
+        set source0 := shared_loan '168 u32
+        set refsource0 := mut_loan '169 &'170 u32
+        set replacement0 := ∅
+        set _7 := &'169 mut (&'170 u32 | mut_loan '172 &'173 u32)
+        set _83 := ∅
+        storage_dead(_88)
+        storage_dead(_86)
+        storage_dead(_84)
+        storage_dead(_83)
+        storage_dead(_end)
+        storage_dead(_80)
+        storage_dead(witness0)
+        storage_dead(initial_unused)
+        storage_dead(p0)
+        storage_dead(anchor0)
+        storage_dead(slot0)
+        storage_dead(witness1)
+        storage_dead(initial0)
+        storage_dead(p1)
+        storage_dead(anchor1)
+        storage_dead(slot1)
+        storage_dead(witness2)
+        storage_dead(initial1)
+        storage_dead(p2)
+        storage_dead(anchor2)
+        storage_dead(slot2)
+        storage_dead(witness3)
+        storage_dead(initial2)
+        storage_dead(p3)
+        storage_dead(anchor3)
+        storage_dead(slot3)
+        storage_dead(witness4)
+        storage_dead(initial3)
+        storage_dead(p4)
+        storage_dead(anchor4)
+        storage_dead(slot4)
+        storage_dead(refstable)
+        storage_dead(replacement3)
+        storage_dead(refsource3)
+        storage_dead(source3)
+        storage_dead(replacement2)
+        storage_dead(refsource2)
+        storage_dead(source2)
+        storage_dead(replacement1)
+        storage_dead(refsource1)
+        storage_dead(source1)
+        storage_dead(replacement0)
+        set refsource0 :< &'170 u32
+        set _7 :< &'169 mut (&'170 u32 | ⊥)
+        lifetime_end('172)
+        lifetime_end('173)
+        lifetime_start('173)
+        set '170 <= '173
+        set _7 :< ⊥
+        lifetime_end('169)
+        storage_dead(refsource0)
+        set source0 :< u32
+        lifetime_end('168)
+        storage_dead(source0)
+        storage_dead(stable)
+        storage_dead(branch)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_0)
+        unwind_continue
+    set replacement0 := &'175 mut &'175 u32
+    set _6 := ∅
+    set _0 := ()
+    set branch := u32
+    set stable := u32
+    set source0 := shared_loan '168 u32
+    set refsource0 := mut_loan '169 &'170 u32
+    set _7 := &'169 mut (&'170 u32 | mut_loan '172 &'173 u32)
+    set _83 := ∅
+    storage_dead(_6)
+    fake_read(replacement0)
+    set '172 <= '169
+    set '170 <= '173
+    storage_dead(_7)
+    storage_live(source1)
+    source1 = const 0u32
+    set source1 := u32
+    fake_read(source1)
+    storage_live(refsource1)
+    lifetime_start('176)
+    refsource1 = &'176 source1
+    set source1 := shared_loan '176 u32
+    set refsource1 := &'176 u32
+    fake_read(refsource1)
+    storage_live(replacement1)
+    storage_live(_11)
+    storage_live(_12)
+    lifetime_start('7)
+    lifetime_start('177)
+    lifetime_start('178)
+    _12 = &'177 mut refsource1
+    set refsource1 := mut_loan '177 &'178 u32
+    set _12 := &'177 mut (&'178 u32 | &'176 u32)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('179)
+    lifetime_start('180)
+    lifetime_start('181)
+    lifetime_start('182)
+    set '182 <= '180
+    _11 = &'180 two-phase-mut (*_12)
+    set _12 := &'177 mut (&'178 u32 | two_phase_loan '182 (&'181 u32 | &'176 u32) '180 &'181 u32)
+    set _11 := reserved '182 (&'180 mut &'181 u32)
+    lifetime_start('183)
+    set _11 :< &'180 mut &'181 u32
+    set '181 <= '176
+    set _12 :< &'177 mut (&'178 u32 | mut_loan '180 &'181 u32)
+    lifetime_end('182)
+    set '183 <= '180
+    set '183 <= '181
+    set '181 <= '183
+    replacement1 = tie<'183>(move _11)
+    ↳⚡ set _11 := ∅
+        set _0 := ()
+        set branch := u32
+        set stable := u32
+        set source0 := shared_loan '168 u32
+        set refsource0 := mut_loan '169 &'170 u32
+        set replacement0 := &'175 mut &'175 u32
+        set source1 := shared_loan '176 u32
+        set refsource1 := mut_loan '177 &'178 u32
+        set replacement1 := ∅
+        set _12 := &'177 mut (&'178 u32 | mut_loan '180 &'181 u32)
+        set _83 := ∅
+        storage_dead(_88)
+        storage_dead(_86)
+        storage_dead(_84)
+        storage_dead(_83)
+        storage_dead(_end)
+        storage_dead(_80)
+        storage_dead(witness0)
+        storage_dead(initial_unused)
+        storage_dead(p0)
+        storage_dead(anchor0)
+        storage_dead(slot0)
+        storage_dead(witness1)
+        storage_dead(initial0)
+        storage_dead(p1)
+        storage_dead(anchor1)
+        storage_dead(slot1)
+        storage_dead(witness2)
+        storage_dead(initial1)
+        storage_dead(p2)
+        storage_dead(anchor2)
+        storage_dead(slot2)
+        storage_dead(witness3)
+        storage_dead(initial2)
+        storage_dead(p3)
+        storage_dead(anchor3)
+        storage_dead(slot3)
+        storage_dead(witness4)
+        storage_dead(initial3)
+        storage_dead(p4)
+        storage_dead(anchor4)
+        storage_dead(slot4)
+        storage_dead(refstable)
+        storage_dead(replacement3)
+        storage_dead(refsource3)
+        storage_dead(source3)
+        storage_dead(replacement2)
+        storage_dead(refsource2)
+        storage_dead(source2)
+        storage_dead(replacement1)
+        set refsource1 :< &'178 u32
+        set _12 :< &'177 mut (&'178 u32 | ⊥)
+        lifetime_end('180)
+        lifetime_end('181)
+        lifetime_start('181)
+        set '178 <= '181
+        set _12 :< ⊥
+        lifetime_end('177)
+        storage_dead(refsource1)
+        set source1 :< u32
+        lifetime_end('176)
+        storage_dead(source1)
+        storage_dead(replacement0)
+        set refsource0 :< ⊥
+        lifetime_end('169)
+        lifetime_end('170)
+        storage_dead(refsource0)
+        set source0 :< u32
+        lifetime_end('168)
+        storage_dead(source0)
+        storage_dead(stable)
+        storage_dead(branch)
+        storage_dead(_12)
+        storage_dead(_11)
+        storage_dead(_0)
+        unwind_continue
+    set replacement1 := &'183 mut &'183 u32
+    set _11 := ∅
+    set _0 := ()
+    set branch := u32
+    set stable := u32
+    set source0 := shared_loan '168 u32
+    set refsource0 := mut_loan '169 &'170 u32
+    set replacement0 := &'175 mut &'175 u32
+    set source1 := shared_loan '176 u32
+    set refsource1 := mut_loan '177 &'178 u32
+    set _12 := &'177 mut (&'178 u32 | mut_loan '180 &'181 u32)
+    set _83 := ∅
+    storage_dead(_11)
+    fake_read(replacement1)
+    set '180 <= '177
+    set '178 <= '181
+    storage_dead(_12)
+    storage_live(source2)
+    source2 = const 0u32
+    set source2 := u32
+    fake_read(source2)
+    storage_live(refsource2)
+    lifetime_start('184)
+    refsource2 = &'184 source2
+    set source2 := shared_loan '184 u32
+    set refsource2 := &'184 u32
+    fake_read(refsource2)
+    storage_live(replacement2)
+    storage_live(_16)
+    storage_live(_17)
+    lifetime_start('14)
+    lifetime_start('185)
+    lifetime_start('186)
+    _17 = &'185 mut refsource2
+    set refsource2 := mut_loan '185 &'186 u32
+    set _17 := &'185 mut (&'186 u32 | &'184 u32)
+    lifetime_start('19)
+    lifetime_start('20)
+    lifetime_start('187)
+    lifetime_start('188)
+    lifetime_start('189)
+    lifetime_start('190)
+    set '190 <= '188
+    _16 = &'188 two-phase-mut (*_17)
+    set _17 := &'185 mut (&'186 u32 | two_phase_loan '190 (&'189 u32 | &'184 u32) '188 &'189 u32)
+    set _16 := reserved '190 (&'188 mut &'189 u32)
+    lifetime_start('191)
+    set _16 :< &'188 mut &'189 u32
+    set '189 <= '184
+    set _17 :< &'185 mut (&'186 u32 | mut_loan '188 &'189 u32)
+    lifetime_end('190)
+    set '191 <= '188
+    set '191 <= '189
+    set '189 <= '191
+    replacement2 = tie<'191>(move _16)
+    ↳⚡ set _16 := ∅
+        set _0 := ()
+        set branch := u32
+        set stable := u32
+        set source0 := shared_loan '168 u32
+        set refsource0 := mut_loan '169 &'170 u32
+        set replacement0 := &'175 mut &'175 u32
+        set source1 := shared_loan '176 u32
+        set refsource1 := mut_loan '177 &'178 u32
+        set replacement1 := &'183 mut &'183 u32
+        set source2 := shared_loan '184 u32
+        set refsource2 := mut_loan '185 &'186 u32
+        set replacement2 := ∅
+        set _17 := &'185 mut (&'186 u32 | mut_loan '188 &'189 u32)
+        set _83 := ∅
+        storage_dead(_88)
+        storage_dead(_86)
+        storage_dead(_84)
+        storage_dead(_83)
+        storage_dead(_end)
+        storage_dead(_80)
+        storage_dead(witness0)
+        storage_dead(initial_unused)
+        storage_dead(p0)
+        storage_dead(anchor0)
+        storage_dead(slot0)
+        storage_dead(witness1)
+        storage_dead(initial0)
+        storage_dead(p1)
+        storage_dead(anchor1)
+        storage_dead(slot1)
+        storage_dead(witness2)
+        storage_dead(initial1)
+        storage_dead(p2)
+        storage_dead(anchor2)
+        storage_dead(slot2)
+        storage_dead(witness3)
+        storage_dead(initial2)
+        storage_dead(p3)
+        storage_dead(anchor3)
+        storage_dead(slot3)
+        storage_dead(witness4)
+        storage_dead(initial3)
+        storage_dead(p4)
+        storage_dead(anchor4)
+        storage_dead(slot4)
+        storage_dead(refstable)
+        storage_dead(replacement3)
+        storage_dead(refsource3)
+        storage_dead(source3)
+        storage_dead(replacement2)
+        set refsource2 :< &'186 u32
+        set _17 :< &'185 mut (&'186 u32 | ⊥)
+        lifetime_end('188)
+        lifetime_end('189)
+        lifetime_start('189)
+        set '186 <= '189
+        set _17 :< ⊥
+        lifetime_end('185)
+        storage_dead(refsource2)
+        set source2 :< u32
+        lifetime_end('184)
+        storage_dead(source2)
+        storage_dead(replacement1)
+        set refsource1 :< ⊥
+        lifetime_end('177)
+        lifetime_end('178)
+        storage_dead(refsource1)
+        set source1 :< u32
+        lifetime_end('176)
+        storage_dead(source1)
+        storage_dead(replacement0)
+        set refsource0 :< ⊥
+        lifetime_end('169)
+        lifetime_end('170)
+        storage_dead(refsource0)
+        set source0 :< u32
+        lifetime_end('168)
+        storage_dead(source0)
+        storage_dead(stable)
+        storage_dead(branch)
+        storage_dead(_17)
+        storage_dead(_16)
+        storage_dead(_0)
+        unwind_continue
+    set replacement2 := &'191 mut &'191 u32
+    set _16 := ∅
+    set _0 := ()
+    set branch := u32
+    set stable := u32
+    set source0 := shared_loan '168 u32
+    set refsource0 := mut_loan '169 &'170 u32
+    set replacement0 := &'175 mut &'175 u32
+    set source1 := shared_loan '176 u32
+    set refsource1 := mut_loan '177 &'178 u32
+    set replacement1 := &'183 mut &'183 u32
+    set source2 := shared_loan '184 u32
+    set refsource2 := mut_loan '185 &'186 u32
+    set _17 := &'185 mut (&'186 u32 | mut_loan '188 &'189 u32)
+    set _83 := ∅
+    storage_dead(_16)
+    fake_read(replacement2)
+    set '188 <= '185
+    set '186 <= '189
+    storage_dead(_17)
+    storage_live(source3)
+    source3 = const 0u32
+    set source3 := u32
+    fake_read(source3)
+    storage_live(refsource3)
+    lifetime_start('192)
+    refsource3 = &'192 source3
+    set source3 := shared_loan '192 u32
+    set refsource3 := &'192 u32
+    fake_read(refsource3)
+    storage_live(replacement3)
+    storage_live(_21)
+    storage_live(_22)
+    lifetime_start('21)
+    lifetime_start('193)
+    lifetime_start('194)
+    _22 = &'193 mut refsource3
+    set refsource3 := mut_loan '193 &'194 u32
+    set _22 := &'193 mut (&'194 u32 | &'192 u32)
+    lifetime_start('26)
+    lifetime_start('27)
+    lifetime_start('195)
+    lifetime_start('196)
+    lifetime_start('197)
+    lifetime_start('198)
+    set '198 <= '196
+    _21 = &'196 two-phase-mut (*_22)
+    set _22 := &'193 mut (&'194 u32 | two_phase_loan '198 (&'197 u32 | &'192 u32) '196 &'197 u32)
+    set _21 := reserved '198 (&'196 mut &'197 u32)
+    lifetime_start('199)
+    set _21 :< &'196 mut &'197 u32
+    set '197 <= '192
+    set _22 :< &'193 mut (&'194 u32 | mut_loan '196 &'197 u32)
+    lifetime_end('198)
+    set '199 <= '196
+    set '199 <= '197
+    set '197 <= '199
+    replacement3 = tie<'199>(move _21)
+    ↳⚡ set _21 := ∅
+        set _0 := ()
+        set branch := u32
+        set stable := u32
+        set source0 := shared_loan '168 u32
+        set refsource0 := mut_loan '169 &'170 u32
+        set replacement0 := &'175 mut &'175 u32
+        set source1 := shared_loan '176 u32
+        set refsource1 := mut_loan '177 &'178 u32
+        set replacement1 := &'183 mut &'183 u32
+        set source2 := shared_loan '184 u32
+        set refsource2 := mut_loan '185 &'186 u32
+        set replacement2 := &'191 mut &'191 u32
+        set source3 := shared_loan '192 u32
+        set refsource3 := mut_loan '193 &'194 u32
+        set replacement3 := ∅
+        set _22 := &'193 mut (&'194 u32 | mut_loan '196 &'197 u32)
+        set _83 := ∅
+        storage_dead(_88)
+        storage_dead(_86)
+        storage_dead(_84)
+        storage_dead(_83)
+        storage_dead(_end)
+        storage_dead(_80)
+        storage_dead(witness0)
+        storage_dead(initial_unused)
+        storage_dead(p0)
+        storage_dead(anchor0)
+        storage_dead(slot0)
+        storage_dead(witness1)
+        storage_dead(initial0)
+        storage_dead(p1)
+        storage_dead(anchor1)
+        storage_dead(slot1)
+        storage_dead(witness2)
+        storage_dead(initial1)
+        storage_dead(p2)
+        storage_dead(anchor2)
+        storage_dead(slot2)
+        storage_dead(witness3)
+        storage_dead(initial2)
+        storage_dead(p3)
+        storage_dead(anchor3)
+        storage_dead(slot3)
+        storage_dead(witness4)
+        storage_dead(initial3)
+        storage_dead(p4)
+        storage_dead(anchor4)
+        storage_dead(slot4)
+        storage_dead(refstable)
+        storage_dead(replacement3)
+        set refsource3 :< &'194 u32
+        set _22 :< &'193 mut (&'194 u32 | ⊥)
+        lifetime_end('196)
+        lifetime_end('197)
+        lifetime_start('197)
+        set '194 <= '197
+        set _22 :< ⊥
+        lifetime_end('193)
+        storage_dead(refsource3)
+        set source3 :< u32
+        lifetime_end('192)
+        storage_dead(source3)
+        storage_dead(replacement2)
+        set refsource2 :< ⊥
+        lifetime_end('185)
+        lifetime_end('186)
+        storage_dead(refsource2)
+        set source2 :< u32
+        lifetime_end('184)
+        storage_dead(source2)
+        storage_dead(replacement1)
+        set refsource1 :< ⊥
+        lifetime_end('177)
+        lifetime_end('178)
+        storage_dead(refsource1)
+        set source1 :< u32
+        lifetime_end('176)
+        storage_dead(source1)
+        storage_dead(replacement0)
+        set refsource0 :< ⊥
+        lifetime_end('169)
+        lifetime_end('170)
+        storage_dead(refsource0)
+        set source0 :< u32
+        lifetime_end('168)
+        storage_dead(source0)
+        storage_dead(stable)
+        storage_dead(branch)
+        storage_dead(_22)
+        storage_dead(_21)
+        storage_dead(_0)
+        unwind_continue
+    set replacement3 := &'199 mut &'199 u32
+    set _21 := ∅
+    set _0 := ()
+    set branch := u32
+    set stable := u32
+    set source0 := shared_loan '168 u32
+    set refsource0 := mut_loan '169 &'170 u32
+    set replacement0 := &'175 mut &'175 u32
+    set source1 := shared_loan '176 u32
+    set refsource1 := mut_loan '177 &'178 u32
+    set replacement1 := &'183 mut &'183 u32
+    set source2 := shared_loan '184 u32
+    set refsource2 := mut_loan '185 &'186 u32
+    set replacement2 := &'191 mut &'191 u32
+    set source3 := shared_loan '192 u32
+    set refsource3 := mut_loan '193 &'194 u32
+    set _22 := &'193 mut (&'194 u32 | mut_loan '196 &'197 u32)
+    set _83 := ∅
+    storage_dead(_21)
+    fake_read(replacement3)
+    set '196 <= '193
+    set '194 <= '197
+    storage_dead(_22)
+    storage_live(refstable)
+    lifetime_start('200)
+    refstable = &'200 stable
+    set stable := shared_loan '200 u32
+    set refstable := &'200 u32
+    fake_read(refstable)
+    storage_live(slot4)
+    storage_live(_25)
+    storage_live(_26)
+    lifetime_start('28)
+    lifetime_start('201)
+    lifetime_start('202)
+    _26 = &'201 mut refstable
+    set refstable := mut_loan '201 &'202 u32
+    set _26 := &'201 mut (&'202 u32 | &'200 u32)
+    lifetime_start('33)
+    lifetime_start('34)
+    lifetime_start('203)
+    lifetime_start('204)
+    lifetime_start('205)
+    lifetime_start('206)
+    set '206 <= '204
+    _25 = &'204 two-phase-mut (*_26)
+    set _26 := &'201 mut (&'202 u32 | two_phase_loan '206 (&'205 u32 | &'200 u32) '204 &'205 u32)
+    set _25 := reserved '206 (&'204 mut &'205 u32)
+    lifetime_start('207)
+    set _25 :< &'204 mut &'205 u32
+    set '205 <= '200
+    set _26 :< &'201 mut (&'202 u32 | mut_loan '204 &'205 u32)
+    lifetime_end('206)
+    set '207 <= '204
+    set '207 <= '205
+    set '205 <= '207
+    slot4 = tie<'207>(move _25)
+    ↳⚡ set _25 := ∅
+        set _0 := ()
+        set branch := u32
+        set stable := shared_loan '200 u32
+        set source0 := shared_loan '168 u32
+        set refsource0 := mut_loan '169 &'170 u32
+        set replacement0 := &'175 mut &'175 u32
+        set source1 := shared_loan '176 u32
+        set refsource1 := mut_loan '177 &'178 u32
+        set replacement1 := &'183 mut &'183 u32
+        set source2 := shared_loan '184 u32
+        set refsource2 := mut_loan '185 &'186 u32
+        set replacement2 := &'191 mut &'191 u32
+        set source3 := shared_loan '192 u32
+        set refsource3 := mut_loan '193 &'194 u32
+        set replacement3 := &'199 mut &'199 u32
+        set refstable := mut_loan '201 &'202 u32
+        set slot4 := ∅
+        set _26 := &'201 mut (&'202 u32 | mut_loan '204 &'205 u32)
+        set _83 := ∅
+        storage_dead(_88)
+        storage_dead(_86)
+        storage_dead(_84)
+        storage_dead(_83)
+        storage_dead(_end)
+        storage_dead(_80)
+        storage_dead(witness0)
+        storage_dead(initial_unused)
+        storage_dead(p0)
+        storage_dead(anchor0)
+        storage_dead(slot0)
+        storage_dead(witness1)
+        storage_dead(initial0)
+        storage_dead(p1)
+        storage_dead(anchor1)
+        storage_dead(slot1)
+        storage_dead(witness2)
+        storage_dead(initial1)
+        storage_dead(p2)
+        storage_dead(anchor2)
+        storage_dead(slot2)
+        storage_dead(witness3)
+        storage_dead(initial2)
+        storage_dead(p3)
+        storage_dead(anchor3)
+        storage_dead(slot3)
+        storage_dead(witness4)
+        storage_dead(initial3)
+        storage_dead(p4)
+        storage_dead(anchor4)
+        storage_dead(slot4)
+        set refstable :< &'202 u32
+        set _26 :< &'201 mut (&'202 u32 | ⊥)
+        lifetime_end('204)
+        lifetime_end('205)
+        lifetime_start('205)
+        set '202 <= '205
+        set _26 :< ⊥
+        lifetime_end('201)
+        storage_dead(refstable)
+        storage_dead(replacement3)
+        set refsource3 :< ⊥
+        lifetime_end('193)
+        lifetime_end('194)
+        storage_dead(refsource3)
+        set source3 :< u32
+        lifetime_end('192)
+        storage_dead(source3)
+        storage_dead(replacement2)
+        set refsource2 :< ⊥
+        lifetime_end('185)
+        lifetime_end('186)
+        storage_dead(refsource2)
+        set source2 :< u32
+        lifetime_end('184)
+        storage_dead(source2)
+        storage_dead(replacement1)
+        set refsource1 :< ⊥
+        lifetime_end('177)
+        lifetime_end('178)
+        storage_dead(refsource1)
+        set source1 :< u32
+        lifetime_end('176)
+        storage_dead(source1)
+        storage_dead(replacement0)
+        set refsource0 :< ⊥
+        lifetime_end('169)
+        lifetime_end('170)
+        storage_dead(refsource0)
+        set source0 :< u32
+        lifetime_end('168)
+        storage_dead(source0)
+        set stable :< u32
+        lifetime_end('200)
+        storage_dead(stable)
+        storage_dead(branch)
+        storage_dead(_26)
+        storage_dead(_25)
+        storage_dead(_0)
+        unwind_continue
+    set slot4 := &'207 mut &'207 u32
+    set _25 := ∅
+    set _0 := ()
+    set branch := u32
+    set stable := shared_loan '200 u32
+    set source0 := shared_loan '168 u32
+    set refsource0 := mut_loan '169 &'170 u32
+    set replacement0 := &'175 mut &'175 u32
+    set source1 := shared_loan '176 u32
+    set refsource1 := mut_loan '177 &'178 u32
+    set replacement1 := &'183 mut &'183 u32
+    set source2 := shared_loan '184 u32
+    set refsource2 := mut_loan '185 &'186 u32
+    set replacement2 := &'191 mut &'191 u32
+    set source3 := shared_loan '192 u32
+    set refsource3 := mut_loan '193 &'194 u32
+    set replacement3 := &'199 mut &'199 u32
+    set refstable := mut_loan '201 &'202 u32
+    set _26 := &'201 mut (&'202 u32 | mut_loan '204 &'205 u32)
+    set _83 := ∅
+    storage_dead(_25)
+    fake_read(slot4)
+    set '204 <= '201
+    set '202 <= '205
+    storage_dead(_26)
+    storage_live(anchor4)
+    lifetime_start('208)
+    set '208 <= '200
+    anchor4 = &'208 stable
+    set anchor4 := &'208 u32
+    fake_read(anchor4)
+    storage_live(_31)
+    storage_live(_32)
+    storage_live(_33)
+    lifetime_start('29)
+    lifetime_start('30)
+    lifetime_start('209)
+    lifetime_start('210)
+    lifetime_start('211)
+    _33 = &'209 mut slot4
+    set slot4 := mut_loan '209 &'210 mut &'211 u32
+    set _33 := &'209 mut (&'210 mut &'211 u32 | &'207 mut &'207 u32)
+    lifetime_start('51)
+    lifetime_start('52)
+    lifetime_start('53)
+    lifetime_start('212)
+    lifetime_start('213)
+    lifetime_start('214)
+    lifetime_start('215)
+    lifetime_start('216)
+    lifetime_start('217)
+    set '217 <= '214
+    _32 = &'214 two-phase-mut (*_33)
+    set _33 := &'209 mut (&'210 mut &'211 u32 | two_phase_loan '217 (&'215 mut &'216 u32 | &'207 mut &'207 u32) '214 &'215 mut &'216 u32)
+    set _32 := reserved '217 (&'214 mut &'215 mut &'216 u32)
+    storage_live(_34)
+    storage_live(_35)
+    lifetime_start('35)
+    lifetime_start('218)
+    lifetime_start('219)
+    _35 = &'218 mut anchor4
+    set anchor4 := mut_loan '218 &'219 u32
+    set _35 := &'218 mut (&'219 u32 | &'208 u32)
+    lifetime_start('56)
+    lifetime_start('57)
+    lifetime_start('220)
+    lifetime_start('221)
+    lifetime_start('222)
+    lifetime_start('223)
+    set '223 <= '221
+    _34 = &'221 two-phase-mut (*_35)
+    set _35 := &'218 mut (&'219 u32 | two_phase_loan '223 (&'222 u32 | &'208 u32) '221 &'222 u32)
+    set _34 := reserved '223 (&'221 mut &'222 u32)
+    lifetime_start('224)
+    lifetime_start('225)
+    set '224 <= '225
+    set _32 :< &'214 mut &'215 mut &'216 u32
+    set '215 <= '207
+    set '216 <= '207
+    set '207 <= '216
+    set _33 :< &'209 mut (&'210 mut &'211 u32 | mut_loan '214 &'215 mut &'216 u32)
+    lifetime_end('217)
+    set '224 <= '214
+    set '225 <= '215
+    set '216 <= '225
+    set _34 :< &'221 mut &'222 u32
+    set '222 <= '208
+    set _35 :< &'218 mut (&'219 u32 | mut_loan '221 &'222 u32)
+    lifetime_end('223)
+    set '224 <= '221
+    set '224 <= '222
+    set '222 <= '224
+    _31 = link_with_witness<'224, '225>(move _32, move _34)
+    ↳⚡ set _32 := ∅
+        set _34 := ∅
+        set _0 := ()
+        set branch := u32
+        set stable := shared_loan '200 u32
+        set source0 := shared_loan '168 u32
+        set refsource0 := mut_loan '169 &'170 u32
+        set replacement0 := &'175 mut &'175 u32
+        set source1 := shared_loan '176 u32
+        set refsource1 := mut_loan '177 &'178 u32
+        set replacement1 := &'183 mut &'183 u32
+        set source2 := shared_loan '184 u32
+        set refsource2 := mut_loan '185 &'186 u32
+        set replacement2 := &'191 mut &'191 u32
+        set source3 := shared_loan '192 u32
+        set refsource3 := mut_loan '193 &'194 u32
+        set replacement3 := &'199 mut &'199 u32
+        set refstable := mut_loan '201 &'202 u32
+        set slot4 := mut_loan '209 &'210 mut &'211 u32
+        set anchor4 := mut_loan '218 &'219 u32
+        set _31 := ∅
+        set _33 := &'209 mut (&'210 mut &'211 u32 | mut_loan '214 &'215 mut &'216 u32)
+        set _35 := &'218 mut (&'219 u32 | mut_loan '221 &'222 u32)
+        set _83 := ∅
+        storage_dead(_88)
+        storage_dead(_86)
+        storage_dead(_84)
+        storage_dead(_83)
+        storage_dead(_end)
+        storage_dead(_80)
+        storage_dead(witness0)
+        storage_dead(initial_unused)
+        storage_dead(p0)
+        storage_dead(anchor0)
+        storage_dead(slot0)
+        storage_dead(witness1)
+        storage_dead(initial0)
+        storage_dead(p1)
+        storage_dead(anchor1)
+        storage_dead(slot1)
+        storage_dead(witness2)
+        storage_dead(initial1)
+        storage_dead(p2)
+        storage_dead(anchor2)
+        storage_dead(slot2)
+        storage_dead(witness3)
+        storage_dead(initial2)
+        storage_dead(p3)
+        storage_dead(anchor3)
+        storage_dead(slot3)
+        storage_dead(witness4)
+        storage_dead(initial3)
+        storage_dead(p4)
+        set anchor4 :< &'219 u32
+        set _35 :< &'218 mut (&'219 u32 | ⊥)
+        lifetime_end('221)
+        lifetime_end('222)
+        lifetime_start('222)
+        set '219 <= '222
+        set _35 :< ⊥
+        lifetime_end('218)
+        storage_dead(anchor4)
+        set slot4 :< &'210 mut &'211 u32
+        set _33 :< &'209 mut (&'210 mut &'211 u32 | &'215 mut &'216 u32)
+        lifetime_end('214)
+        set '210 <= '215
+        set '211 <= '216
+        set '216 <= '211
+        set _33 :< ⊥
+        lifetime_end('209)
+        storage_dead(slot4)
+        set refstable :< ⊥
+        lifetime_end('201)
+        lifetime_end('202)
+        storage_dead(refstable)
+        storage_dead(replacement3)
+        set refsource3 :< ⊥
+        lifetime_end('193)
+        lifetime_end('194)
+        storage_dead(refsource3)
+        set source3 :< u32
+        lifetime_end('192)
+        storage_dead(source3)
+        storage_dead(replacement2)
+        set refsource2 :< ⊥
+        lifetime_end('185)
+        lifetime_end('186)
+        storage_dead(refsource2)
+        set source2 :< u32
+        lifetime_end('184)
+        storage_dead(source2)
+        storage_dead(replacement1)
+        set refsource1 :< ⊥
+        lifetime_end('177)
+        lifetime_end('178)
+        storage_dead(refsource1)
+        set source1 :< u32
+        lifetime_end('176)
+        storage_dead(source1)
+        storage_dead(replacement0)
+        set refsource0 :< ⊥
+        lifetime_end('169)
+        lifetime_end('170)
+        storage_dead(refsource0)
+        set source0 :< u32
+        lifetime_end('168)
+        storage_dead(source0)
+        set stable :< u32
+        lifetime_end('200)
+        storage_dead(stable)
+        storage_dead(branch)
+        storage_dead(_35)
+        storage_dead(_34)
+        storage_dead(_33)
+        storage_dead(_32)
+        storage_dead(_31)
+        storage_dead(_0)
+        unwind_continue
+    set _31 := (&'224 mut &'225 mut &'225 u32, &'224 mut &'224 u32, Witness<'224>)
+    set _32 := ∅
+    set _34 := ∅
+    set _0 := ()
+    set branch := u32
+    set stable := shared_loan '200 u32
+    set source0 := shared_loan '168 u32
+    set refsource0 := mut_loan '169 &'170 u32
+    set replacement0 := &'175 mut &'175 u32
+    set source1 := shared_loan '176 u32
+    set refsource1 := mut_loan '177 &'178 u32
+    set replacement1 := &'183 mut &'183 u32
+    set source2 := shared_loan '184 u32
+    set refsource2 := mut_loan '185 &'186 u32
+    set replacement2 := &'191 mut &'191 u32
+    set source3 := shared_loan '192 u32
+    set refsource3 := mut_loan '193 &'194 u32
+    set replacement3 := &'199 mut &'199 u32
+    set refstable := mut_loan '201 &'202 u32
+    set slot4 := mut_loan '209 &'210 mut &'211 u32
+    set anchor4 := mut_loan '218 &'219 u32
+    set _33 := &'209 mut (&'210 mut &'211 u32 | mut_loan '214 &'215 mut &'216 u32)
+    set _35 := &'218 mut (&'219 u32 | mut_loan '221 &'222 u32)
+    set _83 := ∅
+    storage_dead(_34)
+    storage_dead(_32)
+    storage_live(p4)
+    lifetime_start('42)
+    lifetime_start('43)
+    lifetime_start('44)
+    lifetime_start('45)
+    lifetime_start('46)
+    lifetime_start('47)
+    lifetime_start('226)
+    lifetime_start('227)
+    lifetime_start('228)
+    p4 = move _31._0
+    set _31 := (∅, &'224 mut &'224 u32, Witness<'224>)
+    set p4 := &'224 mut &'225 mut &'225 u32
+    storage_live(initial3)
+    lifetime_start('229)
+    lifetime_start('230)
+    initial3 = move _31._1
+    set _31 := (∅, ∅, Witness<'224>)
+    set initial3 := &'224 mut &'224 u32
+    storage_live(witness4)
+    lifetime_start('231)
+    witness4 = move _31._2
+    set _31 := (∅, ∅, ∅)
+    set witness4 := Witness<'224>
+    set '221 <= '218
+    set '219 <= '222
+    storage_dead(_35)
+    set '214 <= '209
+    set '210 <= '215
+    set '211 <= '216
+    set '216 <= '211
+    storage_dead(_33)
+    storage_dead(_31)
+    storage_live(slot3)
+    lifetime_start('39)
+    lifetime_start('40)
+    slot3 = move initial3
+    set initial3 := ∅
+    set slot3 := &'224 mut &'224 u32
+    fake_read(slot3)
+    storage_live(anchor3)
+    lifetime_start('232)
+    set '232 <= '200
+    anchor3 = &'232 stable
+    set anchor3 := &'232 u32
+    fake_read(anchor3)
+    storage_live(_41)
+    storage_live(_42)
+    storage_live(_43)
+    lifetime_start('58)
+    lifetime_start('59)
+    lifetime_start('233)
+    lifetime_start('234)
+    lifetime_start('235)
+    _43 = &'233 mut slot3
+    set slot3 := mut_loan '233 &'234 mut &'235 u32
+    set _43 := &'233 mut (&'234 mut &'235 u32 | &'224 mut &'224 u32)
+    lifetime_start('76)
+    lifetime_start('77)
+    lifetime_start('78)
+    lifetime_start('236)
+    lifetime_start('237)
+    lifetime_start('238)
+    lifetime_start('239)
+    lifetime_start('240)
+    lifetime_start('241)
+    set '241 <= '238
+    _42 = &'238 two-phase-mut (*_43)
+    set _43 := &'233 mut (&'234 mut &'235 u32 | two_phase_loan '241 (&'239 mut &'240 u32 | &'224 mut &'224 u32) '238 &'239 mut &'240 u32)
+    set _42 := reserved '241 (&'238 mut &'239 mut &'240 u32)
+    storage_live(_44)
+    storage_live(_45)
+    lifetime_start('60)
+    lifetime_start('242)
+    lifetime_start('243)
+    _45 = &'242 mut anchor3
+    set anchor3 := mut_loan '242 &'243 u32
+    set _45 := &'242 mut (&'243 u32 | &'232 u32)
+    lifetime_start('81)
+    lifetime_start('82)
+    lifetime_start('244)
+    lifetime_start('245)
+    lifetime_start('246)
+    lifetime_start('247)
+    set '247 <= '245
+    _44 = &'245 two-phase-mut (*_45)
+    set _45 := &'242 mut (&'243 u32 | two_phase_loan '247 (&'246 u32 | &'232 u32) '245 &'246 u32)
+    set _44 := reserved '247 (&'245 mut &'246 u32)
+    lifetime_start('248)
+    lifetime_start('249)
+    set '248 <= '249
+    set _42 :< &'238 mut &'239 mut &'240 u32
+    set '239 <= '224
+    set '240 <= '224
+    set '224 <= '240
+    set _43 :< &'233 mut (&'234 mut &'235 u32 | mut_loan '238 &'239 mut &'240 u32)
+    lifetime_end('241)
+    set '248 <= '238
+    set '249 <= '239
+    set '240 <= '249
+    set _44 :< &'245 mut &'246 u32
+    set '246 <= '232
+    set _45 :< &'242 mut (&'243 u32 | mut_loan '245 &'246 u32)
+    lifetime_end('247)
+    set '248 <= '245
+    set '248 <= '246
+    set '246 <= '248
+    _41 = link_with_witness<'248, '249>(move _42, move _44)
+    ↳⚡ set _42 := ∅
+        set _44 := ∅
+        set _0 := ()
+        set branch := u32
+        set stable := shared_loan '200 u32
+        set source0 := shared_loan '168 u32
+        set refsource0 := mut_loan '169 &'170 u32
+        set replacement0 := &'175 mut &'175 u32
+        set source1 := shared_loan '176 u32
+        set refsource1 := mut_loan '177 &'178 u32
+        set replacement1 := &'183 mut &'183 u32
+        set source2 := shared_loan '184 u32
+        set refsource2 := mut_loan '185 &'186 u32
+        set replacement2 := &'191 mut &'191 u32
+        set source3 := shared_loan '192 u32
+        set refsource3 := mut_loan '193 &'194 u32
+        set replacement3 := &'199 mut &'199 u32
+        set refstable := mut_loan '201 &'202 u32
+        set slot4 := mut_loan '209 &'210 mut &'211 u32
+        set anchor4 := mut_loan '218 &'219 u32
+        set p4 := &'224 mut &'225 mut &'225 u32
+        set initial3 := ∅
+        set witness4 := Witness<'224>
+        set slot3 := mut_loan '233 &'234 mut &'235 u32
+        set anchor3 := mut_loan '242 &'243 u32
+        set _41 := ∅
+        set _43 := &'233 mut (&'234 mut &'235 u32 | mut_loan '238 &'239 mut &'240 u32)
+        set _45 := &'242 mut (&'243 u32 | mut_loan '245 &'246 u32)
+        set _83 := ∅
+        storage_dead(_88)
+        storage_dead(_86)
+        storage_dead(_84)
+        storage_dead(_83)
+        storage_dead(_end)
+        storage_dead(_80)
+        storage_dead(witness0)
+        storage_dead(initial_unused)
+        storage_dead(p0)
+        storage_dead(anchor0)
+        storage_dead(slot0)
+        storage_dead(witness1)
+        storage_dead(initial0)
+        storage_dead(p1)
+        storage_dead(anchor1)
+        storage_dead(slot1)
+        storage_dead(witness2)
+        storage_dead(initial1)
+        storage_dead(p2)
+        storage_dead(anchor2)
+        storage_dead(slot2)
+        storage_dead(witness3)
+        storage_dead(initial2)
+        storage_dead(p3)
+        set anchor3 :< &'243 u32
+        set _45 :< &'242 mut (&'243 u32 | ⊥)
+        lifetime_end('245)
+        lifetime_end('246)
+        lifetime_start('246)
+        set '243 <= '246
+        set _45 :< ⊥
+        lifetime_end('242)
+        storage_dead(anchor3)
+        set slot3 :< &'234 mut &'235 u32
+        set _43 :< &'233 mut (&'234 mut &'235 u32 | &'239 mut &'240 u32)
+        lifetime_end('238)
+        set '234 <= '239
+        set '235 <= '240
+        set '240 <= '235
+        set _43 :< ⊥
+        lifetime_end('233)
+        storage_dead(slot3)
+        storage_dead(witness4)
+        storage_dead(initial3)
+        storage_dead(p4)
+        set anchor4 :< ⊥
+        lifetime_end('218)
+        lifetime_end('219)
+        storage_dead(anchor4)
+        set slot4 :< &'210 mut &'211 u32
+        lifetime_end('209)
+        storage_dead(slot4)
+        set refstable :< ⊥
+        lifetime_end('201)
+        lifetime_end('202)
+        storage_dead(refstable)
+        storage_dead(replacement3)
+        set refsource3 :< ⊥
+        lifetime_end('193)
+        lifetime_end('194)
+        storage_dead(refsource3)
+        set source3 :< u32
+        lifetime_end('192)
+        storage_dead(source3)
+        storage_dead(replacement2)
+        set refsource2 :< ⊥
+        lifetime_end('185)
+        lifetime_end('186)
+        storage_dead(refsource2)
+        set source2 :< u32
+        lifetime_end('184)
+        storage_dead(source2)
+        storage_dead(replacement1)
+        set refsource1 :< ⊥
+        lifetime_end('177)
+        lifetime_end('178)
+        storage_dead(refsource1)
+        set source1 :< u32
+        lifetime_end('176)
+        storage_dead(source1)
+        storage_dead(replacement0)
+        set refsource0 :< ⊥
+        lifetime_end('169)
+        lifetime_end('170)
+        storage_dead(refsource0)
+        set source0 :< u32
+        lifetime_end('168)
+        storage_dead(source0)
+        set stable :< u32
+        lifetime_end('200)
+        storage_dead(stable)
+        storage_dead(branch)
+        storage_dead(_45)
+        storage_dead(_44)
+        storage_dead(_43)
+        storage_dead(_42)
+        storage_dead(_41)
+        storage_dead(_0)
+        unwind_continue
+    set _41 := (&'248 mut &'249 mut &'249 u32, &'248 mut &'248 u32, Witness<'248>)
+    set _42 := ∅
+    set _44 := ∅
+    set _0 := ()
+    set branch := u32
+    set stable := shared_loan '200 u32
+    set source0 := shared_loan '168 u32
+    set refsource0 := mut_loan '169 &'170 u32
+    set replacement0 := &'175 mut &'175 u32
+    set source1 := shared_loan '176 u32
+    set refsource1 := mut_loan '177 &'178 u32
+    set replacement1 := &'183 mut &'183 u32
+    set source2 := shared_loan '184 u32
+    set refsource2 := mut_loan '185 &'186 u32
+    set replacement2 := &'191 mut &'191 u32
+    set source3 := shared_loan '192 u32
+    set refsource3 := mut_loan '193 &'194 u32
+    set replacement3 := &'199 mut &'199 u32
+    set refstable := mut_loan '201 &'202 u32
+    set slot4 := mut_loan '209 &'210 mut &'211 u32
+    set anchor4 := mut_loan '218 &'219 u32
+    set p4 := &'224 mut &'225 mut &'225 u32
+    set initial3 := ∅
+    set witness4 := Witness<'224>
+    set slot3 := mut_loan '233 &'234 mut &'235 u32
+    set anchor3 := mut_loan '242 &'243 u32
+    set _43 := &'233 mut (&'234 mut &'235 u32 | mut_loan '238 &'239 mut &'240 u32)
+    set _45 := &'242 mut (&'243 u32 | mut_loan '245 &'246 u32)
+    set _83 := ∅
+    storage_dead(_44)
+    storage_dead(_42)
+    storage_live(p3)
+    lifetime_start('67)
+    lifetime_start('68)
+    lifetime_start('69)
+    lifetime_start('70)
+    lifetime_start('71)
+    lifetime_start('72)
+    lifetime_start('250)
+    lifetime_start('251)
+    lifetime_start('252)
+    p3 = move _41._0
+    set _41 := (∅, &'248 mut &'248 u32, Witness<'248>)
+    set p3 := &'248 mut &'249 mut &'249 u32
+    storage_live(initial2)
+    lifetime_start('253)
+    lifetime_start('254)
+    initial2 = move _41._1
+    set _41 := (∅, ∅, Witness<'248>)
+    set initial2 := &'248 mut &'248 u32
+    storage_live(witness3)
+    lifetime_start('255)
+    witness3 = move _41._2
+    set _41 := (∅, ∅, ∅)
+    set witness3 := Witness<'248>
+    set '245 <= '242
+    set '243 <= '246
+    storage_dead(_45)
+    set '238 <= '233
+    set '234 <= '239
+    set '235 <= '240
+    set '240 <= '235
+    storage_dead(_43)
+    storage_dead(_41)
+    storage_live(slot2)
+    lifetime_start('64)
+    lifetime_start('65)
+    slot2 = move initial2
+    set initial2 := ∅
+    set slot2 := &'248 mut &'248 u32
+    fake_read(slot2)
+    storage_live(anchor2)
+    lifetime_start('256)
+    set '256 <= '200
+    anchor2 = &'256 stable
+    set anchor2 := &'256 u32
+    fake_read(anchor2)
+    storage_live(_51)
+    storage_live(_52)
+    storage_live(_53)
+    lifetime_start('83)
+    lifetime_start('84)
+    lifetime_start('257)
+    lifetime_start('258)
+    lifetime_start('259)
+    _53 = &'257 mut slot2
+    set slot2 := mut_loan '257 &'258 mut &'259 u32
+    set _53 := &'257 mut (&'258 mut &'259 u32 | &'248 mut &'248 u32)
+    lifetime_start('101)
+    lifetime_start('102)
+    lifetime_start('103)
+    lifetime_start('260)
+    lifetime_start('261)
+    lifetime_start('262)
+    lifetime_start('263)
+    lifetime_start('264)
+    lifetime_start('265)
+    set '265 <= '262
+    _52 = &'262 two-phase-mut (*_53)
+    set _53 := &'257 mut (&'258 mut &'259 u32 | two_phase_loan '265 (&'263 mut &'264 u32 | &'248 mut &'248 u32) '262 &'263 mut &'264 u32)
+    set _52 := reserved '265 (&'262 mut &'263 mut &'264 u32)
+    storage_live(_54)
+    storage_live(_55)
+    lifetime_start('85)
+    lifetime_start('266)
+    lifetime_start('267)
+    _55 = &'266 mut anchor2
+    set anchor2 := mut_loan '266 &'267 u32
+    set _55 := &'266 mut (&'267 u32 | &'256 u32)
+    lifetime_start('106)
+    lifetime_start('107)
+    lifetime_start('268)
+    lifetime_start('269)
+    lifetime_start('270)
+    lifetime_start('271)
+    set '271 <= '269
+    _54 = &'269 two-phase-mut (*_55)
+    set _55 := &'266 mut (&'267 u32 | two_phase_loan '271 (&'270 u32 | &'256 u32) '269 &'270 u32)
+    set _54 := reserved '271 (&'269 mut &'270 u32)
+    lifetime_start('272)
+    lifetime_start('273)
+    set '272 <= '273
+    set _52 :< &'262 mut &'263 mut &'264 u32
+    set '263 <= '248
+    set '264 <= '248
+    set '248 <= '264
+    set _53 :< &'257 mut (&'258 mut &'259 u32 | mut_loan '262 &'263 mut &'264 u32)
+    lifetime_end('265)
+    set '272 <= '262
+    set '273 <= '263
+    set '264 <= '273
+    set _54 :< &'269 mut &'270 u32
+    set '270 <= '256
+    set _55 :< &'266 mut (&'267 u32 | mut_loan '269 &'270 u32)
+    lifetime_end('271)
+    set '272 <= '269
+    set '272 <= '270
+    set '270 <= '272
+    _51 = link_with_witness<'272, '273>(move _52, move _54)
+    ↳⚡ set _52 := ∅
+        set _54 := ∅
+        set _0 := ()
+        set branch := u32
+        set stable := shared_loan '200 u32
+        set source0 := shared_loan '168 u32
+        set refsource0 := mut_loan '169 &'170 u32
+        set replacement0 := &'175 mut &'175 u32
+        set source1 := shared_loan '176 u32
+        set refsource1 := mut_loan '177 &'178 u32
+        set replacement1 := &'183 mut &'183 u32
+        set source2 := shared_loan '184 u32
+        set refsource2 := mut_loan '185 &'186 u32
+        set replacement2 := &'191 mut &'191 u32
+        set source3 := shared_loan '192 u32
+        set refsource3 := mut_loan '193 &'194 u32
+        set replacement3 := &'199 mut &'199 u32
+        set refstable := mut_loan '201 &'202 u32
+        set slot4 := mut_loan '209 &'210 mut &'211 u32
+        set anchor4 := mut_loan '218 &'219 u32
+        set p4 := &'224 mut &'225 mut &'225 u32
+        set initial3 := ∅
+        set witness4 := Witness<'224>
+        set slot3 := mut_loan '233 &'234 mut &'235 u32
+        set anchor3 := mut_loan '242 &'243 u32
+        set p3 := &'248 mut &'249 mut &'249 u32
+        set initial2 := ∅
+        set witness3 := Witness<'248>
+        set slot2 := mut_loan '257 &'258 mut &'259 u32
+        set anchor2 := mut_loan '266 &'267 u32
+        set _51 := ∅
+        set _53 := &'257 mut (&'258 mut &'259 u32 | mut_loan '262 &'263 mut &'264 u32)
+        set _55 := &'266 mut (&'267 u32 | mut_loan '269 &'270 u32)
+        set _83 := ∅
+        storage_dead(_88)
+        storage_dead(_86)
+        storage_dead(_84)
+        storage_dead(_83)
+        storage_dead(_end)
+        storage_dead(_80)
+        storage_dead(witness0)
+        storage_dead(initial_unused)
+        storage_dead(p0)
+        storage_dead(anchor0)
+        storage_dead(slot0)
+        storage_dead(witness1)
+        storage_dead(initial0)
+        storage_dead(p1)
+        storage_dead(anchor1)
+        storage_dead(slot1)
+        storage_dead(witness2)
+        storage_dead(initial1)
+        storage_dead(p2)
+        set anchor2 :< &'267 u32
+        set _55 :< &'266 mut (&'267 u32 | ⊥)
+        lifetime_end('269)
+        lifetime_end('270)
+        lifetime_start('270)
+        set '267 <= '270
+        set _55 :< ⊥
+        lifetime_end('266)
+        storage_dead(anchor2)
+        set slot2 :< &'258 mut &'259 u32
+        set _53 :< &'257 mut (&'258 mut &'259 u32 | &'263 mut &'264 u32)
+        lifetime_end('262)
+        set '258 <= '263
+        set '259 <= '264
+        set '264 <= '259
+        set _53 :< ⊥
+        lifetime_end('257)
+        storage_dead(slot2)
+        storage_dead(witness3)
+        storage_dead(initial2)
+        storage_dead(p3)
+        set anchor3 :< ⊥
+        lifetime_end('242)
+        lifetime_end('243)
+        storage_dead(anchor3)
+        set slot3 :< &'234 mut &'235 u32
+        lifetime_end('233)
+        storage_dead(slot3)
+        storage_dead(witness4)
+        storage_dead(initial3)
+        storage_dead(p4)
+        set anchor4 :< ⊥
+        lifetime_end('218)
+        lifetime_end('219)
+        storage_dead(anchor4)
+        set slot4 :< &'210 mut &'211 u32
+        lifetime_end('209)
+        storage_dead(slot4)
+        set refstable :< ⊥
+        lifetime_end('201)
+        lifetime_end('202)
+        storage_dead(refstable)
+        storage_dead(replacement3)
+        set refsource3 :< ⊥
+        lifetime_end('193)
+        lifetime_end('194)
+        storage_dead(refsource3)
+        set source3 :< u32
+        lifetime_end('192)
+        storage_dead(source3)
+        storage_dead(replacement2)
+        set refsource2 :< ⊥
+        lifetime_end('185)
+        lifetime_end('186)
+        storage_dead(refsource2)
+        set source2 :< u32
+        lifetime_end('184)
+        storage_dead(source2)
+        storage_dead(replacement1)
+        set refsource1 :< ⊥
+        lifetime_end('177)
+        lifetime_end('178)
+        storage_dead(refsource1)
+        set source1 :< u32
+        lifetime_end('176)
+        storage_dead(source1)
+        storage_dead(replacement0)
+        set refsource0 :< ⊥
+        lifetime_end('169)
+        lifetime_end('170)
+        storage_dead(refsource0)
+        set source0 :< u32
+        lifetime_end('168)
+        storage_dead(source0)
+        set stable :< u32
+        lifetime_end('200)
+        storage_dead(stable)
+        storage_dead(branch)
+        storage_dead(_55)
+        storage_dead(_54)
+        storage_dead(_53)
+        storage_dead(_52)
+        storage_dead(_51)
+        storage_dead(_0)
+        unwind_continue
+    set _51 := (&'272 mut &'273 mut &'273 u32, &'272 mut &'272 u32, Witness<'272>)
+    set _52 := ∅
+    set _54 := ∅
+    set _0 := ()
+    set branch := u32
+    set stable := shared_loan '200 u32
+    set source0 := shared_loan '168 u32
+    set refsource0 := mut_loan '169 &'170 u32
+    set replacement0 := &'175 mut &'175 u32
+    set source1 := shared_loan '176 u32
+    set refsource1 := mut_loan '177 &'178 u32
+    set replacement1 := &'183 mut &'183 u32
+    set source2 := shared_loan '184 u32
+    set refsource2 := mut_loan '185 &'186 u32
+    set replacement2 := &'191 mut &'191 u32
+    set source3 := shared_loan '192 u32
+    set refsource3 := mut_loan '193 &'194 u32
+    set replacement3 := &'199 mut &'199 u32
+    set refstable := mut_loan '201 &'202 u32
+    set slot4 := mut_loan '209 &'210 mut &'211 u32
+    set anchor4 := mut_loan '218 &'219 u32
+    set p4 := &'224 mut &'225 mut &'225 u32
+    set initial3 := ∅
+    set witness4 := Witness<'224>
+    set slot3 := mut_loan '233 &'234 mut &'235 u32
+    set anchor3 := mut_loan '242 &'243 u32
+    set p3 := &'248 mut &'249 mut &'249 u32
+    set initial2 := ∅
+    set witness3 := Witness<'248>
+    set slot2 := mut_loan '257 &'258 mut &'259 u32
+    set anchor2 := mut_loan '266 &'267 u32
+    set _53 := &'257 mut (&'258 mut &'259 u32 | mut_loan '262 &'263 mut &'264 u32)
+    set _55 := &'266 mut (&'267 u32 | mut_loan '269 &'270 u32)
+    set _83 := ∅
+    storage_dead(_54)
+    storage_dead(_52)
+    storage_live(p2)
+    lifetime_start('92)
+    lifetime_start('93)
+    lifetime_start('94)
+    lifetime_start('95)
+    lifetime_start('96)
+    lifetime_start('97)
+    lifetime_start('274)
+    lifetime_start('275)
+    lifetime_start('276)
+    p2 = move _51._0
+    set _51 := (∅, &'272 mut &'272 u32, Witness<'272>)
+    set p2 := &'272 mut &'273 mut &'273 u32
+    storage_live(initial1)
+    lifetime_start('277)
+    lifetime_start('278)
+    initial1 = move _51._1
+    set _51 := (∅, ∅, Witness<'272>)
+    set initial1 := &'272 mut &'272 u32
+    storage_live(witness2)
+    lifetime_start('279)
+    witness2 = move _51._2
+    set _51 := (∅, ∅, ∅)
+    set witness2 := Witness<'272>
+    set '269 <= '266
+    set '267 <= '270
+    storage_dead(_55)
+    set '262 <= '257
+    set '258 <= '263
+    set '259 <= '264
+    set '264 <= '259
+    storage_dead(_53)
+    storage_dead(_51)
+    storage_live(slot1)
+    lifetime_start('89)
+    lifetime_start('90)
+    slot1 = move initial1
+    set initial1 := ∅
+    set slot1 := &'272 mut &'272 u32
+    fake_read(slot1)
+    storage_live(anchor1)
+    lifetime_start('280)
+    set '280 <= '200
+    anchor1 = &'280 stable
+    set anchor1 := &'280 u32
+    fake_read(anchor1)
+    storage_live(_61)
+    storage_live(_62)
+    storage_live(_63)
+    lifetime_start('108)
+    lifetime_start('109)
+    lifetime_start('281)
+    lifetime_start('282)
+    lifetime_start('283)
+    _63 = &'281 mut slot1
+    set slot1 := mut_loan '281 &'282 mut &'283 u32
+    set _63 := &'281 mut (&'282 mut &'283 u32 | &'272 mut &'272 u32)
+    lifetime_start('126)
+    lifetime_start('127)
+    lifetime_start('128)
+    lifetime_start('284)
+    lifetime_start('285)
+    lifetime_start('286)
+    lifetime_start('287)
+    lifetime_start('288)
+    lifetime_start('289)
+    set '289 <= '286
+    _62 = &'286 two-phase-mut (*_63)
+    set _63 := &'281 mut (&'282 mut &'283 u32 | two_phase_loan '289 (&'287 mut &'288 u32 | &'272 mut &'272 u32) '286 &'287 mut &'288 u32)
+    set _62 := reserved '289 (&'286 mut &'287 mut &'288 u32)
+    storage_live(_64)
+    storage_live(_65)
+    lifetime_start('110)
+    lifetime_start('290)
+    lifetime_start('291)
+    _65 = &'290 mut anchor1
+    set anchor1 := mut_loan '290 &'291 u32
+    set _65 := &'290 mut (&'291 u32 | &'280 u32)
+    lifetime_start('131)
+    lifetime_start('132)
+    lifetime_start('292)
+    lifetime_start('293)
+    lifetime_start('294)
+    lifetime_start('295)
+    set '295 <= '293
+    _64 = &'293 two-phase-mut (*_65)
+    set _65 := &'290 mut (&'291 u32 | two_phase_loan '295 (&'294 u32 | &'280 u32) '293 &'294 u32)
+    set _64 := reserved '295 (&'293 mut &'294 u32)
+    lifetime_start('296)
+    lifetime_start('297)
+    set '296 <= '297
+    set _62 :< &'286 mut &'287 mut &'288 u32
+    set '287 <= '272
+    set '288 <= '272
+    set '272 <= '288
+    set _63 :< &'281 mut (&'282 mut &'283 u32 | mut_loan '286 &'287 mut &'288 u32)
+    lifetime_end('289)
+    set '296 <= '286
+    set '297 <= '287
+    set '288 <= '297
+    set _64 :< &'293 mut &'294 u32
+    set '294 <= '280
+    set _65 :< &'290 mut (&'291 u32 | mut_loan '293 &'294 u32)
+    lifetime_end('295)
+    set '296 <= '293
+    set '296 <= '294
+    set '294 <= '296
+    _61 = link_with_witness<'296, '297>(move _62, move _64)
+    ↳⚡ set _62 := ∅
+        set _64 := ∅
+        set _0 := ()
+        set branch := u32
+        set stable := shared_loan '200 u32
+        set source0 := shared_loan '168 u32
+        set refsource0 := mut_loan '169 &'170 u32
+        set replacement0 := &'175 mut &'175 u32
+        set source1 := shared_loan '176 u32
+        set refsource1 := mut_loan '177 &'178 u32
+        set replacement1 := &'183 mut &'183 u32
+        set source2 := shared_loan '184 u32
+        set refsource2 := mut_loan '185 &'186 u32
+        set replacement2 := &'191 mut &'191 u32
+        set source3 := shared_loan '192 u32
+        set refsource3 := mut_loan '193 &'194 u32
+        set replacement3 := &'199 mut &'199 u32
+        set refstable := mut_loan '201 &'202 u32
+        set slot4 := mut_loan '209 &'210 mut &'211 u32
+        set anchor4 := mut_loan '218 &'219 u32
+        set p4 := &'224 mut &'225 mut &'225 u32
+        set initial3 := ∅
+        set witness4 := Witness<'224>
+        set slot3 := mut_loan '233 &'234 mut &'235 u32
+        set anchor3 := mut_loan '242 &'243 u32
+        set p3 := &'248 mut &'249 mut &'249 u32
+        set initial2 := ∅
+        set witness3 := Witness<'248>
+        set slot2 := mut_loan '257 &'258 mut &'259 u32
+        set anchor2 := mut_loan '266 &'267 u32
+        set p2 := &'272 mut &'273 mut &'273 u32
+        set initial1 := ∅
+        set witness2 := Witness<'272>
+        set slot1 := mut_loan '281 &'282 mut &'283 u32
+        set anchor1 := mut_loan '290 &'291 u32
+        set _61 := ∅
+        set _63 := &'281 mut (&'282 mut &'283 u32 | mut_loan '286 &'287 mut &'288 u32)
+        set _65 := &'290 mut (&'291 u32 | mut_loan '293 &'294 u32)
+        set _83 := ∅
+        storage_dead(_88)
+        storage_dead(_86)
+        storage_dead(_84)
+        storage_dead(_83)
+        storage_dead(_end)
+        storage_dead(_80)
+        storage_dead(witness0)
+        storage_dead(initial_unused)
+        storage_dead(p0)
+        storage_dead(anchor0)
+        storage_dead(slot0)
+        storage_dead(witness1)
+        storage_dead(initial0)
+        storage_dead(p1)
+        set anchor1 :< &'291 u32
+        set _65 :< &'290 mut (&'291 u32 | ⊥)
+        lifetime_end('293)
+        lifetime_end('294)
+        lifetime_start('294)
+        set '291 <= '294
+        set _65 :< ⊥
+        lifetime_end('290)
+        storage_dead(anchor1)
+        set slot1 :< &'282 mut &'283 u32
+        set _63 :< &'281 mut (&'282 mut &'283 u32 | &'287 mut &'288 u32)
+        lifetime_end('286)
+        set '282 <= '287
+        set '283 <= '288
+        set '288 <= '283
+        set _63 :< ⊥
+        lifetime_end('281)
+        storage_dead(slot1)
+        storage_dead(witness2)
+        storage_dead(initial1)
+        storage_dead(p2)
+        set anchor2 :< ⊥
+        lifetime_end('266)
+        lifetime_end('267)
+        storage_dead(anchor2)
+        set slot2 :< &'258 mut &'259 u32
+        lifetime_end('257)
+        storage_dead(slot2)
+        storage_dead(witness3)
+        storage_dead(initial2)
+        storage_dead(p3)
+        set anchor3 :< ⊥
+        lifetime_end('242)
+        lifetime_end('243)
+        storage_dead(anchor3)
+        set slot3 :< &'234 mut &'235 u32
+        lifetime_end('233)
+        storage_dead(slot3)
+        storage_dead(witness4)
+        storage_dead(initial3)
+        storage_dead(p4)
+        set anchor4 :< ⊥
+        lifetime_end('218)
+        lifetime_end('219)
+        storage_dead(anchor4)
+        set slot4 :< &'210 mut &'211 u32
+        lifetime_end('209)
+        storage_dead(slot4)
+        set refstable :< ⊥
+        lifetime_end('201)
+        lifetime_end('202)
+        storage_dead(refstable)
+        storage_dead(replacement3)
+        set refsource3 :< ⊥
+        lifetime_end('193)
+        lifetime_end('194)
+        storage_dead(refsource3)
+        set source3 :< u32
+        lifetime_end('192)
+        storage_dead(source3)
+        storage_dead(replacement2)
+        set refsource2 :< ⊥
+        lifetime_end('185)
+        lifetime_end('186)
+        storage_dead(refsource2)
+        set source2 :< u32
+        lifetime_end('184)
+        storage_dead(source2)
+        storage_dead(replacement1)
+        set refsource1 :< ⊥
+        lifetime_end('177)
+        lifetime_end('178)
+        storage_dead(refsource1)
+        set source1 :< u32
+        lifetime_end('176)
+        storage_dead(source1)
+        storage_dead(replacement0)
+        set refsource0 :< ⊥
+        lifetime_end('169)
+        lifetime_end('170)
+        storage_dead(refsource0)
+        set source0 :< u32
+        lifetime_end('168)
+        storage_dead(source0)
+        set stable :< u32
+        lifetime_end('200)
+        storage_dead(stable)
+        storage_dead(branch)
+        storage_dead(_65)
+        storage_dead(_64)
+        storage_dead(_63)
+        storage_dead(_62)
+        storage_dead(_61)
+        storage_dead(_0)
+        unwind_continue
+    set _61 := (&'296 mut &'297 mut &'297 u32, &'296 mut &'296 u32, Witness<'296>)
+    set _62 := ∅
+    set _64 := ∅
+    set _0 := ()
+    set branch := u32
+    set stable := shared_loan '200 u32
+    set source0 := shared_loan '168 u32
+    set refsource0 := mut_loan '169 &'170 u32
+    set replacement0 := &'175 mut &'175 u32
+    set source1 := shared_loan '176 u32
+    set refsource1 := mut_loan '177 &'178 u32
+    set replacement1 := &'183 mut &'183 u32
+    set source2 := shared_loan '184 u32
+    set refsource2 := mut_loan '185 &'186 u32
+    set replacement2 := &'191 mut &'191 u32
+    set source3 := shared_loan '192 u32
+    set refsource3 := mut_loan '193 &'194 u32
+    set replacement3 := &'199 mut &'199 u32
+    set refstable := mut_loan '201 &'202 u32
+    set slot4 := mut_loan '209 &'210 mut &'211 u32
+    set anchor4 := mut_loan '218 &'219 u32
+    set p4 := &'224 mut &'225 mut &'225 u32
+    set initial3 := ∅
+    set witness4 := Witness<'224>
+    set slot3 := mut_loan '233 &'234 mut &'235 u32
+    set anchor3 := mut_loan '242 &'243 u32
+    set p3 := &'248 mut &'249 mut &'249 u32
+    set initial2 := ∅
+    set witness3 := Witness<'248>
+    set slot2 := mut_loan '257 &'258 mut &'259 u32
+    set anchor2 := mut_loan '266 &'267 u32
+    set p2 := &'272 mut &'273 mut &'273 u32
+    set initial1 := ∅
+    set witness2 := Witness<'272>
+    set slot1 := mut_loan '281 &'282 mut &'283 u32
+    set anchor1 := mut_loan '290 &'291 u32
+    set _63 := &'281 mut (&'282 mut &'283 u32 | mut_loan '286 &'287 mut &'288 u32)
+    set _65 := &'290 mut (&'291 u32 | mut_loan '293 &'294 u32)
+    set _83 := ∅
+    storage_dead(_64)
+    storage_dead(_62)
+    storage_live(p1)
+    lifetime_start('117)
+    lifetime_start('118)
+    lifetime_start('119)
+    lifetime_start('120)
+    lifetime_start('121)
+    lifetime_start('122)
+    lifetime_start('298)
+    lifetime_start('299)
+    lifetime_start('300)
+    p1 = move _61._0
+    set _61 := (∅, &'296 mut &'296 u32, Witness<'296>)
+    set p1 := &'296 mut &'297 mut &'297 u32
+    storage_live(initial0)
+    lifetime_start('301)
+    lifetime_start('302)
+    initial0 = move _61._1
+    set _61 := (∅, ∅, Witness<'296>)
+    set initial0 := &'296 mut &'296 u32
+    storage_live(witness1)
+    lifetime_start('303)
+    witness1 = move _61._2
+    set _61 := (∅, ∅, ∅)
+    set witness1 := Witness<'296>
+    set '293 <= '290
+    set '291 <= '294
+    storage_dead(_65)
+    set '286 <= '281
+    set '282 <= '287
+    set '283 <= '288
+    set '288 <= '283
+    storage_dead(_63)
+    storage_dead(_61)
+    storage_live(slot0)
+    lifetime_start('114)
+    lifetime_start('115)
+    slot0 = move initial0
+    set initial0 := ∅
+    set slot0 := &'296 mut &'296 u32
+    fake_read(slot0)
+    storage_live(anchor0)
+    lifetime_start('304)
+    set '304 <= '200
+    anchor0 = &'304 stable
+    set anchor0 := &'304 u32
+    fake_read(anchor0)
+    storage_live(_71)
+    storage_live(_72)
+    storage_live(_73)
+    lifetime_start('133)
+    lifetime_start('134)
+    lifetime_start('305)
+    lifetime_start('306)
+    lifetime_start('307)
+    _73 = &'305 mut slot0
+    set slot0 := mut_loan '305 &'306 mut &'307 u32
+    set _73 := &'305 mut (&'306 mut &'307 u32 | &'296 mut &'296 u32)
+    lifetime_start('151)
+    lifetime_start('152)
+    lifetime_start('153)
+    lifetime_start('308)
+    lifetime_start('309)
+    lifetime_start('310)
+    lifetime_start('311)
+    lifetime_start('312)
+    lifetime_start('313)
+    set '313 <= '310
+    _72 = &'310 two-phase-mut (*_73)
+    set _73 := &'305 mut (&'306 mut &'307 u32 | two_phase_loan '313 (&'311 mut &'312 u32 | &'296 mut &'296 u32) '310 &'311 mut &'312 u32)
+    set _72 := reserved '313 (&'310 mut &'311 mut &'312 u32)
+    storage_live(_74)
+    storage_live(_75)
+    lifetime_start('135)
+    lifetime_start('314)
+    lifetime_start('315)
+    _75 = &'314 mut anchor0
+    set anchor0 := mut_loan '314 &'315 u32
+    set _75 := &'314 mut (&'315 u32 | &'304 u32)
+    lifetime_start('156)
+    lifetime_start('157)
+    lifetime_start('316)
+    lifetime_start('317)
+    lifetime_start('318)
+    lifetime_start('319)
+    set '319 <= '317
+    _74 = &'317 two-phase-mut (*_75)
+    set _75 := &'314 mut (&'315 u32 | two_phase_loan '319 (&'318 u32 | &'304 u32) '317 &'318 u32)
+    set _74 := reserved '319 (&'317 mut &'318 u32)
+    lifetime_start('320)
+    lifetime_start('321)
+    set '320 <= '321
+    set _72 :< &'310 mut &'311 mut &'312 u32
+    set '311 <= '296
+    set '312 <= '296
+    set '296 <= '312
+    set _73 :< &'305 mut (&'306 mut &'307 u32 | mut_loan '310 &'311 mut &'312 u32)
+    lifetime_end('313)
+    set '320 <= '310
+    set '321 <= '311
+    set '312 <= '321
+    set _74 :< &'317 mut &'318 u32
+    set '318 <= '304
+    set _75 :< &'314 mut (&'315 u32 | mut_loan '317 &'318 u32)
+    lifetime_end('319)
+    set '320 <= '317
+    set '320 <= '318
+    set '318 <= '320
+    _71 = link_with_witness<'320, '321>(move _72, move _74)
+    ↳⚡ set _72 := ∅
+        set _74 := ∅
+        set _0 := ()
+        set branch := u32
+        set stable := shared_loan '200 u32
+        set source0 := shared_loan '168 u32
+        set refsource0 := mut_loan '169 &'170 u32
+        set replacement0 := &'175 mut &'175 u32
+        set source1 := shared_loan '176 u32
+        set refsource1 := mut_loan '177 &'178 u32
+        set replacement1 := &'183 mut &'183 u32
+        set source2 := shared_loan '184 u32
+        set refsource2 := mut_loan '185 &'186 u32
+        set replacement2 := &'191 mut &'191 u32
+        set source3 := shared_loan '192 u32
+        set refsource3 := mut_loan '193 &'194 u32
+        set replacement3 := &'199 mut &'199 u32
+        set refstable := mut_loan '201 &'202 u32
+        set slot4 := mut_loan '209 &'210 mut &'211 u32
+        set anchor4 := mut_loan '218 &'219 u32
+        set p4 := &'224 mut &'225 mut &'225 u32
+        set initial3 := ∅
+        set witness4 := Witness<'224>
+        set slot3 := mut_loan '233 &'234 mut &'235 u32
+        set anchor3 := mut_loan '242 &'243 u32
+        set p3 := &'248 mut &'249 mut &'249 u32
+        set initial2 := ∅
+        set witness3 := Witness<'248>
+        set slot2 := mut_loan '257 &'258 mut &'259 u32
+        set anchor2 := mut_loan '266 &'267 u32
+        set p2 := &'272 mut &'273 mut &'273 u32
+        set initial1 := ∅
+        set witness2 := Witness<'272>
+        set slot1 := mut_loan '281 &'282 mut &'283 u32
+        set anchor1 := mut_loan '290 &'291 u32
+        set p1 := &'296 mut &'297 mut &'297 u32
+        set initial0 := ∅
+        set witness1 := Witness<'296>
+        set slot0 := mut_loan '305 &'306 mut &'307 u32
+        set anchor0 := mut_loan '314 &'315 u32
+        set _71 := ∅
+        set _73 := &'305 mut (&'306 mut &'307 u32 | mut_loan '310 &'311 mut &'312 u32)
+        set _75 := &'314 mut (&'315 u32 | mut_loan '317 &'318 u32)
+        set _83 := ∅
+        storage_dead(_88)
+        storage_dead(_86)
+        storage_dead(_84)
+        storage_dead(_83)
+        storage_dead(_end)
+        storage_dead(_80)
+        storage_dead(witness0)
+        storage_dead(initial_unused)
+        storage_dead(p0)
+        set anchor0 :< &'315 u32
+        set _75 :< &'314 mut (&'315 u32 | ⊥)
+        lifetime_end('317)
+        lifetime_end('318)
+        lifetime_start('318)
+        set '315 <= '318
+        set _75 :< ⊥
+        lifetime_end('314)
+        storage_dead(anchor0)
+        set slot0 :< &'306 mut &'307 u32
+        set _73 :< &'305 mut (&'306 mut &'307 u32 | &'311 mut &'312 u32)
+        lifetime_end('310)
+        set '306 <= '311
+        set '307 <= '312
+        set '312 <= '307
+        set _73 :< ⊥
+        lifetime_end('305)
+        storage_dead(slot0)
+        storage_dead(witness1)
+        storage_dead(initial0)
+        storage_dead(p1)
+        set anchor1 :< ⊥
+        lifetime_end('290)
+        lifetime_end('291)
+        storage_dead(anchor1)
+        set slot1 :< &'282 mut &'283 u32
+        lifetime_end('281)
+        storage_dead(slot1)
+        storage_dead(witness2)
+        storage_dead(initial1)
+        storage_dead(p2)
+        set anchor2 :< ⊥
+        lifetime_end('266)
+        lifetime_end('267)
+        storage_dead(anchor2)
+        set slot2 :< &'258 mut &'259 u32
+        lifetime_end('257)
+        storage_dead(slot2)
+        storage_dead(witness3)
+        storage_dead(initial2)
+        storage_dead(p3)
+        set anchor3 :< ⊥
+        lifetime_end('242)
+        lifetime_end('243)
+        storage_dead(anchor3)
+        set slot3 :< &'234 mut &'235 u32
+        lifetime_end('233)
+        storage_dead(slot3)
+        storage_dead(witness4)
+        storage_dead(initial3)
+        storage_dead(p4)
+        set anchor4 :< ⊥
+        lifetime_end('218)
+        lifetime_end('219)
+        storage_dead(anchor4)
+        set slot4 :< &'210 mut &'211 u32
+        lifetime_end('209)
+        storage_dead(slot4)
+        set refstable :< ⊥
+        lifetime_end('201)
+        lifetime_end('202)
+        storage_dead(refstable)
+        storage_dead(replacement3)
+        set refsource3 :< ⊥
+        lifetime_end('193)
+        lifetime_end('194)
+        storage_dead(refsource3)
+        set source3 :< u32
+        lifetime_end('192)
+        storage_dead(source3)
+        storage_dead(replacement2)
+        set refsource2 :< ⊥
+        lifetime_end('185)
+        lifetime_end('186)
+        storage_dead(refsource2)
+        set source2 :< u32
+        lifetime_end('184)
+        storage_dead(source2)
+        storage_dead(replacement1)
+        set refsource1 :< ⊥
+        lifetime_end('177)
+        lifetime_end('178)
+        storage_dead(refsource1)
+        set source1 :< u32
+        lifetime_end('176)
+        storage_dead(source1)
+        storage_dead(replacement0)
+        set refsource0 :< ⊥
+        lifetime_end('169)
+        lifetime_end('170)
+        storage_dead(refsource0)
+        set source0 :< u32
+        lifetime_end('168)
+        storage_dead(source0)
+        set stable :< u32
+        lifetime_end('200)
+        storage_dead(stable)
+        storage_dead(branch)
+        storage_dead(_75)
+        storage_dead(_74)
+        storage_dead(_73)
+        storage_dead(_72)
+        storage_dead(_71)
+        storage_dead(_0)
+        unwind_continue
+    set _71 := (&'320 mut &'321 mut &'321 u32, &'320 mut &'320 u32, Witness<'320>)
+    set _72 := ∅
+    set _74 := ∅
+    // Defer the writes until after all calls: unwinding from a later call would
+    // restore these payloads and add the constraints before the branches do.
+    set _0 := ()
+    set branch := u32
+    set stable := shared_loan '200 u32
+    set source0 := shared_loan '168 u32
+    set refsource0 := mut_loan '169 &'170 u32
+    set replacement0 := &'175 mut &'175 u32
+    set source1 := shared_loan '176 u32
+    set refsource1 := mut_loan '177 &'178 u32
+    set replacement1 := &'183 mut &'183 u32
+    set source2 := shared_loan '184 u32
+    set refsource2 := mut_loan '185 &'186 u32
+    set replacement2 := &'191 mut &'191 u32
+    set source3 := shared_loan '192 u32
+    set refsource3 := mut_loan '193 &'194 u32
+    set replacement3 := &'199 mut &'199 u32
+    set refstable := mut_loan '201 &'202 u32
+    set slot4 := mut_loan '209 &'210 mut &'211 u32
+    set anchor4 := mut_loan '218 &'219 u32
+    set p4 := &'224 mut &'225 mut &'225 u32
+    set initial3 := ∅
+    set witness4 := Witness<'224>
+    set slot3 := mut_loan '233 &'234 mut &'235 u32
+    set anchor3 := mut_loan '242 &'243 u32
+    set p3 := &'248 mut &'249 mut &'249 u32
+    set initial2 := ∅
+    set witness3 := Witness<'248>
+    set slot2 := mut_loan '257 &'258 mut &'259 u32
+    set anchor2 := mut_loan '266 &'267 u32
+    set p2 := &'272 mut &'273 mut &'273 u32
+    set initial1 := ∅
+    set witness2 := Witness<'272>
+    set slot1 := mut_loan '281 &'282 mut &'283 u32
+    set anchor1 := mut_loan '290 &'291 u32
+    set p1 := &'296 mut &'297 mut &'297 u32
+    set initial0 := ∅
+    set witness1 := Witness<'296>
+    set slot0 := mut_loan '305 &'306 mut &'307 u32
+    set anchor0 := mut_loan '314 &'315 u32
+    set _73 := &'305 mut (&'306 mut &'307 u32 | mut_loan '310 &'311 mut &'312 u32)
+    set _75 := &'314 mut (&'315 u32 | mut_loan '317 &'318 u32)
+    set _83 := ∅
+    storage_dead(_74)
+    storage_dead(_72)
+    storage_live(p0)
+    lifetime_start('142)
+    lifetime_start('143)
+    lifetime_start('144)
+    lifetime_start('145)
+    lifetime_start('146)
+    lifetime_start('147)
+    lifetime_start('322)
+    lifetime_start('323)
+    lifetime_start('324)
+    p0 = move _71._0
+    set _71 := (∅, &'320 mut &'320 u32, Witness<'320>)
+    set p0 := &'320 mut &'321 mut &'321 u32
+    storage_live(initial_unused)
+    lifetime_start('325)
+    lifetime_start('326)
+    initial_unused = move _71._1
+    set _71 := (∅, ∅, Witness<'320>)
+    set initial_unused := &'320 mut &'320 u32
+    storage_live(witness0)
+    lifetime_start('327)
+    witness0 = move _71._2
+    set _71 := (∅, ∅, ∅)
+    set witness0 := Witness<'320>
+    set '317 <= '314
+    set '315 <= '318
+    storage_dead(_75)
+    set '310 <= '305
+    set '306 <= '311
+    set '307 <= '312
+    set '312 <= '307
+    storage_dead(_73)
+    storage_dead(_71)
+    storage_live(_76)
+    lifetime_start('22)
+    lifetime_start('23)
+    lifetime_start('328)
+    lifetime_start('329)
+    lifetime_start('330)
+    _76 = &'329 mut (*replacement3)
+    set replacement3 := &'199 mut (&'199 u32 | mut_loan '329 &'330 u32)
+    set _76 := &'329 mut (&'330 u32 | &'199 u32)
+    set '330 <= '199
+    lifetime_start('158)
+    lifetime_start('159)
+    (*p3) = move _76
+    set _76 := ∅
+    set p3 := &'248 mut (&'249 mut &'249 u32 | &'329 mut (&'330 u32 | &'199 u32))
+    storage_dead(_76)
+    storage_live(_77)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('331)
+    lifetime_start('332)
+    lifetime_start('333)
+    _77 = &'332 mut (*replacement2)
+    set replacement2 := &'191 mut (&'191 u32 | mut_loan '332 &'333 u32)
+    set _77 := &'332 mut (&'333 u32 | &'191 u32)
+    set '333 <= '191
+    lifetime_start('160)
+    lifetime_start('161)
+    (*p2) = move _77
+    set _77 := ∅
+    set p2 := &'272 mut (&'273 mut &'273 u32 | &'332 mut (&'333 u32 | &'191 u32))
+    storage_dead(_77)
+    storage_live(_78)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('334)
+    lifetime_start('335)
+    lifetime_start('336)
+    _78 = &'335 mut (*replacement1)
+    set replacement1 := &'183 mut (&'183 u32 | mut_loan '335 &'336 u32)
+    set _78 := &'335 mut (&'336 u32 | &'183 u32)
+    set '336 <= '183
+    lifetime_start('162)
+    lifetime_start('163)
+    (*p1) = move _78
+    set _78 := ∅
+    set p1 := &'296 mut (&'297 mut &'297 u32 | &'335 mut (&'336 u32 | &'183 u32))
+    storage_dead(_78)
+    storage_live(_79)
+    lifetime_start('1)
+    lifetime_start('2)
+    lifetime_start('337)
+    lifetime_start('338)
+    lifetime_start('339)
+    _79 = &'338 mut (*replacement0)
+    set replacement0 := &'175 mut (&'175 u32 | mut_loan '338 &'339 u32)
+    set _79 := &'338 mut (&'339 u32 | &'175 u32)
+    set '339 <= '175
+    lifetime_start('164)
+    lifetime_start('165)
+    (*p0) = move _79
+    set _79 := ∅
+    set p0 := &'320 mut (&'321 mut &'321 u32 | &'338 mut (&'339 u32 | &'175 u32))
+    storage_dead(_79)
+    storage_live(_80)
+    storage_live(_81)
+    _81 = copy branch
+    set _81 := u32
+    _80 = move _81 == const 0u32
+    set _81 := ∅
+    set _80 := bool
+    if move _80 {
+    } else {
+        set _80 := ∅
+        set _0 := ()
+        set branch := u32
+        set stable := shared_loan '200 u32
+        set source0 := shared_loan '168 u32
+        set refsource0 := mut_loan '169 &'170 u32
+        set replacement0 := &'175 mut (&'175 u32 | mut_loan '338 &'339 u32)
+        set source1 := shared_loan '176 u32
+        set refsource1 := mut_loan '177 &'178 u32
+        set replacement1 := &'183 mut (&'183 u32 | mut_loan '335 &'336 u32)
+        set source2 := shared_loan '184 u32
+        set refsource2 := mut_loan '185 &'186 u32
+        set replacement2 := &'191 mut (&'191 u32 | mut_loan '332 &'333 u32)
+        set source3 := shared_loan '192 u32
+        set refsource3 := mut_loan '193 &'194 u32
+        set replacement3 := &'199 mut (&'199 u32 | mut_loan '329 &'330 u32)
+        set refstable := mut_loan '201 &'202 u32
+        set slot4 := mut_loan '209 &'210 mut &'211 u32
+        set anchor4 := mut_loan '218 &'219 u32
+        set p4 := &'224 mut &'225 mut &'225 u32
+        set initial3 := ∅
+        set witness4 := Witness<'224>
+        set slot3 := mut_loan '233 &'234 mut &'235 u32
+        set anchor3 := mut_loan '242 &'243 u32
+        set p3 := &'248 mut (&'249 mut &'249 u32 | &'329 mut (&'330 u32 | &'199 u32))
+        set initial2 := ∅
+        set witness3 := Witness<'248>
+        set slot2 := mut_loan '257 &'258 mut &'259 u32
+        set anchor2 := mut_loan '266 &'267 u32
+        set p2 := &'272 mut (&'273 mut &'273 u32 | &'332 mut (&'333 u32 | &'191 u32))
+        set initial1 := ∅
+        set witness2 := Witness<'272>
+        set slot1 := mut_loan '281 &'282 mut &'283 u32
+        set anchor1 := mut_loan '290 &'291 u32
+        set p1 := &'296 mut (&'297 mut &'297 u32 | &'335 mut (&'336 u32 | &'183 u32))
+        set initial0 := ∅
+        set witness1 := Witness<'296>
+        set slot0 := mut_loan '305 &'306 mut &'307 u32
+        set anchor0 := mut_loan '314 &'315 u32
+        set p0 := &'320 mut (&'321 mut &'321 u32 | &'338 mut (&'339 u32 | &'175 u32))
+        set initial_unused := &'320 mut &'320 u32
+        set witness0 := Witness<'320>
+        set _81 := ∅
+        set _83 := ∅
+        storage_dead(_81)
+        storage_live(_84)
+        storage_live(_85)
+        _85 = copy branch
+        set _85 := u32
+        _84 = move _85 == const 1u32
+        set _85 := ∅
+        set _84 := bool
+        if move _84 {
+        } else {
+            set _84 := ∅
+            set _0 := ()
+            set branch := u32
+            set stable := shared_loan '200 u32
+            set source0 := shared_loan '168 u32
+            set refsource0 := mut_loan '169 &'170 u32
+            set replacement0 := &'175 mut (&'175 u32 | mut_loan '338 &'339 u32)
+            set source1 := shared_loan '176 u32
+            set refsource1 := mut_loan '177 &'178 u32
+            set replacement1 := &'183 mut (&'183 u32 | mut_loan '335 &'336 u32)
+            set source2 := shared_loan '184 u32
+            set refsource2 := mut_loan '185 &'186 u32
+            set replacement2 := &'191 mut (&'191 u32 | mut_loan '332 &'333 u32)
+            set source3 := shared_loan '192 u32
+            set refsource3 := mut_loan '193 &'194 u32
+            set replacement3 := &'199 mut (&'199 u32 | mut_loan '329 &'330 u32)
+            set refstable := mut_loan '201 &'202 u32
+            set slot4 := mut_loan '209 &'210 mut &'211 u32
+            set anchor4 := mut_loan '218 &'219 u32
+            set p4 := &'224 mut &'225 mut &'225 u32
+            set initial3 := ∅
+            set witness4 := Witness<'224>
+            set slot3 := mut_loan '233 &'234 mut &'235 u32
+            set anchor3 := mut_loan '242 &'243 u32
+            set p3 := &'248 mut (&'249 mut &'249 u32 | &'329 mut (&'330 u32 | &'199 u32))
+            set initial2 := ∅
+            set witness3 := Witness<'248>
+            set slot2 := mut_loan '257 &'258 mut &'259 u32
+            set anchor2 := mut_loan '266 &'267 u32
+            set p2 := &'272 mut (&'273 mut &'273 u32 | &'332 mut (&'333 u32 | &'191 u32))
+            set initial1 := ∅
+            set witness2 := Witness<'272>
+            set slot1 := mut_loan '281 &'282 mut &'283 u32
+            set anchor1 := mut_loan '290 &'291 u32
+            set p1 := &'296 mut (&'297 mut &'297 u32 | &'335 mut (&'336 u32 | &'183 u32))
+            set initial0 := ∅
+            set witness1 := Witness<'296>
+            set slot0 := mut_loan '305 &'306 mut &'307 u32
+            set anchor0 := mut_loan '314 &'315 u32
+            set p0 := &'320 mut (&'321 mut &'321 u32 | &'338 mut (&'339 u32 | &'175 u32))
+            set initial_unused := &'320 mut &'320 u32
+            set witness0 := Witness<'320>
+            set _80 := ∅
+            set _83 := ∅
+            set _85 := ∅
+            storage_dead(_85)
+            storage_live(_86)
+            storage_live(_87)
+            _87 = copy branch
+            set _87 := u32
+            _86 = move _87 == const 2u32
+            set _87 := ∅
+            set _86 := bool
+            if move _86 {
+            } else {
+                set _86 := ∅
+                set _0 := ()
+                set branch := u32
+                set stable := shared_loan '200 u32
+                set source0 := shared_loan '168 u32
+                set refsource0 := mut_loan '169 &'170 u32
+                set replacement0 := &'175 mut (&'175 u32 | mut_loan '338 &'339 u32)
+                set source1 := shared_loan '176 u32
+                set refsource1 := mut_loan '177 &'178 u32
+                set replacement1 := &'183 mut (&'183 u32 | mut_loan '335 &'336 u32)
+                set source2 := shared_loan '184 u32
+                set refsource2 := mut_loan '185 &'186 u32
+                set replacement2 := &'191 mut (&'191 u32 | mut_loan '332 &'333 u32)
+                set source3 := shared_loan '192 u32
+                set refsource3 := mut_loan '193 &'194 u32
+                set replacement3 := &'199 mut (&'199 u32 | mut_loan '329 &'330 u32)
+                set refstable := mut_loan '201 &'202 u32
+                set slot4 := mut_loan '209 &'210 mut &'211 u32
+                set anchor4 := mut_loan '218 &'219 u32
+                set p4 := &'224 mut &'225 mut &'225 u32
+                set initial3 := ∅
+                set witness4 := Witness<'224>
+                set slot3 := mut_loan '233 &'234 mut &'235 u32
+                set anchor3 := mut_loan '242 &'243 u32
+                set p3 := &'248 mut (&'249 mut &'249 u32 | &'329 mut (&'330 u32 | &'199 u32))
+                set initial2 := ∅
+                set witness3 := Witness<'248>
+                set slot2 := mut_loan '257 &'258 mut &'259 u32
+                set anchor2 := mut_loan '266 &'267 u32
+                set p2 := &'272 mut (&'273 mut &'273 u32 | &'332 mut (&'333 u32 | &'191 u32))
+                set initial1 := ∅
+                set witness2 := Witness<'272>
+                set slot1 := mut_loan '281 &'282 mut &'283 u32
+                set anchor1 := mut_loan '290 &'291 u32
+                set p1 := &'296 mut (&'297 mut &'297 u32 | &'335 mut (&'336 u32 | &'183 u32))
+                set initial0 := ∅
+                set witness1 := Witness<'296>
+                set slot0 := mut_loan '305 &'306 mut &'307 u32
+                set anchor0 := mut_loan '314 &'315 u32
+                set p0 := &'320 mut (&'321 mut &'321 u32 | &'338 mut (&'339 u32 | &'175 u32))
+                set initial_unused := &'320 mut &'320 u32
+                set witness0 := Witness<'320>
+                set _80 := ∅
+                set _83 := ∅
+                set _84 := ∅
+                set _87 := ∅
+                storage_dead(_87)
+                storage_live(_88)
+                storage_live(_89)
+                _89 = copy branch
+                set _89 := u32
+                _88 = move _89 == const 3u32
+                set _89 := ∅
+                set _88 := bool
+                if move _88 {
+                } else {
+                    set _88 := ∅
+                    set _0 := ()
+                    set branch := u32
+                    set stable := shared_loan '200 u32
+                    set source0 := shared_loan '168 u32
+                    set refsource0 := mut_loan '169 &'170 u32
+                    set replacement0 := &'175 mut (&'175 u32 | mut_loan '338 &'339 u32)
+                    set source1 := shared_loan '176 u32
+                    set refsource1 := mut_loan '177 &'178 u32
+                    set replacement1 := &'183 mut (&'183 u32 | mut_loan '335 &'336 u32)
+                    set source2 := shared_loan '184 u32
+                    set refsource2 := mut_loan '185 &'186 u32
+                    set replacement2 := &'191 mut (&'191 u32 | mut_loan '332 &'333 u32)
+                    set source3 := shared_loan '192 u32
+                    set refsource3 := mut_loan '193 &'194 u32
+                    set replacement3 := &'199 mut (&'199 u32 | mut_loan '329 &'330 u32)
+                    set refstable := mut_loan '201 &'202 u32
+                    set slot4 := mut_loan '209 &'210 mut &'211 u32
+                    set anchor4 := mut_loan '218 &'219 u32
+                    set p4 := &'224 mut &'225 mut &'225 u32
+                    set initial3 := ∅
+                    set witness4 := Witness<'224>
+                    set slot3 := mut_loan '233 &'234 mut &'235 u32
+                    set anchor3 := mut_loan '242 &'243 u32
+                    set p3 := &'248 mut (&'249 mut &'249 u32 | &'329 mut (&'330 u32 | &'199 u32))
+                    set initial2 := ∅
+                    set witness3 := Witness<'248>
+                    set slot2 := mut_loan '257 &'258 mut &'259 u32
+                    set anchor2 := mut_loan '266 &'267 u32
+                    set p2 := &'272 mut (&'273 mut &'273 u32 | &'332 mut (&'333 u32 | &'191 u32))
+                    set initial1 := ∅
+                    set witness2 := Witness<'272>
+                    set slot1 := mut_loan '281 &'282 mut &'283 u32
+                    set anchor1 := mut_loan '290 &'291 u32
+                    set p1 := &'296 mut (&'297 mut &'297 u32 | &'335 mut (&'336 u32 | &'183 u32))
+                    set initial0 := ∅
+                    set witness1 := Witness<'296>
+                    set slot0 := mut_loan '305 &'306 mut &'307 u32
+                    set anchor0 := mut_loan '314 &'315 u32
+                    set p0 := &'320 mut (&'321 mut &'321 u32 | &'338 mut (&'339 u32 | &'175 u32))
+                    set initial_unused := &'320 mut &'320 u32
+                    set witness0 := Witness<'320>
+                    set _80 := ∅
+                    set _83 := ∅
+                    set _84 := ∅
+                    set _86 := ∅
+                    set _89 := ∅
+                    storage_dead(_89)
+                    set source3 :< u32
+                    set refsource3 :< mut_loan '193 ⊥
+                    set replacement3 :< &'199 mut (&'199 u32 | &'330 u32)
+                    set p3 :< &'248 mut (&'249 mut &'249 u32 | ⊥)
+                    lifetime_end('329)
+                    set replacement3 :< ⊥
+                    lifetime_end('192)
+                    lifetime_end('199)
+                    lifetime_end('194)
+                    lifetime_end('330)
+                    source3 = const 1u32
+                    lifetime_start('340)
+                    lifetime_start('341)
+                    lifetime_start('342)
+                    lifetime_start('344)
+                    lifetime_start('345)
+                    lifetime_start('346)
+                    lifetime_start('347)
+                    lifetime_start('348)
+                    lifetime_start('349)
+                    lifetime_start('350)
+                    lifetime_start('351)
+                    lifetime_start('352)
+                    lifetime_start('353)
+                    lifetime_start('354)
+                    lifetime_start('355)
+                    lifetime_start('356)
+                    lifetime_start('357)
+                    lifetime_start('358)
+                    lifetime_start('363)
+                    lifetime_start('360)
+                    lifetime_start('361)
+                    lifetime_start('362)
+                    set '340 <= '170
+                    set refsource0 :< mut_loan '169 &'340 u32
+                    set '362 <= '339
+                    set replacement0 :< &'175 mut (&'175 u32 | mut_loan '338 &'362 u32)
+                    set '341 <= '178
+                    set refsource1 :< mut_loan '177 &'341 u32
+                    set '361 <= '336
+                    set replacement1 :< &'183 mut (&'183 u32 | mut_loan '335 &'361 u32)
+                    set '342 <= '186
+                    set refsource2 :< mut_loan '185 &'342 u32
+                    set '360 <= '333
+                    set replacement2 :< &'191 mut (&'191 u32 | mut_loan '332 &'360 u32)
+                    set '344 <= '202
+                    set refstable :< mut_loan '201 &'344 u32
+                    set '345 <= '210
+                    set '346 <= '211
+                    set '211 <= '346
+                    set slot4 :< mut_loan '209 &'345 mut &'346 u32
+                    set '347 <= '219
+                    set anchor4 :< mut_loan '218 &'347 u32
+                    set '348 <= '234
+                    set '349 <= '235
+                    set '235 <= '349
+                    set slot3 :< mut_loan '233 &'348 mut &'349 u32
+                    set '350 <= '243
+                    set anchor3 :< mut_loan '242 &'350 u32
+                    set '351 <= '258
+                    set '352 <= '259
+                    set '259 <= '352
+                    set slot2 :< mut_loan '257 &'351 mut &'352 u32
+                    set '353 <= '267
+                    set anchor2 :< mut_loan '266 &'353 u32
+                    set '333 <= '360
+                    set p2 :< &'272 mut (&'273 mut &'273 u32 | &'332 mut (&'360 u32 | &'191 u32))
+                    set '354 <= '282
+                    set '355 <= '283
+                    set '283 <= '355
+                    set slot1 :< mut_loan '281 &'354 mut &'355 u32
+                    set '356 <= '291
+                    set anchor1 :< mut_loan '290 &'356 u32
+                    set '336 <= '361
+                    set p1 :< &'296 mut (&'297 mut &'297 u32 | &'335 mut (&'361 u32 | &'183 u32))
+                    set '357 <= '306
+                    set '358 <= '307
+                    set '307 <= '358
+                    set slot0 :< mut_loan '305 &'357 mut &'358 u32
+                    set '363 <= '315
+                    set anchor0 :< mut_loan '314 &'363 u32
+                    set '339 <= '362
+                    set p0 :< &'320 mut (&'321 mut &'321 u32 | &'338 mut (&'362 u32 | &'175 u32))
+                    set _83 :< ()?
+                    loop {
+                        set _0 := ()
+                        set branch := u32
+                        set stable := shared_loan '200 u32
+                        set source0 := shared_loan '168 u32
+                        set refsource0 := mut_loan '169 &'340 u32
+                        set replacement0 := &'175 mut (&'175 u32 | mut_loan '338 &'362 u32)
+                        set source1 := shared_loan '176 u32
+                        set refsource1 := mut_loan '177 &'341 u32
+                        set replacement1 := &'183 mut (&'183 u32 | mut_loan '335 &'361 u32)
+                        set source2 := shared_loan '184 u32
+                        set refsource2 := mut_loan '185 &'342 u32
+                        set replacement2 := &'191 mut (&'191 u32 | mut_loan '332 &'360 u32)
+                        set source3 := u32
+                        set refsource3 := mut_loan '193 ⊥
+                        set replacement3 := ⊥
+                        set refstable := mut_loan '201 &'344 u32
+                        set slot4 := mut_loan '209 &'345 mut &'346 u32
+                        set anchor4 := mut_loan '218 &'347 u32
+                        set p4 := &'224 mut &'225 mut &'225 u32
+                        set initial3 := ∅
+                        set witness4 := Witness<'224>
+                        set slot3 := mut_loan '233 &'348 mut &'349 u32
+                        set anchor3 := mut_loan '242 &'350 u32
+                        set p3 := &'248 mut (&'249 mut &'249 u32 | ⊥)
+                        set initial2 := ∅
+                        set witness3 := Witness<'248>
+                        set slot2 := mut_loan '257 &'351 mut &'352 u32
+                        set anchor2 := mut_loan '266 &'353 u32
+                        set p2 := &'272 mut (&'273 mut &'273 u32 | &'332 mut (&'360 u32 | &'191 u32))
+                        set initial1 := ∅
+                        set witness2 := Witness<'272>
+                        set slot1 := mut_loan '281 &'354 mut &'355 u32
+                        set anchor1 := mut_loan '290 &'356 u32
+                        set p1 := &'296 mut (&'297 mut &'297 u32 | &'335 mut (&'361 u32 | &'183 u32))
+                        set initial0 := ∅
+                        set witness1 := Witness<'296>
+                        set slot0 := mut_loan '305 &'357 mut &'358 u32
+                        set anchor0 := mut_loan '314 &'363 u32
+                        set p0 := &'320 mut (&'321 mut &'321 u32 | &'338 mut (&'362 u32 | &'175 u32))
+                        set initial_unused := &'320 mut &'320 u32
+                        set witness0 := Witness<'320>
+                        set _80 := ∅
+                        set _83 := ()?
+                        set _84 := ∅
+                        set _86 := ∅
+                        set _88 := ∅
+                        _83 = const ()
+                        set _83 := ()
+                        set _83 :< ()?
+                        continue 0
+                    }
+                }
+                set _88 := ∅
+                set _0 := ()
+                set branch := u32
+                set stable := shared_loan '200 u32
+                set source0 := shared_loan '168 u32
+                set refsource0 := mut_loan '169 &'170 u32
+                set replacement0 := &'175 mut (&'175 u32 | mut_loan '338 &'339 u32)
+                set source1 := shared_loan '176 u32
+                set refsource1 := mut_loan '177 &'178 u32
+                set replacement1 := &'183 mut (&'183 u32 | mut_loan '335 &'336 u32)
+                set source2 := shared_loan '184 u32
+                set refsource2 := mut_loan '185 &'186 u32
+                set replacement2 := &'191 mut (&'191 u32 | mut_loan '332 &'333 u32)
+                set source3 := shared_loan '192 u32
+                set refsource3 := mut_loan '193 &'194 u32
+                set replacement3 := &'199 mut (&'199 u32 | mut_loan '329 &'330 u32)
+                set refstable := mut_loan '201 &'202 u32
+                set slot4 := mut_loan '209 &'210 mut &'211 u32
+                set anchor4 := mut_loan '218 &'219 u32
+                set p4 := &'224 mut &'225 mut &'225 u32
+                set initial3 := ∅
+                set witness4 := Witness<'224>
+                set slot3 := mut_loan '233 &'234 mut &'235 u32
+                set anchor3 := mut_loan '242 &'243 u32
+                set p3 := &'248 mut (&'249 mut &'249 u32 | &'329 mut (&'330 u32 | &'199 u32))
+                set initial2 := ∅
+                set witness3 := Witness<'248>
+                set slot2 := mut_loan '257 &'258 mut &'259 u32
+                set anchor2 := mut_loan '266 &'267 u32
+                set p2 := &'272 mut (&'273 mut &'273 u32 | &'332 mut (&'333 u32 | &'191 u32))
+                set initial1 := ∅
+                set witness2 := Witness<'272>
+                set slot1 := mut_loan '281 &'282 mut &'283 u32
+                set anchor1 := mut_loan '290 &'291 u32
+                set p1 := &'296 mut (&'297 mut &'297 u32 | &'335 mut (&'336 u32 | &'183 u32))
+                set initial0 := ∅
+                set witness1 := Witness<'296>
+                set slot0 := mut_loan '305 &'306 mut &'307 u32
+                set anchor0 := mut_loan '314 &'315 u32
+                set p0 := &'320 mut (&'321 mut &'321 u32 | &'338 mut (&'339 u32 | &'175 u32))
+                set initial_unused := &'320 mut &'320 u32
+                set witness0 := Witness<'320>
+                set _80 := ∅
+                set _83 := ∅
+                set _84 := ∅
+                set _86 := ∅
+                set _89 := ∅
+                storage_dead(_89)
+                set source2 :< u32
+                set refsource2 :< mut_loan '185 ⊥
+                set replacement2 :< &'191 mut (&'191 u32 | &'333 u32)
+                set p2 :< &'272 mut (&'273 mut &'273 u32 | ⊥)
+                lifetime_end('332)
+                set replacement2 :< ⊥
+                lifetime_end('184)
+                lifetime_end('191)
+                lifetime_end('186)
+                lifetime_end('333)
+                source2 = const 1u32
+                lifetime_start('340)
+                lifetime_start('341)
+                lifetime_start('343)
+                lifetime_start('344)
+                lifetime_start('345)
+                lifetime_start('346)
+                lifetime_start('347)
+                lifetime_start('348)
+                lifetime_start('349)
+                lifetime_start('350)
+                lifetime_start('351)
+                lifetime_start('352)
+                lifetime_start('353)
+                lifetime_start('354)
+                lifetime_start('355)
+                lifetime_start('356)
+                lifetime_start('357)
+                lifetime_start('358)
+                lifetime_start('363)
+                lifetime_start('359)
+                lifetime_start('361)
+                lifetime_start('362)
+                set '340 <= '170
+                set refsource0 :< mut_loan '169 &'340 u32
+                set '362 <= '339
+                set replacement0 :< &'175 mut (&'175 u32 | mut_loan '338 &'362 u32)
+                set '341 <= '178
+                set refsource1 :< mut_loan '177 &'341 u32
+                set '361 <= '336
+                set replacement1 :< &'183 mut (&'183 u32 | mut_loan '335 &'361 u32)
+                set '343 <= '194
+                set refsource3 :< mut_loan '193 &'343 u32
+                set '359 <= '330
+                set replacement3 :< &'199 mut (&'199 u32 | mut_loan '329 &'359 u32)
+                set '344 <= '202
+                set refstable :< mut_loan '201 &'344 u32
+                set '345 <= '210
+                set '346 <= '211
+                set '211 <= '346
+                set slot4 :< mut_loan '209 &'345 mut &'346 u32
+                set '347 <= '219
+                set anchor4 :< mut_loan '218 &'347 u32
+                set '348 <= '234
+                set '349 <= '235
+                set '235 <= '349
+                set slot3 :< mut_loan '233 &'348 mut &'349 u32
+                set '350 <= '243
+                set anchor3 :< mut_loan '242 &'350 u32
+                set '330 <= '359
+                set p3 :< &'248 mut (&'249 mut &'249 u32 | &'329 mut (&'359 u32 | &'199 u32))
+                set '351 <= '258
+                set '352 <= '259
+                set '259 <= '352
+                set slot2 :< mut_loan '257 &'351 mut &'352 u32
+                set '353 <= '267
+                set anchor2 :< mut_loan '266 &'353 u32
+                set '354 <= '282
+                set '355 <= '283
+                set '283 <= '355
+                set slot1 :< mut_loan '281 &'354 mut &'355 u32
+                set '356 <= '291
+                set anchor1 :< mut_loan '290 &'356 u32
+                set '336 <= '361
+                set p1 :< &'296 mut (&'297 mut &'297 u32 | &'335 mut (&'361 u32 | &'183 u32))
+                set '357 <= '306
+                set '358 <= '307
+                set '307 <= '358
+                set slot0 :< mut_loan '305 &'357 mut &'358 u32
+                set '363 <= '315
+                set anchor0 :< mut_loan '314 &'363 u32
+                set '339 <= '362
+                set p0 :< &'320 mut (&'321 mut &'321 u32 | &'338 mut (&'362 u32 | &'175 u32))
+                set _83 :< ()?
+                loop {
+                    set _0 := ()
+                    set branch := u32
+                    set stable := shared_loan '200 u32
+                    set source0 := shared_loan '168 u32
+                    set refsource0 := mut_loan '169 &'340 u32
+                    set replacement0 := &'175 mut (&'175 u32 | mut_loan '338 &'362 u32)
+                    set source1 := shared_loan '176 u32
+                    set refsource1 := mut_loan '177 &'341 u32
+                    set replacement1 := &'183 mut (&'183 u32 | mut_loan '335 &'361 u32)
+                    set source2 := u32
+                    set refsource2 := mut_loan '185 ⊥
+                    set replacement2 := ⊥
+                    set source3 := shared_loan '192 u32
+                    set refsource3 := mut_loan '193 &'343 u32
+                    set replacement3 := &'199 mut (&'199 u32 | mut_loan '329 &'359 u32)
+                    set refstable := mut_loan '201 &'344 u32
+                    set slot4 := mut_loan '209 &'345 mut &'346 u32
+                    set anchor4 := mut_loan '218 &'347 u32
+                    set p4 := &'224 mut &'225 mut &'225 u32
+                    set initial3 := ∅
+                    set witness4 := Witness<'224>
+                    set slot3 := mut_loan '233 &'348 mut &'349 u32
+                    set anchor3 := mut_loan '242 &'350 u32
+                    set p3 := &'248 mut (&'249 mut &'249 u32 | &'329 mut (&'359 u32 | &'199 u32))
+                    set initial2 := ∅
+                    set witness3 := Witness<'248>
+                    set slot2 := mut_loan '257 &'351 mut &'352 u32
+                    set anchor2 := mut_loan '266 &'353 u32
+                    set p2 := &'272 mut (&'273 mut &'273 u32 | ⊥)
+                    set initial1 := ∅
+                    set witness2 := Witness<'272>
+                    set slot1 := mut_loan '281 &'354 mut &'355 u32
+                    set anchor1 := mut_loan '290 &'356 u32
+                    set p1 := &'296 mut (&'297 mut &'297 u32 | &'335 mut (&'361 u32 | &'183 u32))
+                    set initial0 := ∅
+                    set witness1 := Witness<'296>
+                    set slot0 := mut_loan '305 &'357 mut &'358 u32
+                    set anchor0 := mut_loan '314 &'363 u32
+                    set p0 := &'320 mut (&'321 mut &'321 u32 | &'338 mut (&'362 u32 | &'175 u32))
+                    set initial_unused := &'320 mut &'320 u32
+                    set witness0 := Witness<'320>
+                    set _80 := ∅
+                    set _83 := ()?
+                    set _84 := ∅
+                    set _86 := ∅
+                    set _88 := ∅
+                    _83 = const ()
+                    set _83 := ()
+                    set _83 :< ()?
+                    continue 0
+                }
+            }
+            set _86 := ∅
+            set _0 := ()
+            set branch := u32
+            set stable := shared_loan '200 u32
+            set source0 := shared_loan '168 u32
+            set refsource0 := mut_loan '169 &'170 u32
+            set replacement0 := &'175 mut (&'175 u32 | mut_loan '338 &'339 u32)
+            set source1 := shared_loan '176 u32
+            set refsource1 := mut_loan '177 &'178 u32
+            set replacement1 := &'183 mut (&'183 u32 | mut_loan '335 &'336 u32)
+            set source2 := shared_loan '184 u32
+            set refsource2 := mut_loan '185 &'186 u32
+            set replacement2 := &'191 mut (&'191 u32 | mut_loan '332 &'333 u32)
+            set source3 := shared_loan '192 u32
+            set refsource3 := mut_loan '193 &'194 u32
+            set replacement3 := &'199 mut (&'199 u32 | mut_loan '329 &'330 u32)
+            set refstable := mut_loan '201 &'202 u32
+            set slot4 := mut_loan '209 &'210 mut &'211 u32
+            set anchor4 := mut_loan '218 &'219 u32
+            set p4 := &'224 mut &'225 mut &'225 u32
+            set initial3 := ∅
+            set witness4 := Witness<'224>
+            set slot3 := mut_loan '233 &'234 mut &'235 u32
+            set anchor3 := mut_loan '242 &'243 u32
+            set p3 := &'248 mut (&'249 mut &'249 u32 | &'329 mut (&'330 u32 | &'199 u32))
+            set initial2 := ∅
+            set witness3 := Witness<'248>
+            set slot2 := mut_loan '257 &'258 mut &'259 u32
+            set anchor2 := mut_loan '266 &'267 u32
+            set p2 := &'272 mut (&'273 mut &'273 u32 | &'332 mut (&'333 u32 | &'191 u32))
+            set initial1 := ∅
+            set witness2 := Witness<'272>
+            set slot1 := mut_loan '281 &'282 mut &'283 u32
+            set anchor1 := mut_loan '290 &'291 u32
+            set p1 := &'296 mut (&'297 mut &'297 u32 | &'335 mut (&'336 u32 | &'183 u32))
+            set initial0 := ∅
+            set witness1 := Witness<'296>
+            set slot0 := mut_loan '305 &'306 mut &'307 u32
+            set anchor0 := mut_loan '314 &'315 u32
+            set p0 := &'320 mut (&'321 mut &'321 u32 | &'338 mut (&'339 u32 | &'175 u32))
+            set initial_unused := &'320 mut &'320 u32
+            set witness0 := Witness<'320>
+            set _80 := ∅
+            set _83 := ∅
+            set _84 := ∅
+            set _87 := ∅
+            storage_dead(_87)
+            set source1 :< u32
+            set refsource1 :< mut_loan '177 ⊥
+            set replacement1 :< &'183 mut (&'183 u32 | &'336 u32)
+            set p1 :< &'296 mut (&'297 mut &'297 u32 | ⊥)
+            lifetime_end('335)
+            set replacement1 :< ⊥
+            lifetime_end('176)
+            lifetime_end('183)
+            lifetime_end('178)
+            lifetime_end('336)
+            source1 = const 1u32
+            lifetime_start('340)
+            lifetime_start('342)
+            lifetime_start('343)
+            lifetime_start('344)
+            lifetime_start('345)
+            lifetime_start('346)
+            lifetime_start('347)
+            lifetime_start('348)
+            lifetime_start('349)
+            lifetime_start('350)
+            lifetime_start('351)
+            lifetime_start('352)
+            lifetime_start('353)
+            lifetime_start('354)
+            lifetime_start('355)
+            lifetime_start('356)
+            lifetime_start('357)
+            lifetime_start('358)
+            lifetime_start('363)
+            lifetime_start('359)
+            lifetime_start('360)
+            lifetime_start('362)
+            set '340 <= '170
+            set refsource0 :< mut_loan '169 &'340 u32
+            set '362 <= '339
+            set replacement0 :< &'175 mut (&'175 u32 | mut_loan '338 &'362 u32)
+            set '342 <= '186
+            set refsource2 :< mut_loan '185 &'342 u32
+            set '360 <= '333
+            set replacement2 :< &'191 mut (&'191 u32 | mut_loan '332 &'360 u32)
+            set '343 <= '194
+            set refsource3 :< mut_loan '193 &'343 u32
+            set '359 <= '330
+            set replacement3 :< &'199 mut (&'199 u32 | mut_loan '329 &'359 u32)
+            set '344 <= '202
+            set refstable :< mut_loan '201 &'344 u32
+            set '345 <= '210
+            set '346 <= '211
+            set '211 <= '346
+            set slot4 :< mut_loan '209 &'345 mut &'346 u32
+            set '347 <= '219
+            set anchor4 :< mut_loan '218 &'347 u32
+            set '348 <= '234
+            set '349 <= '235
+            set '235 <= '349
+            set slot3 :< mut_loan '233 &'348 mut &'349 u32
+            set '350 <= '243
+            set anchor3 :< mut_loan '242 &'350 u32
+            set '330 <= '359
+            set p3 :< &'248 mut (&'249 mut &'249 u32 | &'329 mut (&'359 u32 | &'199 u32))
+            set '351 <= '258
+            set '352 <= '259
+            set '259 <= '352
+            set slot2 :< mut_loan '257 &'351 mut &'352 u32
+            set '353 <= '267
+            set anchor2 :< mut_loan '266 &'353 u32
+            set '333 <= '360
+            set p2 :< &'272 mut (&'273 mut &'273 u32 | &'332 mut (&'360 u32 | &'191 u32))
+            set '354 <= '282
+            set '355 <= '283
+            set '283 <= '355
+            set slot1 :< mut_loan '281 &'354 mut &'355 u32
+            set '356 <= '291
+            set anchor1 :< mut_loan '290 &'356 u32
+            set '357 <= '306
+            set '358 <= '307
+            set '307 <= '358
+            set slot0 :< mut_loan '305 &'357 mut &'358 u32
+            set '363 <= '315
+            set anchor0 :< mut_loan '314 &'363 u32
+            set '339 <= '362
+            set p0 :< &'320 mut (&'321 mut &'321 u32 | &'338 mut (&'362 u32 | &'175 u32))
+            set _83 :< ()?
+            loop {
+                set _0 := ()
+                set branch := u32
+                set stable := shared_loan '200 u32
+                set source0 := shared_loan '168 u32
+                set refsource0 := mut_loan '169 &'340 u32
+                set replacement0 := &'175 mut (&'175 u32 | mut_loan '338 &'362 u32)
+                set source1 := u32
+                set refsource1 := mut_loan '177 ⊥
+                set replacement1 := ⊥
+                set source2 := shared_loan '184 u32
+                set refsource2 := mut_loan '185 &'342 u32
+                set replacement2 := &'191 mut (&'191 u32 | mut_loan '332 &'360 u32)
+                set source3 := shared_loan '192 u32
+                set refsource3 := mut_loan '193 &'343 u32
+                set replacement3 := &'199 mut (&'199 u32 | mut_loan '329 &'359 u32)
+                set refstable := mut_loan '201 &'344 u32
+                set slot4 := mut_loan '209 &'345 mut &'346 u32
+                set anchor4 := mut_loan '218 &'347 u32
+                set p4 := &'224 mut &'225 mut &'225 u32
+                set initial3 := ∅
+                set witness4 := Witness<'224>
+                set slot3 := mut_loan '233 &'348 mut &'349 u32
+                set anchor3 := mut_loan '242 &'350 u32
+                set p3 := &'248 mut (&'249 mut &'249 u32 | &'329 mut (&'359 u32 | &'199 u32))
+                set initial2 := ∅
+                set witness3 := Witness<'248>
+                set slot2 := mut_loan '257 &'351 mut &'352 u32
+                set anchor2 := mut_loan '266 &'353 u32
+                set p2 := &'272 mut (&'273 mut &'273 u32 | &'332 mut (&'360 u32 | &'191 u32))
+                set initial1 := ∅
+                set witness2 := Witness<'272>
+                set slot1 := mut_loan '281 &'354 mut &'355 u32
+                set anchor1 := mut_loan '290 &'356 u32
+                set p1 := &'296 mut (&'297 mut &'297 u32 | ⊥)
+                set initial0 := ∅
+                set witness1 := Witness<'296>
+                set slot0 := mut_loan '305 &'357 mut &'358 u32
+                set anchor0 := mut_loan '314 &'363 u32
+                set p0 := &'320 mut (&'321 mut &'321 u32 | &'338 mut (&'362 u32 | &'175 u32))
+                set initial_unused := &'320 mut &'320 u32
+                set witness0 := Witness<'320>
+                set _80 := ∅
+                set _83 := ()?
+                set _84 := ∅
+                set _86 := ∅
+                _83 = const ()
+                set _83 := ()
+                set _83 :< ()?
+                continue 0
+            }
+        }
+        set _84 := ∅
+        set _0 := ()
+        set branch := u32
+        set stable := shared_loan '200 u32
+        set source0 := shared_loan '168 u32
+        set refsource0 := mut_loan '169 &'170 u32
+        set replacement0 := &'175 mut (&'175 u32 | mut_loan '338 &'339 u32)
+        set source1 := shared_loan '176 u32
+        set refsource1 := mut_loan '177 &'178 u32
+        set replacement1 := &'183 mut (&'183 u32 | mut_loan '335 &'336 u32)
+        set source2 := shared_loan '184 u32
+        set refsource2 := mut_loan '185 &'186 u32
+        set replacement2 := &'191 mut (&'191 u32 | mut_loan '332 &'333 u32)
+        set source3 := shared_loan '192 u32
+        set refsource3 := mut_loan '193 &'194 u32
+        set replacement3 := &'199 mut (&'199 u32 | mut_loan '329 &'330 u32)
+        set refstable := mut_loan '201 &'202 u32
+        set slot4 := mut_loan '209 &'210 mut &'211 u32
+        set anchor4 := mut_loan '218 &'219 u32
+        set p4 := &'224 mut &'225 mut &'225 u32
+        set initial3 := ∅
+        set witness4 := Witness<'224>
+        set slot3 := mut_loan '233 &'234 mut &'235 u32
+        set anchor3 := mut_loan '242 &'243 u32
+        set p3 := &'248 mut (&'249 mut &'249 u32 | &'329 mut (&'330 u32 | &'199 u32))
+        set initial2 := ∅
+        set witness3 := Witness<'248>
+        set slot2 := mut_loan '257 &'258 mut &'259 u32
+        set anchor2 := mut_loan '266 &'267 u32
+        set p2 := &'272 mut (&'273 mut &'273 u32 | &'332 mut (&'333 u32 | &'191 u32))
+        set initial1 := ∅
+        set witness2 := Witness<'272>
+        set slot1 := mut_loan '281 &'282 mut &'283 u32
+        set anchor1 := mut_loan '290 &'291 u32
+        set p1 := &'296 mut (&'297 mut &'297 u32 | &'335 mut (&'336 u32 | &'183 u32))
+        set initial0 := ∅
+        set witness1 := Witness<'296>
+        set slot0 := mut_loan '305 &'306 mut &'307 u32
+        set anchor0 := mut_loan '314 &'315 u32
+        set p0 := &'320 mut (&'321 mut &'321 u32 | &'338 mut (&'339 u32 | &'175 u32))
+        set initial_unused := &'320 mut &'320 u32
+        set witness0 := Witness<'320>
+        set _80 := ∅
+        set _83 := ∅
+        set _85 := ∅
+        storage_dead(_85)
+        set source0 :< u32
+        set refsource0 :< mut_loan '169 ⊥
+        set replacement0 :< &'175 mut (&'175 u32 | &'339 u32)
+        set p0 :< &'320 mut (&'321 mut &'321 u32 | ⊥)
+        lifetime_end('338)
+        set replacement0 :< ⊥
+        lifetime_end('168)
+        lifetime_end('175)
+        lifetime_end('170)
+        lifetime_end('339)
+        source0 = const 1u32
+        lifetime_start('341)
+        lifetime_start('342)
+        lifetime_start('343)
+        lifetime_start('344)
+        lifetime_start('345)
+        lifetime_start('346)
+        lifetime_start('347)
+        lifetime_start('348)
+        lifetime_start('349)
+        lifetime_start('350)
+        lifetime_start('351)
+        lifetime_start('352)
+        lifetime_start('353)
+        lifetime_start('354)
+        lifetime_start('355)
+        lifetime_start('356)
+        lifetime_start('357)
+        lifetime_start('358)
+        lifetime_start('363)
+        lifetime_start('359)
+        lifetime_start('360)
+        lifetime_start('361)
+        set '341 <= '178
+        set refsource1 :< mut_loan '177 &'341 u32
+        set '361 <= '336
+        set replacement1 :< &'183 mut (&'183 u32 | mut_loan '335 &'361 u32)
+        set '342 <= '186
+        set refsource2 :< mut_loan '185 &'342 u32
+        set '360 <= '333
+        set replacement2 :< &'191 mut (&'191 u32 | mut_loan '332 &'360 u32)
+        set '343 <= '194
+        set refsource3 :< mut_loan '193 &'343 u32
+        set '359 <= '330
+        set replacement3 :< &'199 mut (&'199 u32 | mut_loan '329 &'359 u32)
+        set '344 <= '202
+        set refstable :< mut_loan '201 &'344 u32
+        set '345 <= '210
+        set '346 <= '211
+        set '211 <= '346
+        set slot4 :< mut_loan '209 &'345 mut &'346 u32
+        set '347 <= '219
+        set anchor4 :< mut_loan '218 &'347 u32
+        set '348 <= '234
+        set '349 <= '235
+        set '235 <= '349
+        set slot3 :< mut_loan '233 &'348 mut &'349 u32
+        set '350 <= '243
+        set anchor3 :< mut_loan '242 &'350 u32
+        set '330 <= '359
+        set p3 :< &'248 mut (&'249 mut &'249 u32 | &'329 mut (&'359 u32 | &'199 u32))
+        set '351 <= '258
+        set '352 <= '259
+        set '259 <= '352
+        set slot2 :< mut_loan '257 &'351 mut &'352 u32
+        set '353 <= '267
+        set anchor2 :< mut_loan '266 &'353 u32
+        set '333 <= '360
+        set p2 :< &'272 mut (&'273 mut &'273 u32 | &'332 mut (&'360 u32 | &'191 u32))
+        set '354 <= '282
+        set '355 <= '283
+        set '283 <= '355
+        set slot1 :< mut_loan '281 &'354 mut &'355 u32
+        set '356 <= '291
+        set anchor1 :< mut_loan '290 &'356 u32
+        set '336 <= '361
+        set p1 :< &'296 mut (&'297 mut &'297 u32 | &'335 mut (&'361 u32 | &'183 u32))
+        set '357 <= '306
+        set '358 <= '307
+        set '307 <= '358
+        set slot0 :< mut_loan '305 &'357 mut &'358 u32
+        set '363 <= '315
+        set anchor0 :< mut_loan '314 &'363 u32
+        set _83 :< ()?
+        loop {
+            set _0 := ()
+            set branch := u32
+            set stable := shared_loan '200 u32
+            set source0 := u32
+            set refsource0 := mut_loan '169 ⊥
+            set replacement0 := ⊥
+            set source1 := shared_loan '176 u32
+            set refsource1 := mut_loan '177 &'341 u32
+            set replacement1 := &'183 mut (&'183 u32 | mut_loan '335 &'361 u32)
+            set source2 := shared_loan '184 u32
+            set refsource2 := mut_loan '185 &'342 u32
+            set replacement2 := &'191 mut (&'191 u32 | mut_loan '332 &'360 u32)
+            set source3 := shared_loan '192 u32
+            set refsource3 := mut_loan '193 &'343 u32
+            set replacement3 := &'199 mut (&'199 u32 | mut_loan '329 &'359 u32)
+            set refstable := mut_loan '201 &'344 u32
+            set slot4 := mut_loan '209 &'345 mut &'346 u32
+            set anchor4 := mut_loan '218 &'347 u32
+            set p4 := &'224 mut &'225 mut &'225 u32
+            set initial3 := ∅
+            set witness4 := Witness<'224>
+            set slot3 := mut_loan '233 &'348 mut &'349 u32
+            set anchor3 := mut_loan '242 &'350 u32
+            set p3 := &'248 mut (&'249 mut &'249 u32 | &'329 mut (&'359 u32 | &'199 u32))
+            set initial2 := ∅
+            set witness3 := Witness<'248>
+            set slot2 := mut_loan '257 &'351 mut &'352 u32
+            set anchor2 := mut_loan '266 &'353 u32
+            set p2 := &'272 mut (&'273 mut &'273 u32 | &'332 mut (&'360 u32 | &'191 u32))
+            set initial1 := ∅
+            set witness2 := Witness<'272>
+            set slot1 := mut_loan '281 &'354 mut &'355 u32
+            set anchor1 := mut_loan '290 &'356 u32
+            set p1 := &'296 mut (&'297 mut &'297 u32 | &'335 mut (&'361 u32 | &'183 u32))
+            set initial0 := ∅
+            set witness1 := Witness<'296>
+            set slot0 := mut_loan '305 &'357 mut &'358 u32
+            set anchor0 := mut_loan '314 &'363 u32
+            set p0 := &'320 mut (&'321 mut &'321 u32 | ⊥)
+            set initial_unused := &'320 mut &'320 u32
+            set witness0 := Witness<'320>
+            set _80 := ∅
+            set _83 := ()?
+            set _84 := ∅
+            _83 = const ()
+            set _83 := ()
+            set _83 :< ()?
+            continue 0
+        }
+    }
+    set _80 := ∅
+    set _0 := ()
+    set branch := u32
+    set stable := shared_loan '200 u32
+    set source0 := shared_loan '168 u32
+    set refsource0 := mut_loan '169 &'170 u32
+    set replacement0 := &'175 mut (&'175 u32 | mut_loan '338 &'339 u32)
+    set source1 := shared_loan '176 u32
+    set refsource1 := mut_loan '177 &'178 u32
+    set replacement1 := &'183 mut (&'183 u32 | mut_loan '335 &'336 u32)
+    set source2 := shared_loan '184 u32
+    set refsource2 := mut_loan '185 &'186 u32
+    set replacement2 := &'191 mut (&'191 u32 | mut_loan '332 &'333 u32)
+    set source3 := shared_loan '192 u32
+    set refsource3 := mut_loan '193 &'194 u32
+    set replacement3 := &'199 mut (&'199 u32 | mut_loan '329 &'330 u32)
+    set refstable := mut_loan '201 &'202 u32
+    set slot4 := mut_loan '209 &'210 mut &'211 u32
+    set anchor4 := mut_loan '218 &'219 u32
+    set p4 := &'224 mut &'225 mut &'225 u32
+    set initial3 := ∅
+    set witness4 := Witness<'224>
+    set slot3 := mut_loan '233 &'234 mut &'235 u32
+    set anchor3 := mut_loan '242 &'243 u32
+    set p3 := &'248 mut (&'249 mut &'249 u32 | &'329 mut (&'330 u32 | &'199 u32))
+    set initial2 := ∅
+    set witness3 := Witness<'248>
+    set slot2 := mut_loan '257 &'258 mut &'259 u32
+    set anchor2 := mut_loan '266 &'267 u32
+    set p2 := &'272 mut (&'273 mut &'273 u32 | &'332 mut (&'333 u32 | &'191 u32))
+    set initial1 := ∅
+    set witness2 := Witness<'272>
+    set slot1 := mut_loan '281 &'282 mut &'283 u32
+    set anchor1 := mut_loan '290 &'291 u32
+    set p1 := &'296 mut (&'297 mut &'297 u32 | &'335 mut (&'336 u32 | &'183 u32))
+    set initial0 := ∅
+    set witness1 := Witness<'296>
+    set slot0 := mut_loan '305 &'306 mut &'307 u32
+    set anchor0 := mut_loan '314 &'315 u32
+    set p0 := &'320 mut (&'321 mut &'321 u32 | &'338 mut (&'339 u32 | &'175 u32))
+    set initial_unused := &'320 mut &'320 u32
+    set witness0 := Witness<'320>
+    set _81 := ∅
+    set _83 := ∅
+    storage_dead(_81)
+    storage_live(_end)
+    set slot0 :< &'306 mut &'307 u32
+    set anchor0 :< mut_loan '314 ⊥
+    set '321 <= '338
+    set '321 <= '175
+    set '339 <= '321
+    set p0 :< ⊥
+    set initial_unused :< ⊥
+    set witness0 :< ⊥
+    lifetime_end('305)
+    lifetime_end('320)
+    lifetime_end('315)
+    lifetime_start('133)
+    lifetime_start('134)
+    _end = move slot0
+    set slot0 := ∅
+    set _end := &'306 mut &'307 u32
+    fake_read(_end)
+    lifetime_start('340)
+    lifetime_start('341)
+    lifetime_start('342)
+    lifetime_start('343)
+    lifetime_start('344)
+    lifetime_start('345)
+    lifetime_start('346)
+    lifetime_start('347)
+    lifetime_start('348)
+    lifetime_start('349)
+    lifetime_start('350)
+    lifetime_start('351)
+    lifetime_start('352)
+    lifetime_start('353)
+    lifetime_start('354)
+    lifetime_start('355)
+    lifetime_start('356)
+    lifetime_start('357)
+    lifetime_start('358)
+    lifetime_start('359)
+    lifetime_start('360)
+    lifetime_start('361)
+    lifetime_start('362)
+    set '340 <= '170
+    set refsource0 :< mut_loan '169 &'340 u32
+    set '362 <= '339
+    set replacement0 :< &'175 mut (&'175 u32 | mut_loan '338 &'362 u32)
+    set '341 <= '178
+    set refsource1 :< mut_loan '177 &'341 u32
+    set '361 <= '336
+    set replacement1 :< &'183 mut (&'183 u32 | mut_loan '335 &'361 u32)
+    set '342 <= '186
+    set refsource2 :< mut_loan '185 &'342 u32
+    set '360 <= '333
+    set replacement2 :< &'191 mut (&'191 u32 | mut_loan '332 &'360 u32)
+    set '343 <= '194
+    set refsource3 :< mut_loan '193 &'343 u32
+    set '359 <= '330
+    set replacement3 :< &'199 mut (&'199 u32 | mut_loan '329 &'359 u32)
+    set '344 <= '202
+    set refstable :< mut_loan '201 &'344 u32
+    set '345 <= '210
+    set '346 <= '211
+    set '211 <= '346
+    set slot4 :< mut_loan '209 &'345 mut &'346 u32
+    set '347 <= '219
+    set anchor4 :< mut_loan '218 &'347 u32
+    set '348 <= '234
+    set '349 <= '235
+    set '235 <= '349
+    set slot3 :< mut_loan '233 &'348 mut &'349 u32
+    set '350 <= '243
+    set anchor3 :< mut_loan '242 &'350 u32
+    set '330 <= '359
+    set p3 :< &'248 mut (&'249 mut &'249 u32 | &'329 mut (&'359 u32 | &'199 u32))
+    set '351 <= '258
+    set '352 <= '259
+    set '259 <= '352
+    set slot2 :< mut_loan '257 &'351 mut &'352 u32
+    set '353 <= '267
+    set anchor2 :< mut_loan '266 &'353 u32
+    set '333 <= '360
+    set p2 :< &'272 mut (&'273 mut &'273 u32 | &'332 mut (&'360 u32 | &'191 u32))
+    set '354 <= '282
+    set '355 <= '283
+    set '283 <= '355
+    set slot1 :< mut_loan '281 &'354 mut &'355 u32
+    set '356 <= '291
+    set anchor1 :< mut_loan '290 &'356 u32
+    set '336 <= '361
+    set p1 :< &'296 mut (&'297 mut &'297 u32 | &'335 mut (&'361 u32 | &'183 u32))
+    set '357 <= '306
+    set '358 <= '307
+    set '307 <= '358
+    set _end :< &'357 mut &'358 u32
+    set _83 :< ()?
+    loop {
+        set _0 := ()
+        set branch := u32
+        set stable := shared_loan '200 u32
+        set source0 := shared_loan '168 u32
+        set refsource0 := mut_loan '169 &'340 u32
+        set replacement0 := &'175 mut (&'175 u32 | mut_loan '338 &'362 u32)
+        set source1 := shared_loan '176 u32
+        set refsource1 := mut_loan '177 &'341 u32
+        set replacement1 := &'183 mut (&'183 u32 | mut_loan '335 &'361 u32)
+        set source2 := shared_loan '184 u32
+        set refsource2 := mut_loan '185 &'342 u32
+        set replacement2 := &'191 mut (&'191 u32 | mut_loan '332 &'360 u32)
+        set source3 := shared_loan '192 u32
+        set refsource3 := mut_loan '193 &'343 u32
+        set replacement3 := &'199 mut (&'199 u32 | mut_loan '329 &'359 u32)
+        set refstable := mut_loan '201 &'344 u32
+        set slot4 := mut_loan '209 &'345 mut &'346 u32
+        set anchor4 := mut_loan '218 &'347 u32
+        set p4 := &'224 mut &'225 mut &'225 u32
+        set initial3 := ∅
+        set witness4 := Witness<'224>
+        set slot3 := mut_loan '233 &'348 mut &'349 u32
+        set anchor3 := mut_loan '242 &'350 u32
+        set p3 := &'248 mut (&'249 mut &'249 u32 | &'329 mut (&'359 u32 | &'199 u32))
+        set initial2 := ∅
+        set witness3 := Witness<'248>
+        set slot2 := mut_loan '257 &'351 mut &'352 u32
+        set anchor2 := mut_loan '266 &'353 u32
+        set p2 := &'272 mut (&'273 mut &'273 u32 | &'332 mut (&'360 u32 | &'191 u32))
+        set initial1 := ∅
+        set witness2 := Witness<'272>
+        set slot1 := mut_loan '281 &'354 mut &'355 u32
+        set anchor1 := mut_loan '290 &'356 u32
+        set p1 := &'296 mut (&'297 mut &'297 u32 | &'335 mut (&'361 u32 | &'183 u32))
+        set initial0 := ∅
+        set witness1 := Witness<'296>
+        set slot0 := ∅
+        set anchor0 := mut_loan '314 ⊥
+        set p0 := ⊥
+        set initial_unused := ⊥
+        set witness0 := ⊥
+        set _80 := ∅
+        set _end := &'357 mut &'358 u32
+        set _83 := ()?
+        _83 = const ()
+        set _83 := ()
+        set _83 :< ()?
+        continue 0
+    }
+}
+
+// Full name: test_crate::restoration_across_branches
+fn restoration_across_branches(choose: bool)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let choose: bool; // arg #1
+        where choose :< bool;
+    let stable: u32; // local
+    let mut source: u32; // local
+    let mut refsource: &'0 u32; // local
+    let replacement: &'1 mut &'2 u32; // local
+    let mut _6: &'3 mut &'4 u32; // anonymous local
+    let mut _7: &'5 mut &'6 u32; // anonymous local
+    let mut refstable: &'7 u32; // local
+    let mut inner_slot: &'8 mut &'9 u32; // local
+    let mut _10: &'10 mut &'11 u32; // anonymous local
+    let mut _11: &'12 mut &'13 u32; // anonymous local
+    let mut inner_anchor: &'14 u32; // local
+    let inner: &'15 mut &'16 mut &'17 u32; // local
+    let initial: &'18 mut &'19 u32; // local
+    let witness: Witness<'20>; // local
+    let mut _16: (&'21 mut &'22 mut &'23 u32, &'24 mut &'25 u32, Witness<'26>); // anonymous local
+    let mut _17: &'27 mut &'28 mut &'29 u32; // anonymous local
+    let mut _18: &'30 mut &'31 mut &'32 u32; // anonymous local
+    let mut _19: &'33 mut &'34 u32; // anonymous local
+    let mut _20: &'35 mut &'36 u32; // anonymous local
+    let mut outer_slot: &'37 mut &'38 u32; // local
+    let outer: &'39 mut &'40 mut &'41 u32; // local
+    let mut _23: &'42 mut &'43 u32; // anonymous local
+    let mut _24: bool; // anonymous local
+    let mut _25: (); // anonymous local
+    let _end: &'44 mut &'45 u32; // local
+
+    set choose := bool
+    storage_live(_0)
+    storage_live(_25)
+    _0 = ()
+    set _0 := ()
+    storage_live(stable)
+    stable = const 0u32
+    set stable := u32
+    fake_read(stable)
+    storage_live(source)
+    source = const 0u32
+    set source := u32
+    fake_read(source)
+    storage_live(refsource)
+    lifetime_start('46)
+    refsource = &'46 source
+    set source := shared_loan '46 u32
+    set refsource := &'46 u32
+    fake_read(refsource)
+    storage_live(replacement)
+    storage_live(_6)
+    storage_live(_7)
+    lifetime_start('0)
+    lifetime_start('47)
+    lifetime_start('48)
+    _7 = &'47 mut refsource
+    set refsource := mut_loan '47 &'48 u32
+    set _7 := &'47 mut (&'48 u32 | &'46 u32)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('49)
+    lifetime_start('50)
+    lifetime_start('51)
+    lifetime_start('52)
+    set '52 <= '50
+    _6 = &'50 two-phase-mut (*_7)
+    set _7 := &'47 mut (&'48 u32 | two_phase_loan '52 (&'51 u32 | &'46 u32) '50 &'51 u32)
+    set _6 := reserved '52 (&'50 mut &'51 u32)
+    lifetime_start('53)
+    set _6 :< &'50 mut &'51 u32
+    set '51 <= '46
+    set _7 :< &'47 mut (&'48 u32 | mut_loan '50 &'51 u32)
+    lifetime_end('52)
+    set '53 <= '50
+    set '53 <= '51
+    set '51 <= '53
+    replacement = tie<'53>(move _6)
+    ↳⚡ set _6 := ∅
+        set _0 := ()
+        set choose := bool
+        set stable := u32
+        set source := shared_loan '46 u32
+        set refsource := mut_loan '47 &'48 u32
+        set replacement := ∅
+        set _7 := &'47 mut (&'48 u32 | mut_loan '50 &'51 u32)
+        set _25 := ∅
+        storage_dead(_end)
+        storage_dead(_25)
+        storage_dead(_24)
+        storage_dead(outer)
+        storage_dead(outer_slot)
+        storage_dead(witness)
+        storage_dead(initial)
+        storage_dead(inner)
+        storage_dead(inner_anchor)
+        storage_dead(inner_slot)
+        storage_dead(refstable)
+        storage_dead(replacement)
+        set refsource :< &'48 u32
+        set _7 :< &'47 mut (&'48 u32 | ⊥)
+        lifetime_end('50)
+        lifetime_end('51)
+        lifetime_start('51)
+        set '48 <= '51
+        set _7 :< ⊥
+        lifetime_end('47)
+        storage_dead(refsource)
+        set source :< u32
+        lifetime_end('46)
+        storage_dead(source)
+        storage_dead(stable)
+        storage_dead(choose)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_0)
+        unwind_continue
+    set replacement := &'53 mut &'53 u32
+    set _6 := ∅
+    set _0 := ()
+    set choose := bool
+    set stable := u32
+    set source := shared_loan '46 u32
+    set refsource := mut_loan '47 &'48 u32
+    set _7 := &'47 mut (&'48 u32 | mut_loan '50 &'51 u32)
+    set _25 := ∅
+    storage_dead(_6)
+    fake_read(replacement)
+    set '50 <= '47
+    set '48 <= '51
+    storage_dead(_7)
+    storage_live(refstable)
+    lifetime_start('54)
+    refstable = &'54 stable
+    set stable := shared_loan '54 u32
+    set refstable := &'54 u32
+    fake_read(refstable)
+    storage_live(inner_slot)
+    storage_live(_10)
+    storage_live(_11)
+    lifetime_start('7)
+    lifetime_start('55)
+    lifetime_start('56)
+    _11 = &'55 mut refstable
+    set refstable := mut_loan '55 &'56 u32
+    set _11 := &'55 mut (&'56 u32 | &'54 u32)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('57)
+    lifetime_start('58)
+    lifetime_start('59)
+    lifetime_start('60)
+    set '60 <= '58
+    _10 = &'58 two-phase-mut (*_11)
+    set _11 := &'55 mut (&'56 u32 | two_phase_loan '60 (&'59 u32 | &'54 u32) '58 &'59 u32)
+    set _10 := reserved '60 (&'58 mut &'59 u32)
+    lifetime_start('61)
+    set _10 :< &'58 mut &'59 u32
+    set '59 <= '54
+    set _11 :< &'55 mut (&'56 u32 | mut_loan '58 &'59 u32)
+    lifetime_end('60)
+    set '61 <= '58
+    set '61 <= '59
+    set '59 <= '61
+    inner_slot = tie<'61>(move _10)
+    ↳⚡ set _10 := ∅
+        set _0 := ()
+        set choose := bool
+        set stable := shared_loan '54 u32
+        set source := shared_loan '46 u32
+        set refsource := mut_loan '47 &'48 u32
+        set replacement := &'53 mut &'53 u32
+        set refstable := mut_loan '55 &'56 u32
+        set inner_slot := ∅
+        set _11 := &'55 mut (&'56 u32 | mut_loan '58 &'59 u32)
+        set _25 := ∅
+        storage_dead(_end)
+        storage_dead(_25)
+        storage_dead(_24)
+        storage_dead(outer)
+        storage_dead(outer_slot)
+        storage_dead(witness)
+        storage_dead(initial)
+        storage_dead(inner)
+        storage_dead(inner_anchor)
+        storage_dead(inner_slot)
+        set refstable :< &'56 u32
+        set _11 :< &'55 mut (&'56 u32 | ⊥)
+        lifetime_end('58)
+        lifetime_end('59)
+        lifetime_start('59)
+        set '56 <= '59
+        set _11 :< ⊥
+        lifetime_end('55)
+        storage_dead(refstable)
+        storage_dead(replacement)
+        set refsource :< ⊥
+        lifetime_end('47)
+        lifetime_end('48)
+        storage_dead(refsource)
+        set source :< u32
+        lifetime_end('46)
+        storage_dead(source)
+        set stable :< u32
+        lifetime_end('54)
+        storage_dead(stable)
+        storage_dead(choose)
+        storage_dead(_11)
+        storage_dead(_10)
+        storage_dead(_0)
+        unwind_continue
+    set inner_slot := &'61 mut &'61 u32
+    set _10 := ∅
+    set _0 := ()
+    set choose := bool
+    set stable := shared_loan '54 u32
+    set source := shared_loan '46 u32
+    set refsource := mut_loan '47 &'48 u32
+    set replacement := &'53 mut &'53 u32
+    set refstable := mut_loan '55 &'56 u32
+    set _11 := &'55 mut (&'56 u32 | mut_loan '58 &'59 u32)
+    set _25 := ∅
+    storage_dead(_10)
+    fake_read(inner_slot)
+    set '58 <= '55
+    set '56 <= '59
+    storage_dead(_11)
+    storage_live(inner_anchor)
+    lifetime_start('62)
+    set '62 <= '54
+    inner_anchor = &'62 stable
+    set inner_anchor := &'62 u32
+    fake_read(inner_anchor)
+    storage_live(_16)
+    storage_live(_17)
+    storage_live(_18)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('63)
+    lifetime_start('64)
+    lifetime_start('65)
+    _18 = &'63 mut inner_slot
+    set inner_slot := mut_loan '63 &'64 mut &'65 u32
+    set _18 := &'63 mut (&'64 mut &'65 u32 | &'61 mut &'61 u32)
+    lifetime_start('30)
+    lifetime_start('31)
+    lifetime_start('32)
+    lifetime_start('66)
+    lifetime_start('67)
+    lifetime_start('68)
+    lifetime_start('69)
+    lifetime_start('70)
+    lifetime_start('71)
+    set '71 <= '68
+    _17 = &'68 two-phase-mut (*_18)
+    set _18 := &'63 mut (&'64 mut &'65 u32 | two_phase_loan '71 (&'69 mut &'70 u32 | &'61 mut &'61 u32) '68 &'69 mut &'70 u32)
+    set _17 := reserved '71 (&'68 mut &'69 mut &'70 u32)
+    storage_live(_19)
+    storage_live(_20)
+    lifetime_start('14)
+    lifetime_start('72)
+    lifetime_start('73)
+    _20 = &'72 mut inner_anchor
+    set inner_anchor := mut_loan '72 &'73 u32
+    set _20 := &'72 mut (&'73 u32 | &'62 u32)
+    lifetime_start('35)
+    lifetime_start('36)
+    lifetime_start('74)
+    lifetime_start('75)
+    lifetime_start('76)
+    lifetime_start('77)
+    set '77 <= '75
+    _19 = &'75 two-phase-mut (*_20)
+    set _20 := &'72 mut (&'73 u32 | two_phase_loan '77 (&'76 u32 | &'62 u32) '75 &'76 u32)
+    set _19 := reserved '77 (&'75 mut &'76 u32)
+    lifetime_start('78)
+    lifetime_start('79)
+    set '78 <= '79
+    set _17 :< &'68 mut &'69 mut &'70 u32
+    set '69 <= '61
+    set '70 <= '61
+    set '61 <= '70
+    set _18 :< &'63 mut (&'64 mut &'65 u32 | mut_loan '68 &'69 mut &'70 u32)
+    lifetime_end('71)
+    set '78 <= '68
+    set '79 <= '69
+    set '70 <= '79
+    set _19 :< &'75 mut &'76 u32
+    set '76 <= '62
+    set _20 :< &'72 mut (&'73 u32 | mut_loan '75 &'76 u32)
+    lifetime_end('77)
+    set '78 <= '75
+    set '78 <= '76
+    set '76 <= '78
+    _16 = link_with_witness<'78, '79>(move _17, move _19)
+    ↳⚡ set _17 := ∅
+        set _19 := ∅
+        set _0 := ()
+        set choose := bool
+        set stable := shared_loan '54 u32
+        set source := shared_loan '46 u32
+        set refsource := mut_loan '47 &'48 u32
+        set replacement := &'53 mut &'53 u32
+        set refstable := mut_loan '55 &'56 u32
+        set inner_slot := mut_loan '63 &'64 mut &'65 u32
+        set inner_anchor := mut_loan '72 &'73 u32
+        set _16 := ∅
+        set _18 := &'63 mut (&'64 mut &'65 u32 | mut_loan '68 &'69 mut &'70 u32)
+        set _20 := &'72 mut (&'73 u32 | mut_loan '75 &'76 u32)
+        set _25 := ∅
+        storage_dead(_end)
+        storage_dead(_25)
+        storage_dead(_24)
+        storage_dead(outer)
+        storage_dead(outer_slot)
+        storage_dead(witness)
+        storage_dead(initial)
+        storage_dead(inner)
+        set inner_anchor :< &'73 u32
+        set _20 :< &'72 mut (&'73 u32 | ⊥)
+        lifetime_end('75)
+        lifetime_end('76)
+        lifetime_start('76)
+        set '73 <= '76
+        set _20 :< ⊥
+        lifetime_end('72)
+        storage_dead(inner_anchor)
+        set inner_slot :< &'64 mut &'65 u32
+        set _18 :< &'63 mut (&'64 mut &'65 u32 | &'69 mut &'70 u32)
+        lifetime_end('68)
+        set '64 <= '69
+        set '65 <= '70
+        set '70 <= '65
+        set _18 :< ⊥
+        lifetime_end('63)
+        storage_dead(inner_slot)
+        set refstable :< ⊥
+        lifetime_end('55)
+        lifetime_end('56)
+        storage_dead(refstable)
+        storage_dead(replacement)
+        set refsource :< ⊥
+        lifetime_end('47)
+        lifetime_end('48)
+        storage_dead(refsource)
+        set source :< u32
+        lifetime_end('46)
+        storage_dead(source)
+        set stable :< u32
+        lifetime_end('54)
+        storage_dead(stable)
+        storage_dead(choose)
+        storage_dead(_20)
+        storage_dead(_19)
+        storage_dead(_18)
+        storage_dead(_17)
+        storage_dead(_16)
+        storage_dead(_0)
+        unwind_continue
+    set _16 := (&'78 mut &'79 mut &'79 u32, &'78 mut &'78 u32, Witness<'78>)
+    set _17 := ∅
+    set _19 := ∅
+    set _0 := ()
+    set choose := bool
+    set stable := shared_loan '54 u32
+    set source := shared_loan '46 u32
+    set refsource := mut_loan '47 &'48 u32
+    set replacement := &'53 mut &'53 u32
+    set refstable := mut_loan '55 &'56 u32
+    set inner_slot := mut_loan '63 &'64 mut &'65 u32
+    set inner_anchor := mut_loan '72 &'73 u32
+    set _18 := &'63 mut (&'64 mut &'65 u32 | mut_loan '68 &'69 mut &'70 u32)
+    set _20 := &'72 mut (&'73 u32 | mut_loan '75 &'76 u32)
+    set _25 := ∅
+    storage_dead(_19)
+    storage_dead(_17)
+    storage_live(inner)
+    lifetime_start('21)
+    lifetime_start('22)
+    lifetime_start('23)
+    lifetime_start('24)
+    lifetime_start('25)
+    lifetime_start('26)
+    lifetime_start('80)
+    lifetime_start('81)
+    lifetime_start('82)
+    inner = move _16._0
+    set _16 := (∅, &'78 mut &'78 u32, Witness<'78>)
+    set inner := &'78 mut &'79 mut &'79 u32
+    storage_live(initial)
+    lifetime_start('83)
+    lifetime_start('84)
+    initial = move _16._1
+    set _16 := (∅, ∅, Witness<'78>)
+    set initial := &'78 mut &'78 u32
+    storage_live(witness)
+    lifetime_start('85)
+    witness = move _16._2
+    set _16 := (∅, ∅, ∅)
+    set witness := Witness<'78>
+    set '75 <= '72
+    set '73 <= '76
+    storage_dead(_20)
+    set '68 <= '63
+    set '64 <= '69
+    set '65 <= '70
+    set '70 <= '65
+    storage_dead(_18)
+    storage_dead(_16)
+    storage_live(outer_slot)
+    lifetime_start('18)
+    lifetime_start('19)
+    outer_slot = move initial
+    set initial := ∅
+    set outer_slot := &'78 mut &'78 u32
+    fake_read(outer_slot)
+    storage_live(outer)
+    lifetime_start('37)
+    lifetime_start('38)
+    lifetime_start('86)
+    lifetime_start('87)
+    lifetime_start('88)
+    outer = &'86 mut outer_slot
+    set outer_slot := mut_loan '86 &'87 mut &'88 u32
+    set outer := &'86 mut (&'87 mut &'88 u32 | &'78 mut &'78 u32)
+    fake_read(outer)
+    storage_live(_23)
+    lifetime_start('1)
+    lifetime_start('2)
+    lifetime_start('89)
+    lifetime_start('90)
+    lifetime_start('91)
+    _23 = &'90 mut (*replacement)
+    set replacement := &'53 mut (&'53 u32 | mut_loan '90 &'91 u32)
+    set _23 := &'90 mut (&'91 u32 | &'53 u32)
+    set '91 <= '53
+    lifetime_start('42)
+    lifetime_start('43)
+    (*outer) = move _23
+    set _23 := ∅
+    set outer := &'86 mut (&'87 mut &'88 u32 | &'90 mut (&'91 u32 | &'53 u32))
+    storage_dead(_23)
+    storage_live(_24)
+    _24 = copy choose
+    set _24 := bool
+    if move _24 {
+    } else {
+        set _24 := ∅
+        set _0 := ()
+        set choose := bool
+        set stable := shared_loan '54 u32
+        set source := shared_loan '46 u32
+        set refsource := mut_loan '47 &'48 u32
+        set replacement := &'53 mut (&'53 u32 | mut_loan '90 &'91 u32)
+        set refstable := mut_loan '55 &'56 u32
+        set inner_slot := mut_loan '63 &'64 mut &'65 u32
+        set inner_anchor := mut_loan '72 &'73 u32
+        set inner := &'78 mut &'79 mut &'79 u32
+        set initial := ∅
+        set witness := Witness<'78>
+        set outer_slot := mut_loan '86 &'87 mut &'88 u32
+        set outer := &'86 mut (&'87 mut &'88 u32 | &'90 mut (&'91 u32 | &'53 u32))
+        set _25 := ∅
+        storage_live(_end)
+        set outer_slot :< &'87 mut &'88 u32
+        set '87 <= '90
+        set '88 <= '53
+        set '91 <= '88
+        set outer :< ⊥
+        lifetime_end('86)
+        lifetime_start('37)
+        lifetime_start('38)
+        _end = move outer_slot
+        set outer_slot := ∅
+        set _end := &'87 mut &'88 u32
+        fake_read(_end)
+        lifetime_start('98)
+        lifetime_start('92)
+        lifetime_start('93)
+        lifetime_start('94)
+        lifetime_start('95)
+        lifetime_start('96)
+        lifetime_start('97)
+        lifetime_start('99)
+        set '98 <= '48
+        set refsource :< mut_loan '47 &'98 u32
+        set '99 <= '91
+        set replacement :< &'53 mut (&'53 u32 | mut_loan '90 &'99 u32)
+        set '92 <= '56
+        set refstable :< mut_loan '55 &'92 u32
+        set '93 <= '64
+        set '94 <= '65
+        set '65 <= '94
+        set inner_slot :< mut_loan '63 &'93 mut &'94 u32
+        set '95 <= '73
+        set inner_anchor :< mut_loan '72 &'95 u32
+        set _25 :< ()?
+        set '96 <= '87
+        set '97 <= '88
+        set '88 <= '97
+        set _end :< &'96 mut &'97 u32
+        loop {
+            set _0 := ()
+            set choose := bool
+            set stable := shared_loan '54 u32
+            set source := shared_loan '46 u32
+            set refsource := mut_loan '47 &'98 u32
+            set replacement := &'53 mut (&'53 u32 | mut_loan '90 &'99 u32)
+            set refstable := mut_loan '55 &'92 u32
+            set inner_slot := mut_loan '63 &'93 mut &'94 u32
+            set inner_anchor := mut_loan '72 &'95 u32
+            set inner := &'78 mut &'79 mut &'79 u32
+            set initial := ∅
+            set witness := Witness<'78>
+            set outer_slot := ∅
+            set outer := ⊥
+            set _24 := ∅
+            set _25 := ()?
+            set _end := &'96 mut &'97 u32
+            _25 = const ()
+            set _25 := ()
+            set _25 :< ()?
+            continue 0
+        }
+    }
+    set _24 := ∅
+    set _0 := ()
+    set choose := bool
+    set stable := shared_loan '54 u32
+    set source := shared_loan '46 u32
+    set refsource := mut_loan '47 &'48 u32
+    set replacement := &'53 mut (&'53 u32 | mut_loan '90 &'91 u32)
+    set refstable := mut_loan '55 &'56 u32
+    set inner_slot := mut_loan '63 &'64 mut &'65 u32
+    set inner_anchor := mut_loan '72 &'73 u32
+    set inner := &'78 mut &'79 mut &'79 u32
+    set initial := ∅
+    set witness := Witness<'78>
+    set outer_slot := mut_loan '86 &'87 mut &'88 u32
+    set outer := &'86 mut (&'87 mut &'88 u32 | &'90 mut (&'91 u32 | &'53 u32))
+    set _25 := ∅
+    set source :< u32
+    set refsource :< mut_loan '47 ⊥
+    set replacement :< &'53 mut (&'53 u32 | &'91 u32)
+    set outer :< &'86 mut (&'87 mut &'88 u32 | ⊥)
+    lifetime_end('90)
+    set replacement :< ⊥
+    lifetime_end('46)
+    lifetime_end('53)
+    lifetime_end('48)
+    lifetime_end('91)
+    source = const 1u32
+    lifetime_start('92)
+    lifetime_start('93)
+    lifetime_start('94)
+    lifetime_start('95)
+    lifetime_start('96)
+    lifetime_start('97)
+    set '92 <= '56
+    set refstable :< mut_loan '55 &'92 u32
+    set '93 <= '64
+    set '94 <= '65
+    set '65 <= '94
+    set inner_slot :< mut_loan '63 &'93 mut &'94 u32
+    set '95 <= '73
+    set inner_anchor :< mut_loan '72 &'95 u32
+    set '96 <= '87
+    set '97 <= '88
+    set '88 <= '97
+    set outer_slot :< mut_loan '86 &'96 mut &'97 u32
+    set '87 <= '96
+    set outer :< &'86 mut (&'96 mut &'97 u32 | ⊥)
+    set _25 :< ()?
+    loop {
+        set _0 := ()
+        set choose := bool
+        set stable := shared_loan '54 u32
+        set source := u32
+        set refsource := mut_loan '47 ⊥
+        set replacement := ⊥
+        set refstable := mut_loan '55 &'92 u32
+        set inner_slot := mut_loan '63 &'93 mut &'94 u32
+        set inner_anchor := mut_loan '72 &'95 u32
+        set inner := &'78 mut &'79 mut &'79 u32
+        set initial := ∅
+        set witness := Witness<'78>
+        set outer_slot := mut_loan '86 &'96 mut &'97 u32
+        set outer := &'86 mut (&'96 mut &'97 u32 | ⊥)
+        set _24 := ∅
+        set _25 := ()?
+        _25 = const ()
+        set _25 := ()
+        set _25 :< ()?
+        continue 0
+    }
+}
+
+
+

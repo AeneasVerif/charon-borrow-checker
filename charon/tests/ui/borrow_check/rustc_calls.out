@@ -1,0 +1,279 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+fn test_crate::dangling_call_read_expr::read<'_0>(x: &'_0 u32) -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let x: &'0 u32; // arg #1
+        where x :< &'_0 u32;
+
+    set x := &'_0 u32
+    storage_live(_0)
+    lifetime_start('0)
+    _0 = copy (*x)
+    set _0 := u32
+    storage_dead(x)
+    return
+}
+
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn test_crate::dangling_call_read_expr::bad() -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let mut _1: &'1 u32; // anonymous local
+    let x: u32; // local
+    let _3: &'2 u32; // anonymous local
+
+    // error: BorrowCheck("cannot use an uninitialized value")
+    storage_live(_0)
+    storage_live(_1)
+    storage_live(x)
+    x = const 1u32
+    set x := u32
+    fake_read(x)
+    storage_live(_3)
+    lifetime_start('3)
+    _3 = &'3 x
+    set x := shared_loan '3 u32
+    set _3 := &'3 u32
+    lifetime_start('2)
+    lifetime_start('4)
+    set '4 <= '3
+    _1 = &'4 (*_3)
+    set _1 := &'4 u32
+    set _1 :< ⊥
+    set x :< u32
+    set _3 :< ⊥
+    lifetime_end('3)
+    lifetime_end('4)
+    storage_dead(x)
+    // error: BorrowCheck("cannot use an uninitialized value")
+    _0 = test_crate::dangling_call_read_expr::read<'8>(move _1)
+    ↳⚡ unwind_continue
+    storage_dead(_1)
+    storage_dead(_3)
+    return
+}
+
+fn test_crate::arg_invalidation::read<'_0>(x: &'_0 u32, _2: ()) -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let x: &'0 u32; // arg #1
+        where x :< &'_0 u32;
+    let mut _2: (); // arg #2
+        where _2 :< ();
+
+    set x := &'_0 u32
+    set _2 := ()
+    storage_live(_0)
+    lifetime_start('0)
+    _0 = copy (*x)
+    set _0 := u32
+    storage_dead(_2)
+    storage_dead(x)
+    return
+}
+
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn test_crate::arg_invalidation::bad() -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let mut x: u32; // local
+    let mut _2: &'1 u32; // anonymous local
+    let _3: &'2 u32; // anonymous local
+    let mut _4: (); // anonymous local
+
+    // error: BorrowCheck("cannot use an uninitialized value")
+    storage_live(_0)
+    storage_live(x)
+    x = const 1u32
+    set x := u32
+    fake_read(x)
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('3)
+    _3 = &'3 x
+    set x := shared_loan '3 u32
+    set _3 := &'3 u32
+    lifetime_start('2)
+    lifetime_start('4)
+    set '4 <= '3
+    _2 = &'4 (*_3)
+    set _2 := &'4 u32
+    storage_live(_4)
+    set x :< u32
+    set _2 :< ⊥
+    set _3 :< ⊥
+    lifetime_end('3)
+    lifetime_end('4)
+    x = const 2u32
+    _4 = const ()
+    set _4 := ()
+    // error: BorrowCheck("cannot use an uninitialized value")
+    _0 = test_crate::arg_invalidation::read<'8>(move _2, move _4)
+    ↳⚡ unwind_continue
+    storage_dead(_4)
+    storage_dead(_2)
+    storage_dead(x)
+    storage_dead(_3)
+    return
+}
+
+fn test_crate::callee_valid_arg::read<'_0>(x: &'_0 u32) -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let x: &'0 u32; // arg #1
+        where x :< &'_0 u32;
+
+    set x := &'_0 u32
+    storage_live(_0)
+    lifetime_start('0)
+    _0 = copy (*x)
+    set _0 := u32
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::callee_valid_arg::good
+pub fn good() -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let x: u32; // local
+    let mut _2: &'0 u32; // anonymous local
+    let _3: &'1 u32; // anonymous local
+
+    storage_live(_0)
+    storage_live(x)
+    x = const 1u32
+    set x := u32
+    fake_read(x)
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('2)
+    _3 = &'2 x
+    set x := shared_loan '2 u32
+    set _3 := &'2 u32
+    lifetime_start('1)
+    lifetime_start('3)
+    set '3 <= '2
+    _2 = &'3 (*_3)
+    set _2 := &'3 u32
+    lifetime_start('4)
+    set '4 <= '3
+    _0 = test_crate::callee_valid_arg::read<'4>(move _2)
+    ↳⚡ set _2 := ∅
+        set _0 := ∅
+        set x := shared_loan '2 u32
+        set _3 := &'2 u32
+        storage_dead(_3)
+        storage_dead(_2)
+        set x :< u32
+        lifetime_end('2)
+        storage_dead(x)
+        storage_dead(_0)
+        unwind_continue
+    set _0 := u32
+    set _2 := ∅
+    set x := shared_loan '2 u32
+    set _3 := &'2 u32
+    storage_dead(_2)
+    set x :< u32
+    set _3 :< ⊥
+    lifetime_end('2)
+    storage_dead(x)
+    storage_dead(_3)
+    return
+}
+
+// Full name: test_crate::trait_proof_regions::Trait
+trait Trait<'a, Self>
+
+// Full name: test_crate::trait_proof_regions::require
+fn require<'a, '_1, T>(_1: &'a (), _2: &'_1 T)
+where
+    TraitClause0: (T: Trait<'a>),
+    Outlives0: (T: '_1),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut _1: &'0 (); // arg #1
+        where _1 :< &'a ();
+    let mut _2: &'1 T; // arg #2
+        where _2 :< &'_1 T;
+
+    set _1 := &'a ()
+    set _2 := &'_1 T
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    _0 = const ()
+    storage_dead(_2)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::trait_proof_regions::missing_relation
+#[charon::borrow_check(should_fail, does_fail)]
+fn missing_relation<'a, 'b, '_2, T>(anchor: &'b (), value: &'_2 T)
+where
+    TraitClause0: (T: Trait<'a>),
+    Outlives0: (T: '_2),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let anchor: &'1 (); // arg #1
+        where anchor :< &'b ();
+    let value: &'3 T; // arg #2
+        where value :< &'_2 T;
+    let mut _3: &'4 (); // anonymous local
+    let mut _4: &'5 T; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'b: 'a")
+    set anchor := &'b ()
+    set value := &'_2 T
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_3)
+    lifetime_start('1)
+    lifetime_start('6)
+    set '6 <= 'b
+    _3 = &'6 (*anchor)
+    set _3 := &'6 ()
+    storage_live(_4)
+    lifetime_start('3)
+    lifetime_start('7)
+    set '7 <= '_2
+    _4 = &'7 (*value)
+    set _4 := &'7 T
+    lifetime_start('11)
+    lifetime_start('17)
+    lifetime_start('12)
+    set '12 <= 'a
+    set 'a <= '12
+    set '11 <= '12
+    set '12 <= '11
+    set '17 <= 'lub<T>
+    set '11 <= '6
+    set '17 <= '7
+    // error: BorrowCheck("undeclared outlives relation 'b: 'a")
+    _0 = require<'11, '17, T>[TraitClause0](move _3, move _4)
+    ↳⚡ storage_dead(value)
+        storage_dead(anchor)
+        unwind_continue
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(value)
+    storage_dead(anchor)
+    return
+}
+
+
+

@@ -190,7 +190,7 @@ fn {promoted_const}() -> &'_ u32
     storage_live(_0)
     storage_live(_1)
     _1 = const 1u32
-    _0 = &_1
+    _0 = &'1 _1
     return
 }
 
@@ -249,10 +249,10 @@ fn silly_incr<'_0>(x: &'_0 mut u32)
     _0 = ()
     storage_live(_2)
     storage_live(_3)
-    _3 = &two-phase-mut (*x)
+    _3 = &'3 two-phase-mut (*x)
     storage_live(_4)
     _4 = {closure} {  }
-    _2 = take<'6, u32, {closure}>[{built_in impl Sized for u32}, {built_in impl Sized for {closure}}, impl_FnOnce_tuple_for_closure](move _3, move _4)
+    _2 = take<'7, u32, {closure}>[{built_in impl Sized for u32}, {built_in impl Sized for {closure}}, impl_FnOnce_tuple_for_closure](move _3, move _4)
     ↳⚡ unwind_continue
     storage_dead(_4)
     storage_dead(_3)
@@ -296,19 +296,19 @@ fn main()
     storage_live(_2)
     storage_live(_3)
     storage_live(_4)
-    _4 = &mut x
-    _3 = &two-phase-mut (*_4)
-    _2 = silly_incr<'41>(move _3)
+    _4 = &'38 mut x
+    _3 = &'39 two-phase-mut (*_4)
+    _2 = silly_incr<'43>(move _3)
     ↳⚡ unwind_continue
     storage_dead(_3)
     storage_dead(_4)
     storage_dead(_2)
     storage_live(_5)
     storage_live(_6)
-    _6 = &x
+    _6 = &'44 x
     storage_live(_7)
     _21 = read {promoted_const}
-    _7 = &(*_21)
+    _7 = &'46 (*_21)
     _5 = (move _6, move _7)
     storage_dead(_7)
     storage_dead(_6)
@@ -334,15 +334,15 @@ fn main()
         _15 = move kind
         storage_live(_16)
         storage_live(_17)
-        _17 = &(*left_val)
-        _16 = &(*_17)
+        _17 = &'60 (*left_val)
+        _16 = &'61 (*_17)
         storage_live(_18)
         storage_live(_19)
-        _19 = &(*right_val)
-        _18 = &(*_19)
+        _19 = &'62 (*right_val)
+        _18 = &'63 (*_19)
         storage_live(_20)
         _20 = Option::None {  }
-        _14 = assert_failed<'72, '73, '74, u32, u32>[{built_in impl MetaSized for u32}, {built_in impl MetaSized for u32}, impl_Debug_for_u32, impl_Debug_for_u32](move _15, move _16, move _18, move _20)
+        _14 = assert_failed<'80, '81, '82, u32, u32>[{built_in impl MetaSized for u32}, {built_in impl MetaSized for u32}, impl_Debug_for_u32, impl_Debug_for_u32](move _15, move _16, move _18, move _20)
         ↳⚡ unwind_continue
     }
     storage_dead(_12)

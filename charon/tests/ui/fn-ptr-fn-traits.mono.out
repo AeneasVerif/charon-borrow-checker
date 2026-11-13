@@ -529,7 +529,7 @@ fn generic_call_once::<fn(&'_ u32) -> &'_ u32, &'_ u32, &'_ u32>(f: fn(&'_ u32) 
 
     storage_live(_0)
     storage_live(_3)
-    _3 = move f
+    _3 = subtype<fn(&'4 u32) -> &'5 u32>(move f)
     storage_live(_4)
     storage_live(_5)
     _5 = move x
@@ -744,7 +744,7 @@ pub fn test<'a>(x: &'a u32) -> &'a u32
     _4 = copy f
     storage_live(_5)
     storage_live(_6)
-    _6 = &(*x)
+    _6 = &'7 (*x)
     _5 = Adt::<'_, u32> { _0: move _6 }
     storage_dead(_6)
     _3 = test_crate::call_once::<'_, fn<'_0_1>(Adt::<'_, u32>) -> Adt::<'_, u32>>(move _4, move _5)
@@ -752,7 +752,7 @@ pub fn test<'a>(x: &'a u32) -> &'a u32
         unwind_continue
     storage_dead(_5)
     storage_dead(_4)
-    _0 = &(*_3._0)
+    _0 = &'9 (*_3._0)
     storage_dead(f)
     storage_dead(_3)
     storage_dead(x)
@@ -830,13 +830,13 @@ pub fn test_free_region<'a>(x: &'a u32) -> &'a u32
     fake_read(f)
     storage_live(_3)
     storage_live(_4)
-    _4 = copy f
+    _4 = subtype<fn(&'9 u32) -> &'10 u32>(copy f)
     storage_live(_5)
-    _5 = &(*x)
+    _5 = &'42 (*x)
     _3 = generic_call_once::<fn(&'_ u32) -> &'_ u32, &'_ u32, &'_ u32>(move _4, move _5)
     ↳⚡ storage_dead(x)
         unwind_continue
-    _0 = &(*_3)
+    _0 = &'43 (*_3)
     storage_dead(_5)
     storage_dead(_4)
     storage_dead(f)
@@ -883,12 +883,12 @@ pub fn test_freshen_whole_adt<'a>(x: Plain::<u32>, y: &'a u32) -> &'a u32
     storage_live(_6)
     _6 = move x
     storage_live(_7)
-    _7 = &(*y)
+    _7 = &'8 (*y)
     _4 = generic_call_once2::<fn<'_0_1>(Plain::<u32>, &'_0_1 u32) -> &'_0_1 u32, Plain::<u32>, &'_ u32, &'_ u32>(move _5, move _6, move _7)
     ↳⚡ storage_dead(y)
         storage_dead(x)
         unwind_continue
-    _0 = &(*_4)
+    _0 = &'9 (*_4)
     storage_dead(_7)
     storage_dead(_6)
     storage_dead(_5)
@@ -951,10 +951,10 @@ pub fn test_fn_def_regions<'a, 'b>(x: &'a u8, y: &'b u8) -> (&'_ u8, &'_ u8)
 
     storage_live(_0)
     storage_live(_3)
-    _3 = &(*x)
+    _3 = &'5 (*x)
     storage_live(_4)
-    _4 = &(*y)
-    _0 = generic_call_once2::<for<'a, 'b> swap<'a, 'b>, &'_ u8, &'_ u8, (&'_ u8, &'_ u8)>(const swap<'9, '10>, move _3, move _4)
+    _4 = &'6 (*y)
+    _0 = generic_call_once2::<for<'a, 'b> swap<'a, 'b>, &'_ u8, &'_ u8, (&'_ u8, &'_ u8)>(const swap<'11, '12>, move _3, move _4)
     ↳⚡ storage_dead(y)
         storage_dead(x)
         unwind_continue
@@ -985,9 +985,9 @@ pub fn test_fn_ptr_regions<'a, 'b>(x: &'a u8, y: &'b u8) -> (&'_ u8, &'_ u8)
     storage_live(_4)
     _4 = copy f
     storage_live(_5)
-    _5 = &(*x)
+    _5 = &'11 (*x)
     storage_live(_6)
-    _6 = &(*y)
+    _6 = &'12 (*y)
     _0 = generic_call_once2::<fn<'_0_1, '_1_1>(&'_0_1 u8, &'_1_1 u8) -> (&'_ u8, &'_ u8), &'_ u8, &'_ u8, (&'_ u8, &'_ u8)>(move _4, move _5, move _6)
     ↳⚡ storage_dead(y)
         storage_dead(x)
@@ -1048,14 +1048,14 @@ pub fn test_dyn_fn(x: u32) -> u32
     storage_live(dyn_fn)
     storage_live(_4)
     storage_live(_5)
-    _5 = &fn_ptr
-    _4 = &(*_5)
-    dyn_fn = unsize_cast<&'14 (dyn Fn<(u32,), ImpliedClause1::ImpliedClause1::Output = u32> + '15), &{impl Fn<(u32,)> for fn(u32) -> u32}::{vtable}::<u32, u32>>(move _4)
+    _5 = &'14 fn_ptr
+    _4 = &'15 (*_5)
+    dyn_fn = unsize_cast<&'16 (dyn Fn<(u32,), ImpliedClause1::ImpliedClause1::Output = u32> + '17), &{impl Fn<(u32,)> for fn(u32) -> u32}::{vtable}::<u32, u32>>(move _4)
     storage_dead(_4)
     fake_read(dyn_fn)
     storage_dead(_5)
     storage_live(_6)
-    _6 = &(*dyn_fn) with_metadata(read dyn_fn.metadata)
+    _6 = &'19 (*dyn_fn) with_metadata(read dyn_fn.metadata)
     storage_live(_7)
     storage_live(_8)
     _8 = copy x
@@ -1102,14 +1102,14 @@ pub fn test_dyn_fn_mut(x: u32) -> u32
     storage_live(dyn_fn)
     storage_live(_4)
     storage_live(_5)
-    _5 = &mut fn_ptr
-    _4 = &mut (*_5)
-    dyn_fn = unsize_cast<&'14 mut (dyn FnMut<(u32,), ImpliedClause1::Output = u32> + '15), &{impl FnMut<(u32,)> for fn(u32) -> u32}::{vtable}::<u32, u32>>(move _4)
+    _5 = &'14 mut fn_ptr
+    _4 = &'15 mut (*_5)
+    dyn_fn = unsize_cast<&'16 mut (dyn FnMut<(u32,), ImpliedClause1::Output = u32> + '17), &{impl FnMut<(u32,)> for fn(u32) -> u32}::{vtable}::<u32, u32>>(move _4)
     storage_dead(_4)
     fake_read(dyn_fn)
     storage_dead(_5)
     storage_live(_6)
-    _6 = &mut (*dyn_fn) with_metadata(read dyn_fn.metadata)
+    _6 = &'19 mut (*dyn_fn) with_metadata(read dyn_fn.metadata)
     storage_live(_7)
     storage_live(_8)
     _8 = copy x

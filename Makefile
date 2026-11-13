@@ -23,6 +23,10 @@ build: build-charon-rust build-charon-ml
 .PHONY: build-dev
 build-dev: build-dev-charon-rust build-dev-charon-ml
 
+.PHONY: eval-borrowck
+eval-borrowck: build-charon-rust
+	python3 nix/borrow-check-evaluation.py --output borrowck-evaluation
+
 # Rebuild the vendored crate from the specr spec.
 .PHONY: build-minirust
 build-minirust:

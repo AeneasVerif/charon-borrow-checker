@@ -89,10 +89,10 @@ where
     storage_live(_0)
     _0 = ()
     storage_live(_2)
-    _2 = &(*self)
+    _2 = &'3 (*self)
     storage_live(_3)
     _3 = ()
-    _0 = TraitClause0::call<'4>(move _2, move _3)
+    _0 = TraitClause0::call<'5>(move _2, move _3)
     ↳⚡ storage_dead(self)
         unwind_continue
     storage_dead(_3)

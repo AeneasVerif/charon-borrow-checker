@@ -52,8 +52,8 @@ unsafe fn drop_glue<'_0>(_1: &'_0 mut Ticket)
     storage_live(_2)
     storage_live(_3)
     _0 = ()
-    _2 = &mut (*_1)
-    _3 = impl_Drop_for_Ticket::drop<'6>(move _2)
+    _2 = &'3 mut (*_1)
+    _3 = impl_Drop_for_Ticket::drop<'7>(move _2)
     ↳⚡ storage_dead(_3)
         storage_dead(_2)
         storage_dead(_1)
@@ -132,62 +132,28 @@ pub fn cleanup_dag(fail: bool, tag: u8) -> u8
                     fake_read(_d)
                     storage_live(_11)
                     _11 = adds_an_unwind_edge()
-                    ↳⚡ conditional_drop[drop_glue<'0>] _d
-                        ↳⚡ storage_dead(tag)
-                            storage_dead(fail)
-                            unwind_terminate
-                        break 0
                     storage_dead(_11)
                     storage_live(_12)
                     _12 = adds_an_unwind_edge()
-                    ↳⚡ conditional_drop[drop_glue<'0>] _d
-                        ↳⚡ storage_dead(tag)
-                            storage_dead(fail)
-                            unwind_terminate
-                        break 0
                     storage_dead(_12)
                     storage_live(_13)
                     _13 = adds_an_unwind_edge()
-                    ↳⚡ conditional_drop[drop_glue<'0>] _d
-                        ↳⚡ storage_dead(tag)
-                            storage_dead(fail)
-                            unwind_terminate
-                        break 0
                     storage_dead(_13)
                     storage_live(_14)
                     _14 = adds_an_unwind_edge()
-                    ↳⚡ conditional_drop[drop_glue<'0>] _d
-                        ↳⚡ storage_dead(tag)
-                            storage_dead(fail)
-                            unwind_terminate
-                        break 0
                     storage_dead(_14)
                     _0 = const 7u8
                     conditional_drop[drop_glue<'4>] _d
-                    ↳⚡ conditional_drop[drop_glue<'1>] _c
-                        ↳⚡ storage_dead(tag)
-                            storage_dead(fail)
-                            unwind_terminate
-                        break 1
+                    ↳⚡ break 0
                     storage_dead(_d)
                     conditional_drop[drop_glue<'5>] _c
-                    ↳⚡ conditional_drop[drop_glue<'2>] _b
-                        ↳⚡ storage_dead(tag)
-                            storage_dead(fail)
-                            unwind_terminate
-                        break 2
+                    ↳⚡ break 1
                     storage_dead(_c)
                     conditional_drop[drop_glue<'6>] _b
-                    ↳⚡ conditional_drop[drop_glue<'3>] _a
-                        ↳⚡ storage_dead(tag)
-                            storage_dead(fail)
-                            unwind_terminate
-                        break 3
+                    ↳⚡ break 2
                     storage_dead(_b)
                     conditional_drop[drop_glue<'7>] _a
-                    ↳⚡ storage_dead(tag)
-                        storage_dead(fail)
-                        unwind_continue
+                    ↳⚡ break 3
                     storage_dead(_a)
                     storage_dead(tag)
                     storage_dead(fail)

@@ -1,0 +1,657 @@
+# Final LLBC before serialization:
+
+struct str {
+  _0: [u8],
+}
+
+// Full name: core::str::{str}::len
+#[diagnostic_item("str_len")]
+pub fn len<'_0>(_1: &'_0 str) -> usize
+= <opaque>
+
+// Full name: alloc::string::String
+#[lang_item(String)]
+pub opaque type String
+
+struct () {}
+
+// Full name: alloc::string::String::{impl Destruct for String}::drop_glue
+unsafe fn drop_glue<'_0>(_1: &'_0 mut (⊥ | String))
+= <opaque>
+
+// Full name: alloc::string::{impl Deref for String}::deref
+pub fn deref<'_0>(_1: &'_0 String) -> &'_0 str
+= <opaque>
+
+// Full name: alloc::string::{impl From<&'_0 str> for String}::from
+pub fn from<'_0>(_1: &'_0 str) -> String
+= <opaque>
+
+// Full name: test_crate::replace_promoted_local::{promoted_const}
+fn {promoted_const}() -> &'static u32
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'static u32;
+    let mut _1: u32; // anonymous local
+
+    storage_live(_0)
+    storage_live(_1)
+    _1 = const 0u32
+    set _1 := u32
+    lifetime_start('1)
+    lifetime_start('2)
+    set 'static <= '2
+    set '2 <= '1
+    _0 = &'1 _1
+    set _1 := shared_loan '1 u32
+    set _0 := &'1 u32
+    lifetime_start('3)
+    set 'static <= '3
+    set _0 :< &'static u32
+    return
+}
+
+// Full name: test_crate::replace_promoted_local::{promoted_const}
+const {promoted_const}: &'static u32 = {promoted_const}()
+
+// Full name: test_crate::replace_promoted_local
+#[charon::borrow_check(should_fail, does_fail)]
+fn replace_promoted_local() -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let mut p: &'1 u32; // local
+        where p :< &'static u32;
+        where p := &'static u32;
+    let _2: &'2 u32; // anonymous local
+    let x: u32; // local
+    let q: &'5 mut &'6 u32; // local
+    let mut _5: &'7 u32; // anonymous local
+    let _6: &'8 u32; // anonymous local
+    let mut _7: &'9 u32; // anonymous local
+
+    // error: BorrowCheck("cannot end lifetime 'static")
+    storage_live(_0)
+    storage_live(_7)
+    storage_live(p)
+    storage_live(_2)
+    _7 = const {promoted_const}
+    set _7 := &'static u32
+    lifetime_start('9)
+    lifetime_start('12)
+    set '12 <= 'static
+    _2 = &'12 (*_7)
+    set _2 := &'12 u32
+    lifetime_start('2)
+    lifetime_start('13)
+    set '13 <= '12
+    lifetime_start('25)
+    set 'static <= '25
+    set '25 <= '13
+    p = &'13 (*_2)
+    set p := &'13 u32
+    fake_read(p)
+    storage_dead(_2)
+    storage_live(x)
+    x = const 1u32
+    set x := u32
+    fake_read(x)
+    storage_live(q)
+    lifetime_start('1)
+    lifetime_start('14)
+    lifetime_start('26)
+    lifetime_start('27)
+    set 'static <= '27
+    set '27 <= '26
+    q = &'14 mut p
+    set p := mut_loan '14 &'26 u32
+    set q := &'14 mut (&'26 u32 | &'13 u32)
+    fake_read(q)
+    storage_live(_5)
+    storage_live(_6)
+    lifetime_start('15)
+    _6 = &'15 x
+    set x := shared_loan '15 u32
+    set _6 := &'15 u32
+    lifetime_start('8)
+    lifetime_start('16)
+    set '16 <= '15
+    _5 = &'16 (*_6)
+    set _5 := &'16 u32
+    lifetime_start('7)
+    (*q) = move _5
+    set _5 := ∅
+    set q := &'14 mut (&'26 u32 | &'16 u32)
+    storage_dead(_5)
+    storage_dead(_6)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('18)
+    _0 = copy (*(*q))
+    set _0 := u32
+    set '26 <= '16
+    storage_dead(q)
+    storage_dead(x)
+    // error: BorrowCheck("cannot end lifetime 'static")
+    storage_dead(p)
+    storage_dead(_7)
+    return
+}
+
+// Full name: test_crate::replace_signature_local
+fn replace_signature_local<'a>(p_1: &'a u32) -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let p_1: &'0 u32; // arg #1
+        where p_1 :< &'a u32;
+    let mut p_2: &'1 u32; // local
+    let x: u32; // local
+    let q: &'2 mut &'3 u32; // local
+    let mut _5: &'4 u32; // anonymous local
+    let _6: &'5 u32; // anonymous local
+
+    set p_1 := &'a u32
+    storage_live(_0)
+    storage_live(p_2)
+    lifetime_start('0)
+    lifetime_start('6)
+    lifetime_start('7)
+    set '7 <= '6
+    set '6 <= '7
+    set '7 <= 'a
+    p_2 = copy p_1
+    set p_2 := &'a u32
+    fake_read(p_2)
+    storage_live(x)
+    x = const 1u32
+    set x := u32
+    fake_read(x)
+    storage_live(q)
+    lifetime_start('1)
+    lifetime_start('8)
+    lifetime_start('9)
+    q = &'8 mut p_2
+    set p_2 := mut_loan '8 &'9 u32
+    set q := &'8 mut (&'9 u32 | &'a u32)
+    fake_read(q)
+    storage_live(_5)
+    storage_live(_6)
+    lifetime_start('10)
+    _6 = &'10 x
+    set x := shared_loan '10 u32
+    set _6 := &'10 u32
+    lifetime_start('5)
+    lifetime_start('11)
+    set '11 <= '10
+    _5 = &'11 (*_6)
+    set _5 := &'11 u32
+    lifetime_start('4)
+    (*q) = move _5
+    set _5 := ∅
+    set q := &'8 mut (&'9 u32 | &'11 u32)
+    storage_dead(_5)
+    storage_dead(_6)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('12)
+    _0 = copy (*(*q))
+    set _0 := u32
+    set '9 <= '11
+    storage_dead(q)
+    set p_2 :< mut_loan '8 ⊥
+    set x :< u32
+    lifetime_end('10)
+    lifetime_end('9)
+    storage_dead(x)
+    set p_2 :< ⊥
+    lifetime_end('8)
+    storage_dead(p_2)
+    storage_dead(p_1)
+    return
+}
+
+// Full name: test_crate::preserve_argument_contract
+#[charon::borrow_check(should_fail, does_fail)]
+fn preserve_argument_contract<'a, '_1>(p: &'_1 mut &'a u32)
+where
+    Outlives0: ('a: '_1),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let p: &'3 mut &'4 u32; // arg #1
+        where p :< &'_1 mut &'a u32;
+    let x: u32; // local
+    let q: &'5 mut &'6 u32; // local
+    let mut _4: &'7 u32; // anonymous local
+    let _5: &'8 u32; // anonymous local
+
+    // error: BorrowCheck("cannot end lifetime 'a which comes from the function signature")
+    set p := &'_1 mut &'a u32
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(x)
+    x = const 1u32
+    set x := u32
+    fake_read(x)
+    storage_live(q)
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('19)
+    lifetime_start('20)
+    lifetime_start('21)
+    set '_1 <= '20
+    set 'a <= '21
+    set '21 <= 'a
+    set '20 <= '_1
+    set '21 <= '19
+    q = &'10 mut (*p)
+    set p := &'_1 mut (&'a u32 | mut_loan '10 &'19 u32)
+    set q := &'10 mut (&'19 u32 | &'a u32)
+    fake_read(q)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('11)
+    _5 = &'11 x
+    set x := shared_loan '11 u32
+    set _5 := &'11 u32
+    lifetime_start('8)
+    lifetime_start('12)
+    set '12 <= '11
+    _4 = &'12 (*_5)
+    set _4 := &'12 u32
+    lifetime_start('7)
+    (*q) = move _4
+    set _4 := ∅
+    set q := &'10 mut (&'19 u32 | &'12 u32)
+    storage_dead(_4)
+    storage_dead(_5)
+    _0 = const ()
+    set '19 <= '12
+    storage_dead(q)
+    storage_dead(x)
+    // error: BorrowCheck("cannot end lifetime 'a which comes from the function signature")
+    storage_dead(p)
+    return
+}
+
+// Full name: test_crate::replace_argument
+fn replace_argument<'a, '_1>(p: &'_1 mut &'a u32, x: &'a u32)
+where
+    Outlives0: ('a: '_1),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let p: &'0 mut &'1 u32; // arg #1
+        where p :< &'_1 mut &'a u32;
+    let x: &'2 u32; // arg #2
+        where x :< &'a u32;
+    let q: &'3 mut &'4 u32; // local
+    let mut _4: &'5 u32; // anonymous local
+
+    set p := &'_1 mut &'a u32
+    set x := &'a u32
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(q)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('10)
+    set '_1 <= '9
+    set 'a <= '10
+    set '10 <= 'a
+    set '9 <= '_1
+    set '10 <= '8
+    q = &'7 mut (*p)
+    set p := &'_1 mut (&'a u32 | mut_loan '7 &'8 u32)
+    set q := &'7 mut (&'8 u32 | &'a u32)
+    fake_read(q)
+    storage_live(_4)
+    lifetime_start('2)
+    lifetime_start('11)
+    lifetime_start('12)
+    set '12 <= '11
+    set '11 <= '12
+    set '12 <= 'a
+    _4 = copy x
+    set _4 := &'a u32
+    lifetime_start('5)
+    (*q) = move _4
+    set _4 := ∅
+    storage_dead(_4)
+    _0 = const ()
+    set '8 <= 'a
+    storage_dead(q)
+    storage_dead(x)
+    set '7 <= '_1
+    storage_dead(p)
+    return
+}
+
+// Full name: test_crate::replace_static_local
+#[charon::borrow_check(should_fail, does_fail)]
+fn replace_static_local() -> usize
+{
+    let mut _0: usize; // return
+        where _0 :< usize;
+    let mut p: &'4 str; // local
+        where p :< &'static str;
+        where p := &'static str;
+    let x: String; // local
+    let q: &'7 mut &'8 str; // local
+    let mut _4: &'9 str; // anonymous local
+    let _5: &'10 str; // anonymous local
+    let mut _6: &'12 String; // anonymous local
+    let _7: &'13 String; // anonymous local
+    let mut _8: &'14 str; // anonymous local
+
+    // error: BorrowCheck("cannot end lifetime 'static")
+    storage_live(_0)
+    storage_live(p)
+    lifetime_start('43)
+    set 'static <= '43
+    p = const &"before" with_metadata(6usize)
+    set p := &'static str
+    fake_read(p)
+    storage_live(x)
+    lifetime_start('1)
+    x = from<'1>(const &"after" with_metadata(5usize))
+    ↳⚡ unwind_continue
+    set x := String
+    set _0 := ∅
+    set p := &'static str
+    set x := String
+    fake_read(x)
+    storage_live(q)
+    lifetime_start('4)
+    lifetime_start('21)
+    lifetime_start('44)
+    set 'static <= '44
+    q = &'21 mut p
+    set p := mut_loan '21 &'static str
+    set q := &'21 mut &'static str
+    fake_read(q)
+    storage_live(_4)
+    storage_live(_5)
+    storage_live(_6)
+    storage_live(_7)
+    lifetime_start('22)
+    _7 = &'22 x
+    set x := shared_loan '22 String
+    set _7 := &'22 String
+    lifetime_start('13)
+    lifetime_start('23)
+    set '23 <= '22
+    _6 = &'23 (*_7)
+    set _6 := &'23 String
+    lifetime_start('27)
+    set '27 <= '23
+    _5 = deref<'27>(move _6)
+    ↳⚡ drop[drop_glue<'28>] x
+        ↳⚡ unwind_terminate
+        unwind_continue
+    set _5 := &'27 str
+    set _6 := ∅
+    set _0 := ∅
+    set p := mut_loan '21 &'static str
+    set x := shared_loan '22 String
+    set q := &'21 mut &'static str
+    set _4 := ∅
+    set _5 := &'27 str
+    set _6 := ∅
+    set _7 := &'22 String
+    lifetime_start('10)
+    lifetime_start('29)
+    set '29 <= '27
+    _4 = &'29 (*_5) with_metadata(read _5.metadata)
+    set _4 := &'29 str
+    storage_dead(_6)
+    lifetime_start('9)
+    (*q) = move _4
+    set _4 := ∅
+    set q := &'21 mut (&'static str | &'29 str)
+    storage_dead(_4)
+    storage_dead(_7)
+    storage_dead(_5)
+    storage_live(_8)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('31)
+    lifetime_start('35)
+    set '35 <= '29
+    _8 = &'35 (*(*q)) with_metadata(read (*q).metadata)
+    set _8 := &'35 str
+    lifetime_start('39)
+    set '39 <= '35
+    _0 = len<'39>(move _8)
+    ↳⚡ drop[drop_glue<'28>] x
+        ↳⚡ unwind_terminate
+        unwind_continue
+    set _0 := usize
+    set _8 := ∅
+    set _0 := usize
+    set p := mut_loan '21 &'static str
+    set x := shared_loan '22 String
+    set q := &'21 mut (&'static str | &'29 str)
+    set _8 := ∅
+    storage_dead(_8)
+    set 'static <= '29
+    storage_dead(q)
+    // error: BorrowCheck("cannot end lifetime 'static")
+    drop[drop_glue<'40>] x
+    ↳⚡ unwind_continue
+    storage_dead(x)
+    storage_dead(p)
+    return
+}
+
+// Full name: test_crate::replace_inferred_mut_local
+#[charon::borrow_check(should_pass, does_fail)]
+fn replace_inferred_mut_local(p_1: &'static mut u32) -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let p_1: &'1 mut u32; // arg #1
+        where p_1 :< &'static mut u32;
+    let mut p_2: &'2 mut u32; // local
+    let mut x: u32; // local
+    let q: &'5 mut &'6 mut u32; // local
+    let mut _5: &'7 mut u32; // anonymous local
+    let mut _6: &'8 mut u32; // anonymous local
+
+    // error: BorrowCheck("cannot end lifetime 'static")
+    set p_1 := &'static mut u32
+    storage_live(_0)
+    storage_live(p_2)
+    lifetime_start('1)
+    p_2 = move p_1
+    set p_1 := ∅
+    set p_2 := &'static mut u32
+    fake_read(p_2)
+    storage_live(x)
+    x = const 1u32
+    set x := u32
+    fake_read(x)
+    storage_live(q)
+    lifetime_start('2)
+    lifetime_start('10)
+    q = &'10 mut p_2
+    set p_2 := mut_loan '10 &'static mut u32
+    set q := &'10 mut &'static mut u32
+    fake_read(q)
+    storage_live(_5)
+    storage_live(_6)
+    lifetime_start('11)
+    _6 = &'11 mut x
+    set x := mut_loan '11 u32
+    set _6 := &'11 mut u32
+    lifetime_start('8)
+    lifetime_start('12)
+    _5 = &'12 mut (*_6)
+    set _6 := &'11 mut (u32 | mut_loan '12 u32)
+    set _5 := &'12 mut u32
+    lifetime_start('7)
+    (*q) = move _5
+    set _5 := ∅
+    set q := &'10 mut (&'static mut u32 | &'12 mut u32)
+    storage_dead(_5)
+    set '12 <= '11
+    storage_dead(_6)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('14)
+    _0 = copy (*(*q))
+    set _0 := u32
+    set 'static <= '12
+    storage_dead(q)
+    storage_dead(x)
+    // error: BorrowCheck("cannot end lifetime 'static")
+    storage_dead(p_2)
+    storage_dead(p_1)
+    return
+}
+
+// Full name: test_crate::branch_sensitive_reborrow
+#[charon::borrow_check(should_pass, does_pass)]
+fn branch_sensitive_reborrow<'_0>(a: &'_0 mut u8, choice: bool) -> &'_0 mut u8
+{
+    let mut _0: &'0 mut u8; // return
+        where _0 :< &'_0 mut u8;
+    let a: &'1 mut u8; // arg #1
+        where a :< &'_0 mut u8;
+    let choice: bool; // arg #2
+        where choice :< bool;
+    let mut _3: &'2 mut u8; // anonymous local
+    let b: &'3 mut u8; // local
+    let mut _5: &'4 mut u8; // anonymous local
+    let mut _6: bool; // anonymous local
+    let mut _7: &'5 mut u8; // anonymous local
+
+    set a := &'_0 mut u8
+    set choice := bool
+    storage_live(_0)
+    storage_live(_3)
+    storage_live(b)
+    lifetime_start('1)
+    lifetime_start('6)
+    lifetime_start('7)
+    set '_0 <= '7
+    set '7 <= '_0
+    b = &'6 mut (*a)
+    set a := &'_0 mut (u8 | mut_loan '6 u8)
+    set b := &'6 mut u8
+    fake_read(b)
+    storage_live(_5)
+    storage_live(_6)
+    _6 = copy choice
+    set _6 := bool
+    if move _6 {
+        set _6 := ∅
+        set _0 := ∅
+        set a := &'_0 mut (u8 | mut_loan '6 u8)
+        set choice := bool
+        set _3 := ∅
+        set b := &'6 mut u8
+        set _5 := ∅
+        storage_live(_7)
+        lifetime_start('3)
+        lifetime_start('8)
+        _7 = &'8 mut (*b)
+        set b := &'6 mut (u8 | mut_loan '8 u8)
+        set _7 := &'8 mut u8
+        lifetime_start('5)
+        lifetime_start('9)
+        _5 = &'9 mut (*_7)
+        set _7 := &'8 mut (u8 | mut_loan '9 u8)
+        set _5 := &'9 mut u8
+        set '9 <= '8
+        storage_dead(_7)
+        lifetime_start('10)
+        lifetime_start('11)
+        set '6 <= '10
+        lifetime_start('12)
+        set '_0 <= '12
+        set '12 <= '_0
+        set a :< &'_0 mut (u8 | mut_loan '10 u8)
+        set '8 <= '6
+        set b :< ⊥
+        set '11 <= '9
+        set _5 :< &'11 mut u8
+    } else {
+        set _6 := ∅
+        set _0 := ∅
+        set a := &'_0 mut (u8 | mut_loan '6 u8)
+        set choice := bool
+        set _3 := ∅
+        set b := &'6 mut u8
+        set _5 := ∅
+        lifetime_start('13)
+        set '_0 <= '13
+        set '13 <= '_0
+        set a :< &'_0 mut u8
+        set b :< ⊥
+        lifetime_end('6)
+        lifetime_start('1)
+        lifetime_start('14)
+        lifetime_start('15)
+        set '_0 <= '15
+        set '15 <= '_0
+        _5 = &'14 mut (*a)
+        set a := &'_0 mut (u8 | mut_loan '14 u8)
+        set _5 := &'14 mut u8
+        lifetime_start('10)
+        lifetime_start('11)
+        set '14 <= '10
+        lifetime_start('16)
+        set '_0 <= '16
+        set '16 <= '_0
+        set a :< &'_0 mut (u8 | mut_loan '10 u8)
+        set '11 <= '14
+        set _5 :< &'11 mut u8
+    }
+    set _0 := ∅
+    set a := &'_0 mut (u8 | mut_loan '10 u8)
+    set choice := bool
+    set _3 := ∅
+    set b := ⊥
+    set _5 := &'11 mut u8
+    set _6 := ∅
+    lifetime_start('4)
+    lifetime_start('17)
+    _3 = &'17 mut (*_5)
+    set _5 := &'11 mut (u8 | mut_loan '17 u8)
+    set _3 := &'17 mut u8
+    storage_dead(_6)
+    storage_dead(b)
+    lifetime_start('2)
+    lifetime_start('18)
+    lifetime_start('19)
+    set '_0 <= '19
+    set '19 <= '18
+    _0 = &'18 mut (*_3)
+    set _3 := &'17 mut (u8 | mut_loan '18 u8)
+    set _0 := &'18 mut u8
+    set '17 <= '11
+    storage_dead(_5)
+    set '18 <= '17
+    storage_dead(_3)
+    storage_dead(choice)
+    set '10 <= '_0
+    storage_dead(a)
+    lifetime_start('20)
+    set '_0 <= '20
+    set '20 <= '_0
+    set _0 :< &'_0 mut u8
+    return
+}
+
+
+

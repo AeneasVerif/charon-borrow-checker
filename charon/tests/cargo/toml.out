@@ -62,7 +62,7 @@ fn {promoted_const}() -> &'_ Option<bool>[{built_in impl Sized for bool}]
     storage_live(_0)
     storage_live(_1)
     _1 = Option::Some { _0: const false }
-    _0 = &_1
+    _0 = &'1 _1
     return
 }
 
@@ -83,8 +83,8 @@ pub fn run()
     storage_live(_1)
     storage_live(_2)
     _3 = read {promoted_const}
-    _2 = &(*_3)
-    _1 = is_some<'7, bool>[{built_in impl Sized for bool}](move _2)
+    _2 = &'4 (*_3)
+    _1 = is_some<'8, bool>[{built_in impl Sized for bool}](move _2)
     ↳⚡ unwind_continue
     storage_dead(_2)
     storage_dead(_1)

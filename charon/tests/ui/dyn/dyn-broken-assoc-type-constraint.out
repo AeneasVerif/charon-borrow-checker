@@ -148,14 +148,14 @@ fn main()
     let _3: &'11 (); // anonymous local
     let mut _4: &'12 (); // anonymous local
     let mut _5: &'13 (); // anonymous local
-    let mut _6: &'16 (); // anonymous local
+    let mut _6: &'18 (); // anonymous local
     let mut _7: (); // anonymous local
 
     storage_live(_5)
     storage_live(_6)
     storage_live(_7)
     _7 = ()
-    _6 = &_7
+    _6 = &'19 _7
     _5 = move _6
     storage_live(_0)
     storage_live(_4)
@@ -166,9 +166,9 @@ fn main()
     storage_live(_2)
     storage_live(_3)
     _4 = move _5
-    _3 = &(*_4)
-    _2 = &(*_3)
-    _m = unsize_cast<&'14 (dyn Broken<Assoc = ()> + '15), &impl_Broken_for_T::{vtable}<()>[{built_in impl Sized for ()}]>(move _2)
+    _3 = &'14 (*_4)
+    _2 = &'15 (*_3)
+    _m = unsize_cast<&'16 (dyn Broken<Assoc = ()> + '17), &impl_Broken_for_T::{vtable}<()>[{built_in impl Sized for ()}]>(move _2)
     storage_dead(_2)
     fake_read(_m)
     storage_dead(_3)

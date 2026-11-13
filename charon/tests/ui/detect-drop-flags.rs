@@ -14,3 +14,10 @@ pub fn conditional(x: NeedsDrop, move_x: bool) {
         consume(x);
     }
 }
+
+pub fn partially_moved_pair(move_first: bool, x: NeedsDrop, y: NeedsDrop) {
+    let pair = (x, y);
+    if move_first {
+        consume(pair.0);
+    }
+}

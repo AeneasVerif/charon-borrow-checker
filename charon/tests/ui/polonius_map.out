@@ -258,31 +258,31 @@ pub fn get_or_insert<'_0>(map: &'_0 mut HashMap<u32, u32, RandomState, Global>[{
     let _13: &'25 u32; // anonymous local
     let mut _14: &'26 u32; // anonymous local
     let mut _15: &'27 u32; // anonymous local
-    let mut _16: &'28 u32; // anonymous local
-    let mut _17: &'41 u32; // anonymous local
-    let mut _18: &'57 u32; // anonymous local
+    let mut _16: &'29 u32; // anonymous local
+    let mut _17: &'46 u32; // anonymous local
+    let mut _18: &'67 u32; // anonymous local
     let mut _19: u32; // anonymous local
-    let mut _20: &'58 u32; // anonymous local
+    let mut _20: &'69 u32; // anonymous local
     let mut _21: u32; // anonymous local
 
     storage_live(_16)
     storage_live(_18)
     storage_live(_19)
     _19 = const 22u32
-    _18 = &_19
+    _18 = &'68 _19
     _16 = move _18
     storage_live(_0)
     storage_live(_14)
     storage_live(_15)
     storage_live(_2)
     storage_live(_3)
-    _3 = &(*map)
+    _3 = &'28 (*map)
     storage_live(_4)
     storage_live(_5)
     _15 = move _16
-    _5 = &(*_15)
-    _4 = &(*_5)
-    _2 = std::collections::hash::map::{HashMap<K, V, S, A>[TraitClause0, TraitClause1, TraitClause2, TraitClause3]}::get<'35, '36, u32, u32, RandomState, Global, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}, {built_in impl Sized for RandomState}, {built_in impl Sized for Global}, impl_Eq_for_u32, impl_Hash_for_u32, impl_BuildHasher_for_RandomState, {built_in impl MetaSized for u32}, impl_Borrow_for_T<u32>[{built_in impl MetaSized for u32}], impl_Hash_for_u32, impl_Eq_for_u32](move _3, move _4)
+    _5 = &'30 (*_15)
+    _4 = &'31 (*_5)
+    _2 = std::collections::hash::map::{HashMap<K, V, S, A>[TraitClause0, TraitClause1, TraitClause2, TraitClause3]}::get<'38, '39, u32, u32, RandomState, Global, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}, {built_in impl Sized for RandomState}, {built_in impl Sized for Global}, impl_Eq_for_u32, impl_Hash_for_u32, impl_BuildHasher_for_RandomState, {built_in impl MetaSized for u32}, impl_Borrow_for_T<u32>[{built_in impl MetaSized for u32}], impl_Hash_for_u32, impl_Eq_for_u32](move _3, move _4)
     ↳⚡ storage_dead(_15)
         storage_dead(_14)
         storage_dead(map)
@@ -295,7 +295,7 @@ pub fn get_or_insert<'_0>(map: &'_0 mut HashMap<u32, u32, RandomState, Global>[{
         Option::Some => {
             storage_live(v)
             v = copy (_2 as variant Option::Some)._0
-            _0 = &(*v)
+            _0 = &'64 (*v)
             storage_dead(v)
             storage_dead(_5)
             storage_dead(_2)
@@ -313,8 +313,8 @@ pub fn get_or_insert<'_0>(map: &'_0 mut HashMap<u32, u32, RandomState, Global>[{
     }
     storage_live(_7)
     storage_live(_8)
-    _8 = &two-phase-mut (*map)
-    _7 = insert<'40, u32, u32, RandomState, Global>[{built_in impl Sized for u32}, {built_in impl Sized for u32}, {built_in impl Sized for RandomState}, {built_in impl Sized for Global}, impl_Eq_for_u32, impl_Hash_for_u32, impl_BuildHasher_for_RandomState](move _8, const 22u32, const 33u32)
+    _8 = &'40 two-phase-mut (*map)
+    _7 = insert<'44, u32, u32, RandomState, Global>[{built_in impl Sized for u32}, {built_in impl Sized for u32}, {built_in impl Sized for RandomState}, {built_in impl Sized for Global}, impl_Eq_for_u32, impl_Hash_for_u32, impl_BuildHasher_for_RandomState](move _8, const 22u32, const 33u32)
     ↳⚡ storage_dead(_15)
         storage_dead(_14)
         storage_dead(map)
@@ -323,28 +323,28 @@ pub fn get_or_insert<'_0>(map: &'_0 mut HashMap<u32, u32, RandomState, Global>[{
     storage_live(_20)
     storage_live(_21)
     _21 = const 22u32
-    _20 = &_21
+    _20 = &'70 _21
     _17 = move _20
     storage_dead(_8)
     storage_dead(_7)
     storage_live(_9)
     storage_live(_10)
     storage_live(_11)
-    _11 = &(*map)
+    _11 = &'45 (*map)
     storage_live(_12)
     storage_live(_13)
     _14 = move _17
-    _13 = &(*_14)
-    _12 = &(*_13)
-    _10 = impl_Index_for_HashMap::index<'44, '48, u32, u32, u32, RandomState, Global>[{built_in impl Sized for u32}, {built_in impl MetaSized for u32}, {built_in impl Sized for u32}, {built_in impl Sized for RandomState}, {built_in impl Sized for Global}, impl_Eq_for_u32, impl_Hash_for_u32, impl_Borrow_for_T<u32>[{built_in impl MetaSized for u32}], impl_Eq_for_u32, impl_Hash_for_u32, impl_BuildHasher_for_RandomState](move _11, move _12)
+    _13 = &'47 (*_14)
+    _12 = &'48 (*_13)
+    _10 = impl_Index_for_HashMap::index<'51, '55, u32, u32, u32, RandomState, Global>[{built_in impl Sized for u32}, {built_in impl MetaSized for u32}, {built_in impl Sized for u32}, {built_in impl Sized for RandomState}, {built_in impl Sized for Global}, impl_Eq_for_u32, impl_Hash_for_u32, impl_Borrow_for_T<u32>[{built_in impl MetaSized for u32}], impl_Eq_for_u32, impl_Hash_for_u32, impl_BuildHasher_for_RandomState](move _11, move _12)
     ↳⚡ storage_dead(_15)
         storage_dead(_14)
         storage_dead(map)
         unwind_continue
     storage_dead(_12)
     storage_dead(_11)
-    _9 = &(*_10)
-    _0 = &(*_9)
+    _9 = &'65 (*_10)
+    _0 = &'66 (*_9)
     storage_dead(_13)
     storage_dead(_10)
     storage_dead(_9)

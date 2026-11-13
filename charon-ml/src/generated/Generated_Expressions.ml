@@ -77,40 +77,6 @@ and binop =
       (** [BinOp(Cmp, a, b)] returns [-1u8] if [a < b], [0u8] if [a == b], and
           [1u8] if [a > b]. *)
 
-and borrow_kind =
-  | BShared
-  | BMut
-  | BTwoPhaseMut
-      (** See
-          <https://doc.rust-lang.org/beta/nightly-rustc/rustc_middle/mir/enum.MutBorrowKind.html#variant.TwoPhaseBorrow>
-          and
-          <https://rustc-dev-guide.rust-lang.org/borrow_check/two_phase_borrows.html>
-      *)
-  | BShallow
-      (** Those are typically introduced when using guards in matches, to make
-          sure guards don't change the variant of an enum value while me match
-          over it.
-
-          See
-          <https://doc.rust-lang.org/beta/nightly-rustc/rustc_middle/mir/enum.FakeBorrowKind.html#variant.Shallow>.
-      *)
-  | BUniqueImmutable
-      (** Data must be immutable but not aliasable. In other words you can't
-          mutate the data but you can mutate *through it*, e.g. if it points to
-          a [&mut T]. This is only used in closure captures, e.g.
-          {@rust[
-            let mut z = 3;
-            let x: &mut isize = &mut z;
-            let y = || *x += 5;
-          ]}
-          Here the captured variable can't be [&mut &mut x] since the [x]
-          binding is not mutable, yet we must be able to mutate what it points
-          to.
-
-          See
-          <https://doc.rust-lang.org/beta/nightly-rustc/rustc_middle/mir/enum.MutBorrowKind.html#variant.ClosureCapture>.
-      *)
-
 and local_id = (LocalId.id[@visitors.opaque])
 
 (** Nullary operation *)
@@ -212,12 +178,13 @@ and projection_elem =
 *)
 and rvalue =
   | Use of operand * with_retag  (** Lifts an operand as an rvalue. *)
-  | RvRef of place * borrow_kind * operand
+  | RvRef of place * region * borrow_kind * operand
       (** Takes a reference to the given place. The [Operand] refers to the init
           value of the metadata, it is [()] if no metadata
 
           Fields:
           - [place]
+          - [lifetime]
           - [kind]
           - [ptr_metadata] *)
   | RawPtr of place * ref_kind * operand
@@ -252,12 +219,7 @@ and rvalue =
           ]}
           Because we may want to plug our translation mechanism at various
           places, we need to take both into accounts in the translation and in
-          our semantics. Aggregate value initialization is easy, you might want
-          to have a look at expansion of [Bottom] values for explanations about
-          the other case.
-
-          Remark: in case of closures, the aggregated value groups the closure
-          id together with its state. *)
+          our semantics. *)
   | Repeat of operand * constant_expr * trait_ref * trait_ref option
       (** [Repeat(x, n)] creates an array containing [n] copies of [x].
 

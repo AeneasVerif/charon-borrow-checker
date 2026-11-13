@@ -19,7 +19,7 @@ trait Use<Self, C>
 }
 
 // Full name: test_crate::{impl Use<(dyn Trait + 'static)> for ()}::method
-fn method<'a>(context: &'a (dyn Trait + 'static))
+fn impl_Use_for_unit::method<'a>(context: &'a (dyn Trait + 'static))
 {
     let mut _0: (); // return
     let context: &'3 (dyn Trait + '4); // arg #1
@@ -33,7 +33,35 @@ fn method<'a>(context: &'a (dyn Trait + 'static))
 
 // Full name: test_crate::{impl Use<(dyn Trait + 'static)> for ()}
 impl "impl_Use_for_unit" Use<(dyn Trait + 'static)> for () {
-    fn method<'a> = method<'a>
+    fn method<'a> = impl_Use_for_unit::method<'a>
+    non-dyn-compatible
+}
+
+// Full name: test_crate::Reordered
+trait Reordered<Self>
+{
+    fn method<'a, 'b>;
+    non-dyn-compatible
+}
+
+// Full name: test_crate::{impl Reordered for ()}::method
+fn impl_Reordered_for_unit::method<'a, 'b>(x: &'a (dyn Trait + 'a), y: &'b (dyn Trait + 'b))
+{
+    let mut _0: (); // return
+    let x: &'3 (dyn Trait + '4); // arg #1
+    let y: &'5 (dyn Trait + '6); // arg #2
+
+    storage_live(_0)
+    _0 = ()
+    _0 = ()
+    storage_dead(y)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::{impl Reordered for ()}
+impl "impl_Reordered_for_unit" Reordered for () {
+    fn method<'a, 'b> = impl_Reordered_for_unit::method<'a, 'b>
     non-dyn-compatible
 }
 
