@@ -338,7 +338,7 @@ fn slice_pat2()
     let _c: &'9 i32; // local
     let mut _6: &'10 [i32; 4usize]; // anonymous local
     let mut _7: &'11 [i32; 4usize]; // anonymous local
-    let mut _8: &'12 [i32; 4usize]; // anonymous local
+    let mut _8: &'17 [i32; 4usize]; // anonymous local
     let mut _9: [i32; 4usize]; // anonymous local
     let mut _10: &'_ [i32; 4usize]; // anonymous local
     let mut _11: &'_ i32; // anonymous local
@@ -354,7 +354,7 @@ fn slice_pat2()
     storage_live(_9)
     _9 = repeat<i32, 4usize>[{built_in impl Sized for i32}, impl_Clone_for_i32](const 0i32)
     ↳⚡ undefined_behavior
-    _8 = &_9
+    _8 = &'18 _9
     _7 = move _8
     storage_live(_0)
     storage_live(_6)
@@ -362,8 +362,8 @@ fn slice_pat2()
     storage_live(array_ref)
     storage_live(_2)
     _6 = move _7
-    _2 = &(*_6)
-    array_ref = &(*_2)
+    _2 = &'12 (*_6)
+    array_ref = &'13 (*_2)
     fake_read(array_ref)
     storage_dead(_2)
     storage_live(_a)
@@ -372,7 +372,7 @@ fn slice_pat2()
     storage_live(_11)
     _11 = impl_Index_for_array::index<'_, i32, usize, 4usize>[{built_in impl Sized for i32}, {built_in impl Sized for usize}, impl_Index_for_slice<i32, usize>[{built_in impl Sized for i32}, {built_in impl Sized for usize}, impl_SliceIndex_slice_for_usize<i32>[{built_in impl Sized for i32}]]](move _10, const 0usize)
     ↳⚡ undefined_behavior
-    _a = &(*_11)
+    _a = &'14 (*_11)
     storage_live(_b)
     storage_live(_12)
     _12 = &(*array_ref)
@@ -383,14 +383,14 @@ fn slice_pat2()
     ↳⚡ undefined_behavior
     storage_live(_15)
     _15 = concretize<&'_ [i32; 2usize]>(move _14)
-    _b = &(*_15)
+    _b = &'15 (*_15)
     storage_live(_c)
     storage_live(_16)
     _16 = &(*array_ref)
     storage_live(_17)
     _17 = impl_Index_for_array::index<'_, i32, usize, 4usize>[{built_in impl Sized for i32}, {built_in impl Sized for usize}, impl_Index_for_slice<i32, usize>[{built_in impl Sized for i32}, {built_in impl Sized for usize}, impl_SliceIndex_slice_for_usize<i32>[{built_in impl Sized for i32}]]](move _16, const 3usize)
     ↳⚡ undefined_behavior
-    _c = &(*_17)
+    _c = &'16 (*_17)
     _0 = ()
     storage_dead(_c)
     storage_dead(_b)
@@ -431,7 +431,7 @@ fn slice_pat3()
     let mut _12: usize; // anonymous local
     let mut _13: usize; // anonymous local
     let mut _14: &'12 [i32; 4usize]; // anonymous local
-    let mut _15: &'19 [i32; 4usize]; // anonymous local
+    let mut _15: &'24 [i32; 4usize]; // anonymous local
     let mut _16: [i32; 4usize]; // anonymous local
     let mut _17: &'_ [i32]; // anonymous local
     let mut _18: &'_ i32; // anonymous local
@@ -448,7 +448,7 @@ fn slice_pat3()
     storage_live(_16)
     _16 = repeat<i32, 4usize>[{built_in impl Sized for i32}, impl_Clone_for_i32](const 0i32)
     ↳⚡ undefined_behavior
-    _15 = &_16
+    _15 = &'25 _16
     _14 = move _15
     storage_live(_0)
     storage_live(_7)
@@ -461,8 +461,8 @@ fn slice_pat3()
     storage_live(_2)
     storage_live(_3)
     _11 = move _14
-    _3 = &(*_11)
-    _2 = &(*_3)
+    _3 = &'13 (*_11)
+    _2 = &'14 (*_3)
     slice = as_slice<'_, i32, 4usize>[{built_in impl Sized for i32}](move _2)
     ↳⚡ undefined_behavior
     storage_dead(_2)
@@ -480,7 +480,7 @@ fn slice_pat3()
     storage_live(_18)
     _18 = impl_SliceIndex_slice_for_usize::index<'_, i32>[{built_in impl Sized for i32}](const 0usize, move _17)
     ↳⚡ undefined_behavior
-    _a = &(*_18)
+    _a = &'21 (*_18)
     storage_live(_b)
     storage_live(_12)
     _12 = read slice.metadata ub.- const 1usize
@@ -495,7 +495,7 @@ fn slice_pat3()
     storage_live(_22)
     _22 = impl_SliceIndex_slice_for_Range_usize::index<'_, i32>[{built_in impl Sized for i32}](move _21, move _19)
     ↳⚡ undefined_behavior
-    _b = &(*_22) with_metadata(read _13)
+    _b = &'22 (*_22) with_metadata(read _13)
     storage_live(_c)
     storage_live(_23)
     _23 = &(*slice) with_metadata(read slice.metadata)
@@ -504,7 +504,7 @@ fn slice_pat3()
     storage_live(_25)
     _25 = impl_SliceIndex_slice_for_usize::index<'_, i32>[{built_in impl Sized for i32}](read _24, move _23)
     ↳⚡ undefined_behavior
-    _c = &(*_25)
+    _c = &'23 (*_25)
     _0 = ()
     storage_dead(_c)
     storage_dead(_b)
@@ -573,7 +573,7 @@ fn slice_pat4<'_0>(x: &'_0 [u32])
     storage_live(_8)
     _8 = impl_SliceIndex_slice_for_usize::index<'_, u32>[{built_in impl Sized for u32}](const 0usize, move _7)
     ↳⚡ undefined_behavior
-    _y = &(*_8)
+    _y = &'7 (*_8)
     _0 = ()
     storage_dead(_y)
     storage_dead(_5)

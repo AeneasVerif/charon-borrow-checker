@@ -1,0 +1,2280 @@
+# Final LLBC before serialization:
+
+// Full name: core::alloc::layout::Layout
+#[lang_item(AllocLayout)]
+pub opaque type Layout
+
+// Full name: core::alloc::AllocError
+pub struct AllocError {}
+
+struct () {}
+
+// Full name: core::result::Result
+#[diagnostic_item("Result")]
+pub enum Result<T, E> {
+  Ok { _0: T },
+  Err { _0: E },
+}
+
+// Full name: core::ptr::non_null::NonNull
+#[lang_item(NonNull)]
+pub opaque type NonNull<T>
+
+// Full name: core::alloc::Allocator
+pub unsafe trait Allocator<Self>
+{
+    fn allocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    fn deallocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::alloc::Allocator::{vtable}
+}
+
+// Full name: core::ops::function::FnOnce
+#[fundamental]
+#[lang_item(FnOnce)]
+pub trait FnOnce<Self, Args>
+{
+    type Output
+    fn call_once;
+    vtable: core::ops::function::FnOnce::{vtable}<Args, Self::Output>
+}
+
+// Full name: core::ops::function::FnMut
+#[fundamental]
+#[lang_item(FnMut)]
+pub trait FnMut<Self, Args>
+{
+    proof ImpliedClause0: (Self: FnOnce<Args>)
+    fn call_mut<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::ops::function::FnMut::{vtable}<Args, Self::ImpliedClause0::Output>
+}
+
+// Full name: core::ops::function::Fn
+#[fundamental]
+#[lang_item(Fn)]
+pub trait Fn<Self, Args>
+{
+    proof ImpliedClause0: (Self: FnMut<Args>)
+    fn call<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::ops::function::Fn::{vtable}<Args, Self::ImpliedClause0::ImpliedClause0::Output>
+}
+
+// Full name: std::io::stdio::_print
+pub fn _print<'_0>(_1: Arguments<'_0>)
+= <opaque>
+
+// Full name: alloc::alloc::Global
+#[lang_item(GlobalAlloc)]
+pub struct Global {}
+
+// Full name: alloc::alloc::{impl Allocator for Global}::deallocate
+#[track_caller]
+pub unsafe fn deallocate<'_0>(_1: &'_0 Global, _2: NonNull<u8>, _3: Layout)
+= <opaque>
+
+// Full name: alloc::alloc::{impl Allocator for Global}::allocate
+#[track_caller]
+pub fn allocate<'_0>(_1: &'_0 Global, _2: Layout) -> Result<NonNull<[u8]>, AllocError>
+= <opaque>
+
+// Full name: alloc::alloc::{impl Allocator for Global}
+unsafe impl "impl_Allocator_for_Global" Allocator for Global {
+    fn allocate<'_0_1> = allocate<'_0_1>
+    fn deallocate<'_0_1> = deallocate<'_0_1>
+    vtable: lazy
+}
+
+// Full name: alloc::boxed::Box
+#[fundamental]
+#[lang_item(OwnedBox)]
+pub opaque type Box<T, A>
+where
+    TraitClause0: (A: Allocator),
+
+// Full name: alloc::boxed::Box::{impl Destruct for Box<T, A>[TraitClause0]}::drop_glue
+unsafe fn impl_Destruct_for_Box::drop_glue<'_0, T, A>(_1: &'_0 mut (⊥ | Box<T, A>[TraitClause0]))
+where
+    TraitClause0: (A: Allocator),
+    Outlives0: (T: '_0),
+    Outlives1: (A: '_0),
+= <opaque>
+
+#[track_caller]
+#[diagnostic_item("box_new")]
+pub fn alloc::boxed::{Box<T, Global>[impl_Allocator_for_Global]}::new<T>(_1: T) -> Box<T, Global>[impl_Allocator_for_Global]
+= <opaque>
+
+// Full name: alloc::boxed::{impl Display for Box<T, A>[TraitClause1]}
+impl<T, A> "impl_Display_for_Box" Display for Box<T, A>[TraitClause1]
+where
+    TraitClause0: (T: Display),
+    TraitClause1: (A: Allocator),
+{
+    vtable: unknown // the vtable struct of the trait is excluded
+}
+
+// Full name: alloc::string::String
+#[lang_item(String)]
+pub opaque type String
+
+// Full name: alloc::string::String::{impl Destruct for String}::drop_glue
+unsafe fn impl_Destruct_for_String::drop_glue<'_0>(_1: &'_0 mut (⊥ | String))
+= <opaque>
+
+struct str {
+  _0: [u8],
+}
+
+// Full name: alloc::string::{impl Deref for String}::deref
+pub fn deref<'_0>(_1: &'_0 String) -> &'_0 str
+= <opaque>
+
+// Full name: alloc::string::{impl ToString for T}::to_string
+pub fn to_string<'_0, T>(_1: &'_0 T) -> String
+where
+    TraitClause0: (T: Display),
+    Outlives0: (T: '_0),
+= <opaque>
+
+struct (_,)<A> {
+  _0: A,
+}
+
+// Full name: test_crate::Trait
+trait Trait<Self>
+{
+    type Associated
+    vtable: test_crate::Trait::{vtable}<Self::Associated>
+}
+
+// Full name: test_crate::{impl Trait for F}
+impl<R, F> "impl_Trait_for_T" Trait for F
+where
+    TraitClause0: (F: Fn<()>),
+    TypeConstraint0: TraitClause0::ImpliedClause0::ImpliedClause0::Output = R,
+{
+    type Associated = R
+    vtable: lazy
+}
+
+// Full name: test_crate::static_transfers_to_associated
+#[charon::borrow_check(should_pass, does_fail)]
+fn static_transfers_to_associated<'_0, T>(_1: &'_0 T, x: TraitClause0::Associated) -> Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+where
+    TraitClause0: (T: Trait),
+    TraitClause1: (TraitClause0::Associated: Display),
+    Outlives0: (T: 'static),
+    Outlives1: (T: '_0),
+{
+    let mut _0: Box<(dyn Display + '2), Global>[impl_Allocator_for_Global]; // return
+        where _0 :< Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global];
+    let mut _1: &'4 T; // arg #1
+        where _1 :< &'_0 T;
+    let x: TraitClause0::Associated; // arg #2
+        where x :< TraitClause0::Associated;
+    let mut _3: Box<(dyn Display + '5), Global>[impl_Allocator_for_Global]; // anonymous local
+    let mut _4: Box<TraitClause0::Associated, Global>[impl_Allocator_for_Global]; // anonymous local
+    let mut _5: TraitClause0::Associated; // anonymous local
+
+    // error: Unsupported("can't unsize non-reference pointer")
+    set _1 := &'_0 T
+    set x := TraitClause0::Associated
+    storage_live(_0)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    _5 = move x
+    set x := ∅
+    set _5 := TraitClause0::Associated
+    _4 = alloc::boxed::{Box<T, Global>[impl_Allocator_for_Global]}::new<TraitClause0::Associated>(move _5)
+    ↳⚡ storage_dead(x)
+        storage_dead(_1)
+        unwind_continue
+    set _4 := Box<TraitClause0::Associated, Global>[impl_Allocator_for_Global]
+    set _5 := ∅
+    set _0 := ∅
+    set _1 := &'_0 T
+    set x := ∅
+    set _3 := ∅
+    set _4 := Box<TraitClause0::Associated, Global>[impl_Allocator_for_Global]
+    set _5 := ∅
+    lifetime_start('6)
+    _3 = unsize_cast<Box<(dyn Display + '6), Global>[impl_Allocator_for_Global], &vtable_of(TraitClause1)>(move _4)
+    // error: Unsupported("can't unsize non-reference pointer")
+    storage_dead(_5)
+    storage_dead(_4)
+    _0 = unsize_cast<Box<(dyn Display + '7), Global>[impl_Allocator_for_Global],  at []>(move _3)
+    storage_dead(_3)
+    storage_dead(x)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::make_static_displayable::{closure}
+struct {closure}<'_0> {}
+
+// Full name: test_crate::make_static_displayable::{impl Fn<()> for {closure}<'_0>}::call
+extern "rust-call" fn call<'_0, '_1>(_1: &'_1 {closure}<'_0>, tupled_args: ()) -> &'_0 str
+where
+    Outlives0: ('_0: '_1),
+{
+    let mut _0: &'0 str; // return
+        where _0 :< &'_0 str;
+    let mut _1: &'1 {closure}<'_0>; // arg #1
+        where _1 :< &'_1 {closure}<'_0>;
+    let mut tupled_args: (); // arg #2
+        where tupled_args :< ();
+    let _3: &'2 str; // anonymous local
+
+    set _1 := &'_1 {closure}<'_0>
+    set tupled_args := ()
+    storage_live(_0)
+    storage_live(_3)
+    _3 = const &"" with_metadata(0usize)
+    set _3 := &'static str
+    lifetime_start('2)
+    lifetime_start('3)
+    set '3 <= 'static
+    lifetime_start('4)
+    set '_0 <= '4
+    set '4 <= '3
+    _0 = &'3 (*_3) with_metadata(read _3.metadata)
+    set _0 := &'3 str
+    storage_dead(_3)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    lifetime_start('5)
+    set '_0 <= '5
+    set '5 <= '_0
+    set _0 :< &'_0 str
+    return
+}
+
+// Full name: test_crate::make_static_displayable::{impl FnMut<()> for {closure}<'_0>}::call_mut
+extern "rust-call" fn call_mut<'_0, '_1>(state: &'_1 mut {closure}<'_0>, args: ()) -> &'_0 str
+where
+    Outlives0: ('_0: '_1),
+{
+    let mut _0: &'_0 str; // return
+        where _0 :< &'_0 str;
+    let mut state: &'_1 mut {closure}<'_0>; // arg #1
+        where state :< &'_1 mut {closure}<'_0>;
+    let mut args: (); // arg #2
+        where args :< ();
+    let mut _3: &'0 {closure}<'_0>; // anonymous local
+
+    set state := &'_1 mut {closure}<'_0>
+    set args := ()
+    storage_live(_0)
+    storage_live(_3)
+    lifetime_start('1)
+    _3 = &'1 (*state)
+    set state := &'_1 mut ({closure}<'_0> | shared_loan '1 {closure}<'_0>)
+    set _3 := &'1 {closure}<'_0>
+    lifetime_start('2)
+    set '2 <= '_0
+    set '2 <= '1
+    _0 = call<'_0, '2>(move _3, move args)
+    ↳⚡ set _3 := ∅
+        set args := ∅
+        set _0 := ∅
+        set state := &'_1 mut ({closure}<'_0> | shared_loan '1 {closure}<'_0>)
+        storage_dead(_3)
+        storage_dead(args)
+        set '1 <= '_1
+        storage_dead(state)
+        storage_dead(_0)
+        unwind_continue
+    set _0 := &'_0 str
+    set _3 := ∅
+    set args := ∅
+    set state := &'_1 mut ({closure}<'_0> | shared_loan '1 {closure}<'_0>)
+    storage_dead(_3)
+    storage_dead(args)
+    set '1 <= '_1
+    storage_dead(state)
+    return
+}
+
+// Full name: test_crate::make_static_displayable::{impl FnOnce<()> for {closure}<'_0>}::call_once
+extern "rust-call" fn call_once<'_0>(_1: {closure}<'_0>, _2: ()) -> &'_0 str
+{
+    let mut _0: &'0 str; // return
+        where _0 :< &'_0 str;
+    let mut _1: {closure}<'_0>; // arg #1
+        where _1 :< {closure}<'_0>;
+    let _2: (); // arg #2
+        where _2 :< ();
+    let _3: &'1 mut {closure}<'_0>; // anonymous local
+
+    set _1 := {closure}<'_0>
+    set _2 := ()
+    storage_live(_0)
+    storage_live(_3)
+    lifetime_start('2)
+    lifetime_start('3)
+    set '_0 <= '3
+    set '3 <= '_0
+    _3 = &'2 mut _1
+    set _1 := mut_loan '2 {closure}<'3>
+    set _3 := &'2 mut ({closure}<'3> | {closure}<'_0>)
+    lifetime_start('4)
+    set '4 <= '_0
+    set '4 <= '2
+    _0 = call_mut<'_0, '4>(move _3, move _2)
+    ↳⚡ set _3 := ∅
+        set _2 := ∅
+        set _0 := ∅
+        set _1 := mut_loan '2 {closure}<'3>
+        storage_dead(_3)
+        storage_dead(_2)
+        set _1 :< {closure}<'3>
+        lifetime_end('2)
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    lifetime_start('5)
+    set '_0 <= '5
+    set '5 <= '_0
+    set _0 := &'_0 str
+    set _3 := ∅
+    set _2 := ∅
+    set _1 := mut_loan '2 {closure}<'3>
+    storage_dead(_3)
+    storage_dead(_2)
+    set _1 :< {closure}<'3>
+    lifetime_end('2)
+    storage_dead(_1)
+    lifetime_start('6)
+    set '_0 <= '6
+    set '6 <= '_0
+    return
+}
+
+// Full name: test_crate::make_static_displayable::{impl FnOnce<()> for {closure}<'_0>}
+impl<'_0> "impl_FnOnce_unit_for_closure" FnOnce<()> for {closure}<'_0> {
+    type Output = &'_0 str
+    fn call_once = call_once<'_0>
+    vtable: lazy
+}
+
+// Full name: test_crate::make_static_displayable::{impl FnMut<()> for {closure}<'_0>}
+impl<'_0> "impl_FnMut_unit_for_closure" FnMut<()> for {closure}<'_0> {
+    proof ImpliedClause0: ({closure}<'_0>: FnOnce<()>) = impl_FnOnce_unit_for_closure<'_0>
+    fn call_mut<'_0_1> = call_mut<'_0, '_0_1>
+    vtable: lazy
+}
+
+// Full name: test_crate::make_static_displayable::{impl Fn<()> for {closure}<'_0>}
+impl<'_0> "impl_Fn_unit_for_closure" Fn<()> for {closure}<'_0> {
+    proof ImpliedClause0: ({closure}<'_0>: FnMut<()>) = impl_FnMut_unit_for_closure<'_0>
+    fn call<'_0_1> = call<'_0, '_0_1>
+    vtable: lazy
+}
+
+// Full name: test_crate::make_static_displayable
+#[charon::borrow_check(should_fail, does_fail)]
+fn make_static_displayable<'a>(s: &'a str) -> Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+{
+    let mut _0: Box<(dyn Display + '2), Global>[impl_Allocator_for_Global]; // return
+        where _0 :< Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global];
+    let s: &'4 str; // arg #1
+        where s :< &'a str;
+    let mut _2: Box<(dyn Display + '5), Global>[impl_Allocator_for_Global]; // anonymous local
+    let f: {closure}<'10>; // local
+    let mut _4: Box<(dyn Display + '11), Global>[impl_Allocator_for_Global]; // anonymous local
+    let mut _5: &'14 {closure}<'15>; // anonymous local
+    let _6: &'16 {closure}<'17>; // anonymous local
+    let mut _7: &'18 str; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    // problem is: the closure type of `f` is 'static
+    set s := &'a str
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(f)
+    lifetime_start('20)
+    f = {closure} {  }
+    set f := {closure}<'20> { .. }
+    fake_read(f)
+    storage_live(_4)
+    storage_live(_5)
+    storage_live(_6)
+    lifetime_start('10)
+    lifetime_start('21)
+    _6 = &'21 f
+    set f := shared_loan '21 {closure}<'20> { .. }
+    set _6 := &'21 {closure}<'20> { .. }
+    lifetime_start('16)
+    lifetime_start('17)
+    lifetime_start('22)
+    lifetime_start('23)
+    set '23 <= '21
+    _5 = &'23 (*_6)
+    set _5 := &'23 {closure}<'20> { .. }
+    storage_live(_7)
+    lifetime_start('4)
+    lifetime_start('26)
+    lifetime_start('25)
+    set '25 <= '26
+    set '26 <= '25
+    set '25 <= 'a
+    _7 = copy s
+    set _7 := &'a str
+    lifetime_start('84)
+    lifetime_start('51)
+    lifetime_start('52)
+    lifetime_start('53)
+    lifetime_start('54)
+    lifetime_start('55)
+    lifetime_start('56)
+    lifetime_start('57)
+    lifetime_start('58)
+    set '55 <= '54
+    set '54 <= '55
+    set '53 <= '55
+    set '55 <= '53
+    set '52 <= '54
+    set '54 <= '52
+    set '56 <= '53
+    set '53 <= '56
+    set '51 <= '56
+    set '56 <= '51
+    set '52 <= '58
+    set '58 <= '52
+    set 'static <= '51
+    set '84 <= '51
+    set '84 <= '23
+    set '52 <= 'a
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    _4 = static_transfers_to_associated<'84, {closure}<'51>>[impl_Trait_for_T<&'52 str, {closure}<'53>>[impl_Fn_unit_for_closure<'54>], {impl#4}<'57, str>[{impl#5}]](move _5, move _7)
+    ↳⚡ storage_dead(s)
+        unwind_continue
+    _2 = unsize_cast<Box<(dyn Display + '85), Global>[impl_Allocator_for_Global],  at []>(move _4)
+    storage_dead(_7)
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(f)
+    _0 = unsize_cast<Box<(dyn Display + '86), Global>[impl_Allocator_for_Global],  at []>(move _2)
+    storage_dead(_6)
+    storage_dead(_2)
+    storage_dead(s)
+    return
+}
+
+// Full name: test_crate::main
+#[charon::borrow_check(should_pass, does_pass)]
+fn main()
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let d: Box<(dyn Display + '0), Global>[impl_Allocator_for_Global]; // local
+    let _2: (); // anonymous local
+    let x: String; // local
+    let mut _4: &'1 str; // anonymous local
+    let _5: &'2 str; // anonymous local
+    let mut _6: Box<(dyn Display + '3), Global>[impl_Allocator_for_Global]; // anonymous local
+    let mut _7: &'4 str; // anonymous local
+    let _8: &'5 str; // anonymous local
+    let mut _9: &'6 String; // anonymous local
+    let _10: &'7 String; // anonymous local
+    let _11: (); // anonymous local
+    let _12: (); // anonymous local
+    let mut _13: Arguments<'8>; // anonymous local
+    let args_14: (&'9 Box<(dyn Display + '10), Global>[impl_Allocator_for_Global],); // local
+    let mut _15: &'11 Box<(dyn Display + '12), Global>[impl_Allocator_for_Global]; // anonymous local
+    let args_16: [Argument<'13>; 1usize]; // local
+    let mut _17: Argument<'14>; // anonymous local
+    let mut _18: &'15 Box<(dyn Display + '16), Global>[impl_Allocator_for_Global]; // anonymous local
+    let mut _19: &'17 [u8; 4usize]; // anonymous local
+    let _20: &'18 [u8; 4usize]; // anonymous local
+    let mut _21: &'19 [Argument<'20>; 1usize]; // anonymous local
+    let _22: &'21 [Argument<'22>; 1usize]; // anonymous local
+    let mut _23: bool; // anonymous local; drop flag for d
+
+    storage_live(_0)
+    storage_live(_23)
+    _0 = ()
+    set _0 := ()
+    _23 = const false
+    set _23 := bool
+    storage_live(d)
+    storage_live(_2)
+    storage_live(x)
+    storage_live(_4)
+    storage_live(_5)
+    _5 = const &"Hello World" with_metadata(11usize)
+    set _5 := &'static str
+    lifetime_start('2)
+    lifetime_start('23)
+    set '23 <= 'static
+    _4 = &'23 (*_5) with_metadata(read _5.metadata)
+    set _4 := &'23 str
+    lifetime_start('24)
+    set '24 <= '23
+    x = to_string<'24, str>[{impl#5}](move _4)
+    ↳⚡ set _4 := ∅
+        set _0 := ()
+        set d := ∅
+        set _2 := ∅
+        set x := ∅
+        set _5 := &'static str
+        set _23 := bool
+        lifetime_start('31)
+        lifetime_start('32)
+        lifetime_start('33)
+        lifetime_start('46)
+        lifetime_start('53)
+        set d :< (shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global])?
+        set _2 :< ()?
+        set x :< ⊥
+        set _5 :< (&'static str)?
+        set _8 :< ⊥?
+        set _10 :< ⊥
+        set args_14 :< (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+        set args_16 :< (shared_loan '46 [Argument<'53>; 1usize])?
+        set _20 :< (&'static [u8; 4usize])?
+        set _22 :< (&'46 [Argument<'53>; 1usize])?
+        set _0 := ()
+        set d := (shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global])?
+        set _2 := ()?
+        set x := ⊥
+        set _4 := ∅
+        set _5 := (&'static str)?
+        set _6 := ∅
+        set _7 := ∅
+        set _8 := ⊥?
+        set _9 := ∅
+        set _10 := ⊥
+        set _11 := ∅
+        set _12 := ∅
+        set _13 := ∅
+        set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+        set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+        set _17 := ∅
+        set _18 := ∅
+        set _19 := ∅
+        set _20 := (&'static [u8; 4usize])?
+        set _21 := ∅
+        set _22 := (&'46 [Argument<'53>; 1usize])?
+        set _23 := bool
+        if copy _23 {
+            set d := shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+            set _0 := ()
+            set _2 := ()?
+            set x := ⊥
+            set _4 := ∅
+            set _5 := (&'static str)?
+            set _6 := ∅
+            set _7 := ∅
+            set _8 := ⊥?
+            set _9 := ∅
+            set _10 := ⊥
+            set _11 := ∅
+            set _12 := ∅
+            set _13 := ∅
+            set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+            set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+            set _17 := ∅
+            set _18 := ∅
+            set _19 := ∅
+            set _20 := (&'static [u8; 4usize])?
+            set _21 := ∅
+            set _22 := (&'46 [Argument<'53>; 1usize])?
+            set _23 := bool
+            set d :< Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+            set args_14 :< (⊥,)?
+            lifetime_end('31)
+            lifetime_end('32)
+            lifetime_start('55)
+            lifetime_start('56)
+            set '55 <= '56
+            drop[impl_Destruct_for_Box::drop_glue<'55, (dyn Display + '56), Global>[impl_Allocator_for_Global]] d
+            ↳⚡ set d := ⊥
+                set _0 := ()
+                set _2 := ()?
+                set x := ⊥
+                set _4 := ∅
+                set _5 := (&'static str)?
+                set _6 := ∅
+                set _7 := ∅
+                set _8 := ⊥?
+                set _9 := ∅
+                set _10 := ⊥
+                set _11 := ∅
+                set _12 := ∅
+                set _13 := ∅
+                set args_14 := (⊥,)?
+                set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+                set _17 := ∅
+                set _18 := ∅
+                set _19 := ∅
+                set _20 := (&'static [u8; 4usize])?
+                set _21 := ∅
+                set _22 := (&'46 [Argument<'53>; 1usize])?
+                set _23 := bool
+                storage_dead(_23)
+                unwind_terminate
+            set d := ⊥
+            set _0 := ()
+            set _2 := ()?
+            set x := ⊥
+            set _4 := ∅
+            set _5 := (&'static str)?
+            set _6 := ∅
+            set _7 := ∅
+            set _8 := ⊥?
+            set _9 := ∅
+            set _10 := ⊥
+            set _11 := ∅
+            set _12 := ∅
+            set _13 := ∅
+            set args_14 := (⊥,)?
+            set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+            set _17 := ∅
+            set _18 := ∅
+            set _19 := ∅
+            set _20 := (&'static [u8; 4usize])?
+            set _21 := ∅
+            set _22 := (&'46 [Argument<'53>; 1usize])?
+            set _23 := bool
+        } else {
+            set d := ∅
+            set _0 := ()
+            set _2 := ()?
+            set x := ⊥
+            set _4 := ∅
+            set _5 := (&'static str)?
+            set _6 := ∅
+            set _7 := ∅
+            set _8 := ⊥?
+            set _9 := ∅
+            set _10 := ⊥
+            set _11 := ∅
+            set _12 := ∅
+            set _13 := ∅
+            set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+            set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+            set _17 := ∅
+            set _18 := ∅
+            set _19 := ∅
+            set _20 := (&'static [u8; 4usize])?
+            set _21 := ∅
+            set _22 := (&'46 [Argument<'53>; 1usize])?
+            set _23 := bool
+            set d :< ⊥
+            set args_14 :< (⊥,)?
+        }
+        set _0 := ()
+        set d := ⊥
+        set _2 := ()?
+        set x := ⊥
+        set _4 := ∅
+        set _5 := (&'static str)?
+        set _6 := ∅
+        set _7 := ∅
+        set _8 := ⊥?
+        set _9 := ∅
+        set _10 := ⊥
+        set _11 := ∅
+        set _12 := ∅
+        set _13 := ∅
+        set args_14 := (⊥,)?
+        set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+        set _17 := ∅
+        set _18 := ∅
+        set _19 := ∅
+        set _20 := (&'static [u8; 4usize])?
+        set _21 := ∅
+        set _22 := (&'46 [Argument<'53>; 1usize])?
+        set _23 := bool
+        storage_dead(_23)
+        storage_dead(_22)
+        storage_dead(_21)
+        storage_dead(_20)
+        storage_dead(_19)
+        storage_dead(_18)
+        storage_dead(_17)
+        set args_16 :< [Argument<'53>; 1usize]?
+        lifetime_end('46)
+        storage_dead(args_16)
+        storage_dead(args_14)
+        storage_dead(_13)
+        storage_dead(_12)
+        storage_dead(_11)
+        storage_dead(_10)
+        storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(x)
+        storage_dead(_2)
+        storage_dead(d)
+        storage_dead(_0)
+        unwind_continue
+    set x := String
+    set _4 := ∅
+    set _0 := ()
+    set d := ∅
+    set _2 := ∅
+    set _5 := &'static str
+    set _23 := bool
+    storage_dead(_4)
+    fake_read(x)
+    storage_dead(_5)
+    storage_live(_6)
+    storage_live(_7)
+    storage_live(_8)
+    storage_live(_9)
+    storage_live(_10)
+    lifetime_start('25)
+    _10 = &'25 x
+    set x := shared_loan '25 String
+    set _10 := &'25 String
+    lifetime_start('7)
+    lifetime_start('26)
+    set '26 <= '25
+    _9 = &'26 (*_10)
+    set _9 := &'26 String
+    lifetime_start('27)
+    set '27 <= '26
+    _8 = deref<'27>(move _9)
+    ↳⚡ set _9 := ∅
+        set _0 := ()
+        set d := ∅
+        set _2 := ∅
+        set x := shared_loan '25 String
+        set _6 := ∅
+        set _7 := ∅
+        set _8 := ∅
+        set _10 := &'25 String
+        set _23 := bool
+        lifetime_start('27)
+        set _8 :< (&'27 str)?
+        set _0 := ()
+        set d := ∅
+        set _2 := ∅
+        set x := shared_loan '25 String
+        set _6 := ∅
+        set _7 := ∅
+        set _8 := (&'27 str)?
+        set _9 := ∅
+        set _10 := &'25 String
+        set _23 := bool
+        set x :< String
+        set _8 :< ⊥?
+        set _10 :< ⊥
+        lifetime_end('25)
+        lifetime_end('27)
+        lifetime_start('54)
+        drop[impl_Destruct_for_String::drop_glue<'54>] x
+        ↳⚡ set x := ⊥
+            set _0 := ()
+            set d := ∅
+            set _2 := ∅
+            set _6 := ∅
+            set _7 := ∅
+            set _8 := ⊥?
+            set _9 := ∅
+            set _10 := ⊥
+            set _23 := bool
+            storage_dead(_23)
+            unwind_terminate
+        set x := ⊥
+        set _0 := ()
+        set d := ∅
+        set _2 := ∅
+        set _6 := ∅
+        set _7 := ∅
+        set _8 := ⊥?
+        set _9 := ∅
+        set _10 := ⊥
+        set _23 := bool
+        lifetime_start('31)
+        lifetime_start('32)
+        lifetime_start('33)
+        lifetime_start('46)
+        lifetime_start('53)
+        set d :< (shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global])?
+        set _2 :< ()?
+        set _5 :< (&'static str)?
+        set args_14 :< (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+        set args_16 :< (shared_loan '46 [Argument<'53>; 1usize])?
+        set _20 :< (&'static [u8; 4usize])?
+        set _22 :< (&'46 [Argument<'53>; 1usize])?
+        set _0 := ()
+        set d := (shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global])?
+        set _2 := ()?
+        set x := ⊥
+        set _4 := ∅
+        set _5 := (&'static str)?
+        set _6 := ∅
+        set _7 := ∅
+        set _8 := ⊥?
+        set _9 := ∅
+        set _10 := ⊥
+        set _11 := ∅
+        set _12 := ∅
+        set _13 := ∅
+        set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+        set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+        set _17 := ∅
+        set _18 := ∅
+        set _19 := ∅
+        set _20 := (&'static [u8; 4usize])?
+        set _21 := ∅
+        set _22 := (&'46 [Argument<'53>; 1usize])?
+        set _23 := bool
+        if copy _23 {
+            set d := shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+            set _0 := ()
+            set _2 := ()?
+            set x := ⊥
+            set _4 := ∅
+            set _5 := (&'static str)?
+            set _6 := ∅
+            set _7 := ∅
+            set _8 := ⊥?
+            set _9 := ∅
+            set _10 := ⊥
+            set _11 := ∅
+            set _12 := ∅
+            set _13 := ∅
+            set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+            set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+            set _17 := ∅
+            set _18 := ∅
+            set _19 := ∅
+            set _20 := (&'static [u8; 4usize])?
+            set _21 := ∅
+            set _22 := (&'46 [Argument<'53>; 1usize])?
+            set _23 := bool
+            set d :< Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+            set args_14 :< (⊥,)?
+            lifetime_end('31)
+            lifetime_end('32)
+            lifetime_start('55)
+            lifetime_start('56)
+            set '55 <= '56
+            drop[impl_Destruct_for_Box::drop_glue<'55, (dyn Display + '56), Global>[impl_Allocator_for_Global]] d
+            ↳⚡ set d := ⊥
+                set _0 := ()
+                set _2 := ()?
+                set x := ⊥
+                set _4 := ∅
+                set _5 := (&'static str)?
+                set _6 := ∅
+                set _7 := ∅
+                set _8 := ⊥?
+                set _9 := ∅
+                set _10 := ⊥
+                set _11 := ∅
+                set _12 := ∅
+                set _13 := ∅
+                set args_14 := (⊥,)?
+                set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+                set _17 := ∅
+                set _18 := ∅
+                set _19 := ∅
+                set _20 := (&'static [u8; 4usize])?
+                set _21 := ∅
+                set _22 := (&'46 [Argument<'53>; 1usize])?
+                set _23 := bool
+                storage_dead(_23)
+                unwind_terminate
+            set d := ⊥
+            set _0 := ()
+            set _2 := ()?
+            set x := ⊥
+            set _4 := ∅
+            set _5 := (&'static str)?
+            set _6 := ∅
+            set _7 := ∅
+            set _8 := ⊥?
+            set _9 := ∅
+            set _10 := ⊥
+            set _11 := ∅
+            set _12 := ∅
+            set _13 := ∅
+            set args_14 := (⊥,)?
+            set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+            set _17 := ∅
+            set _18 := ∅
+            set _19 := ∅
+            set _20 := (&'static [u8; 4usize])?
+            set _21 := ∅
+            set _22 := (&'46 [Argument<'53>; 1usize])?
+            set _23 := bool
+        } else {
+            set d := ∅
+            set _0 := ()
+            set _2 := ()?
+            set x := ⊥
+            set _4 := ∅
+            set _5 := (&'static str)?
+            set _6 := ∅
+            set _7 := ∅
+            set _8 := ⊥?
+            set _9 := ∅
+            set _10 := ⊥
+            set _11 := ∅
+            set _12 := ∅
+            set _13 := ∅
+            set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+            set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+            set _17 := ∅
+            set _18 := ∅
+            set _19 := ∅
+            set _20 := (&'static [u8; 4usize])?
+            set _21 := ∅
+            set _22 := (&'46 [Argument<'53>; 1usize])?
+            set _23 := bool
+            set d :< ⊥
+            set args_14 :< (⊥,)?
+        }
+        set _0 := ()
+        set d := ⊥
+        set _2 := ()?
+        set x := ⊥
+        set _4 := ∅
+        set _5 := (&'static str)?
+        set _6 := ∅
+        set _7 := ∅
+        set _8 := ⊥?
+        set _9 := ∅
+        set _10 := ⊥
+        set _11 := ∅
+        set _12 := ∅
+        set _13 := ∅
+        set args_14 := (⊥,)?
+        set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+        set _17 := ∅
+        set _18 := ∅
+        set _19 := ∅
+        set _20 := (&'static [u8; 4usize])?
+        set _21 := ∅
+        set _22 := (&'46 [Argument<'53>; 1usize])?
+        set _23 := bool
+        storage_dead(_23)
+        storage_dead(_22)
+        storage_dead(_21)
+        storage_dead(_20)
+        storage_dead(_19)
+        storage_dead(_18)
+        storage_dead(_17)
+        set args_16 :< [Argument<'53>; 1usize]?
+        lifetime_end('46)
+        storage_dead(args_16)
+        storage_dead(args_14)
+        storage_dead(_13)
+        storage_dead(_12)
+        storage_dead(_11)
+        storage_dead(_10)
+        storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(x)
+        storage_dead(_2)
+        storage_dead(d)
+        storage_dead(_0)
+        unwind_continue
+    set _8 := &'27 str
+    set _9 := ∅
+    set _0 := ()
+    set d := ∅
+    set _2 := ∅
+    set x := shared_loan '25 String
+    set _6 := ∅
+    set _7 := ∅
+    set _10 := &'25 String
+    set _23 := bool
+    lifetime_start('5)
+    lifetime_start('28)
+    set '28 <= '27
+    _7 = &'28 (*_8) with_metadata(read _8.metadata)
+    set _7 := &'28 str
+    storage_dead(_9)
+    lifetime_start('29)
+    set '29 <= '28
+    _6 = make_static_displayable<'29>(move _7)
+    ↳⚡ set _7 := ∅
+        set _0 := ()
+        set d := ∅
+        set _2 := ∅
+        set x := shared_loan '25 String
+        set _6 := ∅
+        set _8 := &'27 str
+        set _10 := &'25 String
+        set _23 := bool
+        set _8 :< (&'27 str)?
+        set _0 := ()
+        set d := ∅
+        set _2 := ∅
+        set x := shared_loan '25 String
+        set _6 := ∅
+        set _7 := ∅
+        set _8 := (&'27 str)?
+        set _9 := ∅
+        set _10 := &'25 String
+        set _23 := bool
+        set x :< String
+        set _8 :< ⊥?
+        set _10 :< ⊥
+        lifetime_end('25)
+        lifetime_end('27)
+        lifetime_start('54)
+        drop[impl_Destruct_for_String::drop_glue<'54>] x
+        ↳⚡ set x := ⊥
+            set _0 := ()
+            set d := ∅
+            set _2 := ∅
+            set _6 := ∅
+            set _7 := ∅
+            set _8 := ⊥?
+            set _9 := ∅
+            set _10 := ⊥
+            set _23 := bool
+            storage_dead(_23)
+            unwind_terminate
+        set x := ⊥
+        set _0 := ()
+        set d := ∅
+        set _2 := ∅
+        set _6 := ∅
+        set _7 := ∅
+        set _8 := ⊥?
+        set _9 := ∅
+        set _10 := ⊥
+        set _23 := bool
+        lifetime_start('31)
+        lifetime_start('32)
+        lifetime_start('33)
+        lifetime_start('46)
+        lifetime_start('53)
+        set d :< (shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global])?
+        set _2 :< ()?
+        set _5 :< (&'static str)?
+        set args_14 :< (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+        set args_16 :< (shared_loan '46 [Argument<'53>; 1usize])?
+        set _20 :< (&'static [u8; 4usize])?
+        set _22 :< (&'46 [Argument<'53>; 1usize])?
+        set _0 := ()
+        set d := (shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global])?
+        set _2 := ()?
+        set x := ⊥
+        set _4 := ∅
+        set _5 := (&'static str)?
+        set _6 := ∅
+        set _7 := ∅
+        set _8 := ⊥?
+        set _9 := ∅
+        set _10 := ⊥
+        set _11 := ∅
+        set _12 := ∅
+        set _13 := ∅
+        set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+        set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+        set _17 := ∅
+        set _18 := ∅
+        set _19 := ∅
+        set _20 := (&'static [u8; 4usize])?
+        set _21 := ∅
+        set _22 := (&'46 [Argument<'53>; 1usize])?
+        set _23 := bool
+        if copy _23 {
+            set d := shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+            set _0 := ()
+            set _2 := ()?
+            set x := ⊥
+            set _4 := ∅
+            set _5 := (&'static str)?
+            set _6 := ∅
+            set _7 := ∅
+            set _8 := ⊥?
+            set _9 := ∅
+            set _10 := ⊥
+            set _11 := ∅
+            set _12 := ∅
+            set _13 := ∅
+            set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+            set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+            set _17 := ∅
+            set _18 := ∅
+            set _19 := ∅
+            set _20 := (&'static [u8; 4usize])?
+            set _21 := ∅
+            set _22 := (&'46 [Argument<'53>; 1usize])?
+            set _23 := bool
+            set d :< Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+            set args_14 :< (⊥,)?
+            lifetime_end('31)
+            lifetime_end('32)
+            lifetime_start('55)
+            lifetime_start('56)
+            set '55 <= '56
+            drop[impl_Destruct_for_Box::drop_glue<'55, (dyn Display + '56), Global>[impl_Allocator_for_Global]] d
+            ↳⚡ set d := ⊥
+                set _0 := ()
+                set _2 := ()?
+                set x := ⊥
+                set _4 := ∅
+                set _5 := (&'static str)?
+                set _6 := ∅
+                set _7 := ∅
+                set _8 := ⊥?
+                set _9 := ∅
+                set _10 := ⊥
+                set _11 := ∅
+                set _12 := ∅
+                set _13 := ∅
+                set args_14 := (⊥,)?
+                set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+                set _17 := ∅
+                set _18 := ∅
+                set _19 := ∅
+                set _20 := (&'static [u8; 4usize])?
+                set _21 := ∅
+                set _22 := (&'46 [Argument<'53>; 1usize])?
+                set _23 := bool
+                storage_dead(_23)
+                unwind_terminate
+            set d := ⊥
+            set _0 := ()
+            set _2 := ()?
+            set x := ⊥
+            set _4 := ∅
+            set _5 := (&'static str)?
+            set _6 := ∅
+            set _7 := ∅
+            set _8 := ⊥?
+            set _9 := ∅
+            set _10 := ⊥
+            set _11 := ∅
+            set _12 := ∅
+            set _13 := ∅
+            set args_14 := (⊥,)?
+            set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+            set _17 := ∅
+            set _18 := ∅
+            set _19 := ∅
+            set _20 := (&'static [u8; 4usize])?
+            set _21 := ∅
+            set _22 := (&'46 [Argument<'53>; 1usize])?
+            set _23 := bool
+        } else {
+            set d := ∅
+            set _0 := ()
+            set _2 := ()?
+            set x := ⊥
+            set _4 := ∅
+            set _5 := (&'static str)?
+            set _6 := ∅
+            set _7 := ∅
+            set _8 := ⊥?
+            set _9 := ∅
+            set _10 := ⊥
+            set _11 := ∅
+            set _12 := ∅
+            set _13 := ∅
+            set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+            set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+            set _17 := ∅
+            set _18 := ∅
+            set _19 := ∅
+            set _20 := (&'static [u8; 4usize])?
+            set _21 := ∅
+            set _22 := (&'46 [Argument<'53>; 1usize])?
+            set _23 := bool
+            set d :< ⊥
+            set args_14 :< (⊥,)?
+        }
+        set _0 := ()
+        set d := ⊥
+        set _2 := ()?
+        set x := ⊥
+        set _4 := ∅
+        set _5 := (&'static str)?
+        set _6 := ∅
+        set _7 := ∅
+        set _8 := ⊥?
+        set _9 := ∅
+        set _10 := ⊥
+        set _11 := ∅
+        set _12 := ∅
+        set _13 := ∅
+        set args_14 := (⊥,)?
+        set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+        set _17 := ∅
+        set _18 := ∅
+        set _19 := ∅
+        set _20 := (&'static [u8; 4usize])?
+        set _21 := ∅
+        set _22 := (&'46 [Argument<'53>; 1usize])?
+        set _23 := bool
+        storage_dead(_23)
+        storage_dead(_22)
+        storage_dead(_21)
+        storage_dead(_20)
+        storage_dead(_19)
+        storage_dead(_18)
+        storage_dead(_17)
+        set args_16 :< [Argument<'53>; 1usize]?
+        lifetime_end('46)
+        storage_dead(args_16)
+        storage_dead(args_14)
+        storage_dead(_13)
+        storage_dead(_12)
+        storage_dead(_11)
+        storage_dead(_10)
+        storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(x)
+        storage_dead(_2)
+        storage_dead(d)
+        storage_dead(_0)
+        unwind_continue
+    set _6 := Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+    set _7 := ∅
+    set _0 := ()
+    set d := ∅
+    set _2 := ∅
+    set x := shared_loan '25 String
+    set _8 := &'27 str
+    set _10 := &'25 String
+    set _23 := bool
+    storage_dead(_7)
+    _23 = const true
+    lifetime_start('3)
+    d = move _6
+    set _6 := ∅
+    set d := Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+    storage_dead(_6)
+    storage_dead(_10)
+    storage_dead(_8)
+    _2 = const ()
+    set _2 := ()
+    set x :< String
+    lifetime_end('25)
+    lifetime_start('30)
+    drop[impl_Destruct_for_String::drop_glue<'30>] x
+    ↳⚡ set x := ⊥
+        set _0 := ()
+        set d := Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+        set _2 := ()
+        set _23 := bool
+        lifetime_start('31)
+        lifetime_start('32)
+        lifetime_start('33)
+        lifetime_start('46)
+        lifetime_start('53)
+        set d :< (shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global])?
+        set _2 :< ()?
+        set _5 :< (&'static str)?
+        set _8 :< ⊥?
+        set _10 :< ⊥
+        set args_14 :< (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+        set args_16 :< (shared_loan '46 [Argument<'53>; 1usize])?
+        set _20 :< (&'static [u8; 4usize])?
+        set _22 :< (&'46 [Argument<'53>; 1usize])?
+        set _0 := ()
+        set d := (shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global])?
+        set _2 := ()?
+        set x := ⊥
+        set _4 := ∅
+        set _5 := (&'static str)?
+        set _6 := ∅
+        set _7 := ∅
+        set _8 := ⊥?
+        set _9 := ∅
+        set _10 := ⊥
+        set _11 := ∅
+        set _12 := ∅
+        set _13 := ∅
+        set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+        set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+        set _17 := ∅
+        set _18 := ∅
+        set _19 := ∅
+        set _20 := (&'static [u8; 4usize])?
+        set _21 := ∅
+        set _22 := (&'46 [Argument<'53>; 1usize])?
+        set _23 := bool
+        if copy _23 {
+            set d := shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+            set _0 := ()
+            set _2 := ()?
+            set x := ⊥
+            set _4 := ∅
+            set _5 := (&'static str)?
+            set _6 := ∅
+            set _7 := ∅
+            set _8 := ⊥?
+            set _9 := ∅
+            set _10 := ⊥
+            set _11 := ∅
+            set _12 := ∅
+            set _13 := ∅
+            set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+            set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+            set _17 := ∅
+            set _18 := ∅
+            set _19 := ∅
+            set _20 := (&'static [u8; 4usize])?
+            set _21 := ∅
+            set _22 := (&'46 [Argument<'53>; 1usize])?
+            set _23 := bool
+            set d :< Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+            set args_14 :< (⊥,)?
+            lifetime_end('31)
+            lifetime_end('32)
+            lifetime_start('55)
+            lifetime_start('56)
+            set '55 <= '56
+            drop[impl_Destruct_for_Box::drop_glue<'55, (dyn Display + '56), Global>[impl_Allocator_for_Global]] d
+            ↳⚡ set d := ⊥
+                set _0 := ()
+                set _2 := ()?
+                set x := ⊥
+                set _4 := ∅
+                set _5 := (&'static str)?
+                set _6 := ∅
+                set _7 := ∅
+                set _8 := ⊥?
+                set _9 := ∅
+                set _10 := ⊥
+                set _11 := ∅
+                set _12 := ∅
+                set _13 := ∅
+                set args_14 := (⊥,)?
+                set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+                set _17 := ∅
+                set _18 := ∅
+                set _19 := ∅
+                set _20 := (&'static [u8; 4usize])?
+                set _21 := ∅
+                set _22 := (&'46 [Argument<'53>; 1usize])?
+                set _23 := bool
+                storage_dead(_23)
+                unwind_terminate
+            set d := ⊥
+            set _0 := ()
+            set _2 := ()?
+            set x := ⊥
+            set _4 := ∅
+            set _5 := (&'static str)?
+            set _6 := ∅
+            set _7 := ∅
+            set _8 := ⊥?
+            set _9 := ∅
+            set _10 := ⊥
+            set _11 := ∅
+            set _12 := ∅
+            set _13 := ∅
+            set args_14 := (⊥,)?
+            set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+            set _17 := ∅
+            set _18 := ∅
+            set _19 := ∅
+            set _20 := (&'static [u8; 4usize])?
+            set _21 := ∅
+            set _22 := (&'46 [Argument<'53>; 1usize])?
+            set _23 := bool
+        } else {
+            set d := ∅
+            set _0 := ()
+            set _2 := ()?
+            set x := ⊥
+            set _4 := ∅
+            set _5 := (&'static str)?
+            set _6 := ∅
+            set _7 := ∅
+            set _8 := ⊥?
+            set _9 := ∅
+            set _10 := ⊥
+            set _11 := ∅
+            set _12 := ∅
+            set _13 := ∅
+            set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+            set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+            set _17 := ∅
+            set _18 := ∅
+            set _19 := ∅
+            set _20 := (&'static [u8; 4usize])?
+            set _21 := ∅
+            set _22 := (&'46 [Argument<'53>; 1usize])?
+            set _23 := bool
+            set d :< ⊥
+            set args_14 :< (⊥,)?
+        }
+        set _0 := ()
+        set d := ⊥
+        set _2 := ()?
+        set x := ⊥
+        set _4 := ∅
+        set _5 := (&'static str)?
+        set _6 := ∅
+        set _7 := ∅
+        set _8 := ⊥?
+        set _9 := ∅
+        set _10 := ⊥
+        set _11 := ∅
+        set _12 := ∅
+        set _13 := ∅
+        set args_14 := (⊥,)?
+        set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+        set _17 := ∅
+        set _18 := ∅
+        set _19 := ∅
+        set _20 := (&'static [u8; 4usize])?
+        set _21 := ∅
+        set _22 := (&'46 [Argument<'53>; 1usize])?
+        set _23 := bool
+        storage_dead(_23)
+        storage_dead(_22)
+        storage_dead(_21)
+        storage_dead(_20)
+        storage_dead(_19)
+        storage_dead(_18)
+        storage_dead(_17)
+        set args_16 :< [Argument<'53>; 1usize]?
+        lifetime_end('46)
+        storage_dead(args_16)
+        storage_dead(args_14)
+        storage_dead(_13)
+        storage_dead(_12)
+        storage_dead(_11)
+        storage_dead(_10)
+        storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(x)
+        storage_dead(_2)
+        storage_dead(d)
+        storage_dead(_0)
+        unwind_continue
+    set x := ⊥
+    set _0 := ()
+    set d := Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+    set _2 := ()
+    set _23 := bool
+    storage_dead(x)
+    storage_dead(_2)
+    storage_live(_11)
+    storage_live(_12)
+    storage_live(_13)
+    storage_live(args_14)
+    storage_live(_15)
+    lifetime_start('0)
+    lifetime_start('31)
+    _15 = &'31 d
+    set d := shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+    set _15 := &'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+    lifetime_start('32)
+    lifetime_start('33)
+    lifetime_start('11)
+    lifetime_start('12)
+    set '32 <= '31
+    args_14 = (move _15,)
+    set _15 := ∅
+    set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)
+    storage_dead(_15)
+    fake_read(args_14)
+    storage_live(args_16)
+    storage_live(_17)
+    storage_live(_18)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('34)
+    lifetime_start('35)
+    lifetime_start('36)
+    lifetime_start('37)
+    set '37 <= '31
+    _18 = &'37 (*args_14._0)
+    set _18 := &'37 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+    lifetime_start('38)
+    lifetime_start('39)
+    lifetime_start('40)
+    lifetime_start('41)
+    lifetime_start('42)
+    set '41 <= '42
+    set '42 <= '41
+    set '40 <= '41
+    set '41 <= '40
+    lifetime_start('14)
+    _17 = new_display<'38, '39, Box<(dyn Display + '40), Global>[impl_Allocator_for_Global]>[impl_Display_for_Box<(dyn Display + '41), Global>[Display<(dyn Display + '42)>, impl_Allocator_for_Global]](move _18)
+    ↳⚡ set _18 := ∅
+        set _0 := ()
+        set d := shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+        set _11 := ∅
+        set _12 := ∅
+        set _13 := ∅
+        set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)
+        set args_16 := ∅
+        set _17 := ∅
+        set _23 := bool
+        lifetime_start('46)
+        lifetime_start('53)
+        set d :< (shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global])?
+        set args_14 :< (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+        set args_16 :< (shared_loan '46 [Argument<'53>; 1usize])?
+        set _2 :< ()?
+        set x :< ⊥
+        set _5 :< (&'static str)?
+        set _8 :< ⊥?
+        set _10 :< ⊥
+        set _20 :< (&'static [u8; 4usize])?
+        set _22 :< (&'46 [Argument<'53>; 1usize])?
+        set _0 := ()
+        set d := (shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global])?
+        set _2 := ()?
+        set x := ⊥
+        set _4 := ∅
+        set _5 := (&'static str)?
+        set _6 := ∅
+        set _7 := ∅
+        set _8 := ⊥?
+        set _9 := ∅
+        set _10 := ⊥
+        set _11 := ∅
+        set _12 := ∅
+        set _13 := ∅
+        set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+        set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+        set _17 := ∅
+        set _18 := ∅
+        set _19 := ∅
+        set _20 := (&'static [u8; 4usize])?
+        set _21 := ∅
+        set _22 := (&'46 [Argument<'53>; 1usize])?
+        set _23 := bool
+        if copy _23 {
+            set d := shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+            set _0 := ()
+            set _2 := ()?
+            set x := ⊥
+            set _4 := ∅
+            set _5 := (&'static str)?
+            set _6 := ∅
+            set _7 := ∅
+            set _8 := ⊥?
+            set _9 := ∅
+            set _10 := ⊥
+            set _11 := ∅
+            set _12 := ∅
+            set _13 := ∅
+            set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+            set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+            set _17 := ∅
+            set _18 := ∅
+            set _19 := ∅
+            set _20 := (&'static [u8; 4usize])?
+            set _21 := ∅
+            set _22 := (&'46 [Argument<'53>; 1usize])?
+            set _23 := bool
+            set d :< Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+            set args_14 :< (⊥,)?
+            lifetime_end('31)
+            lifetime_end('32)
+            lifetime_start('55)
+            lifetime_start('56)
+            set '55 <= '56
+            drop[impl_Destruct_for_Box::drop_glue<'55, (dyn Display + '56), Global>[impl_Allocator_for_Global]] d
+            ↳⚡ set d := ⊥
+                set _0 := ()
+                set _2 := ()?
+                set x := ⊥
+                set _4 := ∅
+                set _5 := (&'static str)?
+                set _6 := ∅
+                set _7 := ∅
+                set _8 := ⊥?
+                set _9 := ∅
+                set _10 := ⊥
+                set _11 := ∅
+                set _12 := ∅
+                set _13 := ∅
+                set args_14 := (⊥,)?
+                set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+                set _17 := ∅
+                set _18 := ∅
+                set _19 := ∅
+                set _20 := (&'static [u8; 4usize])?
+                set _21 := ∅
+                set _22 := (&'46 [Argument<'53>; 1usize])?
+                set _23 := bool
+                storage_dead(_23)
+                unwind_terminate
+            set d := ⊥
+            set _0 := ()
+            set _2 := ()?
+            set x := ⊥
+            set _4 := ∅
+            set _5 := (&'static str)?
+            set _6 := ∅
+            set _7 := ∅
+            set _8 := ⊥?
+            set _9 := ∅
+            set _10 := ⊥
+            set _11 := ∅
+            set _12 := ∅
+            set _13 := ∅
+            set args_14 := (⊥,)?
+            set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+            set _17 := ∅
+            set _18 := ∅
+            set _19 := ∅
+            set _20 := (&'static [u8; 4usize])?
+            set _21 := ∅
+            set _22 := (&'46 [Argument<'53>; 1usize])?
+            set _23 := bool
+        } else {
+            set d := ∅
+            set _0 := ()
+            set _2 := ()?
+            set x := ⊥
+            set _4 := ∅
+            set _5 := (&'static str)?
+            set _6 := ∅
+            set _7 := ∅
+            set _8 := ⊥?
+            set _9 := ∅
+            set _10 := ⊥
+            set _11 := ∅
+            set _12 := ∅
+            set _13 := ∅
+            set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+            set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+            set _17 := ∅
+            set _18 := ∅
+            set _19 := ∅
+            set _20 := (&'static [u8; 4usize])?
+            set _21 := ∅
+            set _22 := (&'46 [Argument<'53>; 1usize])?
+            set _23 := bool
+            set d :< ⊥
+            set args_14 :< (⊥,)?
+        }
+        set _0 := ()
+        set d := ⊥
+        set _2 := ()?
+        set x := ⊥
+        set _4 := ∅
+        set _5 := (&'static str)?
+        set _6 := ∅
+        set _7 := ∅
+        set _8 := ⊥?
+        set _9 := ∅
+        set _10 := ⊥
+        set _11 := ∅
+        set _12 := ∅
+        set _13 := ∅
+        set args_14 := (⊥,)?
+        set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+        set _17 := ∅
+        set _18 := ∅
+        set _19 := ∅
+        set _20 := (&'static [u8; 4usize])?
+        set _21 := ∅
+        set _22 := (&'46 [Argument<'53>; 1usize])?
+        set _23 := bool
+        storage_dead(_23)
+        storage_dead(_22)
+        storage_dead(_21)
+        storage_dead(_20)
+        storage_dead(_19)
+        storage_dead(_18)
+        storage_dead(_17)
+        set args_16 :< [Argument<'53>; 1usize]?
+        lifetime_end('46)
+        storage_dead(args_16)
+        storage_dead(args_14)
+        storage_dead(_13)
+        storage_dead(_12)
+        storage_dead(_11)
+        storage_dead(_10)
+        storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(x)
+        storage_dead(_2)
+        storage_dead(d)
+        storage_dead(_0)
+        unwind_continue
+    set _17 := Argument<'14>
+    set _18 := ∅
+    set _0 := ()
+    set d := shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+    set _11 := ∅
+    set _12 := ∅
+    set _13 := ∅
+    set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)
+    set args_16 := ∅
+    set _23 := bool
+    storage_dead(_18)
+    lifetime_start('43)
+    lifetime_start('44)
+    set '44 <= '14
+    args_16 = [move _17]
+    set _17 := ∅
+    set args_16 := [Argument<'44>; 1usize]
+    storage_dead(_17)
+    fake_read(args_16)
+    storage_live(_19)
+    storage_live(_20)
+    _20 = const &[192u8, 1u8, 10u8, 0u8]
+    set _20 := &'static [u8; 4usize]
+    lifetime_start('18)
+    lifetime_start('45)
+    set '45 <= 'static
+    _19 = &'45 (*_20)
+    set _19 := &'45 [u8; 4usize]
+    storage_live(_21)
+    storage_live(_22)
+    lifetime_start('13)
+    lifetime_start('46)
+    _22 = &'46 args_16
+    set args_16 := shared_loan '46 [Argument<'44>; 1usize]
+    set _22 := &'46 [Argument<'44>; 1usize]
+    lifetime_start('21)
+    lifetime_start('22)
+    lifetime_start('47)
+    lifetime_start('48)
+    set '48 <= '46
+    _21 = &'48 (*_22)
+    set _21 := &'48 [Argument<'44>; 1usize]
+    lifetime_start('49)
+    lifetime_start('8)
+    _13 = core::fmt::{Arguments<'a>}::new<'49, 4usize, 1usize>(move _19, move _21)
+    ↳⚡ set _19 := ∅
+        set _21 := ∅
+        set _0 := ()
+        set d := shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+        set _11 := ∅
+        set _12 := ∅
+        set _13 := ∅
+        set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)
+        set args_16 := shared_loan '46 [Argument<'44>; 1usize]
+        set _20 := &'static [u8; 4usize]
+        set _22 := &'46 [Argument<'44>; 1usize]
+        set _23 := bool
+        lifetime_start('53)
+        set d :< (shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global])?
+        set args_14 :< (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+        set '53 <= '44
+        set args_16 :< (shared_loan '46 [Argument<'53>; 1usize])?
+        set _20 :< (&'static [u8; 4usize])?
+        set _22 :< (&'46 [Argument<'53>; 1usize])?
+        set _2 :< ()?
+        set x :< ⊥
+        set _5 :< (&'static str)?
+        set _8 :< ⊥?
+        set _10 :< ⊥
+        set _0 := ()
+        set d := (shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global])?
+        set _2 := ()?
+        set x := ⊥
+        set _4 := ∅
+        set _5 := (&'static str)?
+        set _6 := ∅
+        set _7 := ∅
+        set _8 := ⊥?
+        set _9 := ∅
+        set _10 := ⊥
+        set _11 := ∅
+        set _12 := ∅
+        set _13 := ∅
+        set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+        set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+        set _17 := ∅
+        set _18 := ∅
+        set _19 := ∅
+        set _20 := (&'static [u8; 4usize])?
+        set _21 := ∅
+        set _22 := (&'46 [Argument<'53>; 1usize])?
+        set _23 := bool
+        if copy _23 {
+            set d := shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+            set _0 := ()
+            set _2 := ()?
+            set x := ⊥
+            set _4 := ∅
+            set _5 := (&'static str)?
+            set _6 := ∅
+            set _7 := ∅
+            set _8 := ⊥?
+            set _9 := ∅
+            set _10 := ⊥
+            set _11 := ∅
+            set _12 := ∅
+            set _13 := ∅
+            set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+            set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+            set _17 := ∅
+            set _18 := ∅
+            set _19 := ∅
+            set _20 := (&'static [u8; 4usize])?
+            set _21 := ∅
+            set _22 := (&'46 [Argument<'53>; 1usize])?
+            set _23 := bool
+            set d :< Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+            set args_14 :< (⊥,)?
+            lifetime_end('31)
+            lifetime_end('32)
+            lifetime_start('55)
+            lifetime_start('56)
+            set '55 <= '56
+            drop[impl_Destruct_for_Box::drop_glue<'55, (dyn Display + '56), Global>[impl_Allocator_for_Global]] d
+            ↳⚡ set d := ⊥
+                set _0 := ()
+                set _2 := ()?
+                set x := ⊥
+                set _4 := ∅
+                set _5 := (&'static str)?
+                set _6 := ∅
+                set _7 := ∅
+                set _8 := ⊥?
+                set _9 := ∅
+                set _10 := ⊥
+                set _11 := ∅
+                set _12 := ∅
+                set _13 := ∅
+                set args_14 := (⊥,)?
+                set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+                set _17 := ∅
+                set _18 := ∅
+                set _19 := ∅
+                set _20 := (&'static [u8; 4usize])?
+                set _21 := ∅
+                set _22 := (&'46 [Argument<'53>; 1usize])?
+                set _23 := bool
+                storage_dead(_23)
+                unwind_terminate
+            set d := ⊥
+            set _0 := ()
+            set _2 := ()?
+            set x := ⊥
+            set _4 := ∅
+            set _5 := (&'static str)?
+            set _6 := ∅
+            set _7 := ∅
+            set _8 := ⊥?
+            set _9 := ∅
+            set _10 := ⊥
+            set _11 := ∅
+            set _12 := ∅
+            set _13 := ∅
+            set args_14 := (⊥,)?
+            set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+            set _17 := ∅
+            set _18 := ∅
+            set _19 := ∅
+            set _20 := (&'static [u8; 4usize])?
+            set _21 := ∅
+            set _22 := (&'46 [Argument<'53>; 1usize])?
+            set _23 := bool
+        } else {
+            set d := ∅
+            set _0 := ()
+            set _2 := ()?
+            set x := ⊥
+            set _4 := ∅
+            set _5 := (&'static str)?
+            set _6 := ∅
+            set _7 := ∅
+            set _8 := ⊥?
+            set _9 := ∅
+            set _10 := ⊥
+            set _11 := ∅
+            set _12 := ∅
+            set _13 := ∅
+            set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+            set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+            set _17 := ∅
+            set _18 := ∅
+            set _19 := ∅
+            set _20 := (&'static [u8; 4usize])?
+            set _21 := ∅
+            set _22 := (&'46 [Argument<'53>; 1usize])?
+            set _23 := bool
+            set d :< ⊥
+            set args_14 :< (⊥,)?
+        }
+        set _0 := ()
+        set d := ⊥
+        set _2 := ()?
+        set x := ⊥
+        set _4 := ∅
+        set _5 := (&'static str)?
+        set _6 := ∅
+        set _7 := ∅
+        set _8 := ⊥?
+        set _9 := ∅
+        set _10 := ⊥
+        set _11 := ∅
+        set _12 := ∅
+        set _13 := ∅
+        set args_14 := (⊥,)?
+        set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+        set _17 := ∅
+        set _18 := ∅
+        set _19 := ∅
+        set _20 := (&'static [u8; 4usize])?
+        set _21 := ∅
+        set _22 := (&'46 [Argument<'53>; 1usize])?
+        set _23 := bool
+        storage_dead(_23)
+        storage_dead(_22)
+        storage_dead(_21)
+        storage_dead(_20)
+        storage_dead(_19)
+        storage_dead(_18)
+        storage_dead(_17)
+        set args_16 :< [Argument<'53>; 1usize]?
+        lifetime_end('46)
+        storage_dead(args_16)
+        storage_dead(args_14)
+        storage_dead(_13)
+        storage_dead(_12)
+        storage_dead(_11)
+        storage_dead(_10)
+        storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(x)
+        storage_dead(_2)
+        storage_dead(d)
+        storage_dead(_0)
+        unwind_continue
+    set _13 := Arguments<'8>
+    set _19 := ∅
+    set _21 := ∅
+    set _0 := ()
+    set d := shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+    set _11 := ∅
+    set _12 := ∅
+    set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)
+    set args_16 := shared_loan '46 [Argument<'44>; 1usize]
+    set _20 := &'static [u8; 4usize]
+    set _22 := &'46 [Argument<'44>; 1usize]
+    set _23 := bool
+    storage_dead(_22)
+    storage_dead(_21)
+    storage_dead(_20)
+    storage_dead(_19)
+    lifetime_start('50)
+    set '50 <= '8
+    _12 = _print<'50>(move _13)
+    ↳⚡ set _13 := ∅
+        set _0 := ()
+        set d := shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+        set _11 := ∅
+        set _12 := ∅
+        set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)
+        set args_16 := shared_loan '46 [Argument<'44>; 1usize]
+        set _23 := bool
+        lifetime_start('53)
+        set d :< (shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global])?
+        set args_14 :< (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+        set '53 <= '44
+        set args_16 :< (shared_loan '46 [Argument<'53>; 1usize])?
+        set _2 :< ()?
+        set x :< ⊥
+        set _5 :< (&'static str)?
+        set _8 :< ⊥?
+        set _10 :< ⊥
+        set _20 :< (&'static [u8; 4usize])?
+        set _22 :< (&'46 [Argument<'53>; 1usize])?
+        set _0 := ()
+        set d := (shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global])?
+        set _2 := ()?
+        set x := ⊥
+        set _4 := ∅
+        set _5 := (&'static str)?
+        set _6 := ∅
+        set _7 := ∅
+        set _8 := ⊥?
+        set _9 := ∅
+        set _10 := ⊥
+        set _11 := ∅
+        set _12 := ∅
+        set _13 := ∅
+        set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+        set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+        set _17 := ∅
+        set _18 := ∅
+        set _19 := ∅
+        set _20 := (&'static [u8; 4usize])?
+        set _21 := ∅
+        set _22 := (&'46 [Argument<'53>; 1usize])?
+        set _23 := bool
+        if copy _23 {
+            set d := shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+            set _0 := ()
+            set _2 := ()?
+            set x := ⊥
+            set _4 := ∅
+            set _5 := (&'static str)?
+            set _6 := ∅
+            set _7 := ∅
+            set _8 := ⊥?
+            set _9 := ∅
+            set _10 := ⊥
+            set _11 := ∅
+            set _12 := ∅
+            set _13 := ∅
+            set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+            set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+            set _17 := ∅
+            set _18 := ∅
+            set _19 := ∅
+            set _20 := (&'static [u8; 4usize])?
+            set _21 := ∅
+            set _22 := (&'46 [Argument<'53>; 1usize])?
+            set _23 := bool
+            set d :< Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+            set args_14 :< (⊥,)?
+            lifetime_end('31)
+            lifetime_end('32)
+            lifetime_start('55)
+            lifetime_start('56)
+            set '55 <= '56
+            drop[impl_Destruct_for_Box::drop_glue<'55, (dyn Display + '56), Global>[impl_Allocator_for_Global]] d
+            ↳⚡ set d := ⊥
+                set _0 := ()
+                set _2 := ()?
+                set x := ⊥
+                set _4 := ∅
+                set _5 := (&'static str)?
+                set _6 := ∅
+                set _7 := ∅
+                set _8 := ⊥?
+                set _9 := ∅
+                set _10 := ⊥
+                set _11 := ∅
+                set _12 := ∅
+                set _13 := ∅
+                set args_14 := (⊥,)?
+                set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+                set _17 := ∅
+                set _18 := ∅
+                set _19 := ∅
+                set _20 := (&'static [u8; 4usize])?
+                set _21 := ∅
+                set _22 := (&'46 [Argument<'53>; 1usize])?
+                set _23 := bool
+                storage_dead(_23)
+                unwind_terminate
+            set d := ⊥
+            set _0 := ()
+            set _2 := ()?
+            set x := ⊥
+            set _4 := ∅
+            set _5 := (&'static str)?
+            set _6 := ∅
+            set _7 := ∅
+            set _8 := ⊥?
+            set _9 := ∅
+            set _10 := ⊥
+            set _11 := ∅
+            set _12 := ∅
+            set _13 := ∅
+            set args_14 := (⊥,)?
+            set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+            set _17 := ∅
+            set _18 := ∅
+            set _19 := ∅
+            set _20 := (&'static [u8; 4usize])?
+            set _21 := ∅
+            set _22 := (&'46 [Argument<'53>; 1usize])?
+            set _23 := bool
+        } else {
+            set d := ∅
+            set _0 := ()
+            set _2 := ()?
+            set x := ⊥
+            set _4 := ∅
+            set _5 := (&'static str)?
+            set _6 := ∅
+            set _7 := ∅
+            set _8 := ⊥?
+            set _9 := ∅
+            set _10 := ⊥
+            set _11 := ∅
+            set _12 := ∅
+            set _13 := ∅
+            set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)?
+            set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+            set _17 := ∅
+            set _18 := ∅
+            set _19 := ∅
+            set _20 := (&'static [u8; 4usize])?
+            set _21 := ∅
+            set _22 := (&'46 [Argument<'53>; 1usize])?
+            set _23 := bool
+            set d :< ⊥
+            set args_14 :< (⊥,)?
+        }
+        set _0 := ()
+        set d := ⊥
+        set _2 := ()?
+        set x := ⊥
+        set _4 := ∅
+        set _5 := (&'static str)?
+        set _6 := ∅
+        set _7 := ∅
+        set _8 := ⊥?
+        set _9 := ∅
+        set _10 := ⊥
+        set _11 := ∅
+        set _12 := ∅
+        set _13 := ∅
+        set args_14 := (⊥,)?
+        set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+        set _17 := ∅
+        set _18 := ∅
+        set _19 := ∅
+        set _20 := (&'static [u8; 4usize])?
+        set _21 := ∅
+        set _22 := (&'46 [Argument<'53>; 1usize])?
+        set _23 := bool
+        storage_dead(_23)
+        storage_dead(_22)
+        storage_dead(_21)
+        storage_dead(_20)
+        storage_dead(_19)
+        storage_dead(_18)
+        storage_dead(_17)
+        set args_16 :< [Argument<'53>; 1usize]?
+        lifetime_end('46)
+        storage_dead(args_16)
+        storage_dead(args_14)
+        storage_dead(_13)
+        storage_dead(_12)
+        storage_dead(_11)
+        storage_dead(_10)
+        storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(x)
+        storage_dead(_2)
+        storage_dead(d)
+        storage_dead(_0)
+        unwind_continue
+    set _12 := ()
+    set _13 := ∅
+    set _0 := ()
+    set d := shared_loan '31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+    set _11 := ∅
+    set args_14 := (&'31 Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global],)
+    set args_16 := shared_loan '46 [Argument<'44>; 1usize]
+    set _23 := bool
+    storage_dead(_13)
+    set args_16 :< [Argument<'44>; 1usize]
+    lifetime_end('46)
+    storage_dead(args_16)
+    storage_dead(args_14)
+    storage_dead(_12)
+    _11 = const ()
+    set _11 := ()
+    storage_dead(_11)
+    _0 = const ()
+    set d :< Box<(dyn Display + 'static), Global>[impl_Allocator_for_Global]
+    lifetime_end('31)
+    lifetime_start('51)
+    lifetime_start('52)
+    set '51 <= '52
+    drop[impl_Destruct_for_Box::drop_glue<'51, (dyn Display + '52), Global>[impl_Allocator_for_Global]] d
+    ↳⚡ set d := ⊥
+        set _0 := ()
+        set _23 := bool
+        lifetime_start('46)
+        lifetime_start('53)
+        set _2 :< ()?
+        set x :< ⊥
+        set _5 :< (&'static str)?
+        set _8 :< ⊥?
+        set _10 :< ⊥
+        set args_14 :< (⊥,)?
+        set args_16 :< (shared_loan '46 [Argument<'53>; 1usize])?
+        set _20 :< (&'static [u8; 4usize])?
+        set _22 :< (&'46 [Argument<'53>; 1usize])?
+        set _0 := ()
+        set d := ⊥
+        set _2 := ()?
+        set x := ⊥
+        set _4 := ∅
+        set _5 := (&'static str)?
+        set _6 := ∅
+        set _7 := ∅
+        set _8 := ⊥?
+        set _9 := ∅
+        set _10 := ⊥
+        set _11 := ∅
+        set _12 := ∅
+        set _13 := ∅
+        set args_14 := (⊥,)?
+        set args_16 := (shared_loan '46 [Argument<'53>; 1usize])?
+        set _17 := ∅
+        set _18 := ∅
+        set _19 := ∅
+        set _20 := (&'static [u8; 4usize])?
+        set _21 := ∅
+        set _22 := (&'46 [Argument<'53>; 1usize])?
+        set _23 := bool
+        storage_dead(_23)
+        storage_dead(_22)
+        storage_dead(_21)
+        storage_dead(_20)
+        storage_dead(_19)
+        storage_dead(_18)
+        storage_dead(_17)
+        set args_16 :< [Argument<'53>; 1usize]?
+        lifetime_end('46)
+        storage_dead(args_16)
+        storage_dead(args_14)
+        storage_dead(_13)
+        storage_dead(_12)
+        storage_dead(_11)
+        storage_dead(_10)
+        storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(x)
+        storage_dead(_2)
+        storage_dead(d)
+        storage_dead(_0)
+        unwind_continue
+    set d := ⊥
+    set _0 := ()
+    set _23 := bool
+    _23 = const false
+    storage_dead(d)
+    storage_dead(_23)
+    return
+}
+
+
+

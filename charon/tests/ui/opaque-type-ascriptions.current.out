@@ -55,7 +55,7 @@ pub fn destructure<'a>(x_1: &'a u32) -> &'a u32
     storage_live(x_2)
     x_2 = copy _3._0
     storage_dead(_3)
-    _0 = &(*x_2)
+    _0 = &'27 (*x_2)
     storage_dead(x_2)
     storage_dead(x_1)
     return

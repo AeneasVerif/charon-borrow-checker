@@ -1,0 +1,614 @@
+# Final LLBC before serialization:
+
+// Full name: core::option::Option
+#[lang_item(Option)]
+#[diagnostic_item("Option")]
+pub enum Option<T> {
+  None,
+  Some { _0: T },
+}
+
+struct () {}
+
+// Full name: core::option::Option::{impl Destruct for Option<T>}::drop_glue
+unsafe fn impl_Destruct_for_Option::drop_glue<'_0, T>(_1: &'_0 mut (⊥ | Option<T>))
+where
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: alloc::string::String
+#[lang_item(String)]
+pub opaque type String
+
+// Full name: alloc::string::String::{impl Destruct for String}::drop_glue
+unsafe fn impl_Destruct_for_String::drop_glue<'_0>(_1: &'_0 mut (⊥ | String))
+= <opaque>
+
+// Full name: alloc::string::{String}::len
+pub fn len<'_0>(_1: &'_0 String) -> usize
+= <opaque>
+
+// Full name: alloc::string::{String}::is_empty
+pub fn is_empty<'_0>(_1: &'_0 String) -> bool
+= <opaque>
+
+// Full name: test_crate::read_guard
+#[charon::borrow_check(should_pass, does_fail)]
+pub fn read_guard(x: Option<String>) -> usize
+{
+    let mut _0: usize; // return
+        where _0 :< usize;
+    let x: Option<String>; // arg #1
+        where x :< Option<String>;
+    let mut _2: &'1 Option<String>; // anonymous local
+    let s_3: String; // local
+    let s_4: &'3 String; // local
+    let mut _5: bool; // anonymous local
+    let mut _6: usize; // anonymous local
+    let mut _7: &'4 String; // anonymous local
+    let mut _8: &'5 String; // anonymous local
+    let mut _9: bool; // anonymous local
+    let mut _10: bool; // anonymous local; drop flag for (x as variant Option::Some)._0
+
+    // error: MalformedInput("matched place is not an ADT")
+    set x := Option<String>
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_9)
+    storage_live(_10)
+    _9 = const false
+    set _9 := bool
+    _10 = const false
+    set _10 := bool
+    _9 = const true
+    _10 = const true
+    match x {
+        Option::Some => {
+            set x := Option<String>::Some { .. }
+            set _0 := ∅
+            set x := Option<String>::Some { .. }
+            set _2 := ∅
+            set _9 := bool
+            set _10 := bool
+            storage_live(s_4)
+            lifetime_start('6)
+            s_4 = &'6 (x as variant Option::Some)._0
+            set x := Option<String>::Some { _0: shared_loan '6 String, .. }
+            set s_4 := &'6 String
+            lifetime_start('7)
+            _2 = &'7 shallow x
+            set x := shared_loan '7 Option<String>::Some { _0: shared_loan '6 String, .. }
+            set _2 := &'7 Option<String>::Some { _0: String, .. }
+            storage_live(_5)
+            storage_live(_6)
+            storage_live(_7)
+            lifetime_start('3)
+            lifetime_start('8)
+            set '8 <= '6
+            _7 = &'8 (*s_4)
+            set _7 := &'8 String
+            lifetime_start('12)
+            set '12 <= '8
+            _6 = len<'12>(move _7)
+            ↳⚡ set _7 := ∅
+                set _0 := ∅
+                set x := shared_loan '7 Option<String>::Some { _0: shared_loan '6 String, .. }
+                set _2 := &'7 Option<String>::Some { _0: String, .. }
+                set s_4 := &'6 String
+                set _5 := ∅
+                set _6 := ∅
+                set _7 := ∅
+                set _9 := bool
+                set _10 := bool
+                set _0 :< usize?
+                set x :< shared_loan '7 Option<String>::Some { _0: (shared_loan '6 String)?, .. }
+                set _2 :< ⊥
+                set s_4 :< ⊥
+                set s_3 :< ⊥
+                set _0 := usize?
+                set x := shared_loan '7 Option<String>::Some { _0: (shared_loan '6 String)?, .. }
+                set _2 := ⊥
+                set s_3 := ⊥
+                set s_4 := ⊥
+                set _5 := ∅
+                set _6 := ∅
+                set _7 := ∅
+                set _8 := ∅
+                set _9 := bool
+                set _10 := bool
+                // error: MalformedInput("matched place is not an ADT")
+                match x {
+                    Option::Some => {
+                        if copy _10 {
+                            drop[impl_Destruct_for_String::drop_glue<'17>] (x as variant Option::Some)._0
+                            ↳⚡ storage_dead(_10)
+                                storage_dead(_9)
+                                storage_dead(_2)
+                                storage_dead(x)
+                                unwind_terminate
+                        } else {
+                        }
+                    },
+                    _ => {
+                    },
+                }
+                storage_dead(_10)
+                storage_dead(_9)
+                storage_dead(_2)
+                storage_dead(x)
+                unwind_continue
+            set _6 := usize
+            set _7 := ∅
+            set _0 := ∅
+            set x := shared_loan '7 Option<String>::Some { _0: shared_loan '6 String, .. }
+            set _2 := &'7 Option<String>::Some { _0: String, .. }
+            set s_4 := &'6 String
+            set _5 := ∅
+            set _6 := usize
+            set _7 := ∅
+            set _9 := bool
+            set _10 := bool
+            storage_dead(_7)
+            _5 = move _6 > const 0usize
+            set _6 := ∅
+            set _5 := bool
+            if move _5 {
+                set _5 := ∅
+                set _0 := ∅
+                set x := shared_loan '7 Option<String>::Some { _0: shared_loan '6 String, .. }
+                set _2 := &'7 Option<String>::Some { _0: String, .. }
+                set s_4 := &'6 String
+                set _5 := ∅
+                set _6 := ∅
+                set _9 := bool
+                set _10 := bool
+                storage_dead(_6)
+                storage_dead(_5)
+                fake_read(_2)
+                fake_read(s_4)
+                storage_live(s_3)
+                _10 = const false
+                set x :< Option<String>::Some { _0: shared_loan '6 String, .. }
+                set _2 :< ⊥
+                lifetime_end('7)
+                set x :< Option<String>::Some { _0: String, .. }
+                set s_4 :< ⊥
+                lifetime_end('6)
+                s_3 = move (x as variant Option::Some)._0
+                set x := Option<String>::Some { _0: ∅, .. }
+                set s_3 := String
+                storage_live(_8)
+                lifetime_start('13)
+                _8 = &'13 s_3
+                set s_3 := shared_loan '13 String
+                set _8 := &'13 String
+                lifetime_start('16)
+                set '16 <= '13
+                _0 = len<'16>(move _8)
+                ↳⚡ set _8 := ∅
+                    set _0 := ∅
+                    set x := Option<String>::Some { _0: ∅, .. }
+                    set _2 := ⊥
+                    set s_3 := shared_loan '13 String
+                    set s_4 := ⊥
+                    set _8 := ∅
+                    set _9 := bool
+                    set _10 := bool
+                    set s_3 :< String
+                    lifetime_end('13)
+                    lifetime_start('18)
+                    drop[impl_Destruct_for_String::drop_glue<'18>] s_3
+                    ↳⚡ set s_3 := ⊥
+                        set _0 := ∅
+                        set x := Option<String>::Some { _0: ∅, .. }
+                        set _2 := ⊥
+                        set s_3 := ⊥
+                        set s_4 := ⊥
+                        set _8 := ∅
+                        set _9 := bool
+                        set _10 := bool
+                        storage_dead(_10)
+                        storage_dead(_9)
+                        storage_dead(_2)
+                        storage_dead(x)
+                        unwind_terminate
+                    set s_3 := ⊥
+                    set _0 := ∅
+                    set x := Option<String>::Some { _0: ∅, .. }
+                    set _2 := ⊥
+                    set s_3 := ⊥
+                    set s_4 := ⊥
+                    set _8 := ∅
+                    set _9 := bool
+                    set _10 := bool
+                    lifetime_start('6)
+                    lifetime_start('7)
+                    set _0 :< usize?
+                    set x :< shared_loan '7 Option<String>::Some { _0: (shared_loan '6 String)?, .. }
+                    set _0 := usize?
+                    set x := shared_loan '7 Option<String>::Some { _0: (shared_loan '6 String)?, .. }
+                    set _2 := ⊥
+                    set s_3 := ⊥
+                    set s_4 := ⊥
+                    set _5 := ∅
+                    set _6 := ∅
+                    set _7 := ∅
+                    set _8 := ∅
+                    set _9 := bool
+                    set _10 := bool
+                    // error: MalformedInput("matched place is not an ADT")
+                    match x {
+                        Option::Some => {
+                            if copy _10 {
+                                drop[impl_Destruct_for_String::drop_glue<'17>] (x as variant Option::Some)._0
+                                ↳⚡ storage_dead(_10)
+                                    storage_dead(_9)
+                                    storage_dead(_2)
+                                    storage_dead(x)
+                                    unwind_terminate
+                            } else {
+                            }
+                        },
+                        _ => {
+                        },
+                    }
+                    storage_dead(_10)
+                    storage_dead(_9)
+                    storage_dead(_2)
+                    storage_dead(x)
+                    unwind_continue
+                set _0 := usize
+                set _8 := ∅
+                set _0 := usize
+                set x := Option<String>::Some { _0: ∅, .. }
+                set _2 := ⊥
+                set s_3 := shared_loan '13 String
+                set s_4 := ⊥
+                set _8 := ∅
+                set _9 := bool
+                set _10 := bool
+                storage_dead(_8)
+                set s_3 :< String
+                lifetime_end('13)
+                lifetime_start('19)
+                drop[impl_Destruct_for_String::drop_glue<'19>] s_3
+                ↳⚡ set s_3 := ⊥
+                    set _0 := usize
+                    set x := Option<String>::Some { _0: ∅, .. }
+                    set _2 := ⊥
+                    set s_3 := ⊥
+                    set s_4 := ⊥
+                    set _9 := bool
+                    set _10 := bool
+                    lifetime_start('6)
+                    lifetime_start('7)
+                    set _0 :< usize?
+                    set x :< shared_loan '7 Option<String>::Some { _0: (shared_loan '6 String)?, .. }
+                    set _0 := usize?
+                    set x := shared_loan '7 Option<String>::Some { _0: (shared_loan '6 String)?, .. }
+                    set _2 := ⊥
+                    set s_3 := ⊥
+                    set s_4 := ⊥
+                    set _5 := ∅
+                    set _6 := ∅
+                    set _7 := ∅
+                    set _8 := ∅
+                    set _9 := bool
+                    set _10 := bool
+                    // error: MalformedInput("matched place is not an ADT")
+                    match x {
+                        Option::Some => {
+                            if copy _10 {
+                                drop[impl_Destruct_for_String::drop_glue<'17>] (x as variant Option::Some)._0
+                                ↳⚡ storage_dead(_10)
+                                    storage_dead(_9)
+                                    storage_dead(_2)
+                                    storage_dead(x)
+                                    unwind_terminate
+                            } else {
+                            }
+                        },
+                        _ => {
+                        },
+                    }
+                    storage_dead(_10)
+                    storage_dead(_9)
+                    storage_dead(_2)
+                    storage_dead(x)
+                    unwind_continue
+                set s_3 := ⊥
+                set _0 := usize
+                set x := Option<String>::Some { _0: ∅, .. }
+                set _2 := ⊥
+                set s_3 := ⊥
+                set s_4 := ⊥
+                set _9 := bool
+                set _10 := bool
+                storage_dead(s_3)
+                storage_dead(s_4)
+            } else {
+                set _5 := ∅
+                set _0 := ∅
+                set x := shared_loan '7 Option<String>::Some { _0: shared_loan '6 String, .. }
+                set _2 := &'7 Option<String>::Some { _0: String, .. }
+                set s_4 := &'6 String
+                set _5 := ∅
+                set _6 := ∅
+                set _9 := bool
+                set _10 := bool
+                storage_dead(_6)
+                storage_dead(_5)
+                storage_dead(s_4)
+                _0 = const 0usize
+            }
+        },
+        _ => {
+            _0 = const 0usize
+        },
+    }
+    match x {
+        Option::Some => {
+        },
+        _ => {
+            storage_dead(_10)
+            storage_dead(_9)
+            storage_dead(_2)
+            storage_dead(x)
+            return
+        },
+    }
+    if copy _10 {
+    } else {
+        storage_dead(_10)
+        storage_dead(_9)
+        storage_dead(_2)
+        storage_dead(x)
+        return
+    }
+    drop[impl_Destruct_for_String::drop_glue<'20>] (x as variant Option::Some)._0
+    ↳⚡ storage_dead(_10)
+        storage_dead(_9)
+        storage_dead(_2)
+        storage_dead(x)
+        unwind_continue
+    storage_dead(_10)
+    storage_dead(_9)
+    storage_dead(_2)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::copy_guard
+pub fn copy_guard(x: Option<u32>, guard: bool) -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let x: Option<u32>; // arg #1
+        where x :< Option<u32>;
+    let guard: bool; // arg #2
+        where guard :< bool;
+    let mut _3: &'0 Option<u32>; // anonymous local
+    let n_4: u32; // local
+    let n_5: &'1 u32; // local
+    let mut _6: bool; // anonymous local
+
+    set x := Option<u32>
+    set guard := bool
+    storage_live(_0)
+    storage_live(_3)
+    match x {
+        Option::Some => {
+            set x := Option<u32>::Some { .. }
+            set _0 := ∅
+            set guard := bool
+            set _3 := ∅
+            storage_live(n_5)
+            lifetime_start('2)
+            n_5 = &'2 (x as variant Option::Some)._0
+            set x := Option<u32>::Some { _0: shared_loan '2 u32, .. }
+            set n_5 := &'2 u32
+            lifetime_start('3)
+            _3 = &'3 shallow x
+            set x := shared_loan '3 Option<u32>::Some { _0: shared_loan '2 u32, .. }
+            set _3 := &'3 Option<u32>::Some { _0: u32, .. }
+            storage_live(_6)
+            _6 = copy guard
+            set _6 := bool
+            if move _6 {
+                set _6 := ∅
+                set _0 := ∅
+                set x := shared_loan '3 Option<u32>::Some { _0: shared_loan '2 u32, .. }
+                set guard := bool
+                set _3 := &'3 Option<u32>::Some { _0: u32, .. }
+                set n_5 := &'2 u32
+                storage_dead(_6)
+                fake_read(_3)
+                fake_read(n_5)
+                storage_live(n_4)
+                n_4 = copy (x as variant Option::Some)._0
+                set n_4 := u32
+                _0 = copy n_4
+                set _0 := u32
+                storage_dead(n_4)
+                storage_dead(n_5)
+                lifetime_start('4)
+                set '3 <= '4
+                set '2 <= '4
+                set x :< shared_loan '4 Option<u32>
+                set _3 :< (&'3 Option<u32>::Some { _0: u32, .. })?
+            } else {
+                set _6 := ∅
+                set _0 := ∅
+                set x := shared_loan '3 Option<u32>::Some { _0: shared_loan '2 u32, .. }
+                set guard := bool
+                set _3 := &'3 Option<u32>::Some { _0: u32, .. }
+                set n_5 := &'2 u32
+                storage_dead(_6)
+                storage_dead(n_5)
+                lifetime_start('5)
+                set '3 <= '5
+                set '2 <= '5
+                set x :< shared_loan '5 Option<u32>
+                set _3 :< (&'3 Option<u32>::Some { _0: u32, .. })?
+                set _0 := ∅
+                set x := shared_loan '5 Option<u32>
+                set guard := bool
+                set _3 := (&'3 Option<u32>::Some { _0: u32, .. })?
+                _0 = const 0u32
+                set _0 := u32
+                lifetime_start('4)
+                set '5 <= '4
+                set x :< shared_loan '4 Option<u32>
+            }
+        },
+        _ => {
+            set x := Option<u32>::None { .. }
+            set _0 := ∅
+            set guard := bool
+            set _3 := ∅
+            lifetime_start('3)
+            lifetime_start('5)
+            set x :< shared_loan '5 Option<u32>
+            set _3 :< (&'3 Option<u32>::Some { _0: u32, .. })?
+            set _0 := ∅
+            set x := shared_loan '5 Option<u32>
+            set guard := bool
+            set _3 := (&'3 Option<u32>::Some { _0: u32, .. })?
+            _0 = const 0u32
+            set _0 := u32
+            lifetime_start('4)
+            set '5 <= '4
+            set x :< shared_loan '4 Option<u32>
+        },
+    }
+    set _0 := u32
+    set x := shared_loan '4 Option<u32>
+    set guard := bool
+    set _3 := (&'3 Option<u32>::Some { _0: u32, .. })?
+    storage_dead(_3)
+    storage_dead(guard)
+    set x :< Option<u32>
+    lifetime_end('4)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::change_while_borrowed
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn change_while_borrowed(x: Option<String>)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut x: Option<String>; // arg #1
+        where x :< Option<String>;
+    let mut _2: &'1 Option<String>; // anonymous local
+    let s_3: &'3 String; // local
+    let s_4: &'6 &'7 String; // local
+    let mut _5: bool; // anonymous local
+    let mut _6: Option<String>; // anonymous local
+    let mut _7: bool; // anonymous local
+    let mut _8: &'8 String; // anonymous local
+
+    // error: BorrowCheck("cannot project a bottom")
+    set x := Option<String>
+    storage_live(_0)
+    storage_live(_2)
+    _0 = ()
+    set _0 := ()
+    match x {
+        Option::Some => {
+            set x := Option<String>::Some { .. }
+            set _0 := ()
+            set x := Option<String>::Some { .. }
+            set _2 := ∅
+            storage_live(s_4)
+            storage_live(s_3)
+            lifetime_start('10)
+            s_3 = &'10 (x as variant Option::Some)._0
+            set x := Option<String>::Some { _0: shared_loan '10 String, .. }
+            set s_3 := &'10 String
+            lifetime_start('3)
+            lifetime_start('11)
+            s_4 = &'11 s_3
+            set s_3 := shared_loan '11 &'10 String
+            set s_4 := &'11 &'10 String
+            lifetime_start('12)
+            _2 = &'12 shallow x
+            set x := shared_loan '12 Option<String>::Some { _0: shared_loan '10 String, .. }
+            set _2 := &'12 Option<String>::Some { _0: String, .. }
+            storage_live(_5)
+            storage_live(_6)
+            _6 = Option::None {  }
+            set _6 := Option<String>::None { .. }
+            set x :< shared_loan '12 Option<String>::Some { _0: String, .. }
+            set s_3 :< shared_loan '11 ⊥
+            set s_4 :< &'11 ⊥
+            lifetime_end('10)
+            set x :< Option<String>::Some { _0: String, .. }
+            set _2 :< ⊥
+            lifetime_end('12)
+            lifetime_start('13)
+            drop[impl_Destruct_for_Option::drop_glue<'13, String>] x
+            ↳⚡ x = move _6
+                drop[impl_Destruct_for_Option::drop_glue<'24, String>] x
+                ↳⚡ storage_dead(_2)
+                    storage_dead(x)
+                    unwind_terminate
+                storage_dead(_2)
+                storage_dead(x)
+                unwind_continue
+            set x := ⊥
+            set _0 := ()
+            set x := ⊥
+            set _2 := ⊥
+            set s_3 := shared_loan '11 ⊥
+            set s_4 := &'11 ⊥
+            set _5 := ∅
+            set _6 := Option<String>::None { .. }
+            x = move _6
+            set _6 := ∅
+            set x := Option<String>::None { .. }
+            storage_dead(_6)
+            storage_live(_7)
+            storage_live(_8)
+            _8 = &'18 (*(*s_4))
+            // error: BorrowCheck("cannot project a bottom")
+            _7 = is_empty<'22>(move _8)
+            ↳⚡ drop[impl_Destruct_for_Option::drop_glue<'24, String>] x
+                ↳⚡ storage_dead(_2)
+                    storage_dead(x)
+                    unwind_terminate
+                storage_dead(_2)
+                storage_dead(x)
+                unwind_continue
+            storage_dead(_8)
+            _5 = ~(move _7)
+            storage_dead(_7)
+            if move _5 {
+                storage_dead(_5)
+                fake_read(_2)
+                _0 = const ()
+                storage_dead(s_3)
+                storage_dead(s_4)
+            } else {
+                storage_dead(_5)
+                storage_dead(s_3)
+                storage_dead(s_4)
+                _0 = const ()
+            }
+        },
+        _ => {
+            _0 = const ()
+        },
+    }
+    drop[impl_Destruct_for_Option::drop_glue<'23, String>] x
+    ↳⚡ storage_dead(_2)
+        storage_dead(x)
+        unwind_continue
+    storage_dead(_2)
+    storage_dead(x)
+    return
+}
+
+
+

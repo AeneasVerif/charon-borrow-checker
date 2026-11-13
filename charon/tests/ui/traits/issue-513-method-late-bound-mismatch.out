@@ -56,14 +56,14 @@ fn main()
     let _4: &'2 u32; // anonymous local
     let mut _5: &'3 u32; // anonymous local
     let mut _6: &'4 u32; // anonymous local
-    let mut _7: &'5 u32; // anonymous local
+    let mut _7: &'7 u32; // anonymous local
     let mut _8: u32; // anonymous local
 
     storage_live(_6)
     storage_live(_7)
     storage_live(_8)
     _8 = const 1u32
-    _7 = &_8
+    _7 = &'8 _8
     _6 = move _7
     storage_live(_0)
     storage_live(_5)
@@ -74,8 +74,8 @@ fn main()
     storage_live(_3)
     storage_live(_4)
     _5 = move _6
-    _4 = &(*_5)
-    _3 = &(*_4)
+    _4 = &'5 (*_5)
+    _3 = &'6 (*_4)
     _1 = method(move _2, move _3)
     ↳⚡ storage_dead(_5)
         unwind_continue

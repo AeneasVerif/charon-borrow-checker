@@ -69,7 +69,7 @@ where
     _0 = ()
     x = noretag move tupled_args._0
     storage_live(_4)
-    _4 = &(*x)
+    _4 = &'16 (*x)
     _0 = TraitClause1::accept(move _4)
     ↳⚡ storage_dead(x)
         storage_dead(tupled_args)

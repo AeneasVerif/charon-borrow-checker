@@ -1,0 +1,537 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+struct (_, _)<A, B> {
+  _0: A,
+  _1: B,
+}
+
+struct (_,)<A> {
+  _0: A,
+}
+
+// Full name: test_crate::uninitialized::Family
+trait Family<Self>
+{
+    type Item<'a>
+    non-dyn-compatible
+}
+
+#[charon::borrow_check(should_fail, does_fail)]
+fn test_crate::uninitialized::wildcard<'_0, T>(_1: &'static TraitClause0::Item<'_0>)
+where
+    TraitClause0: (T: Family),
+    Outlives0: (TraitClause0::Item<'_0>: 'static),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut _1: &'4 TraitClause0::Item<'5>; // arg #1
+        where _1 :< &'static TraitClause0::Item<'_0>;
+
+    // error: BorrowCheck("undeclared outlives relation TraitClause0::Item<'0>: 'static")
+    set _1 := &'static TraitClause0::Item<'_0>
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    set 'static <= 'lub<TraitClause0::Item<'0>>
+    set TraitClause0::Item<'0>: 'static
+    _0 = const ()
+    storage_dead(_1)
+    // error: BorrowCheck("undeclared outlives relation TraitClause0::Item<'0>: 'static")
+    return
+}
+
+// Full name: test_crate::diverging_initializer::Trait
+trait Trait<Self>
+{
+    type Associated
+    vtable: test_crate::diverging_initializer::Trait::{vtable}<Self::Associated>
+}
+
+// Full name: test_crate::diverging_initializer::Contravariant
+struct Contravariant<'a> {
+  _0: [fn(&'a ()); 0usize],
+}
+
+// Full name: test_crate::diverging_initializer::{impl Trait for Contravariant<'a>}
+impl<'a> "impl_Trait_for_Contravariant" Trait for Contravariant<'a> {
+    type Associated = &'a ()
+    vtable: lazy
+}
+
+// Full name: test_crate::diverging_initializer::Container
+struct Container<T>
+where
+    TraitClause0: (T: Trait),
+{
+  _0: [T; 0usize],
+}
+
+#[charon::borrow_check(should_fail, does_fail)]
+fn test_crate::diverging_initializer::wildcard<'a, 'b>()
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut _1: (); // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'b: 'a")
+    storage_live(_0)
+    storage_live(_1)
+    _0 = ()
+    set _0 := ()
+    set 'a <= 'b
+    set 'b: 'a
+    lifetime_start('1)
+    set 'a <= '1
+    set '1: 'a
+    lifetime_start('3)
+    set 'a <= '3
+    set '3: 'a
+    // error: BorrowCheck("undeclared outlives relation 'b: 'a")
+    loop {
+        _1 = const ()
+        continue 0
+    }
+}
+
+// Full name: test_crate::closure_parameter::{closure}
+struct {closure} {}
+
+// Full name: test_crate::closure_parameter::{impl Fn<(&'_0 (),)> for {closure}}::call
+extern "rust-call" fn call<'_0, '_1>(_1: &'_1 {closure}, tupled_args: (&'_0 (),))
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut _1: &'0 {closure}; // arg #1
+        where _1 :< &'_1 {closure};
+    let mut tupled_args: (&'_0 (),); // arg #2
+        where tupled_args :< (&'_0 (),);
+    let mut _3: &'1 (); // anonymous local
+
+    set _1 := &'_1 {closure}
+    set tupled_args := (&'_0 (),)
+    storage_live(_0)
+    storage_live(_3)
+    _0 = ()
+    set _0 := ()
+    lifetime_start('1)
+    _3 = noretag move tupled_args._0
+    set tupled_args := (∅,)
+    set _3 := &'_0 ()
+    _0 = const ()
+    storage_dead(_3)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::closure_parameter::{impl FnMut<(&'_0 (),)> for {closure}}::call_mut
+extern "rust-call" fn call_mut<'_0, '_1>(state: &'_1 mut {closure}, args: (&'_0 (),))
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut state: &'_1 mut {closure}; // arg #1
+        where state :< &'_1 mut {closure};
+    let mut args: (&'_0 (),); // arg #2
+        where args :< (&'_0 (),);
+    let mut _3: &'0 {closure}; // anonymous local
+
+    set state := &'_1 mut {closure}
+    set args := (&'_0 (),)
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_3)
+    lifetime_start('1)
+    _3 = &'1 (*state)
+    set state := &'_1 mut ({closure} | shared_loan '1 {closure})
+    set _3 := &'1 {closure}
+    lifetime_start('2)
+    set '2 <= '1
+    _0 = call<'_0, '2>(move _3, move args)
+    ↳⚡ set _3 := ∅
+        set args := ∅
+        set _0 := ()
+        set state := &'_1 mut ({closure} | shared_loan '1 {closure})
+        storage_dead(_3)
+        storage_dead(args)
+        set '1 <= '_1
+        storage_dead(state)
+        storage_dead(_0)
+        unwind_continue
+    set _3 := ∅
+    set args := ∅
+    set _0 := ()
+    set state := &'_1 mut ({closure} | shared_loan '1 {closure})
+    storage_dead(_3)
+    storage_dead(args)
+    set '1 <= '_1
+    storage_dead(state)
+    return
+}
+
+// Full name: test_crate::closure_parameter::{impl FnOnce<(&'_0 (),)> for {closure}}::call_once
+extern "rust-call" fn call_once<'_0>(_1: {closure}, _2: (&'_0 (),))
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut _1: {closure}; // arg #1
+        where _1 :< {closure};
+    let _2: (&'0 (),); // arg #2
+        where _2 :< (&'_0 (),);
+    let _3: &'1 mut {closure}; // anonymous local
+
+    set _1 := {closure}
+    set _2 := (&'_0 (),)
+    storage_live(_0)
+    storage_live(_3)
+    _0 = ()
+    set _0 := ()
+    lifetime_start('2)
+    _3 = &'2 mut _1
+    set _1 := mut_loan '2 {closure}
+    set _3 := &'2 mut {closure}
+    lifetime_start('3)
+    set '3 <= '2
+    _0 = call_mut<'_0, '3>(move _3, move _2)
+    ↳⚡ set _3 := ∅
+        set _2 := ∅
+        set _0 := ()
+        set _1 := mut_loan '2 {closure}
+        storage_dead(_3)
+        storage_dead(_2)
+        set _1 :< {closure}
+        lifetime_end('2)
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    set _3 := ∅
+    set _2 := ∅
+    set _0 := ()
+    set _1 := mut_loan '2 {closure}
+    storage_dead(_3)
+    storage_dead(_2)
+    set _1 :< {closure}
+    lifetime_end('2)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::closure_parameter::{closure}::{as_fn}
+fn {as_fn}<'_0>(arg1: &'_0 ())
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut arg1: &'_0 (); // arg #1
+        where arg1 :< &'_0 ();
+    let mut args: (&'_0 (),); // local
+    let mut state: {closure}; // local
+
+    set arg1 := &'_0 ()
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(args)
+    storage_live(state)
+    args = (move arg1,)
+    set arg1 := ∅
+    set args := (&'_0 (),)
+    state = {closure} {  }
+    set state := {closure} { .. }
+    _0 = call_once<'_0>(move state, move args)
+    ↳⚡ set state := ∅
+        set args := ∅
+        set _0 := ()
+        set arg1 := ∅
+        storage_dead(state)
+        storage_dead(args)
+        storage_dead(arg1)
+        storage_dead(_0)
+        unwind_continue
+    set state := ∅
+    set args := ∅
+    set _0 := ()
+    set arg1 := ∅
+    storage_dead(state)
+    storage_dead(args)
+    storage_dead(arg1)
+    return
+}
+
+// Full name: test_crate::closure_parameter
+#[charon::borrow_check(should_fail, does_pass)]
+fn closure_parameter<'a>()
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut _1: fn<'_0_1>(&'_0_1 ()); // anonymous local
+        where _1 :< fn<'_0_1>(&'_0_1 ());
+    let mut _2: {closure}; // anonymous local
+
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_1)
+    storage_live(_2)
+    _2 = {closure} {  }
+    set _2 := {closure} { .. }
+    lifetime_start('0)
+    _1 = fn_def_to_fn_ptr(const {as_fn}<'0>)
+    set _1 := fn<'_0_1>(&'_0_1 ())
+    storage_dead(_2)
+    storage_dead(_1)
+    _0 = const ()
+    return
+}
+
+// Full name: test_crate::StaticField
+struct StaticField {
+  reference: &'static u32,
+}
+
+// Full name: test_crate::static_borrow_before_loop
+#[charon::borrow_check(should_fail, does_pass)]
+fn static_borrow_before_loop()
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let local: u32; // local
+    let _value: StaticField; // local
+    let mut _3: &'0 u32; // anonymous local
+    let _4: &'1 u32; // anonymous local
+    let mut _5: (); // anonymous local
+
+    storage_live(_0)
+    storage_live(_5)
+    _0 = ()
+    set _0 := ()
+    storage_live(local)
+    local = const 3u32
+    set local := u32
+    fake_read(local)
+    storage_live(_value)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('2)
+    _4 = &'2 local
+    set local := shared_loan '2 u32
+    set _4 := &'2 u32
+    lifetime_start('1)
+    lifetime_start('3)
+    set '3 <= '2
+    _3 = &'3 (*_4)
+    set _3 := &'3 u32
+    lifetime_start('0)
+    set 'static <= '3
+    _value = StaticField { reference: move _3 }
+    set _3 := ∅
+    set _value := StaticField { reference: &'3 u32, .. }
+    storage_dead(_3)
+    fake_read(_value)
+    storage_dead(_4)
+    set _5 :< ()?
+    loop {
+        set _0 := ()
+        set local := shared_loan '2 u32
+        set _value := StaticField { reference: &'3 u32, .. }
+        set _5 := ()?
+        _5 = const ()
+        set _5 := ()
+        set _5 :< ()?
+        continue 0
+    }
+}
+
+// Full name: test_crate::Coupled
+type Coupled<T> = (T, T)
+
+// Full name: test_crate::coupled_ascription
+#[charon::borrow_check(should_fail, does_pass)]
+fn coupled_ascription<'a>(short: &'a u32, long: &'static u32) -> &'static u32
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'static u32;
+    let short: &'1 u32; // arg #1
+        where short :< &'a u32;
+    let long: &'2 u32; // arg #2
+        where long :< &'static u32;
+    let first: &'3 u32; // local
+    let _second: &'4 u32; // local
+    let mut _5: (&'5 u32, &'6 u32); // anonymous local
+        where _5 := (&'7 u32, &'7 u32);
+    let mut _6: &'8 u32; // anonymous local
+    let mut _7: &'9 u32; // anonymous local
+
+    set short := &'a u32
+    set long := &'static u32
+    storage_live(_0)
+    storage_live(_5)
+    storage_live(_6)
+    lifetime_start('2)
+    lifetime_start('10)
+    lifetime_start('11)
+    set '11 <= '10
+    set '10 <= '11
+    _6 = copy long
+    set _6 := &'static u32
+    storage_live(_7)
+    lifetime_start('1)
+    lifetime_start('12)
+    set '12 <= 'a
+    _7 = &'12 (*short)
+    set _7 := &'12 u32
+    lifetime_start('13)
+    lifetime_start('14)
+    lifetime_start('8)
+    lifetime_start('9)
+    set '14 <= '12
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('7)
+    set '7 <= '15
+    set '7 <= '16
+    set '15 <= '7
+    set '16 <= '7
+    set '16 <= '12
+    _5 = (move _6, move _7)
+    set _6 := ∅
+    set _7 := ∅
+    set _5 := (&'static u32, &'12 u32)
+    storage_dead(_7)
+    storage_dead(_6)
+    storage_live(first)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('17)
+    lifetime_start('18)
+    lifetime_start('19)
+    set '19 <= '18
+    set '18 <= '19
+    first = copy _5._0
+    set first := &'static u32
+    storage_live(_second)
+    lifetime_start('20)
+    lifetime_start('21)
+    lifetime_start('22)
+    set '22 <= '21
+    set '21 <= '22
+    set '22 <= '12
+    _second = copy _5._1
+    set _second := &'12 u32
+    storage_dead(_5)
+    lifetime_start('3)
+    lifetime_start('23)
+    set '23 <= 'static
+    lifetime_start('24)
+    set 'static <= '24
+    set '24 <= '23
+    _0 = &'23 (*first)
+    set _0 := &'23 u32
+    storage_dead(_second)
+    storage_dead(first)
+    storage_dead(long)
+    storage_dead(short)
+    lifetime_start('25)
+    set 'static <= '25
+    set _0 :< &'static u32
+    return
+}
+
+// Full name: test_crate::coupled_cast
+#[charon::borrow_check(should_fail, does_pass)]
+fn coupled_cast<'a>(short: &'a u32, long: &'static u32) -> &'static u32
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'static u32;
+    let short: &'1 u32; // arg #1
+        where short :< &'a u32;
+    let long: &'2 u32; // arg #2
+        where long :< &'static u32;
+    let first: &'3 u32; // local
+    let _second: &'4 u32; // local
+    let mut _5: (&'5 u32, &'6 u32); // anonymous local
+        where _5 := (&'7 u32, &'7 u32);
+    let mut _6: &'8 u32; // anonymous local
+    let mut _7: &'9 u32; // anonymous local
+
+    set short := &'a u32
+    set long := &'static u32
+    storage_live(_0)
+    storage_live(_5)
+    storage_live(_6)
+    lifetime_start('2)
+    lifetime_start('10)
+    lifetime_start('11)
+    set '11 <= '10
+    set '10 <= '11
+    _6 = copy long
+    set _6 := &'static u32
+    storage_live(_7)
+    lifetime_start('1)
+    lifetime_start('12)
+    lifetime_start('13)
+    set '13 <= '12
+    set '12 <= '13
+    set '13 <= 'a
+    _7 = copy short
+    set _7 := &'a u32
+    lifetime_start('14)
+    lifetime_start('15)
+    lifetime_start('8)
+    lifetime_start('9)
+    set '15 <= 'a
+    lifetime_start('16)
+    lifetime_start('17)
+    lifetime_start('7)
+    set '7 <= '16
+    set '7 <= '17
+    set '16 <= '7
+    set '17 <= '7
+    set '17 <= 'a
+    _5 = (move _6, move _7)
+    set _6 := ∅
+    set _7 := ∅
+    set _5 := (&'static u32, &'a u32)
+    storage_dead(_7)
+    storage_dead(_6)
+    storage_live(first)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('18)
+    lifetime_start('19)
+    lifetime_start('20)
+    set '20 <= '19
+    set '19 <= '20
+    first = copy _5._0
+    set first := &'static u32
+    storage_live(_second)
+    lifetime_start('21)
+    lifetime_start('22)
+    lifetime_start('23)
+    set '23 <= '22
+    set '22 <= '23
+    set '23 <= 'a
+    _second = copy _5._1
+    set _second := &'a u32
+    storage_dead(_5)
+    lifetime_start('3)
+    lifetime_start('24)
+    lifetime_start('25)
+    set '25 <= '24
+    set '24 <= '25
+    lifetime_start('26)
+    set 'static <= '26
+    _0 = copy first
+    set _0 := &'static u32
+    storage_dead(_second)
+    storage_dead(first)
+    storage_dead(long)
+    storage_dead(short)
+    lifetime_start('27)
+    set 'static <= '27
+    return
+}
+
+
+

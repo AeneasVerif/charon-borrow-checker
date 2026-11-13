@@ -443,7 +443,7 @@ impl<'tcx> ItemTransCtx<'tcx, '_> {
         Ok(match callable.kind() {
             CallableKind::Closure(..) => {
                 let tref = self.translate_closure_type_ref(span, callable.item())?;
-                TyKind::Adt(tref).into_ty()
+                TyKind::Adt(tref, None).into_ty()
             }
             CallableKind::FnDef => {
                 let fn_ref =
@@ -629,9 +629,10 @@ impl<'tcx> ItemTransCtx<'tcx, '_> {
                 let args = builder.new_var(Some("args".to_string()), signature.inputs[1].clone());
                 let deref_state = state.deref();
                 let reborrow_ty = TyKind::Ref(
+                    RefKind::Shared,
                     self.translate_erased_region(),
                     deref_state.ty.clone(),
-                    RefKind::Shared,
+                    None,
                 )
                 .into_ty();
                 let reborrow = builder.new_var(None, reborrow_ty);
@@ -640,6 +641,7 @@ impl<'tcx> ItemTransCtx<'tcx, '_> {
                     reborrow.clone(),
                     Rvalue::Ref {
                         place: deref_state,
+                        lifetime: self.translate_erased_region(),
                         kind: BorrowKind::Shared,
                         // The state must be Sized, hence `()` as ptr-metadata
                         ptr_metadata: Operand::mk_const_unit(),

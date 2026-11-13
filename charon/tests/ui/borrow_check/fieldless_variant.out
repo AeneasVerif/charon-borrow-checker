@@ -1,0 +1,144 @@
+# Final LLBC before serialization:
+
+// Full name: core::marker::PhantomData
+#[lang_item(PhantomData)]
+pub struct PhantomData<T> {}
+
+// Full name: core::option::Option
+#[lang_item(Option)]
+#[diagnostic_item("Option")]
+pub enum Option<T> {
+  None,
+  Some { _0: T },
+}
+
+struct () {}
+
+// Full name: test_crate::return_none
+fn return_none<'a>() -> Option<&'a u32>
+{
+    let mut _0: Option<&'0 u32>; // return
+        where _0 :< Option<&'a u32>;
+
+    storage_live(_0)
+    lifetime_start('1)
+    lifetime_start('2)
+    set 'a <= '2
+    _0 = Option::None {  }
+    set _0 := Option<&'1 u32>::None { .. }
+    lifetime_start('3)
+    set 'a <= '3
+    set '3 <= 'a
+    set _0 :< Option<&'a u32>
+    return
+}
+
+// Full name: test_crate::takes
+fn takes<'a>(x: Option<&'a u32>) -> Option<&'a u32>
+{
+    let mut _0: Option<&'0 u32>; // return
+        where _0 :< Option<&'a u32>;
+    let x: Option<&'1 u32>; // arg #1
+        where x :< Option<&'a u32>;
+
+    set x := Option<&'a u32>
+    storage_live(_0)
+    lifetime_start('1)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('5)
+    set '4 <= '3
+    set '3 <= '4
+    set '2 <= '4
+    set '4 <= '2
+    set '5 <= '2
+    set '2 <= '5
+    set '5 <= 'a
+    lifetime_start('6)
+    set 'a <= '6
+    set '6 <= 'a
+    _0 = copy x
+    set _0 := Option<&'a u32>
+    storage_dead(x)
+    lifetime_start('7)
+    set 'a <= '7
+    set '7 <= 'a
+    return
+}
+
+// Full name: test_crate::pass_none
+fn pass_none()
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let _1: Option<&'0 u32>; // anonymous local
+    let mut _2: Option<&'1 u32>; // anonymous local
+
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_1)
+    storage_live(_2)
+    lifetime_start('2)
+    _2 = Option::None {  }
+    set _2 := Option<&'2 u32>::None { .. }
+    lifetime_start('3)
+    _1 = takes<'3>(move _2)
+    ↳⚡ set _2 := ∅
+        set _0 := ()
+        set _1 := ∅
+        storage_dead(_2)
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    set _1 := Option<&'3 u32>
+    set _2 := ∅
+    set _0 := ()
+    storage_dead(_2)
+    storage_dead(_1)
+    _0 = const ()
+    return
+}
+
+// Full name: test_crate::phantom_data
+fn phantom_data<'a>() -> PhantomData<&'a ()>
+{
+    let mut _0: PhantomData<&'0 ()>; // return
+        where _0 :< PhantomData<&'a ()>;
+
+    storage_live(_0)
+    lifetime_start('1)
+    lifetime_start('2)
+    set 'a <= '2
+    _0 = PhantomData {  }
+    set _0 := PhantomData<&'1 ()> { .. }
+    lifetime_start('3)
+    set 'a <= '3
+    set '3 <= 'a
+    set _0 :< PhantomData<&'a ()>
+    return
+}
+
+// Full name: test_crate::empty_array
+fn empty_array<'a>() -> [&'a u32; 0usize]
+{
+    let mut _0: [&'0 u32; 0usize]; // return
+        where _0 :< [&'a u32; 0usize];
+
+    storage_live(_0)
+    lifetime_start('1)
+    lifetime_start('2)
+    set 'a <= '2
+    set '2 <= '1
+    _0 = []
+    set _0 := [&'1 u32; 0usize]
+    lifetime_start('3)
+    set 'a <= '3
+    set '3 <= 'a
+    set _0 :< [&'a u32; 0usize]
+    return
+}
+
+
+

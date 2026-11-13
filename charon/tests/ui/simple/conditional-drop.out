@@ -88,6 +88,7 @@ fn main()
     storage_live(b)
     b = new<u32>[{built_in impl Sized for u32}, {built_in impl Destruct for u32}](const 1u32)
     ↳⚡ unwind_continue
+    fake_read(b)
     storage_live(_2)
     _2 = const false
     if move _2 {

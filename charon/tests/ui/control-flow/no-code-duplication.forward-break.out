@@ -163,56 +163,52 @@ fn diamond_with_diagonal(opt: Option<u32>[{built_in impl Sized for u32}])
     let mut _7: u32; // anonymous local
 
     loop {
-        storage_live(_0)
-        storage_live(_3)
-        _0 = ()
-        storage_live(_2)
-        match opt {
-            Option::Some => {
-                storage_live(x_5)
-                x_5 = &(opt as variant Option::Some)._0
-                _3 = &shallow opt
-                storage_live(_6)
-                storage_live(_7)
-                _7 = copy (*x_5)
-                _6 = move _7 >= const 42u32
-                if move _6 {
-                    storage_dead(_7)
-                    storage_dead(_6)
-                    fake_read(_3)
-                    fake_read(x_5)
-                    storage_live(x_4)
-                    x_4 = copy (opt as variant Option::Some)._0
-                    _2 = do_something()
-                    ↳⚡ storage_dead(_3)
-                        storage_dead(opt)
-                        unwind_continue
-                    storage_dead(x_4)
-                    storage_dead(x_5)
-                    break 0
-                } else {
-                    storage_dead(_7)
-                    storage_dead(_6)
-                    storage_dead(x_5)
-                }
-            },
-            _ => {
-            },
+        loop {
+            storage_live(_0)
+            storage_live(_3)
+            _0 = ()
+            storage_live(_2)
+            match opt {
+                Option::Some => {
+                    storage_live(x_5)
+                    x_5 = &'4 (opt as variant Option::Some)._0
+                    _3 = &'5 shallow opt
+                    storage_live(_6)
+                    storage_live(_7)
+                    _7 = copy (*x_5)
+                    _6 = move _7 >= const 42u32
+                    if move _6 {
+                        storage_dead(_7)
+                        storage_dead(_6)
+                        fake_read(_3)
+                        fake_read(x_5)
+                        storage_live(x_4)
+                        x_4 = copy (opt as variant Option::Some)._0
+                        _2 = do_something()
+                        ↳⚡ break 1
+                        storage_dead(x_4)
+                        storage_dead(x_5)
+                        break 0
+                    } else {
+                        storage_dead(_7)
+                        storage_dead(_6)
+                        storage_dead(x_5)
+                    }
+                },
+                _ => {
+                },
+            }
+            _2 = do_something_else()
+            ↳⚡ break 1
+            break 0
         }
-        _2 = do_something_else()
-        ↳⚡ storage_dead(_3)
-            storage_dead(opt)
-            unwind_continue
+        storage_dead(_2)
+        _0 = do_something_at_the_end()
+        storage_dead(_3)
+        storage_dead(opt)
+        return
         break 0
     }
-    storage_dead(_2)
-    _0 = do_something_at_the_end()
-    ↳⚡ storage_dead(_3)
-        storage_dead(opt)
-        unwind_continue
-    storage_dead(_3)
-    storage_dead(opt)
-    return
     storage_dead(_3)
     storage_dead(opt)
     unwind_continue

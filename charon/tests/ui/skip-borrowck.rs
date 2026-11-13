@@ -1,4 +1,4 @@
-//@ charon-args=--skip-borrowck
+//@ charon-args=--charon-borrow-check
 fn choose<'a, T>(b: bool, x: &'a mut T, y: &'a mut T) -> &'a mut T {
     if b {
         x
@@ -7,6 +7,7 @@ fn choose<'a, T>(b: bool, x: &'a mut T, y: &'a mut T) -> &'a mut T {
     }
 }
 
+#[charon::borrow_check(should_fail, does_fail)]
 pub fn choose_test() {
     let mut x = 0;
     let mut y = 0;

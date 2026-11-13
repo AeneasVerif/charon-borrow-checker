@@ -611,7 +611,7 @@ and pp_constant_expr (env : fmt_env) (fmt : Format.formatter)
   | COpaque reason -> Format.fprintf fmt "Opaque(%s)" reason
   | CAdt (variant_id, fields) -> begin
       match cv.ty with
-      | TAdt tref -> pp_const_aggregate env tref variant_id fmt fields
+      | TAdt (tref, _) -> pp_const_aggregate env tref variant_id fmt fields
       | _ -> pp_string fmt "malformed constant"
     end
   | CArray fields ->
@@ -702,7 +702,11 @@ and pp_field_projection (env : fmt_env) (sub : string) (sub_ty : ty)
     (fid : field_id) : unit =
   (* The type of the sub-place tells us which declaration the field comes
      from. *)
-  let adt = ty_as_opt_adt sub_ty in
+  let rec adt_under_loans = function
+    | TLoan (_, ty, _) | TTwoPhaseLoan (_, ty, _, _, _) -> adt_under_loans ty
+    | ty -> ty_as_opt_adt ty
+  in
+  let adt = adt_under_loans sub_ty in
   let field_name =
     match
       Option.bind adt (fun adt ->
@@ -740,19 +744,68 @@ and pp_fn_ptr (env : fmt_env) (fmt : Format.formatter) (ptr : fn_ptr) : unit =
 
 and pp_ty (env : fmt_env) (fmt : Format.formatter) (ty : ty) : unit =
   match ty with
-  | TAdt ({ builtin = Some TTuple; _ } as tref) ->
+  | TAdt (({ builtin = Some TTuple; _ } as tref), adt_override) ->
       (* Print tuples as `(T1, T2, ...)` instead of `(_, _, ...)<T1, T2, ...>`. *)
       let fields =
         (Substitute.type_decl_ref_generics env.crate.type_decls tref).types
+      in
+      let fields =
+        match adt_override with
+        | None -> fields
+        | Some { field_types; _ } ->
+            List.mapi
+              (fun i ty ->
+                Option.value
+                  (FieldId.Map.find_opt (FieldId.of_int i) field_types)
+                  ~default:ty)
+              fields
       in
       let trailing_comma = if List.length fields = 1 then "," else "" in
       Format.fprintf fmt "(%a%s)"
         (pp_sep_list ", " (pp_ty env))
         fields trailing_comma
-  | TAdt { builtin = Some TStr; _ } -> pp_string fmt "str"
-  | TAdt tref -> pp_type_decl_ref env fmt tref
+  | TAdt ({ builtin = Some TStr; _ }, None) -> pp_string fmt "str"
+  | TAdt (tref, None) -> pp_type_decl_ref env fmt tref
+  | TAdt (tref, Some { variant; field_types }) ->
+      pp_type_decl_ref env fmt tref;
+      Option.iter
+        (fun variant_id ->
+          let variant_name =
+            match TypeDeclId.Map.find_opt tref.id env.crate.type_decls with
+            | Some { kind = Enum variants; _ } ->
+                (VariantId.nth variants variant_id).variant_name
+            | _ -> VariantId.to_string variant_id
+          in
+          Format.fprintf fmt "::%s" variant_name)
+        variant;
+      let field_names = adt_field_names env tref.id variant in
+      Format.fprintf fmt " { %a.. }"
+        (pp_sep_list "" (fun fmt (field_id, ty) ->
+             let field_name =
+               match field_names with
+               | Some names ->
+                   Option.value
+                     (List.nth_opt names (FieldId.to_int field_id))
+                     ~default:(FieldId.to_string field_id)
+               | None -> FieldId.to_string field_id
+             in
+             Format.fprintf fmt "%s: %a, " field_name (pp_ty env) ty))
+        (FieldId.Map.to_list field_types)
   | TVar tv -> pp_string fmt (type_db_var_to_string env tv)
   | TNever -> pp_string fmt "!"
+  | TMovedOut -> pp_string fmt "∅"
+  | TMaybeMovedOut ty -> (
+      match ty with
+      | TRef _
+      | TRawPtr _
+      | TLoan _
+      | TReserved _
+      | TTwoPhaseLoan _
+      | TFnPtr _
+      | TFnDef _
+      | TPattern _ -> Format.fprintf fmt "(%a)?" (pp_ty env) ty
+      | _ -> Format.fprintf fmt "%a?" (pp_ty env) ty)
+  | TBottom -> pp_string fmt "⊥"
   | TScalar scalar_ty -> pp_scalar_type fmt scalar_ty
   | TPattern (ty, pat) ->
       Format.fprintf fmt "%a is %a" (pp_ty env) ty (pp_type_pattern env) pat
@@ -763,13 +816,40 @@ and pp_ty (env : fmt_env) (fmt : Format.formatter) (ty : ty) : unit =
       in
       Format.fprintf fmt "%a::%s%a" (pp_trait_ref env) trait_ref type_name
         (pp_generic_args env) generics
-  | TRef (r, rty, ref_kind) -> (
+  | TRef (ref_kind, r, current, promised) -> (
+      let pp_contents fmt =
+        match promised with
+        | Some promised when promised <> current ->
+            Format.fprintf fmt "(%a | %a)" (pp_ty env) promised (pp_ty env)
+              current
+        | _ -> pp_ty env fmt current
+      in
       match ref_kind with
       | RMut ->
-          Format.fprintf fmt "&%s mut %a" (region_to_string env r) (pp_ty env)
-            rty
+          Format.fprintf fmt "&%s mut %t" (region_to_string env r) pp_contents
       | RShared ->
-          Format.fprintf fmt "&%s %a" (region_to_string env r) (pp_ty env) rty)
+          Format.fprintf fmt "&%s %t" (region_to_string env r) pp_contents)
+  | TLoan (r, ty, borrow_kind) ->
+      let borrow_kind =
+        match borrow_kind with
+        | BShared -> "shared"
+        | BMut -> "mut"
+        | BTwoPhaseMut -> "twophasemut"
+        | BShallow -> "shallow"
+        | BUniqueImmutable -> "uniqueimmutable"
+      in
+      Format.fprintf fmt "%s_loan %s %a" borrow_kind (region_to_string env r)
+        (pp_ty env) ty
+  | TReserved (shared_for, inner) ->
+      Format.fprintf fmt "reserved %s (%a)"
+        (region_to_string env shared_for)
+        (pp_ty env) inner
+  | TTwoPhaseLoan (shared_for, current, promised, mut_region, mut_loaned) ->
+      Format.fprintf fmt "two_phase_loan %s (%a | %a) %s %a"
+        (region_to_string env shared_for)
+        (pp_ty env) promised (pp_ty env) current
+        (region_to_string env mut_region)
+        (pp_ty env) mut_loaned
   | TRawPtr (rty, ref_kind) -> (
       match ref_kind with
       | RMut -> Format.fprintf fmt "*mut %a" (pp_ty env) rty
@@ -796,11 +876,19 @@ and pp_ty (env : fmt_env) (fmt : Format.formatter) (ty : ty) : unit =
       if params <> "" then Format.fprintf fmt "for<%s> " params;
       pp_fn_ptr env fmt f.binder_value
   | TDynTrait pred -> Format.fprintf fmt "(dyn %a)" (pp_dyn_predicate env) pred
-  | TArray (ty, len, _) ->
-      Format.fprintf fmt "[%a; %a]" (pp_ty env) ty (pp_constant_expr env) len
-  | TSlice (ty, _) -> Format.fprintf fmt "[%a]" (pp_ty env) ty
+  | TArray (ty, len, _, override) ->
+      Format.fprintf fmt "[%a; %a]%a" (pp_ty env) ty (pp_constant_expr env) len
+        (pp_slice_override env) override
+  | TSlice (ty, _, override) ->
+      Format.fprintf fmt "[%a]%a" (pp_ty env) ty (pp_slice_override env)
+        override
   | TPtrMetadata ty -> Format.fprintf fmt "PtrMetadata<%a>" (pp_ty env) ty
   | TError msg -> Format.fprintf fmt "type_error(\"%s\")" msg
+
+and pp_slice_override (env : fmt_env) (fmt : Format.formatter) = function
+  | None -> ()
+  | Some { index; value } ->
+      Format.fprintf fmt " { [s%d]: %a }" index (pp_ty env) value
 
 and pp_type_pattern (env : fmt_env) (fmt : Format.formatter)
     (pat : type_pattern) : unit =
@@ -1396,6 +1484,10 @@ let pp_attribute_unindented (env : fmt_env) (fmt : Format.formatter)
       pp_sep_list "\n" pp_string fmt (List.map (fun line -> "///" ^ line) lines)
   | AttrBuiltin kind -> Format.fprintf fmt "#[%a]" pp_rustc_attribute_kind kind
   | AttrUnknown attr -> Format.fprintf fmt "#[%a]" pp_raw_attribute attr
+  | AttrBorrowCheck (should_pass, does_pass) ->
+      Format.fprintf fmt "#[charon::borrow_check(%s, %s)]"
+        (if should_pass then "should_pass" else "should_fail")
+        (if does_pass then "does_pass" else "does_fail")
 
 let pp_attribute (env : fmt_env) (indent : string) (fmt : Format.formatter)
     (attr : attribute) : unit =
@@ -1695,15 +1787,20 @@ and pp_rvalue (env : fmt_env) (fmt : Format.formatter) (rv : rvalue) : unit =
   match rv with
   | Use (op, NoRetag) -> Format.fprintf fmt "noretag %a" (pp_operand env) op
   | Use (op, YesRetag) -> pp_operand env fmt op
-  | RvRef (p, bk, op) -> begin
+  | RvRef (p, lifetime, bk, op) -> begin
       let p = place_to_string env p in
+      let lifetime =
+        match lifetime with
+        | RErased -> ""
+        | lifetime -> region_to_string env lifetime ^ " "
+      in
       let borrow_kind =
         match bk with
-        | BShared -> "&"
-        | BMut -> "&mut "
-        | BTwoPhaseMut -> "&two-phase-mut "
-        | BUniqueImmutable -> "&uniq "
-        | BShallow -> "&shallow "
+        | BShared -> "&" ^ lifetime
+        | BMut -> "&" ^ lifetime ^ "mut "
+        | BTwoPhaseMut -> "&" ^ lifetime ^ "two-phase-mut "
+        | BUniqueImmutable -> "&" ^ lifetime ^ "uniq "
+        | BShallow -> "&" ^ lifetime ^ "shallow "
       in
       if ty_is_unit (operand_ty op) then Format.fprintf fmt "%s%s" borrow_kind p
       else
@@ -1798,6 +1895,14 @@ let pp_borrowck_statement (env : fmt_env) (fmt : Format.formatter)
   | SetOutlives pred ->
       Format.fprintf fmt "set %s"
         (outlives_to_string_with ty_to_string env pred)
+  | LifetimeStart region ->
+      Format.fprintf fmt "lifetime_start(%s)" (region_to_string env region)
+  | LifetimeEnd region ->
+      Format.fprintf fmt "lifetime_end(%s)" (region_to_string env region)
+  | NowOutlives (longer, shorter) ->
+      Format.fprintf fmt "set %s <= %s"
+        (region_to_string env shorter)
+        (region_to_string env longer)
 
 let pp_abort_kind (env : fmt_env) (fmt : Format.formatter) (a : abort_kind) :
     unit =

@@ -54,14 +54,14 @@ fn main()
     let _4: &'7 (); // anonymous local
     let mut _5: &'8 (); // anonymous local
     let mut _6: &'9 (); // anonymous local
-    let mut _7: &'16 (); // anonymous local
+    let mut _7: &'18 (); // anonymous local
     let mut _8: (); // anonymous local
 
     storage_live(_6)
     storage_live(_7)
     storage_live(_8)
     _8 = ()
-    _7 = &_8
+    _7 = &'19 _8
     _6 = move _7
     storage_live(_0)
     storage_live(_5)
@@ -71,11 +71,11 @@ fn main()
     storage_live(_3)
     storage_live(_4)
     _5 = move _6
-    _4 = &(*_5)
-    _3 = &(*_4)
-    _2 = unsize_cast<&'10 (dyn Trait + '11), &impl_Trait_for_unit::{vtable}>(move _3)
+    _4 = &'10 (*_5)
+    _3 = &'11 (*_4)
+    _2 = unsize_cast<&'12 (dyn Trait + '13), &impl_Trait_for_unit::{vtable}>(move _3)
     storage_dead(_3)
-    _1 = use_debug<'15>(move _2)
+    _1 = use_debug<'17>(move _2)
     ↳⚡ storage_dead(_5)
         unwind_continue
     storage_dead(_2)

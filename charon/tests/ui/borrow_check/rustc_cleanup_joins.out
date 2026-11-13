@@ -1,0 +1,504 @@
+# Final LLBC before serialization:
+
+// Full name: core::option::Option
+#[lang_item(Option)]
+#[diagnostic_item("Option")]
+pub enum Option<T> {
+  None,
+  Some { _0: T },
+}
+
+// Full name: core::panicking::AssertKind
+pub enum AssertKind {
+  Eq,
+  Ne,
+  Match,
+}
+
+struct () {}
+
+struct (_, _)<A, B> {
+  _0: A,
+  _1: B,
+}
+
+fn test_crate::two_assertions::{promoted_const}() -> &'static u32
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'static u32;
+    let mut _1: u32; // anonymous local
+
+    storage_live(_0)
+    storage_live(_1)
+    _1 = const 0u32
+    set _1 := u32
+    lifetime_start('1)
+    lifetime_start('2)
+    set 'static <= '2
+    set '2 <= '1
+    _0 = &'1 _1
+    set _1 := shared_loan '1 u32
+    set _0 := &'1 u32
+    lifetime_start('3)
+    set 'static <= '3
+    set _0 :< &'static u32
+    return
+}
+
+const test_crate::two_assertions::{promoted_const}: &'static u32 = test_crate::two_assertions::{promoted_const}()
+
+fn test_crate::two_assertions::{promoted_const#1}() -> &'static u32
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'static u32;
+    let mut _1: u32; // anonymous local
+
+    storage_live(_0)
+    storage_live(_1)
+    _1 = const 0u32
+    set _1 := u32
+    lifetime_start('1)
+    lifetime_start('2)
+    set 'static <= '2
+    set '2 <= '1
+    _0 = &'1 _1
+    set _1 := shared_loan '1 u32
+    set _0 := &'1 u32
+    lifetime_start('3)
+    set 'static <= '3
+    set _0 :< &'static u32
+    return
+}
+
+const test_crate::two_assertions::{promoted_const#1}: &'static u32 = test_crate::two_assertions::{promoted_const#1}()
+
+// Full name: test_crate::two_assertions
+pub fn two_assertions(x: u32)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: u32; // arg #1
+        where x :< u32;
+    let _2: (); // anonymous local
+    let mut _3: (&'0 u32, &'1 u32); // anonymous local
+    let mut _4: &'2 u32; // anonymous local
+    let mut _5: &'3 u32; // anonymous local
+    let left_val_6: &'4 u32; // local
+    let right_val_7: &'5 u32; // local
+    let mut _8: bool; // anonymous local
+    let mut _9: u32; // anonymous local
+    let mut _10: u32; // anonymous local
+    let kind_11: AssertKind; // local
+    let mut _12: AssertKind; // anonymous local
+    let mut _13: &'6 u32; // anonymous local
+    let _14: &'7 u32; // anonymous local
+    let mut _15: &'8 u32; // anonymous local
+    let _16: &'9 u32; // anonymous local
+    let mut _17: Option<Arguments<'10>>; // anonymous local
+    let _18: (); // anonymous local
+    let mut _19: (&'11 u32, &'12 u32); // anonymous local
+    let mut _20: &'13 u32; // anonymous local
+    let mut _21: &'14 u32; // anonymous local
+    let left_val_22: &'15 u32; // local
+    let right_val_23: &'16 u32; // local
+    let mut _24: bool; // anonymous local
+    let mut _25: u32; // anonymous local
+    let mut _26: u32; // anonymous local
+    let kind_27: AssertKind; // local
+    let mut _28: AssertKind; // anonymous local
+    let mut _29: &'17 u32; // anonymous local
+    let _30: &'18 u32; // anonymous local
+    let mut _31: &'19 u32; // anonymous local
+    let _32: &'20 u32; // anonymous local
+    let mut _33: Option<Arguments<'21>>; // anonymous local
+    let mut _34: &'22 u32; // anonymous local
+    let mut _35: &'23 u32; // anonymous local
+
+    set x := u32
+    storage_live(_0)
+    storage_live(_34)
+    storage_live(_35)
+    _0 = ()
+    set _0 := ()
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('24)
+    _4 = &'24 x
+    set x := shared_loan '24 u32
+    set _4 := &'24 u32
+    storage_live(_5)
+    _35 = const test_crate::two_assertions::{promoted_const#1}
+    set _35 := &'static u32
+    lifetime_start('23)
+    lifetime_start('25)
+    set '25 <= 'static
+    _5 = &'25 (*_35)
+    set _5 := &'25 u32
+    lifetime_start('26)
+    lifetime_start('27)
+    lifetime_start('2)
+    lifetime_start('3)
+    set '26 <= '24
+    set '27 <= '25
+    _3 = (move _4, move _5)
+    set _4 := ∅
+    set _5 := ∅
+    set _3 := (&'24 u32, &'25 u32)
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_live(left_val_6)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('28)
+    lifetime_start('29)
+    lifetime_start('30)
+    set '30 <= '29
+    set '29 <= '30
+    set '30 <= '24
+    left_val_6 = copy _3._0
+    set left_val_6 := &'24 u32
+    storage_live(right_val_7)
+    lifetime_start('31)
+    lifetime_start('32)
+    lifetime_start('33)
+    set '33 <= '32
+    set '32 <= '33
+    set '33 <= '25
+    right_val_7 = copy _3._1
+    set right_val_7 := &'25 u32
+    storage_live(_8)
+    storage_live(_9)
+    lifetime_start('4)
+    _9 = copy (*left_val_6)
+    set _9 := u32
+    storage_live(_10)
+    lifetime_start('5)
+    _10 = copy (*right_val_7)
+    set _10 := u32
+    _8 = move _9 == move _10
+    set _9 := ∅
+    set _10 := ∅
+    set _8 := bool
+    if move _8 {
+    } else {
+        set _8 := ∅
+        set _0 := ()
+        set x := shared_loan '24 u32
+        set _2 := ∅
+        set _3 := (&'24 u32, &'25 u32)
+        set left_val_6 := &'24 u32
+        set right_val_7 := &'25 u32
+        set _9 := ∅
+        set _10 := ∅
+        set _34 := ∅
+        set _35 := &'static u32
+        storage_dead(_10)
+        storage_dead(_9)
+        storage_live(kind_11)
+        kind_11 = AssertKind::Eq {  }
+        set kind_11 := AssertKind::Eq { .. }
+        fake_read(kind_11)
+        storage_live(_12)
+        _12 = move kind_11
+        set kind_11 := ∅
+        set _12 := AssertKind::Eq { .. }
+        storage_live(_13)
+        storage_live(_14)
+        lifetime_start('4)
+        lifetime_start('49)
+        set '49 <= '24
+        _14 = &'49 (*left_val_6)
+        set _14 := &'49 u32
+        lifetime_start('7)
+        lifetime_start('50)
+        set '50 <= '49
+        _13 = &'50 (*_14)
+        set _13 := &'50 u32
+        storage_live(_15)
+        storage_live(_16)
+        lifetime_start('5)
+        lifetime_start('51)
+        set '51 <= '25
+        _16 = &'51 (*right_val_7)
+        set _16 := &'51 u32
+        lifetime_start('9)
+        lifetime_start('52)
+        set '52 <= '51
+        _15 = &'52 (*_16)
+        set _15 := &'52 u32
+        storage_live(_17)
+        lifetime_start('53)
+        _17 = Option::None {  }
+        set _17 := Option<Arguments<'53>>::None { .. }
+        panic(core::panicking::assert_failed)
+        ↳⚡ set _0 := ()
+            set x := shared_loan '24 u32
+            set _2 := ∅
+            set _3 := (&'24 u32, &'25 u32)
+            set left_val_6 := &'24 u32
+            set right_val_7 := &'25 u32
+            set _8 := ∅
+            set kind_11 := ∅
+            set _12 := AssertKind::Eq { .. }
+            set _13 := &'50 u32
+            set _14 := &'49 u32
+            set _15 := &'52 u32
+            set _16 := &'51 u32
+            set _17 := Option<Arguments<'53>>::None { .. }
+            set _34 := ∅
+            set _35 := &'static u32
+            storage_dead(_35)
+            storage_dead(_34)
+            storage_dead(_33)
+            storage_dead(_32)
+            storage_dead(_31)
+            storage_dead(_30)
+            storage_dead(_29)
+            storage_dead(_28)
+            storage_dead(kind_27)
+            storage_dead(_17)
+            storage_dead(_16)
+            storage_dead(_15)
+            storage_dead(_14)
+            storage_dead(_13)
+            storage_dead(_12)
+            storage_dead(kind_11)
+            set x :< u32
+            set _3 :< (⊥, &'25 u32)
+            set left_val_6 :< ⊥
+            lifetime_end('24)
+            lifetime_end('26)
+            storage_dead(x)
+            storage_dead(_8)
+            storage_dead(right_val_7)
+            storage_dead(left_val_6)
+            storage_dead(_3)
+            storage_dead(_2)
+            storage_dead(_0)
+            unwind_continue
+    }
+    set _8 := ∅
+    set _0 := ()
+    set x := shared_loan '24 u32
+    set _2 := ∅
+    set _3 := (&'24 u32, &'25 u32)
+    set left_val_6 := &'24 u32
+    set right_val_7 := &'25 u32
+    set _9 := ∅
+    set _10 := ∅
+    set _34 := ∅
+    set _35 := &'static u32
+    storage_dead(_10)
+    storage_dead(_9)
+    _2 = const ()
+    set _2 := ()
+    storage_dead(_8)
+    storage_dead(right_val_7)
+    storage_dead(left_val_6)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_live(_18)
+    storage_live(_19)
+    storage_live(_20)
+    lifetime_start('34)
+    set '34 <= '24
+    _20 = &'34 x
+    set _20 := &'34 u32
+    storage_live(_21)
+    _34 = const test_crate::two_assertions::{promoted_const}
+    set _34 := &'static u32
+    lifetime_start('22)
+    lifetime_start('35)
+    set '35 <= 'static
+    _21 = &'35 (*_34)
+    set _21 := &'35 u32
+    lifetime_start('36)
+    lifetime_start('37)
+    lifetime_start('13)
+    lifetime_start('14)
+    set '36 <= '34
+    set '37 <= '35
+    _19 = (move _20, move _21)
+    set _20 := ∅
+    set _21 := ∅
+    set _19 := (&'34 u32, &'35 u32)
+    storage_dead(_21)
+    storage_dead(_20)
+    storage_live(left_val_22)
+    lifetime_start('11)
+    lifetime_start('12)
+    lifetime_start('38)
+    lifetime_start('39)
+    lifetime_start('40)
+    set '40 <= '39
+    set '39 <= '40
+    set '40 <= '34
+    left_val_22 = copy _19._0
+    set left_val_22 := &'34 u32
+    storage_live(right_val_23)
+    lifetime_start('41)
+    lifetime_start('42)
+    lifetime_start('43)
+    set '43 <= '42
+    set '42 <= '43
+    set '43 <= '35
+    right_val_23 = copy _19._1
+    set right_val_23 := &'35 u32
+    storage_live(_24)
+    storage_live(_25)
+    lifetime_start('15)
+    _25 = copy (*left_val_22)
+    set _25 := u32
+    storage_live(_26)
+    lifetime_start('16)
+    _26 = copy (*right_val_23)
+    set _26 := u32
+    _24 = move _25 == move _26
+    set _25 := ∅
+    set _26 := ∅
+    set _24 := bool
+    if move _24 {
+    } else {
+        set _24 := ∅
+        set _0 := ()
+        set x := shared_loan '24 u32
+        set _18 := ∅
+        set _19 := (&'34 u32, &'35 u32)
+        set left_val_22 := &'34 u32
+        set right_val_23 := &'35 u32
+        set _25 := ∅
+        set _26 := ∅
+        set _34 := &'static u32
+        set _35 := &'static u32
+        storage_dead(_26)
+        storage_dead(_25)
+        storage_live(kind_27)
+        kind_27 = AssertKind::Eq {  }
+        set kind_27 := AssertKind::Eq { .. }
+        fake_read(kind_27)
+        storage_live(_28)
+        _28 = move kind_27
+        set kind_27 := ∅
+        set _28 := AssertKind::Eq { .. }
+        storage_live(_29)
+        storage_live(_30)
+        lifetime_start('15)
+        lifetime_start('44)
+        set '44 <= '34
+        _30 = &'44 (*left_val_22)
+        set _30 := &'44 u32
+        lifetime_start('18)
+        lifetime_start('45)
+        set '45 <= '44
+        _29 = &'45 (*_30)
+        set _29 := &'45 u32
+        storage_live(_31)
+        storage_live(_32)
+        lifetime_start('16)
+        lifetime_start('46)
+        set '46 <= '35
+        _32 = &'46 (*right_val_23)
+        set _32 := &'46 u32
+        lifetime_start('20)
+        lifetime_start('47)
+        set '47 <= '46
+        _31 = &'47 (*_32)
+        set _31 := &'47 u32
+        storage_live(_33)
+        lifetime_start('48)
+        _33 = Option::None {  }
+        set _33 := Option<Arguments<'48>>::None { .. }
+        panic(core::panicking::assert_failed)
+        ↳⚡ set _0 := ()
+            set x := shared_loan '24 u32
+            set _18 := ∅
+            set _19 := (&'34 u32, &'35 u32)
+            set left_val_22 := &'34 u32
+            set right_val_23 := &'35 u32
+            set _24 := ∅
+            set kind_27 := ∅
+            set _28 := AssertKind::Eq { .. }
+            set _29 := &'45 u32
+            set _30 := &'44 u32
+            set _31 := &'47 u32
+            set _32 := &'46 u32
+            set _33 := Option<Arguments<'48>>::None { .. }
+            set _34 := &'static u32
+            set _35 := &'static u32
+            storage_dead(_35)
+            storage_dead(_34)
+            storage_dead(_33)
+            storage_dead(_32)
+            storage_dead(_31)
+            storage_dead(_30)
+            storage_dead(_29)
+            storage_dead(_28)
+            storage_dead(kind_27)
+            storage_dead(_17)
+            storage_dead(_16)
+            storage_dead(_15)
+            storage_dead(_14)
+            storage_dead(_13)
+            storage_dead(_12)
+            storage_dead(kind_11)
+            set x :< u32
+            set _19 :< (⊥, &'35 u32)
+            set left_val_22 :< ⊥
+            lifetime_end('24)
+            lifetime_end('34)
+            lifetime_end('36)
+            storage_dead(x)
+            storage_dead(_24)
+            storage_dead(right_val_23)
+            storage_dead(left_val_22)
+            storage_dead(_19)
+            storage_dead(_18)
+            storage_dead(_0)
+            unwind_continue
+    }
+    set _24 := ∅
+    set _0 := ()
+    set x := shared_loan '24 u32
+    set _18 := ∅
+    set _19 := (&'34 u32, &'35 u32)
+    set left_val_22 := &'34 u32
+    set right_val_23 := &'35 u32
+    set _25 := ∅
+    set _26 := ∅
+    set _34 := &'static u32
+    set _35 := &'static u32
+    storage_dead(_26)
+    storage_dead(_25)
+    _18 = const ()
+    set _18 := ()
+    storage_dead(_24)
+    storage_dead(right_val_23)
+    storage_dead(left_val_22)
+    storage_dead(_19)
+    storage_dead(_18)
+    _0 = const ()
+    storage_dead(_35)
+    storage_dead(_34)
+    storage_dead(_33)
+    storage_dead(_32)
+    storage_dead(_31)
+    storage_dead(_30)
+    storage_dead(_29)
+    storage_dead(_28)
+    storage_dead(kind_27)
+    storage_dead(_17)
+    storage_dead(_16)
+    storage_dead(_15)
+    storage_dead(_14)
+    storage_dead(_13)
+    storage_dead(_12)
+    storage_dead(kind_11)
+    set x :< u32
+    lifetime_end('24)
+    storage_dead(x)
+    return
+}
+
+
+

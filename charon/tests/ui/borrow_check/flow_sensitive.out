@@ -1,0 +1,1641 @@
+# Final LLBC before serialization:
+
+// Full name: core::alloc::layout::Layout
+#[lang_item(AllocLayout)]
+pub opaque type Layout
+
+// Full name: core::alloc::AllocError
+pub struct AllocError {}
+
+struct () {}
+
+// Full name: core::result::Result
+#[diagnostic_item("Result")]
+pub enum Result<T, E> {
+  Ok { _0: T },
+  Err { _0: E },
+}
+
+// Full name: core::ptr::non_null::NonNull
+#[lang_item(NonNull)]
+pub opaque type NonNull<T>
+
+// Full name: core::alloc::Allocator
+pub unsafe trait Allocator<Self>
+{
+    fn allocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    fn deallocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::alloc::Allocator::{vtable}
+}
+
+// Full name: core::cell::Cell
+#[diagnostic_item("Cell")]
+pub opaque type Cell<T>
+
+// Full name: core::cell::{Cell<T>}::new
+pub fn new<T>(_1: T) -> Cell<T>
+= <opaque>
+
+// Full name: core::clone::Clone
+#[lang_item(Clone)]
+#[diagnostic_item("Clone")]
+pub trait Clone<Self>
+{
+    fn clone<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::clone::impls::{impl Clone for u32}::clone
+pub fn impl_Clone_for_u32::clone<'_0>(_1: &'_0 u32) -> u32
+= <opaque>
+
+// Full name: core::clone::impls::{impl Clone for u32}
+impl "impl_Clone_for_u32" Clone for u32 {
+    fn clone<'_0_1> = impl_Clone_for_u32::clone<'_0_1>
+    non-dyn-compatible
+}
+
+// Full name: core::clone::impls::{impl Clone for i32}::clone
+pub fn impl_Clone_for_i32::clone<'_0>(_1: &'_0 i32) -> i32
+= <opaque>
+
+// Full name: core::clone::impls::{impl Clone for i32}
+impl "impl_Clone_for_i32" Clone for i32 {
+    fn clone<'_0_1> = impl_Clone_for_i32::clone<'_0_1>
+    non-dyn-compatible
+}
+
+struct (_, _)<A, B> {
+  _0: A,
+  _1: B,
+}
+
+// Full name: core::marker::Copy
+#[lang_item(Copy)]
+#[diagnostic_item("Copy")]
+pub trait Copy<Self>
+{
+    proof ImpliedClause0: (Self: Clone)
+    non-dyn-compatible
+}
+
+// Full name: core::intrinsics::add_with_overflow
+#[rustc_intrinsic]
+pub fn add_with_overflow<T>(x_1: T, y_2: T) -> (T, bool)
+where
+    TraitClause0: (T: Copy),
+= <intrinsic:add_with_overflow>
+
+// Full name: core::intrinsics::sub_with_overflow
+#[rustc_intrinsic]
+pub fn sub_with_overflow<T>(x_1: T, y_2: T) -> (T, bool)
+where
+    TraitClause0: (T: Copy),
+= <intrinsic:sub_with_overflow>
+
+// Full name: core::marker::{impl Copy for u32}
+impl "impl_Copy_for_u32" Copy for u32 {
+    proof ImpliedClause0: (u32: Clone) = impl_Clone_for_u32
+    non-dyn-compatible
+}
+
+// Full name: core::marker::{impl Copy for i32}
+impl "impl_Copy_for_i32" Copy for i32 {
+    proof ImpliedClause0: (i32: Clone) = impl_Clone_for_i32
+    non-dyn-compatible
+}
+
+// Full name: core::ops::control_flow::ControlFlow
+#[diagnostic_item("ControlFlow")]
+pub enum ControlFlow<B, C> {
+  Continue { _0: C },
+  Break { _0: B },
+}
+
+// Full name: core::option::Option
+#[lang_item(Option)]
+#[diagnostic_item("Option")]
+pub enum Option<T> {
+  None,
+  Some { _0: T },
+}
+
+// Full name: core::option::{impl Try for Option<T>}::branch
+pub fn branch<T>(_1: Option<T>) -> ControlFlow<Option<!>, T>
+= <opaque>
+
+// Full name: core::option::{impl FromResidual<Option<!>> for Option<T>}::from_residual
+pub fn from_residual<T>(_1: Option<!>) -> Option<T>
+= <opaque>
+
+// Full name: alloc::alloc::Global
+#[lang_item(GlobalAlloc)]
+pub struct Global {}
+
+// Full name: alloc::alloc::{impl Allocator for Global}::deallocate
+#[track_caller]
+pub unsafe fn deallocate<'_0>(_1: &'_0 Global, _2: NonNull<u8>, _3: Layout)
+= <opaque>
+
+// Full name: alloc::alloc::{impl Allocator for Global}::allocate
+#[track_caller]
+pub fn allocate<'_0>(_1: &'_0 Global, _2: Layout) -> Result<NonNull<[u8]>, AllocError>
+= <opaque>
+
+// Full name: alloc::alloc::{impl Allocator for Global}
+unsafe impl "impl_Allocator_for_Global" Allocator for Global {
+    fn allocate<'_0_1> = allocate<'_0_1>
+    fn deallocate<'_0_1> = deallocate<'_0_1>
+    vtable: lazy
+}
+
+// Full name: alloc::collections::vec_deque::VecDeque
+#[diagnostic_item("VecDeque")]
+pub opaque type VecDeque<T, A>
+where
+    TraitClause0: (A: Allocator),
+
+// Full name: alloc::collections::vec_deque::{VecDeque<T, A>[TraitClause0]}::front
+pub fn front<'_0, T, A>(_1: &'_0 VecDeque<T, A>[TraitClause0]) -> Option<&'_0 T>
+where
+    TraitClause0: (A: Allocator),
+    Outlives0: (T: '_0),
+    Outlives1: (A: '_0),
+= <opaque>
+
+// Full name: alloc::collections::vec_deque::{VecDeque<T, A>[TraitClause0]}::pop_front
+pub fn pop_front<'_0, T, A>(_1: &'_0 mut VecDeque<T, A>[TraitClause0]) -> Option<T>
+where
+    TraitClause0: (A: Allocator),
+    Outlives0: (T: '_0),
+    Outlives1: (A: '_0),
+= <opaque>
+
+// Full name: test_crate::early_return
+#[charon::borrow_check(should_pass, does_pass)]
+fn early_return<'_0>(a: &'_0 mut u8, choice: bool) -> &'_0 mut u8
+{
+    let mut _0: &'0 mut u8; // return
+        where _0 :< &'_0 mut u8;
+    let a: &'1 mut u8; // arg #1
+        where a :< &'_0 mut u8;
+    let choice: bool; // arg #2
+        where choice :< bool;
+    let b: &'2 mut u8; // local
+    let _4: (); // anonymous local
+    let mut _5: bool; // anonymous local
+
+    set a := &'_0 mut u8
+    set choice := bool
+    storage_live(_0)
+    storage_live(b)
+    lifetime_start('1)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '_0 <= '4
+    set '4 <= '_0
+    b = &'3 mut (*a)
+    set a := &'_0 mut (u8 | mut_loan '3 u8)
+    set b := &'3 mut u8
+    fake_read(b)
+    storage_live(_4)
+    storage_live(_5)
+    _5 = copy choice
+    set _5 := bool
+    if move _5 {
+        set _5 := ∅
+        set _0 := ∅
+        set a := &'_0 mut (u8 | mut_loan '3 u8)
+        set choice := bool
+        set b := &'3 mut u8
+        set _4 := ∅
+        lifetime_start('2)
+        lifetime_start('5)
+        lifetime_start('6)
+        set '_0 <= '6
+        set '6 <= '5
+        _0 = &'5 mut (*b)
+        set b := &'3 mut (u8 | mut_loan '5 u8)
+        set _0 := &'5 mut u8
+        storage_dead(_5)
+        storage_dead(_4)
+        set '5 <= '3
+        storage_dead(b)
+        lifetime_start('7)
+        set '_0 <= '7
+        set '7 <= '5
+        lifetime_start('8)
+        set '_0 <= '8
+        set '8 <= '_0
+    } else {
+        set _5 := ∅
+        set _0 := ∅
+        set a := &'_0 mut (u8 | mut_loan '3 u8)
+        set choice := bool
+        set b := &'3 mut u8
+        set _4 := ∅
+        _4 = const ()
+        set _4 := ()
+        storage_dead(_5)
+        storage_dead(_4)
+        lifetime_start('9)
+        set '_0 <= '9
+        set '9 <= '_0
+        set a :< &'_0 mut u8
+        set b :< ⊥
+        lifetime_end('3)
+        lifetime_start('1)
+        lifetime_start('10)
+        lifetime_start('11)
+        set '_0 <= '11
+        set '11 <= '_0
+        lifetime_start('12)
+        set '_0 <= '12
+        set '12 <= '10
+        _0 = &'10 mut (*a)
+        set a := &'_0 mut (u8 | mut_loan '10 u8)
+        set _0 := &'10 mut u8
+        storage_dead(b)
+        lifetime_start('3)
+        lifetime_start('5)
+        set '5 <= '10
+        lifetime_start('13)
+        set '_0 <= '13
+        set '13 <= '5
+        set _0 :< &'5 mut u8
+        set '10 <= '3
+        lifetime_start('14)
+        set '_0 <= '14
+        set '14 <= '_0
+        set a :< &'_0 mut (u8 | mut_loan '3 u8)
+    }
+    set _0 := &'5 mut u8
+    set a := &'_0 mut (u8 | mut_loan '3 u8)
+    set choice := bool
+    storage_dead(choice)
+    set '3 <= '_0
+    storage_dead(a)
+    lifetime_start('15)
+    set '_0 <= '15
+    set '15 <= '_0
+    set _0 :< &'_0 mut u8
+    return
+}
+
+// Full name: test_crate::conditional_return_loop
+#[charon::borrow_check(should_pass, does_pass)]
+fn conditional_return_loop<'_0>(queue: &'_0 mut VecDeque<u32, Global>[impl_Allocator_for_Global], above: u32) -> Option<&'_0 u32>
+{
+    let mut _0: Option<&'0 u32>; // return
+        where _0 :< Option<&'_0 u32>;
+    let queue: &'1 mut VecDeque<u32, Global>[impl_Allocator_for_Global]; // arg #1
+        where queue :< &'_0 mut VecDeque<u32, Global>[impl_Allocator_for_Global];
+    let above: u32; // arg #2
+        where above :< u32;
+    let mut _3: (); // anonymous local
+    let next: &'2 u32; // local
+    let mut _5: ControlFlow<Option<!>, &'3 u32>; // anonymous local
+    let mut _6: Option<&'4 u32>; // anonymous local
+    let mut _7: &'5 VecDeque<u32, Global>[impl_Allocator_for_Global]; // anonymous local
+    let residual: Option<!>; // local
+    let mut _9: Option<!>; // anonymous local
+    let val: &'6 u32; // local
+    let _11: (); // anonymous local
+    let mut _12: bool; // anonymous local
+    let mut _13: u32; // anonymous local
+    let mut _14: u32; // anonymous local
+    let mut _15: &'7 u32; // anonymous local
+    let _16: Option<u32>; // anonymous local
+    let mut _17: &'8 mut VecDeque<u32, Global>[impl_Allocator_for_Global]; // anonymous local
+
+    set queue := &'_0 mut VecDeque<u32, Global>[impl_Allocator_for_Global]
+    set above := u32
+    storage_live(_0)
+    storage_live(_3)
+    lifetime_start('9)
+    lifetime_start('10)
+    set '_0 <= '10
+    set '10 <= '_0
+    set queue :< &'_0 mut (VecDeque<u32, Global>[impl_Allocator_for_Global] | mut_loan '9 VecDeque<u32, Global>[impl_Allocator_for_Global])
+    set _3 :< ()?
+    loop {
+        set _0 := ∅
+        set queue := &'_0 mut (VecDeque<u32, Global>[impl_Allocator_for_Global] | mut_loan '9 VecDeque<u32, Global>[impl_Allocator_for_Global])
+        set above := u32
+        set _3 := ()?
+        storage_live(next)
+        storage_live(_5)
+        storage_live(_6)
+        storage_live(_7)
+        lifetime_start('11)
+        set '_0 <= '11
+        set '11 <= '_0
+        set queue :< &'_0 mut VecDeque<u32, Global>[impl_Allocator_for_Global]
+        lifetime_end('9)
+        lifetime_start('1)
+        lifetime_start('12)
+        lifetime_start('13)
+        set '_0 <= '13
+        set '13 <= '_0
+        _7 = &'12 (*queue)
+        set queue := &'_0 mut (VecDeque<u32, Global>[impl_Allocator_for_Global] | shared_loan '12 VecDeque<u32, Global>[impl_Allocator_for_Global])
+        set _7 := &'12 VecDeque<u32, Global>[impl_Allocator_for_Global]
+        lifetime_start('14)
+        _6 = front<'14, u32, Global>[impl_Allocator_for_Global](move _7)
+        ↳⚡ set _7 := ∅
+            set _0 := ∅
+            set queue := &'_0 mut (VecDeque<u32, Global>[impl_Allocator_for_Global] | shared_loan '12 VecDeque<u32, Global>[impl_Allocator_for_Global])
+            set above := u32
+            set _3 := ()?
+            set next := ∅
+            set _5 := ∅
+            set _6 := ∅
+            storage_dead(_3)
+            storage_dead(above)
+            set '12 <= '_0
+            storage_dead(queue)
+            storage_dead(_7)
+            storage_dead(_6)
+            storage_dead(_5)
+            storage_dead(next)
+            storage_dead(_0)
+            unwind_continue
+        set _6 := Option<&'14 u32>
+        set _7 := ∅
+        set _0 := ∅
+        set queue := &'_0 mut (VecDeque<u32, Global>[impl_Allocator_for_Global] | shared_loan '12 VecDeque<u32, Global>[impl_Allocator_for_Global])
+        set above := u32
+        set _3 := ()?
+        set next := ∅
+        set _5 := ∅
+        storage_dead(_7)
+        lifetime_start('15)
+        _5 = branch<&'15 u32>(move _6)
+        ↳⚡ set _6 := ∅
+            set _0 := ∅
+            set queue := &'_0 mut (VecDeque<u32, Global>[impl_Allocator_for_Global] | shared_loan '12 VecDeque<u32, Global>[impl_Allocator_for_Global])
+            set above := u32
+            set _3 := ()?
+            set next := ∅
+            set _5 := ∅
+            storage_dead(_3)
+            storage_dead(above)
+            set '12 <= '_0
+            storage_dead(queue)
+            storage_dead(_6)
+            storage_dead(_5)
+            storage_dead(next)
+            storage_dead(_0)
+            unwind_continue
+        set _5 := ControlFlow<Option<!>, &'15 u32>
+        set _6 := ∅
+        set _0 := ∅
+        set queue := &'_0 mut (VecDeque<u32, Global>[impl_Allocator_for_Global] | shared_loan '12 VecDeque<u32, Global>[impl_Allocator_for_Global])
+        set above := u32
+        set _3 := ()?
+        set next := ∅
+        storage_dead(_6)
+        match _5 {
+            ControlFlow::Continue => {
+            },
+            ControlFlow::Break => {
+                set _5 := ControlFlow<Option<!>, &'15 u32>::Break { .. }
+                set _0 := ∅
+                set queue := &'_0 mut (VecDeque<u32, Global>[impl_Allocator_for_Global] | shared_loan '12 VecDeque<u32, Global>[impl_Allocator_for_Global])
+                set above := u32
+                set _3 := ()?
+                set next := ∅
+                storage_live(residual)
+                lifetime_start('3)
+                residual = copy (_5 as variant ControlFlow::Break)._0
+                set residual := Option<!>
+                storage_live(_9)
+                _9 = copy residual
+                set _9 := Option<!>
+                lifetime_start('33)
+                _0 = from_residual<&'33 u32>(move _9)
+                ↳⚡ set _9 := ∅
+                    set _0 := ∅
+                    set queue := &'_0 mut (VecDeque<u32, Global>[impl_Allocator_for_Global] | shared_loan '12 VecDeque<u32, Global>[impl_Allocator_for_Global])
+                    set above := u32
+                    set _3 := ()?
+                    set next := ∅
+                    set _5 := ControlFlow<Option<!>, &'15 u32>::Break { .. }
+                    set residual := Option<!>
+                    storage_dead(_3)
+                    storage_dead(above)
+                    set '12 <= '_0
+                    storage_dead(queue)
+                    storage_dead(_9)
+                    storage_dead(residual)
+                    storage_dead(_5)
+                    storage_dead(next)
+                    storage_dead(_0)
+                    unwind_continue
+                lifetime_start('34)
+                set '_0 <= '34
+                set '34 <= '33
+                set _0 := Option<&'33 u32>
+                set _9 := ∅
+                set queue := &'_0 mut (VecDeque<u32, Global>[impl_Allocator_for_Global] | shared_loan '12 VecDeque<u32, Global>[impl_Allocator_for_Global])
+                set above := u32
+                set _3 := ()?
+                set next := ∅
+                set _5 := ControlFlow<Option<!>, &'15 u32>::Break { .. }
+                set residual := Option<!>
+                storage_dead(_9)
+                storage_dead(residual)
+                storage_dead(_5)
+                lifetime_start('15)
+                lifetime_start('24)
+                set '24 <= '33
+                lifetime_start('35)
+                set '_0 <= '35
+                set '35 <= '24
+                set _0 :< Option<&'24 u32>
+                lifetime_start('36)
+                set '_0 <= '36
+                set '36 <= '_0
+                set next :< (&'15 u32)?
+                break 0
+            },
+        }
+        set _5 := ControlFlow<Option<!>, &'15 u32>::Continue { .. }
+        set _0 := ∅
+        set queue := &'_0 mut (VecDeque<u32, Global>[impl_Allocator_for_Global] | shared_loan '12 VecDeque<u32, Global>[impl_Allocator_for_Global])
+        set above := u32
+        set _3 := ()?
+        set next := ∅
+        storage_live(val)
+        lifetime_start('3)
+        lifetime_start('16)
+        lifetime_start('17)
+        lifetime_start('18)
+        val = copy (_5 as variant ControlFlow::Continue)._0
+        set val := &'15 u32
+        lifetime_start('6)
+        lifetime_start('19)
+        lifetime_start('20)
+        next = copy val
+        set next := &'15 u32
+        storage_dead(val)
+        fake_read(next)
+        storage_dead(_5)
+        storage_live(_11)
+        storage_live(_12)
+        storage_live(_13)
+        lifetime_start('2)
+        _13 = copy (*next)
+        set _13 := u32
+        storage_live(_14)
+        _14 = copy above
+        set _14 := u32
+        _12 = move _13 > move _14
+        set _13 := ∅
+        set _14 := ∅
+        set _12 := bool
+        if move _12 {
+            set _12 := ∅
+            set _0 := ∅
+            set queue := &'_0 mut (VecDeque<u32, Global>[impl_Allocator_for_Global] | shared_loan '12 VecDeque<u32, Global>[impl_Allocator_for_Global])
+            set above := u32
+            set _3 := ()?
+            set next := &'15 u32
+            set _11 := ∅
+            set _13 := ∅
+            set _14 := ∅
+            storage_dead(_14)
+            storage_dead(_13)
+            storage_live(_15)
+            lifetime_start('2)
+            lifetime_start('21)
+            set '21 <= '15
+            _15 = &'21 (*next)
+            set _15 := &'21 u32
+            lifetime_start('22)
+            lifetime_start('7)
+            set '22 <= '21
+            lifetime_start('23)
+            set '_0 <= '23
+            set '23 <= '21
+            _0 = Option::Some { _0: move _15 }
+            set _15 := ∅
+            set _0 := Option<&'22 u32>::Some { _0: &'21 u32, .. }
+            storage_dead(_15)
+            storage_dead(_12)
+            storage_dead(_11)
+            lifetime_start('24)
+            set '24 <= '21
+            lifetime_start('25)
+            set '_0 <= '25
+            set '25 <= '24
+            set _0 :< Option<&'24 u32>
+            lifetime_start('26)
+            set '_0 <= '26
+            set '26 <= '_0
+            set next :< (&'15 u32)?
+            break 0
+        } else {
+        }
+        set _12 := ∅
+        set _0 := ∅
+        set queue := &'_0 mut (VecDeque<u32, Global>[impl_Allocator_for_Global] | shared_loan '12 VecDeque<u32, Global>[impl_Allocator_for_Global])
+        set above := u32
+        set _3 := ()?
+        set next := &'15 u32
+        set _11 := ∅
+        set _13 := ∅
+        set _14 := ∅
+        storage_dead(_14)
+        storage_dead(_13)
+        _11 = const ()
+        set _11 := ()
+        storage_dead(_12)
+        storage_dead(_11)
+        storage_live(_16)
+        storage_live(_17)
+        lifetime_start('27)
+        set '_0 <= '27
+        set '27 <= '_0
+        set queue :< &'_0 mut VecDeque<u32, Global>[impl_Allocator_for_Global]
+        set next :< ⊥
+        lifetime_end('12)
+        lifetime_end('15)
+        lifetime_start('1)
+        lifetime_start('9)
+        lifetime_start('28)
+        set '28 <= '9
+        lifetime_start('29)
+        set '_0 <= '29
+        set '29 <= '_0
+        _17 = &'9 two-phase-mut (*queue)
+        set queue := &'_0 mut (VecDeque<u32, Global>[impl_Allocator_for_Global] | two_phase_loan '28 (VecDeque<u32, Global>[impl_Allocator_for_Global] | VecDeque<u32, Global>[impl_Allocator_for_Global]) '9 VecDeque<u32, Global>[impl_Allocator_for_Global])
+        set _17 := reserved '28 (&'9 mut VecDeque<u32, Global>[impl_Allocator_for_Global])
+        lifetime_start('30)
+        lifetime_start('31)
+        set '_0 <= '31
+        set '31 <= '_0
+        set queue :< &'_0 mut (VecDeque<u32, Global>[impl_Allocator_for_Global] | mut_loan '9 VecDeque<u32, Global>[impl_Allocator_for_Global])
+        set _17 :< &'9 mut VecDeque<u32, Global>[impl_Allocator_for_Global]
+        lifetime_end('28)
+        _16 = pop_front<'30, u32, Global>[impl_Allocator_for_Global](move _17)
+        ↳⚡ set _17 := ∅
+            set _0 := ∅
+            set queue := &'_0 mut (VecDeque<u32, Global>[impl_Allocator_for_Global] | mut_loan '9 VecDeque<u32, Global>[impl_Allocator_for_Global])
+            set above := u32
+            set _3 := ()?
+            set next := ⊥
+            set _16 := ∅
+            storage_dead(_3)
+            storage_dead(above)
+            set '9 <= '_0
+            storage_dead(queue)
+            storage_dead(_17)
+            storage_dead(_16)
+            storage_dead(next)
+            storage_dead(_0)
+            unwind_continue
+        set _16 := Option<u32>
+        set _17 := ∅
+        set _0 := ∅
+        set queue := &'_0 mut (VecDeque<u32, Global>[impl_Allocator_for_Global] | mut_loan '9 VecDeque<u32, Global>[impl_Allocator_for_Global])
+        set above := u32
+        set _3 := ()?
+        set next := ⊥
+        storage_dead(_17)
+        storage_dead(_16)
+        _3 = const ()
+        set _3 := ()
+        storage_dead(next)
+        lifetime_start('32)
+        set '_0 <= '32
+        set '32 <= '_0
+        set _3 :< ()?
+        continue 0
+    }
+    set _0 := Option<&'24 u32>
+    set queue := &'_0 mut (VecDeque<u32, Global>[impl_Allocator_for_Global] | shared_loan '12 VecDeque<u32, Global>[impl_Allocator_for_Global])
+    set above := u32
+    set _3 := ()?
+    set next := (&'15 u32)?
+    storage_dead(next)
+    storage_dead(_3)
+    storage_dead(above)
+    set '12 <= '_0
+    storage_dead(queue)
+    lifetime_start('37)
+    set '_0 <= '37
+    set '37 <= '_0
+    set _0 :< Option<&'_0 u32>
+    return
+}
+
+// Full name: test_crate::Invariant
+struct Invariant<'a> {
+  _0: Cell<&'a ()>,
+}
+
+// Full name: test_crate::create::{promoted_const}
+fn {promoted_const}<'a>() -> &'static ()
+{
+    let mut _0: &'0 (); // return
+        where _0 :< &'static ();
+    let mut _1: (); // anonymous local
+
+    storage_live(_0)
+    storage_live(_1)
+    _1 = ()
+    set _1 := ()
+    lifetime_start('1)
+    lifetime_start('2)
+    set 'static <= '2
+    set '2 <= '1
+    _0 = &'1 _1
+    set _1 := shared_loan '1 ()
+    set _0 := &'1 ()
+    lifetime_start('3)
+    set 'static <= '3
+    set _0 :< &'static ()
+    return
+}
+
+// Full name: test_crate::create::{promoted_const}
+const {promoted_const}<'a>: &'static () = {promoted_const}<'a>()
+
+// Full name: test_crate::create
+fn create<'a>() -> Invariant<'a>
+{
+    let mut _0: Invariant<'0>; // return
+        where _0 :< Invariant<'a>;
+    let mut _1: Cell<&'1 ()>; // anonymous local
+    let mut _2: &'2 (); // anonymous local
+    let _3: &'3 (); // anonymous local
+    let mut _4: &'4 (); // anonymous local
+
+    storage_live(_0)
+    storage_live(_4)
+    storage_live(_1)
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('5)
+    _4 = const {promoted_const}<'5>
+    set _4 := &'static ()
+    lifetime_start('4)
+    lifetime_start('6)
+    set '6 <= 'static
+    _3 = &'6 (*_4)
+    set _3 := &'6 ()
+    lifetime_start('3)
+    lifetime_start('7)
+    set '7 <= '6
+    _2 = &'7 (*_3)
+    set _2 := &'7 ()
+    lifetime_start('8)
+    set '8 <= '7
+    _1 = new<&'8 ()>(move _2)
+    ↳⚡ set _2 := ∅
+        set _0 := ∅
+        set _1 := ∅
+        set _3 := &'6 ()
+        set _4 := &'static ()
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    set _1 := Cell<&'8 ()>
+    set _2 := ∅
+    set _0 := ∅
+    set _3 := &'6 ()
+    set _4 := &'static ()
+    storage_dead(_2)
+    lifetime_start('9)
+    lifetime_start('1)
+    set '9 <= '8
+    set '8 <= '9
+    lifetime_start('10)
+    set 'a <= '10
+    set '10 <= 'a
+    set '10 <= '8
+    set '8 <= '10
+    _0 = Invariant { _0: move _1 }
+    set _1 := ∅
+    set _0 := Invariant<'9> { _0: Cell<&'8 ()>, .. }
+    storage_dead(_1)
+    storage_dead(_3)
+    storage_dead(_4)
+    lifetime_start('11)
+    set 'a <= '11
+    set '11 <= 'a
+    set _0 :< Invariant<'a>
+    return
+}
+
+// Full name: test_crate::invariant_branches
+#[charon::borrow_check(should_pass, does_fail)]
+fn invariant_branches<'a, 'b>(choice: bool) -> Result<Invariant<'a>, Invariant<'b>>
+{
+    let mut _0: Result<Invariant<'3>, Invariant<'4>>; // return
+        where _0 :< Result<Invariant<'a>, Invariant<'b>>;
+    let choice: bool; // arg #1
+        where choice :< bool;
+    let value: Invariant<'5>; // local
+    let mut _3: bool; // anonymous local
+    let mut _4: Invariant<'6>; // anonymous local
+    let mut _5: Invariant<'7>; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    set choice := bool
+    storage_live(_0)
+    storage_live(value)
+    lifetime_start('9)
+    value = create<'9>()
+    ↳⚡ storage_dead(choice)
+        unwind_continue
+    set value := Invariant<'9>
+    set _0 := ∅
+    set choice := bool
+    set value := Invariant<'9>
+    fake_read(value)
+    storage_live(_3)
+    _3 = copy choice
+    set _3 := bool
+    if move _3 {
+        set _3 := ∅
+        set _0 := ∅
+        set choice := bool
+        set value := Invariant<'9>
+        set _3 := ∅
+        storage_live(_4)
+        lifetime_start('5)
+        _4 = move value
+        set value := ∅
+        set _4 := Invariant<'9>
+        lifetime_start('11)
+        lifetime_start('12)
+        lifetime_start('6)
+        set '11 <= '9
+        set '9 <= '11
+        lifetime_start('29)
+        lifetime_start('30)
+        set 'a <= '29
+        set '29 <= 'a
+        set 'b <= '30
+        set '30 <= 'b
+        set '29 <= '9
+        set '9 <= '29
+        _0 = Result::Ok { _0: move _4 }
+        set _4 := ∅
+        set _0 := Result<Invariant<'11>, Invariant<'12>>::Ok { _0: Invariant<'9>, .. }
+        storage_dead(_4)
+        lifetime_start('21)
+        lifetime_start('22)
+        set '21 <= '9
+        set '9 <= '21
+        lifetime_start('31)
+        lifetime_start('32)
+        set 'a <= '31
+        set '31 <= 'a
+        set 'b <= '32
+        set '32 <= 'b
+        set '32 <= '22
+        set '22 <= '32
+        set _0 :< Result<Invariant<'21>, Invariant<'22>>
+    } else {
+        set _3 := ∅
+        set _0 := ∅
+        set choice := bool
+        set value := Invariant<'9>
+        set _3 := ∅
+        storage_live(_5)
+        lifetime_start('5)
+        _5 = move value
+        set value := ∅
+        set _5 := Invariant<'9>
+        lifetime_start('13)
+        lifetime_start('14)
+        lifetime_start('7)
+        set '14 <= '9
+        set '9 <= '14
+        lifetime_start('33)
+        lifetime_start('34)
+        set 'a <= '33
+        set '33 <= 'a
+        set 'b <= '34
+        set '34 <= 'b
+        set '34 <= '9
+        set '9 <= '34
+        _0 = Result::Err { _0: move _5 }
+        set _5 := ∅
+        set _0 := Result<Invariant<'13>, Invariant<'14>>::Err { _0: Invariant<'9>, .. }
+        storage_dead(_5)
+        lifetime_start('21)
+        lifetime_start('22)
+        set '22 <= '9
+        set '9 <= '22
+        lifetime_start('35)
+        lifetime_start('36)
+        set 'a <= '35
+        set '35 <= 'a
+        set 'b <= '36
+        set '36 <= 'b
+        set '35 <= '21
+        set '21 <= '35
+        set _0 :< Result<Invariant<'21>, Invariant<'22>>
+    }
+    set _0 := Result<Invariant<'21>, Invariant<'22>>
+    set choice := bool
+    set value := ∅
+    set _3 := ∅
+    storage_dead(_3)
+    storage_dead(value)
+    storage_dead(choice)
+    lifetime_start('37)
+    lifetime_start('38)
+    set 'a <= '37
+    set '37 <= 'a
+    set 'b <= '38
+    set '38 <= 'b
+    set _0 :< Result<Invariant<'a>, Invariant<'b>>
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    return
+}
+
+// Full name: test_crate::incompatible_join
+#[charon::borrow_check(should_fail, does_fail)]
+fn incompatible_join<'a, 'b>(a: &'a u8, b: &'b u8, choice: bool) -> &'a u8
+{
+    let mut _0: &'1 u8; // return
+        where _0 :< &'a u8;
+    let a: &'2 u8; // arg #1
+        where a :< &'a u8;
+    let b: &'3 u8; // arg #2
+        where b :< &'b u8;
+    let choice: bool; // arg #3
+        where choice :< bool;
+    let result: &'4 u8; // local
+    let mut _5: bool; // anonymous local
+    let _6: &'5 u8; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'b: 'a")
+    set a := &'a u8
+    set b := &'b u8
+    set choice := bool
+    storage_live(_0)
+    storage_live(result)
+    storage_live(_5)
+    _5 = copy choice
+    set _5 := bool
+    if move _5 {
+        set _5 := ∅
+        set _0 := ∅
+        set a := &'a u8
+        set b := &'b u8
+        set choice := bool
+        set result := ∅
+        set _5 := ∅
+        lifetime_start('2)
+        lifetime_start('8)
+        lifetime_start('7)
+        set '7 <= '8
+        set '8 <= '7
+        set '7 <= 'a
+        result = copy a
+        set result := &'a u8
+        lifetime_start('18)
+        lifetime_start('25)
+        set 'a <= '25
+        set '25 <= 'a
+        lifetime_start('26)
+        set 'b <= '26
+        set '26 <= 'b
+        set '18 <= 'a
+        set result :< &'18 u8
+    } else {
+        set _5 := ∅
+        set _0 := ∅
+        set a := &'a u8
+        set b := &'b u8
+        set choice := bool
+        set result := ∅
+        set _5 := ∅
+        storage_live(_6)
+        lifetime_start('3)
+        lifetime_start('11)
+        lifetime_start('10)
+        set '10 <= '11
+        set '11 <= '10
+        set '10 <= 'b
+        _6 = copy b
+        set _6 := &'b u8
+        lifetime_start('5)
+        lifetime_start('12)
+        set '12 <= 'b
+        result = &'12 (*_6)
+        set result := &'12 u8
+        storage_dead(_6)
+        lifetime_start('18)
+        lifetime_start('27)
+        set 'a <= '27
+        set '27 <= 'a
+        lifetime_start('28)
+        set 'b <= '28
+        set '28 <= 'b
+        set '18 <= '12
+        set result :< &'18 u8
+    }
+    set _0 := ∅
+    set a := &'a u8
+    set b := &'b u8
+    set choice := bool
+    set result := &'18 u8
+    set _5 := ∅
+    storage_dead(_5)
+    fake_read(result)
+    lifetime_start('4)
+    lifetime_start('13)
+    set '13 <= '18
+    lifetime_start('29)
+    set 'a <= '29
+    set '29 <= '13
+    _0 = &'13 (*result)
+    set _0 := &'13 u8
+    storage_dead(result)
+    storage_dead(choice)
+    storage_dead(b)
+    storage_dead(a)
+    lifetime_start('30)
+    set 'a <= '30
+    set '30 <= 'a
+    set _0 :< &'a u8
+    // error: BorrowCheck("undeclared outlives relation 'b: 'a")
+    return
+}
+
+// Full name: test_crate::compatible_join
+fn compatible_join<'a, 'b>(a: &'a u8, b: &'b u8, choice: bool) -> &'a u8
+where
+    Outlives0: ('b: 'a),
+{
+    let mut _0: &'0 u8; // return
+        where _0 :< &'a u8;
+    let a: &'1 u8; // arg #1
+        where a :< &'a u8;
+    let b: &'2 u8; // arg #2
+        where b :< &'b u8;
+    let choice: bool; // arg #3
+        where choice :< bool;
+    let result: &'3 u8; // local
+    let mut _5: bool; // anonymous local
+    let _6: &'4 u8; // anonymous local
+
+    set a := &'a u8
+    set b := &'b u8
+    set choice := bool
+    storage_live(_0)
+    storage_live(result)
+    storage_live(_5)
+    _5 = copy choice
+    set _5 := bool
+    if move _5 {
+        set _5 := ∅
+        set _0 := ∅
+        set a := &'a u8
+        set b := &'b u8
+        set choice := bool
+        set result := ∅
+        lifetime_start('1)
+        lifetime_start('5)
+        lifetime_start('6)
+        set '6 <= '5
+        set '5 <= '6
+        set '6 <= 'a
+        result = copy a
+        set result := &'a u8
+        lifetime_start('7)
+        set 'a <= '7
+        set '7 <= 'a
+        lifetime_start('8)
+        set 'b <= '8
+        set '8 <= 'b
+    } else {
+        set _5 := ∅
+        set _0 := ∅
+        set a := &'a u8
+        set b := &'b u8
+        set choice := bool
+        set result := ∅
+        storage_live(_6)
+        lifetime_start('2)
+        lifetime_start('9)
+        lifetime_start('10)
+        set '10 <= '9
+        set '9 <= '10
+        set '10 <= 'b
+        _6 = copy b
+        set _6 := &'b u8
+        lifetime_start('4)
+        lifetime_start('11)
+        set '11 <= 'b
+        result = &'11 (*_6)
+        set result := &'11 u8
+        storage_dead(_6)
+        lifetime_start('12)
+        set 'a <= '12
+        set '12 <= 'a
+        lifetime_start('13)
+        set 'b <= '13
+        set '13 <= 'b
+        set 'a <= '11
+        set result :< &'a u8
+    }
+    set _0 := ∅
+    set a := &'a u8
+    set b := &'b u8
+    set choice := bool
+    set result := &'a u8
+    set _5 := ∅
+    storage_dead(_5)
+    fake_read(result)
+    lifetime_start('3)
+    lifetime_start('14)
+    set '14 <= 'a
+    lifetime_start('15)
+    set 'a <= '15
+    set '15 <= '14
+    _0 = &'14 (*result)
+    set _0 := &'14 u8
+    storage_dead(result)
+    storage_dead(choice)
+    storage_dead(b)
+    storage_dead(a)
+    lifetime_start('16)
+    set 'a <= '16
+    set '16 <= 'a
+    set _0 :< &'a u8
+    return
+}
+
+// Full name: test_crate::through_dead_intermediate
+fn through_dead_intermediate<'a>(a: &'a u8) -> &'a u8
+{
+    let mut _0: &'0 u8; // return
+        where _0 :< &'a u8;
+    let a: &'1 u8; // arg #1
+        where a :< &'a u8;
+    let result: &'2 u8; // local
+    let _3: (); // anonymous local
+    let intermediate: &'3 u8; // local
+    let mut _5: &'4 u8; // anonymous local
+
+    set a := &'a u8
+    storage_live(_0)
+    storage_live(result)
+    storage_live(_3)
+    storage_live(intermediate)
+    lifetime_start('1)
+    lifetime_start('5)
+    set '5 <= 'a
+    intermediate = &'5 (*a)
+    set intermediate := &'5 u8
+    fake_read(intermediate)
+    storage_live(_5)
+    lifetime_start('3)
+    lifetime_start('6)
+    set '6 <= '5
+    _5 = &'6 (*intermediate)
+    set _5 := &'6 u8
+    lifetime_start('4)
+    result = move _5
+    set _5 := ∅
+    set result := &'6 u8
+    storage_dead(_5)
+    _3 = const ()
+    set _3 := ()
+    storage_dead(intermediate)
+    storage_dead(_3)
+    lifetime_start('2)
+    lifetime_start('7)
+    set '7 <= '6
+    lifetime_start('8)
+    set 'a <= '8
+    set '8 <= '7
+    _0 = &'7 (*result)
+    set _0 := &'7 u8
+    storage_dead(result)
+    storage_dead(a)
+    lifetime_start('9)
+    set 'a <= '9
+    set '9 <= 'a
+    set _0 :< &'a u8
+    return
+}
+
+// Full name: test_crate::extend_through_dead_intermediate
+#[charon::borrow_check(should_fail, does_fail)]
+fn extend_through_dead_intermediate<'b, 'a>(a: &'a u8) -> &'b u8
+{
+    let mut _0: &'1 u8; // return
+        where _0 :< &'b u8;
+    let a: &'2 u8; // arg #1
+        where a :< &'a u8;
+    let result: &'3 u8; // local
+    let _3: (); // anonymous local
+    let intermediate: &'4 u8; // local
+    let mut _5: &'5 u8; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    set a := &'a u8
+    storage_live(_0)
+    storage_live(result)
+    storage_live(_3)
+    storage_live(intermediate)
+    lifetime_start('2)
+    lifetime_start('6)
+    set '6 <= 'a
+    intermediate = &'6 (*a)
+    set intermediate := &'6 u8
+    fake_read(intermediate)
+    storage_live(_5)
+    lifetime_start('4)
+    lifetime_start('7)
+    set '7 <= '6
+    _5 = &'7 (*intermediate)
+    set _5 := &'7 u8
+    lifetime_start('5)
+    result = move _5
+    set _5 := ∅
+    set result := &'7 u8
+    storage_dead(_5)
+    _3 = const ()
+    set _3 := ()
+    storage_dead(intermediate)
+    storage_dead(_3)
+    lifetime_start('3)
+    lifetime_start('8)
+    set '8 <= '7
+    lifetime_start('12)
+    set 'b <= '12
+    set '12 <= '8
+    _0 = &'8 (*result)
+    set _0 := &'8 u8
+    storage_dead(result)
+    storage_dead(a)
+    lifetime_start('13)
+    set 'b <= '13
+    set '13 <= 'b
+    set _0 :< &'b u8
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    return
+}
+
+// Full name: test_crate::use_after_ending
+#[charon::borrow_check(should_fail, does_fail)]
+fn use_after_ending<'_0>(a: &'_0 mut u8, choice: bool) -> &'_0 mut u8
+{
+    let mut _0: &'1 mut u8; // return
+        where _0 :< &'_0 mut u8;
+    let a: &'2 mut u8; // arg #1
+        where a :< &'_0 mut u8;
+    let choice: bool; // arg #2
+        where choice :< bool;
+    let mut _3: &'3 mut u8; // anonymous local
+    let b: &'4 mut u8; // local
+    let mut _5: &'5 mut u8; // anonymous local
+    let mut _6: bool; // anonymous local
+    let mut _7: &'6 mut u8; // anonymous local
+
+    // error: BorrowCheck("cannot project a bottom")
+    set a := &'_0 mut u8
+    set choice := bool
+    storage_live(_0)
+    storage_live(_3)
+    storage_live(b)
+    lifetime_start('2)
+    lifetime_start('7)
+    lifetime_start('17)
+    set '_0 <= '17
+    set '17 <= '_0
+    b = &'7 mut (*a)
+    set a := &'_0 mut (u8 | mut_loan '7 u8)
+    set b := &'7 mut u8
+    fake_read(b)
+    storage_live(_5)
+    storage_live(_6)
+    _6 = copy choice
+    set _6 := bool
+    if move _6 {
+        set _6 := ∅
+        set _0 := ∅
+        set a := &'_0 mut (u8 | mut_loan '7 u8)
+        set choice := bool
+        set _3 := ∅
+        set b := &'7 mut u8
+        set _5 := ∅
+        set _6 := ∅
+        storage_live(_7)
+        lifetime_start('4)
+        lifetime_start('8)
+        _7 = &'8 mut (*b)
+        set b := &'7 mut (u8 | mut_loan '8 u8)
+        set _7 := &'8 mut u8
+        lifetime_start('6)
+        lifetime_start('9)
+        _5 = &'9 mut (*_7)
+        set _7 := &'8 mut (u8 | mut_loan '9 u8)
+        set _5 := &'9 mut u8
+        set '9 <= '8
+        storage_dead(_7)
+        lifetime_start('18)
+        set '_0 <= '18
+        set '18 <= '_0
+    } else {
+        set _6 := ∅
+        set _0 := ∅
+        set a := &'_0 mut (u8 | mut_loan '7 u8)
+        set choice := bool
+        set _3 := ∅
+        set b := &'7 mut u8
+        set _5 := ∅
+        set _6 := ∅
+        lifetime_start('19)
+        set '_0 <= '19
+        set '19 <= '_0
+        set a :< &'_0 mut u8
+        set b :< ⊥
+        lifetime_end('7)
+        lifetime_start('20)
+        set '_0 <= '20
+        set '20 <= '_0
+        (*a) = const 0u8
+        _5 = &'10 mut (*b)
+        // error: BorrowCheck("cannot project a bottom")
+    }
+    _3 = &'11 mut (*_5)
+    storage_dead(_6)
+    storage_dead(b)
+    _0 = &'12 mut (*_3)
+    storage_dead(_5)
+    storage_dead(_3)
+    storage_dead(choice)
+    storage_dead(a)
+    return
+}
+
+// Full name: test_crate::use_after_loop
+#[charon::borrow_check(should_fail, does_fail)]
+fn use_after_loop<'_0>(a: &'_0 mut u8, n: u32)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let a: &'1 mut u8; // arg #1
+        where a :< &'_0 mut u8;
+    let mut n: u32; // arg #2
+        where n :< u32;
+    let b: &'2 mut u8; // local
+    let _4: (); // anonymous local
+    let mut _5: (); // anonymous local
+    let mut _6: bool; // anonymous local
+    let mut _7: u32; // anonymous local
+    let mut _8: (u32, bool); // anonymous local
+
+    // error: BorrowCheck("cannot project a bottom")
+    set a := &'_0 mut u8
+    set n := u32
+    storage_live(_0)
+    storage_live(_5)
+    storage_live(_8)
+    _0 = ()
+    set _0 := ()
+    storage_live(b)
+    lifetime_start('1)
+    lifetime_start('3)
+    lifetime_start('14)
+    set '_0 <= '14
+    set '14 <= '_0
+    b = &'3 mut (*a)
+    set a := &'_0 mut (u8 | mut_loan '3 u8)
+    set b := &'3 mut u8
+    fake_read(b)
+    storage_live(_4)
+    lifetime_start('15)
+    set '_0 <= '15
+    set '15 <= '_0
+    set b :< ⊥
+    set _5 :< ()?
+    set _8 :< (∅, ∅)?
+    loop {
+        set _0 := ()
+        set a := &'_0 mut (u8 | mut_loan '3 u8)
+        set n := u32
+        set b := ⊥
+        set _4 := ∅
+        set _5 := ()?
+        set _8 := (∅, ∅)?
+        storage_live(_6)
+        storage_live(_7)
+        _7 = copy n
+        set _7 := u32
+        _6 = move _7 > const 0u32
+        set _7 := ∅
+        set _6 := bool
+        if move _6 {
+            set _6 := ∅
+            set _0 := ()
+            set a := &'_0 mut (u8 | mut_loan '3 u8)
+            set n := u32
+            set b := ⊥
+            set _4 := ∅
+            set _5 := ()?
+            set _6 := ∅
+            set _7 := ∅
+            set _8 := (∅, ∅)?
+            storage_dead(_7)
+            lifetime_start('16)
+            set '_0 <= '16
+            set '16 <= '_0
+            set a :< &'_0 mut u8
+            lifetime_end('3)
+            lifetime_start('17)
+            set '_0 <= '17
+            set '17 <= '_0
+            (*a) = const 0u8
+            _8 = sub_with_overflow<u32>[impl_Copy_for_u32](copy n, const 1u32)
+            ↳⚡ set _0 := ()
+                set a := &'_0 mut u8
+                set n := u32
+                set b := ⊥
+                set _4 := ∅
+                set _5 := ()?
+                set _6 := ∅
+                set _8 := (∅, ∅)?
+                undefined_behavior
+            set _8 := (u32, bool)
+            set _0 := ()
+            set a := &'_0 mut u8
+            set n := u32
+            set b := ⊥
+            set _4 := ∅
+            set _5 := ()?
+            set _6 := ∅
+            set _8 := (u32, bool)
+            assert(move _8._1 == false) (overflow) else panic
+            ↳⚡ set _8 := (u32, ∅)
+                set _0 := ()
+                set a := &'_0 mut u8
+                set n := u32
+                set b := ⊥
+                set _4 := ∅
+                set _5 := ()?
+                set _6 := ∅
+                set _8 := (u32, ∅)
+                storage_dead(_8)
+                storage_dead(_5)
+                storage_dead(n)
+                storage_dead(a)
+                storage_dead(_6)
+                storage_dead(_4)
+                storage_dead(b)
+                storage_dead(_0)
+                unwind_continue
+            set _8 := (u32, ∅)
+            set _0 := ()
+            set a := &'_0 mut u8
+            set n := u32
+            set b := ⊥
+            set _4 := ∅
+            set _5 := ()?
+            set _6 := ∅
+            set _8 := (u32, ∅)
+            n = move _8._0
+            set _8 := (∅, ∅)
+            _5 = const ()
+            set _5 := ()
+            storage_dead(_6)
+            lifetime_start('3)
+            lifetime_start('18)
+            set '_0 <= '18
+            set '18 <= '_0
+            set a :< &'_0 mut (u8 | mut_loan '3 u8)
+            set _5 :< ()?
+            set _8 :< (∅, ∅)?
+            continue 0
+        } else {
+            break 0
+        }
+    }
+    set _6 := ∅
+    set _0 := ()
+    set a := &'_0 mut (u8 | mut_loan '3 u8)
+    set n := u32
+    set b := ⊥
+    set _4 := ∅
+    set _5 := ()?
+    set _6 := ∅
+    set _7 := ∅
+    set _8 := (∅, ∅)?
+    storage_dead(_7)
+    _4 = const ()
+    set _4 := ()
+    storage_dead(_6)
+    storage_dead(_4)
+    (*b) = const 1u8
+    // error: BorrowCheck("cannot project a bottom")
+    _0 = const ()
+    storage_dead(b)
+    storage_dead(_8)
+    storage_dead(_5)
+    storage_dead(n)
+    storage_dead(a)
+    return
+}
+
+// Full name: test_crate::loop_carried_loan
+#[charon::borrow_check(should_fail, does_fail)]
+fn loop_carried_loan()
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut x: i32; // local
+    let mut y: i32; // local
+    let mut r: &'1 mut i32; // local
+    let mut _4: (); // anonymous local
+    let mut _5: (i32, bool); // anonymous local
+    let mut _6: (i32, bool); // anonymous local
+    let mut _7: &'2 mut i32; // anonymous local
+    let mut _8: &'3 mut i32; // anonymous local
+
+    // error: BorrowCheck("cannot project a bottom")
+    storage_live(_0)
+    storage_live(_4)
+    storage_live(_5)
+    storage_live(_6)
+    _0 = ()
+    set _0 := ()
+    storage_live(x)
+    x = const 0i32
+    set x := i32
+    fake_read(x)
+    storage_live(y)
+    y = const 0i32
+    set y := i32
+    fake_read(y)
+    storage_live(r)
+    lifetime_start('4)
+    r = &'4 mut x
+    set x := mut_loan '4 i32
+    set r := &'4 mut i32
+    fake_read(r)
+    lifetime_start('5)
+    lifetime_start('7)
+    set y :< mut_loan '5 i32
+    set '7 <= '4
+    set r :< &'7 mut i32
+    set _4 :< ()?
+    set _5 :< (∅, ∅)?
+    set _6 :< (∅, ∅)?
+    loop {
+        set _0 := ()
+        set x := mut_loan '4 i32
+        set y := mut_loan '5 i32
+        set r := &'7 mut i32
+        set _4 := ()?
+        set _5 := (∅, ∅)?
+        set _6 := (∅, ∅)?
+        set y :< i32
+        set r :< ⊥
+        lifetime_end('5)
+        lifetime_end('7)
+        _5 = add_with_overflow<i32>[impl_Copy_for_i32](copy y, const 1i32)
+        ↳⚡ undefined_behavior
+        set _5 := (i32, bool)
+        set _0 := ()
+        set x := mut_loan '4 i32
+        set y := i32
+        set r := ⊥
+        set _4 := ()?
+        set _5 := (i32, bool)
+        set _6 := (∅, ∅)?
+        assert(move _5._1 == false) (overflow) else panic
+        ↳⚡ storage_dead(_6)
+            storage_dead(_5)
+            storage_dead(_4)
+            storage_dead(r)
+            storage_dead(y)
+            storage_dead(x)
+            unwind_continue
+        set _5 := (i32, ∅)
+        set _0 := ()
+        set x := mut_loan '4 i32
+        set y := i32
+        set r := ⊥
+        set _4 := ()?
+        set _5 := (i32, ∅)
+        set _6 := (∅, ∅)?
+        y = move _5._0
+        set _5 := (∅, ∅)
+        // error: BorrowCheck("cannot project a bottom")
+        _6 = add_with_overflow<i32>[impl_Copy_for_i32](copy (*r), const 1i32)
+        ↳⚡ undefined_behavior
+        assert(move _6._1 == false) (overflow) else panic
+        ↳⚡ storage_dead(_6)
+            storage_dead(_5)
+            storage_dead(_4)
+            storage_dead(r)
+            storage_dead(y)
+            storage_dead(x)
+            unwind_continue
+        (*r) = move _6._0
+        storage_live(_7)
+        storage_live(_8)
+        _8 = &'5 mut y
+        _7 = &'6 mut (*_8)
+        r = move _7
+        storage_dead(_7)
+        storage_dead(_8)
+        _4 = const ()
+        continue 0
+    }
+}
+
+// Full name: test_crate::require_outlives
+fn require_outlives<'a, 'b>(_1: Invariant<'a>, _2: Invariant<'b>)
+where
+    Outlives0: ('b: 'a),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut _1: Invariant<'0>; // arg #1
+        where _1 :< Invariant<'a>;
+    let mut _2: Invariant<'1>; // arg #2
+        where _2 :< Invariant<'b>;
+
+    set _1 := Invariant<'a>
+    set _2 := Invariant<'b>
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    _0 = const ()
+    storage_dead(_2)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::diverging_outlives
+#[charon::borrow_check(should_fail, does_fail)]
+fn diverging_outlives<'a, 'b>(a: Invariant<'a>, b: Invariant<'b>)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let a: Invariant<'1>; // arg #1
+        where a :< Invariant<'a>;
+    let b: Invariant<'2>; // arg #2
+        where b :< Invariant<'b>;
+    let _3: (); // anonymous local
+    let mut _4: Invariant<'3>; // anonymous local
+    let mut _5: Invariant<'4>; // anonymous local
+    let mut _6: (); // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'b: 'a")
+    set a := Invariant<'a>
+    set b := Invariant<'b>
+    storage_live(_0)
+    storage_live(_6)
+    _0 = ()
+    set _0 := ()
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('1)
+    _4 = move a
+    set a := ∅
+    set _4 := Invariant<'a>
+    storage_live(_5)
+    lifetime_start('2)
+    _5 = move b
+    set b := ∅
+    set _5 := Invariant<'b>
+    lifetime_start('7)
+    lifetime_start('8)
+    set '7 <= '8
+    set '7 <= 'a
+    set 'a <= '7
+    set '8 <= 'b
+    set 'b <= '8
+    // error: BorrowCheck("undeclared outlives relation 'b: 'a")
+    _3 = require_outlives<'7, '8>(move _4, move _5)
+    ↳⚡ storage_dead(_6)
+        storage_dead(b)
+        storage_dead(a)
+        unwind_continue
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    loop {
+        _6 = const ()
+        continue 0
+    }
+}
+
+
+

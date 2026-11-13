@@ -161,6 +161,15 @@ and borrowck_statement =
           example, [x = Option::<&'static u32>::None;] emits a
           [tmp := Option::<&'static u32>] constraint. *)
   | SetOutlives of outlives_pred  (** Require an outlives predicate to hold. *)
+  | LifetimeStart of region
+      (** Start a body-local lifetime. If the lifetime was already live, this
+          forgets it then re-starts it. In particular, we forget any
+          relationships it may have had with other lifetimes. *)
+  | LifetimeEnd of region
+      (** End a body-local lifetime. This kills any borrows tied to that
+          lifetime. *)
+  | NowOutlives of region * region
+      (** Record that the first region now outlives the second. *)
 
 and branch_id = (BranchId.id[@visitors.opaque])
 

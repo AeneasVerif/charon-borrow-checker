@@ -102,7 +102,7 @@ fn from_fn_def<'a>(x: &'a u8) -> &'a u8
     fake_read(g)
     storage_live(_4)
     storage_live(_5)
-    _5 = copy g
+    _5 = subtype<unsafe fn<'b>(&'8 u8, &'b u8) -> &'b u8>(copy g)
     storage_live(_6)
     _6 = copy x
     storage_live(_7)
@@ -110,19 +110,19 @@ fn from_fn_def<'a>(x: &'a u8) -> &'a u8
     storage_live(_9)
     _9 = copy f
     storage_live(_10)
-    _10 = &(*x)
-    _8 = (move _9)<'66>(move _10)
+    _10 = &'66 (*x)
+    _8 = (move _9)<'67>(move _10)
     ↳⚡ storage_dead(_11)
         storage_dead(x)
         unwind_continue
-    _7 = &(*_8)
+    _7 = &'68 (*_8)
     storage_dead(_10)
     storage_dead(_9)
-    _4 = (move _5)<'67>(move _6, move _7)
+    _4 = (move _5)<'69>(move _6, move _7)
     ↳⚡ storage_dead(_11)
         storage_dead(x)
         unwind_continue
-    _0 = &(*_4)
+    _0 = &'70 (*_4)
     storage_dead(_7)
     storage_dead(_6)
     storage_dead(_5)
@@ -146,25 +146,29 @@ fn from_inline_const<'a>(x: &'a u8) -> &'a u8
     let _3: &'3 u8; // anonymous local
     let mut _4: fn<'b>(&'b u8) -> &'b u8; // anonymous local
     let mut _5: &'4 u8; // anonymous local
+    let mut _6: fn<'_0_1>(&'_0_1 u8) -> &'_0_1 u8; // anonymous local
 
     storage_live(_0)
     storage_live(f)
-    f = fn_def_to_fn_ptr(const identity<'6>)
+    storage_live(_6)
+    _6 = fn_def_to_fn_ptr(const identity<'6>)
+    f = subtype<fn<'b>(&'b u8) -> &'b u8>(move _6)
     fake_read(f)
     storage_live(_3)
     storage_live(_4)
     _4 = copy f
     storage_live(_5)
-    _5 = &(*x)
-    _3 = (move _4)<'7>(move _5)
+    _5 = &'7 (*x)
+    _3 = (move _4)<'8>(move _5)
     ↳⚡ storage_dead(x)
         unwind_continue
-    _0 = &(*_3)
+    _0 = &'9 (*_3)
     storage_dead(_5)
     storage_dead(_4)
     storage_dead(f)
     storage_dead(_3)
     storage_dead(x)
+    storage_dead(_6)
     return
 }
 
@@ -207,8 +211,8 @@ where
 
     storage_live(_0)
     storage_live(_3)
-    _3 = &(*state)
-    _0 = call<'_0, '_1, '2>(move _3, move args)
+    _3 = &'2 (*state)
+    _0 = call<'_0, '_1, '3>(move _3, move args)
     ↳⚡ storage_dead(_3)
         storage_dead(args)
         storage_dead(state)
@@ -229,8 +233,8 @@ extern "rust-call" fn call_once<'_0, '_1>(_1: {closure}<'_0>, _2: (&'_0 u8, &'_1
 
     storage_live(_0)
     storage_live(_3)
-    _3 = &mut _1
-    _0 = call_mut<'_0, '_1, '114>(move _3, move _2)
+    _3 = &'34 mut _1
+    _0 = call_mut<'_0, '_1, '115>(move _3, move _2)
     ↳⚡ storage_dead(_3)
         storage_dead(_2)
         storage_dead(_1)
@@ -294,16 +298,16 @@ fn from_closure<'a>(x: &'a u8) -> &'a u8
     fake_read(f)
     storage_live(_4)
     storage_live(_5)
-    _5 = copy f
+    _5 = subtype<unsafe fn<'b>(&'25 u8, &'b u8) -> &'b u8>(copy f)
     storage_live(_6)
     _6 = copy x
     storage_live(_7)
-    _7 = &(*x)
-    _4 = (move _5)<'68>(move _6, move _7)
+    _7 = &'68 (*x)
+    _4 = (move _5)<'69>(move _6, move _7)
     ↳⚡ storage_dead(_8)
         storage_dead(x)
         unwind_continue
-    _0 = &(*_4)
+    _0 = &'70 (*_4)
     storage_dead(_7)
     storage_dead(_6)
     storage_dead(_5)
@@ -333,6 +337,58 @@ fn from_fn_ptr(f: fn<'a, 'b>(&'a u8, &'b u8) -> &'a u8)
     storage_dead(_2)
     _0 = ()
     storage_dead(f)
+    return
+}
+
+// Full name: test_crate::borrow_after_subtyping
+fn borrow_after_subtyping<'a>(x: &'a u8, more_general: fn<'b>(&'b u8) -> &'b u8, less_general: fn(&'a u8) -> &'a u8) -> &'a u8
+{
+    let mut _0: &'1 u8; // return
+    let x: &'2 u8; // arg #1
+    let more_general: fn<'b>(&'b u8) -> &'b u8; // arg #2
+    let less_general: fn(&'6 u8) -> &'7 u8; // arg #3
+    let mut f: fn(&'8 u8) -> &'9 u8; // local
+    let mut _5: fn<'b>(&'b u8) -> &'b u8; // anonymous local
+    let f_ref: &'13 mut fn(&'14 u8) -> &'15 u8; // local
+    let mut _7: fn(&'16 u8) -> &'17 u8; // anonymous local
+    let _8: &'18 u8; // anonymous local
+    let mut _9: fn(&'19 u8) -> &'20 u8; // anonymous local
+    let mut _10: &'21 u8; // anonymous local
+
+    storage_live(_0)
+    storage_live(f)
+    f = subtype<fn(&'8 u8) -> &'9 u8>(copy less_general)
+    fake_read(f)
+    storage_live(_5)
+    _5 = copy more_general
+    f = subtype<fn(&'8 u8) -> &'9 u8>(move _5)
+    storage_dead(_5)
+    storage_live(f_ref)
+    f_ref = &'57 mut f
+    fake_read(f_ref)
+    storage_live(_7)
+    _7 = subtype<fn(&'16 u8) -> &'17 u8>(copy less_general)
+    (*f_ref) = subtype<fn(&'93 u8) -> &'94 u8>(move _7)
+    storage_dead(_7)
+    storage_live(_8)
+    storage_live(_9)
+    _9 = subtype<fn(&'19 u8) -> &'20 u8>(copy f)
+    storage_live(_10)
+    _10 = &'130 (*x)
+    _8 = (move _9)(move _10)
+    ↳⚡ storage_dead(less_general)
+        storage_dead(more_general)
+        storage_dead(x)
+        unwind_continue
+    _0 = &'131 (*_8)
+    storage_dead(_10)
+    storage_dead(_9)
+    storage_dead(f_ref)
+    storage_dead(f)
+    storage_dead(_8)
+    storage_dead(less_general)
+    storage_dead(more_general)
+    storage_dead(x)
     return
 }
 

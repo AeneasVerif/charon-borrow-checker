@@ -164,14 +164,14 @@ fn empty_metadata()
     let _3: &'1 u32; // anonymous local
     let mut _4: &'2 u32; // anonymous local
     let mut _5: &'3 u32; // anonymous local
-    let mut _6: &'4 u32; // anonymous local
+    let mut _6: &'5 u32; // anonymous local
     let mut _7: u32; // anonymous local
 
     storage_live(_5)
     storage_live(_6)
     storage_live(_7)
     _7 = const 0u32
-    _6 = &_7
+    _6 = &'6 _7
     _5 = move _6
     storage_live(_0)
     storage_live(_4)
@@ -180,7 +180,7 @@ fn empty_metadata()
     storage_live(_2)
     storage_live(_3)
     _4 = move _5
-    _3 = &(*_4)
+    _3 = &'4 (*_4)
     _2 = &raw const (*_3)
     _1 = to_raw_parts<u32>(move _2)
     ↳⚡ storage_dead(_4)
@@ -206,14 +206,14 @@ fn slice_metadata()
     let _4: &'1 [u32; 2usize]; // anonymous local
     let mut _5: &'2 [u32; 2usize]; // anonymous local
     let mut _6: &'3 [u32; 2usize]; // anonymous local
-    let mut _7: &'4 [u32; 2usize]; // anonymous local
+    let mut _7: &'5 [u32; 2usize]; // anonymous local
     let mut _8: [u32; 2usize]; // anonymous local
 
     storage_live(_6)
     storage_live(_7)
     storage_live(_8)
     _8 = [const 0u32, const 1u32]
-    _7 = &_8
+    _7 = &'6 _8
     _6 = move _7
     storage_live(_0)
     storage_live(_5)
@@ -223,7 +223,7 @@ fn slice_metadata()
     storage_live(_3)
     storage_live(_4)
     _5 = move _6
-    _4 = &(*_5)
+    _4 = &'4 (*_5)
     _3 = &raw const (*_4)
     _2 = unsize_cast<*const [u32], 2usize>(move _3)
     storage_dead(_3)

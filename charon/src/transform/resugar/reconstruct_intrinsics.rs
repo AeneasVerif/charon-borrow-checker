@@ -24,7 +24,7 @@ impl UllbcPass for Transform {
             if fun_decl.item_meta.lang_item.as_ref() == Some(&from_rustc::LangItem::OffsetOf)
                 && let generics = fn_ptr.pre_mono_generics(&ctx.ctx.translated)
                 && let Some(ty) = generics.types.get(TypeVarId::ZERO)
-                && let TyKind::Adt(tref) = ty.kind()
+                && let TyKind::Adt(tref, _) = ty.kind()
                 && let [Operand::Const(arg0), Operand::Const(arg1)] = call.args.as_slice()
                 && let ConstantExprKind::Integer(IntegerValue::Unsigned(UIntTy::U32, variant_id)) =
                     arg0.kind()

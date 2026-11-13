@@ -72,6 +72,7 @@ use derive_generic_visitor::*;
         ReprOptions,
         RuntimeChecks,
         String,
+        SymbolicVal,
         Variance,
         WithRetag,
         bool,
@@ -100,6 +101,7 @@ use derive_generic_visitor::*;
     ),
     // Types that we unconditionally explore.
     drive(
+        AdtOverride,
         AsmOperand,
         AsmTemplatePiece,
         Assert,
@@ -111,11 +113,9 @@ use derive_generic_visitor::*;
         BinOp,
         BinderKind,
         BorrowKind,
-        BorrowckStatement,
         BuiltinAdt,
         BuiltinAssertKind,
         Byte,
-        Call,
         CastKind,
         ClosureInfo,
         ClosureKind,
@@ -162,6 +162,7 @@ use derive_generic_visitor::*;
         RegionId,
         ScalarTy,
         SerializedSpan,
+        SliceOverride,
         Size,
         SpanData,
         SwitchData,
@@ -208,6 +209,8 @@ use derive_generic_visitor::*;
         AttrInfo,
         Attribute,
         Body,
+        BorrowckStatement,
+        Call,
         ConstantExpr,
         ConstantExprKind,
         DeBruijnId,
@@ -424,7 +427,6 @@ impl<K: BodyVisitable + Hash + Eq, T: BodyVisitable> BodyVisitable for SeqHashMa
         PlaceTypeConstraint,
         SwitchData,
         SwitchScrutinee,
-        llbc_ast::StatementKind,
         ullbc_ast::StatementKind,
         ullbc_ast::TerminatorKind,
         for<A: BodyVisitable, B: BodyVisitable, C: BodyVisitable> (A, B, C),
@@ -455,6 +457,7 @@ impl<K: BodyVisitable + Hash + Eq, T: BodyVisitable> BodyVisitable for SeqHashMa
         Rvalue,
         llbc_block: llbc_ast::Block,
         llbc_statement: llbc_ast::Statement,
+        llbc_statement_kind: llbc_ast::StatementKind,
         ullbc_block: ullbc_ast::BlockData,
         ullbc_block_id: ullbc_ast::BlockId,
         ullbc_statement: ullbc_ast::Statement,
@@ -739,14 +742,40 @@ mod wrappers {
 
         fn visit_ty(&mut self, ty: &Ty) -> ControlFlow<Self::Break> {
             match ty.kind() {
-                TyKind::Ref(region, inner, kind) => {
+                TyKind::Ref(kind, region, current, promised) => {
                     self.visit(region)?;
-                    match kind {
-                        RefKind::Shared => self.visit(inner)?,
-                        RefKind::Mut => self.visit_with(Variance::Invariant, inner)?,
+                    self.visit(current)?;
+                    if *kind == RefKind::Mut {
+                        self.visit_with(
+                            Variance::Contravariant,
+                            promised.as_ref().unwrap_or(current),
+                        )?;
                     }
                 }
-                TyKind::RawPtr(inner, RefKind::Shared) => self.visit(inner)?,
+                TyKind::Loan(region, inner, _) => {
+                    self.visit_with(Variance::Contravariant, region)?;
+                    self.visit(inner)?;
+                }
+                TyKind::TwoPhaseLoan {
+                    shared_for,
+                    current,
+                    promised,
+                    mut_region,
+                    mut_loaned,
+                } => {
+                    self.visit(shared_for)?;
+                    self.visit(current)?;
+                    self.visit_with(Variance::Contravariant, promised)?;
+                    self.visit_with(Variance::Contravariant, mut_region)?;
+                    self.visit(mut_loaned)?;
+                }
+                TyKind::Reserved(shared_for, inner) => {
+                    self.visit_with(Variance::Contravariant, shared_for)?;
+                    self.visit(inner)?;
+                }
+                TyKind::RawPtr(inner, RefKind::Shared) | TyKind::MaybeMovedOut(inner) => {
+                    self.visit(inner)?
+                }
                 TyKind::RawPtr(inner, RefKind::Mut) => {
                     self.visit_with(Variance::Invariant, inner)?;
                 }
@@ -763,7 +792,12 @@ mod wrappers {
                 | TyKind::PtrMetadata(..) => {
                     self.visit_inner_with(Variance::Invariant, ty)?;
                 }
-                TyKind::TypeVar(..) | TyKind::Scalar(..) | TyKind::Never | TyKind::Error(..) => {}
+                TyKind::TypeVar(..)
+                | TyKind::Scalar(..)
+                | TyKind::Never
+                | TyKind::MovedOut
+                | TyKind::Bottom
+                | TyKind::Error(..) => {}
             }
             Continue(())
         }

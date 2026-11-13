@@ -1,0 +1,737 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+opaque type core::ops::function::Fn::{vtable}<Args, Ty0>
+
+// Full name: core::ops::function::FnOnce
+#[fundamental]
+#[lang_item(FnOnce)]
+pub trait FnOnce<Self, Args>
+{
+    type Output
+    fn call_once;
+    vtable: core::ops::function::FnOnce::{vtable}<Args, Self::Output>
+}
+
+opaque type core::ops::function::FnMut::{vtable}<Args, Ty0>
+
+// Full name: core::ops::function::FnMut
+#[fundamental]
+#[lang_item(FnMut)]
+pub trait FnMut<Self, Args>
+{
+    proof ImpliedClause0: (Self: FnOnce<Args>)
+    fn call_mut<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::ops::function::FnMut::{vtable}<Args, Self::ImpliedClause0::Output>
+}
+
+// Full name: core::ops::function::Fn
+#[fundamental]
+#[lang_item(Fn)]
+pub trait Fn<Self, Args>
+{
+    proof ImpliedClause0: (Self: FnMut<Args>)
+    fn call<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::ops::function::Fn::{vtable}<Args, Self::ImpliedClause0::ImpliedClause0::Output>
+}
+
+// Full name: core::ops::function::impls::{impl FnOnce<A> for &'_0 F}::call_once
+pub extern "rust-call" fn {impl FnOnce<A> for &'_0 F}::call_once<'_0, A, F>(_1: &'_0 F, _2: A) -> TraitClause0::ImpliedClause0::ImpliedClause0::Output
+where
+    TraitClause0: (F: Fn<A>),
+    Outlives0: (F: '_0),
+= <opaque>
+
+// Full name: core::ops::function::impls::{impl FnOnce<A> for &'_0 F}
+impl<'_0, A, F> FnOnce<A> for &'_0 F
+where
+    TraitClause0: (F: Fn<A>),
+    Outlives0: (F: '_0),
+{
+    type Output = TraitClause0::ImpliedClause0::ImpliedClause0::Output
+    fn call_once = {impl FnOnce<A> for &'_0 F}::call_once<'_0, A, F>[TraitClause0]
+    vtable: lazy
+}
+
+// Full name: core::ops::function::impls::{impl FnMut<A> for &'_0 F}::call_mut
+pub extern "rust-call" fn {impl FnMut<A> for &'_0 F}::call_mut<'_0, '_1, A, F>(_1: &'_1 mut &'_0 F, _2: A) -> TraitClause0::ImpliedClause0::ImpliedClause0::Output
+where
+    TraitClause0: (F: Fn<A>),
+    Outlives0: ('_0: '_1),
+    Outlives1: (F: '_0),
+= <opaque>
+
+// Full name: core::ops::function::impls::{impl FnMut<A> for &'_0 F}
+impl<'_0, A, F> FnMut<A> for &'_0 F
+where
+    TraitClause0: (F: Fn<A>),
+    Outlives0: (F: '_0),
+{
+    proof ImpliedClause0: (&'_0 F: FnOnce<A>) = {impl FnOnce<A> for &'_0 F}<'_, A, F>[TraitClause0]
+    fn call_mut<'_0_1> = {impl FnMut<A> for &'_0 F}::call_mut<'_0, '_0_1, A, F>[TraitClause0]
+    vtable: lazy
+}
+
+// Full name: core::ops::function::impls::{impl Fn<A> for &'_0 F}::call
+pub extern "rust-call" fn {impl Fn<A> for &'_0 F}::call<'_0, '_1, A, F>(_1: &'_1 &'_0 F, _2: A) -> TraitClause0::ImpliedClause0::ImpliedClause0::Output
+where
+    TraitClause0: (F: Fn<A>),
+    Outlives0: ('_0: '_1),
+    Outlives1: (F: '_0),
+= <opaque>
+
+// Full name: core::ops::function::impls::{impl Fn<A> for &'_0 F}
+impl<'_0, A, F> Fn<A> for &'_0 F
+where
+    TraitClause0: (F: Fn<A>),
+    Outlives0: (F: '_0),
+{
+    proof ImpliedClause0: (&'_0 F: FnMut<A>) = {impl FnMut<A> for &'_0 F}<'_, A, F>[TraitClause0]
+    fn call<'_0_1> = {impl Fn<A> for &'_0 F}::call<'_0, '_0_1, A, F>[TraitClause0]
+    vtable: lazy
+}
+
+// Full name: core::ops::function::impls::{impl FnOnce<A> for &'_0 mut F}::call_once
+pub extern "rust-call" fn {impl FnOnce<A> for &'_0 mut F}::call_once<'_0, A, F>(_1: &'_0 mut F, _2: A) -> TraitClause0::ImpliedClause0::Output
+where
+    TraitClause0: (F: FnMut<A>),
+    Outlives0: (F: '_0),
+= <opaque>
+
+// Full name: core::ops::function::impls::{impl FnOnce<A> for &'_0 mut F}
+impl<'_0, A, F> FnOnce<A> for &'_0 mut F
+where
+    TraitClause0: (F: FnMut<A>),
+    Outlives0: (F: '_0),
+{
+    type Output = TraitClause0::ImpliedClause0::Output
+    fn call_once = {impl FnOnce<A> for &'_0 mut F}::call_once<'_0, A, F>[TraitClause0]
+    vtable: lazy
+}
+
+// Full name: core::ops::function::impls::{impl FnMut<A> for &'_0 mut F}::call_mut
+pub extern "rust-call" fn {impl FnMut<A> for &'_0 mut F}::call_mut<'_0, '_1, A, F>(_1: &'_1 mut &'_0 mut F, _2: A) -> TraitClause0::ImpliedClause0::Output
+where
+    TraitClause0: (F: FnMut<A>),
+    Outlives0: ('_0: '_1),
+    Outlives1: (F: '_0),
+= <opaque>
+
+// Full name: core::ops::function::impls::{impl FnMut<A> for &'_0 mut F}
+impl<'_0, A, F> FnMut<A> for &'_0 mut F
+where
+    TraitClause0: (F: FnMut<A>),
+    Outlives0: (F: '_0),
+{
+    proof ImpliedClause0: (&'_0 mut F: FnOnce<A>) = {impl FnOnce<A> for &'_0 mut F}<'_, A, F>[TraitClause0]
+    fn call_mut<'_0_1> = {impl FnMut<A> for &'_0 mut F}::call_mut<'_0, '_0_1, A, F>[TraitClause0]
+    vtable: lazy
+}
+
+fn test_crate::call<F>(f: F) -> i32
+where
+    TraitClause0: (F: Fn<()>),
+    TypeConstraint0: TraitClause0::ImpliedClause0::ImpliedClause0::Output = i32,
+{
+    let mut _0: i32; // return
+        where _0 :< i32;
+    let f: F; // arg #1
+        where f :< F;
+    let mut _2: &'0 F; // anonymous local
+    let mut _3: (); // anonymous local
+
+    set f := F
+    storage_live(_0)
+    storage_live(_2)
+    lifetime_start('1)
+    _2 = &'1 f
+    set f := shared_loan '1 F
+    set _2 := &'1 F
+    storage_live(_3)
+    _3 = ()
+    set _3 := ()
+    lifetime_start('2)
+    set '2 <= 'lub<F>
+    set '2 <= '1
+    _0 = TraitClause0::call<'2>(move _2, move _3)
+    ↳⚡ set _2 := ∅
+        set _3 := ∅
+        set _0 := ∅
+        set f := shared_loan '1 F
+        set f :< F
+        lifetime_end('1)
+        lifetime_start('4)
+        set '4 <= 'lub<F>
+        drop[{built_in impl Destruct for F}::drop_glue<'4>] f
+        ↳⚡ set f := ⊥
+            set _0 := ∅
+            set _2 := ∅
+            set _3 := ∅
+            storage_dead(f)
+            unwind_terminate
+        set f := ⊥
+        set _0 := ∅
+        set _2 := ∅
+        set _3 := ∅
+        set _0 :< i32?
+        set _0 := i32?
+        set f := ⊥
+        set _2 := ∅
+        set _3 := ∅
+        storage_dead(f)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set _0 := i32
+    set _2 := ∅
+    set _3 := ∅
+    set f := shared_loan '1 F
+    storage_dead(_3)
+    storage_dead(_2)
+    set f :< F
+    lifetime_end('1)
+    lifetime_start('3)
+    set '3 <= 'lub<F>
+    drop[{built_in impl Destruct for F}::drop_glue<'3>] f
+    ↳⚡ set f := ⊥
+        set _0 := i32
+        set _0 :< i32?
+        set _0 := i32?
+        set f := ⊥
+        set _2 := ∅
+        set _3 := ∅
+        storage_dead(f)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set f := ⊥
+    set _0 := i32
+    storage_dead(f)
+    return
+}
+
+// Full name: test_crate::call_object
+#[charon::borrow_check(should_pass, does_pass)]
+fn call_object<'_0>(f: &'_0 (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = i32> + '_0)) -> i32
+{
+    let mut _0: i32; // return
+        where _0 :< i32;
+    let f: &'0 (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = i32> + '1); // arg #1
+        where f :< &'_0 (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = i32> + '_0);
+    let mut _2: &'2 (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = i32> + '3); // anonymous local
+
+    set f := &'_0 (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = i32> + '_0)
+    storage_live(_0)
+    storage_live(_2)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('4)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('7)
+    set '4 <= '5
+    set '6 <= '4
+    set '7 <= '5
+    set '4 <= '6
+    set '5 <= '7
+    set '6 <= '_0
+    set '7 <= '_0
+    _2 = copy f
+    set _2 := &'_0 (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = i32> + '_0)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('11)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('14)
+    set '11 <= '12
+    set '12 <= '11
+    set '10 <= '11
+    set '13 <= '10
+    set '14 <= '11
+    set '10 <= '13
+    set '11 <= '14
+    set '8 <= '13
+    set '9 <= '14
+    set '13 <= '8
+    set '14 <= '9
+    set '8 <= '_0
+    set '9 <= '_0
+    _0 = test_crate::call<&'8 (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = i32> + '9)>[{impl Fn<A> for &'_0 F}<'10, (), (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = i32> + '11)>[Fn<(dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = i32> + '12), ()>]](move _2)
+    ↳⚡ set _2 := ∅
+        set _0 := ∅
+        set f := &'_0 (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = i32> + '_0)
+        storage_dead(f)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set _0 := i32
+    set _2 := ∅
+    set f := &'_0 (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = i32> + '_0)
+    storage_dead(_2)
+    storage_dead(f)
+    return
+}
+
+fn test_crate::call_mut<F>(f: F) -> i32
+where
+    TraitClause0: (F: FnMut<()>),
+    TypeConstraint0: TraitClause0::ImpliedClause0::Output = i32,
+{
+    let mut _0: i32; // return
+        where _0 :< i32;
+    let mut f: F; // arg #1
+        where f :< F;
+    let mut _2: &'0 mut F; // anonymous local
+    let mut _3: (); // anonymous local
+
+    set f := F
+    storage_live(_0)
+    storage_live(_2)
+    lifetime_start('1)
+    _2 = &'1 mut f
+    set f := mut_loan '1 F
+    set _2 := &'1 mut F
+    storage_live(_3)
+    _3 = ()
+    set _3 := ()
+    lifetime_start('2)
+    set '2 <= 'lub<F>
+    set '2 <= '1
+    _0 = TraitClause0::call_mut<'2>(move _2, move _3)
+    ↳⚡ set _2 := ∅
+        set _3 := ∅
+        set _0 := ∅
+        set f := mut_loan '1 F
+        set f :< F
+        lifetime_end('1)
+        lifetime_start('4)
+        set '4 <= 'lub<F>
+        drop[{built_in impl Destruct for F}::drop_glue<'4>] f
+        ↳⚡ set f := ⊥
+            set _0 := ∅
+            set _2 := ∅
+            set _3 := ∅
+            storage_dead(f)
+            unwind_terminate
+        set f := ⊥
+        set _0 := ∅
+        set _2 := ∅
+        set _3 := ∅
+        set _0 :< i32?
+        set _0 := i32?
+        set f := ⊥
+        set _2 := ∅
+        set _3 := ∅
+        storage_dead(f)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set _0 := i32
+    set _2 := ∅
+    set _3 := ∅
+    set f := mut_loan '1 F
+    storage_dead(_3)
+    storage_dead(_2)
+    set f :< F
+    lifetime_end('1)
+    lifetime_start('3)
+    set '3 <= 'lub<F>
+    drop[{built_in impl Destruct for F}::drop_glue<'3>] f
+    ↳⚡ set f := ⊥
+        set _0 := i32
+        set _0 :< i32?
+        set _0 := i32?
+        set f := ⊥
+        set _2 := ∅
+        set _3 := ∅
+        storage_dead(f)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set f := ⊥
+    set _0 := i32
+    storage_dead(f)
+    return
+}
+
+// Full name: test_crate::call_mut_object
+#[charon::borrow_check(should_pass, does_pass)]
+fn call_mut_object<'_0>(f: &'_0 mut (dyn FnMut<(), ImpliedClause0::Output = i32> + '_0)) -> i32
+{
+    let mut _0: i32; // return
+        where _0 :< i32;
+    let f: &'0 mut (dyn FnMut<(), ImpliedClause0::Output = i32> + '1); // arg #1
+        where f :< &'_0 mut (dyn FnMut<(), ImpliedClause0::Output = i32> + '_0);
+    let mut _2: &'2 mut (dyn FnMut<(), ImpliedClause0::Output = i32> + '3); // anonymous local
+
+    set f := &'_0 mut (dyn FnMut<(), ImpliedClause0::Output = i32> + '_0)
+    storage_live(_0)
+    storage_live(_2)
+    lifetime_start('0)
+    lifetime_start('1)
+    _2 = move f
+    set f := ∅
+    set _2 := &'_0 mut (dyn FnMut<(), ImpliedClause0::Output = i32> + '_0)
+    lifetime_start('4)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('10)
+    set '7 <= '8
+    set '8 <= '7
+    set '6 <= '7
+    set '9 <= '6
+    set '10 <= '7
+    set '7 <= '10
+    set '6 <= '9
+    set '4 <= '9
+    set '5 <= '10
+    set '10 <= '5
+    set '9 <= '4
+    set '4 <= '_0
+    set '5 <= '_0
+    set '_0 <= '5
+    _0 = test_crate::call_mut<&'4 mut (dyn FnMut<(), ImpliedClause0::Output = i32> + '5)>[{impl FnMut<A> for &'_0 mut F}<'6, (), (dyn FnMut<(), ImpliedClause0::Output = i32> + '7)>[FnMut<(dyn FnMut<(), ImpliedClause0::Output = i32> + '8), ()>]](move _2)
+    ↳⚡ set _2 := ∅
+        set _0 := ∅
+        set f := ∅
+        storage_dead(f)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set _0 := i32
+    set _2 := ∅
+    set f := ∅
+    storage_dead(_2)
+    storage_dead(f)
+    return
+}
+
+// Full name: test_crate::call_ref
+fn call_ref<'a, F>(f: F) -> &'a u32
+where
+    TraitClause0: (F: Fn<()>),
+    TypeConstraint0: TraitClause0::ImpliedClause0::ImpliedClause0::Output = &'a u32,
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32;
+    let f: F; // arg #1
+        where f :< F;
+    let mut _2: &'1 F; // anonymous local
+    let mut _3: (); // anonymous local
+
+    set f := F
+    storage_live(_0)
+    storage_live(_2)
+    lifetime_start('2)
+    _2 = &'2 f
+    set f := shared_loan '2 F
+    set _2 := &'2 F
+    storage_live(_3)
+    _3 = ()
+    set _3 := ()
+    lifetime_start('3)
+    set '3 <= 'lub<F>
+    set '3 <= '2
+    _0 = TraitClause0::call<'3>(move _2, move _3)
+    ↳⚡ set _2 := ∅
+        set _3 := ∅
+        set _0 := ∅
+        set f := shared_loan '2 F
+        set f :< F
+        lifetime_end('2)
+        lifetime_start('8)
+        set '8 <= 'lub<F>
+        drop[{built_in impl Destruct for F}::drop_glue<'8>] f
+        ↳⚡ set f := ⊥
+            set _0 := ∅
+            set _2 := ∅
+            set _3 := ∅
+            storage_dead(f)
+            unwind_terminate
+        set f := ⊥
+        set _0 := ∅
+        set _2 := ∅
+        set _3 := ∅
+        lifetime_start('9)
+        set 'a <= '9
+        set '9 <= 'a
+        set _0 :< (&'a u32)?
+        set _0 := (&'a u32)?
+        set f := ⊥
+        set _2 := ∅
+        set _3 := ∅
+        storage_dead(f)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    lifetime_start('4)
+    set 'a <= '4
+    set '4 <= 'a
+    set _0 := &'a u32
+    set _2 := ∅
+    set _3 := ∅
+    set f := shared_loan '2 F
+    storage_dead(_3)
+    storage_dead(_2)
+    set f :< F
+    lifetime_end('2)
+    lifetime_start('5)
+    set '5 <= 'lub<F>
+    drop[{built_in impl Destruct for F}::drop_glue<'5>] f
+    ↳⚡ set f := ⊥
+        set _0 := &'a u32
+        lifetime_start('7)
+        set 'a <= '7
+        set '7 <= 'a
+        set _0 :< (&'a u32)?
+        set _0 := (&'a u32)?
+        set f := ⊥
+        set _2 := ∅
+        set _3 := ∅
+        storage_dead(f)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set f := ⊥
+    set _0 := &'a u32
+    storage_dead(f)
+    lifetime_start('6)
+    set 'a <= '6
+    set '6 <= 'a
+    return
+}
+
+// Full name: test_crate::return_reference
+#[charon::borrow_check(should_pass, does_pass)]
+fn return_reference<'a, '_1>(f: &'_1 (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = &'a u32> + '_1)) -> &'a u32
+where
+    Outlives0: ('a: '_1),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32;
+    let f: &'1 (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = &'3 u32> + '2); // arg #1
+        where f :< &'_1 (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = &'a u32> + '_1);
+    let _2: &'4 u32; // anonymous local
+    let mut _3: &'5 (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = &'7 u32> + '6); // anonymous local
+
+    set f := &'_1 (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = &'a u32> + '_1)
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('1)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('11)
+    lifetime_start('12)
+    lifetime_start('13)
+    set '8 <= '9
+    set '8 <= '10
+    set '11 <= '8
+    set '12 <= '9
+    set '13 <= '10
+    set '10 <= '13
+    set '8 <= '11
+    set '9 <= '12
+    set '11 <= '_1
+    set '12 <= '_1
+    set '13 <= 'a
+    set 'a <= '13
+    _3 = copy f
+    set _3 := &'_1 (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = &'a u32> + '_1)
+    lifetime_start('14)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('17)
+    lifetime_start('18)
+    lifetime_start('19)
+    lifetime_start('20)
+    lifetime_start('21)
+    lifetime_start('22)
+    lifetime_start('23)
+    lifetime_start('24)
+    lifetime_start('25)
+    set '19 <= '21
+    set '20 <= '22
+    set '22 <= '20
+    set '21 <= '19
+    set '18 <= '19
+    set '18 <= '20
+    set '23 <= '18
+    set '24 <= '19
+    set '25 <= '20
+    set '20 <= '25
+    set '18 <= '23
+    set '19 <= '24
+    set '15 <= '23
+    set '16 <= '24
+    set '17 <= '25
+    set '25 <= '17
+    set '23 <= '15
+    set '24 <= '16
+    set '14 <= '20
+    set '20 <= '14
+    set '15 <= '_1
+    set '16 <= '_1
+    set '17 <= 'a
+    set 'a <= '17
+    _2 = call_ref<'14, &'15 (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = &'17 u32> + '16)>[{impl Fn<A> for &'_0 F}<'18, (), (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = &'20 u32> + '19)>[Fn<(dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = &'22 u32> + '21), ()>]](move _3)
+    ↳⚡ set _3 := ∅
+        set _0 := ∅
+        set f := &'_1 (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = &'a u32> + '_1)
+        set _2 := ∅
+        storage_dead(f)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set _2 := &'14 u32
+    set _3 := ∅
+    set _0 := ∅
+    set f := &'_1 (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = &'a u32> + '_1)
+    lifetime_start('4)
+    lifetime_start('26)
+    set '26 <= '14
+    lifetime_start('27)
+    set 'a <= '27
+    set '27 <= '26
+    _0 = &'26 (*_2)
+    set _0 := &'26 u32
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(f)
+    lifetime_start('28)
+    set 'a <= '28
+    set '28 <= 'a
+    set _0 :< &'a u32
+    return
+}
+
+// Full name: test_crate::cannot_extend
+#[charon::borrow_check(should_fail, does_fail)]
+fn cannot_extend<'a, '_1>(f: &'_1 (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = &'a u32> + '_1)) -> &'static u32
+where
+    Outlives0: ('a: '_1),
+{
+    let mut _0: &'1 u32; // return
+        where _0 :< &'static u32;
+    let f: &'8 (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = &'10 u32> + '9); // arg #1
+        where f :< &'_1 (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = &'a u32> + '_1);
+    let _2: &'11 u32; // anonymous local
+    let mut _3: &'12 (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = &'14 u32> + '13); // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    set f := &'_1 (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = &'a u32> + '_1)
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('24)
+    lifetime_start('25)
+    lifetime_start('26)
+    lifetime_start('21)
+    lifetime_start('22)
+    lifetime_start('23)
+    set '24 <= '25
+    set '24 <= '26
+    set '21 <= '24
+    set '22 <= '25
+    set '23 <= '26
+    set '26 <= '23
+    set '24 <= '21
+    set '25 <= '22
+    set '21 <= '_1
+    set '22 <= '_1
+    set '23 <= 'a
+    set 'a <= '23
+    _3 = copy f
+    set _3 := &'_1 (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = &'a u32> + '_1)
+    lifetime_start('56)
+    lifetime_start('57)
+    lifetime_start('58)
+    lifetime_start('59)
+    lifetime_start('60)
+    lifetime_start('61)
+    lifetime_start('62)
+    lifetime_start('63)
+    lifetime_start('64)
+    lifetime_start('65)
+    lifetime_start('66)
+    lifetime_start('67)
+    set '61 <= '63
+    set '62 <= '64
+    set '64 <= '62
+    set '63 <= '61
+    set '60 <= '61
+    set '60 <= '62
+    set '65 <= '60
+    set '66 <= '61
+    set '67 <= '62
+    set '62 <= '67
+    set '60 <= '65
+    set '61 <= '66
+    set '57 <= '65
+    set '58 <= '66
+    set '59 <= '67
+    set '67 <= '59
+    set '65 <= '57
+    set '66 <= '58
+    set '56 <= '62
+    set '62 <= '56
+    set '57 <= '_1
+    set '58 <= '_1
+    set '59 <= 'a
+    set 'a <= '59
+    _2 = call_ref<'56, &'57 (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = &'59 u32> + '58)>[{impl Fn<A> for &'_0 F}<'60, (), (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = &'62 u32> + '61)>[Fn<(dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = &'64 u32> + '63), ()>]](move _3)
+    ↳⚡ storage_dead(f)
+        unwind_continue
+    set _2 := &'56 u32
+    set _3 := ∅
+    set _0 := ∅
+    set f := &'_1 (dyn Fn<(), ImpliedClause0::ImpliedClause0::Output = &'a u32> + '_1)
+    set _2 := &'56 u32
+    set _3 := ∅
+    lifetime_start('11)
+    lifetime_start('97)
+    set '97 <= '56
+    lifetime_start('107)
+    set 'static <= '107
+    set '107 <= '97
+    _0 = &'97 (*_2)
+    set _0 := &'97 u32
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(f)
+    lifetime_start('108)
+    set 'static <= '108
+    set _0 :< &'static u32
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    return
+}
+
+
+

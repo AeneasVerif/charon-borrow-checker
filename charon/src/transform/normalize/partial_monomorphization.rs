@@ -179,7 +179,7 @@ impl<'pm, 'ctx> VisitAstMut for MutabilityShapeBuilder<'pm, 'ctx> {
         }
     }
     fn exit_ty_kind(&mut self, kind: &mut TyKind) {
-        if let TyKind::Adt(TypeDeclRef { id, generics, .. }) = kind {
+        if let TyKind::Adt(TypeDeclRef { id, generics, .. }, _) = kind {
             // Since the type was not replaced with a type var, it's an infected type. We've
             // traversed it so we have its final explicit arguments. Now we need to satisfy its
             // predicates. For that we add all its predicates to the new item, and pass those new
@@ -309,13 +309,14 @@ impl<'a> PartialMonomorphizer<'a> {
     /// type and partially monomorphized any ADT references.
     fn is_infected(&self, ty: &Ty) -> bool {
         match ty.kind() {
-            TyKind::Ref(_, _, RefKind::Mut) => true,
-            TyKind::Ref(_, ty, _)
-            | TyKind::RawPtr(ty, _)
+            TyKind::Ref(RefKind::Mut, ..) => true,
+            TyKind::Ref(_, _, ty, _) => self.is_infected(ty),
+            TyKind::RawPtr(ty, _)
+            | TyKind::MaybeMovedOut(ty)
             | TyKind::Array(ty, ..)
             | TyKind::Pattern(ty, _)
-            | TyKind::Slice(ty, _) => self.is_infected(ty),
-            TyKind::Adt(tref) => {
+            | TyKind::Slice(ty, ..) => self.is_infected(ty),
+            TyKind::Adt(tref, _) => {
                 let ty_infected = self.infected_types.contains(&tref.id);
                 let args_infected = if self.specialize_adts {
                     // Since we make sure to only call the method on a processed type, any type
@@ -343,6 +344,11 @@ impl<'a> PartialMonomorphizer<'a> {
             TyKind::TypeVar(..)
             | TyKind::Scalar(..)
             | TyKind::Never
+            | TyKind::MovedOut
+            | TyKind::Bottom
+            | TyKind::Loan(..)
+            | TyKind::Reserved(..)
+            | TyKind::TwoPhaseLoan { .. }
             | TyKind::TraitType(..)
             | TyKind::PtrMetadata(..)
             | TyKind::Error(_) => false,

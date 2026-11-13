@@ -2,3 +2,6 @@
 	path = crates/minirust
 	url = https://github.com/Nadrieril/minirust
 	branch = bump-toolchain
+[submodule "charon/borrow-checker-formalism"]
+	path = charon/borrow-checker-formalism
+	url = github:AeneasVerif/borrow-calculus

@@ -1003,7 +1003,7 @@ impl<T: mini::Target> TranslateCtx<'_, T> {
             .try_collect()?;
         Ok(match kind {
             AggregateKind::Adt(tref, variant, union_field) => {
-                let ty = self.ty(span, &TyKind::Adt(tref.clone()).into_ty())?;
+                let ty = self.ty(span, &TyKind::Adt(tref.clone(), None).into_ty())?;
                 if let Some(field) = union_field {
                     mini::ValueExpr::Union {
                         field: self.field_name(*field),

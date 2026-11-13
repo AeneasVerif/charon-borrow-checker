@@ -1,3 +1,5 @@
+//@ charon-args=--charon-borrow-check
+
 pub struct Pair<T1, T2> {
     pub x: T1,
     pub y: T2,
@@ -78,6 +80,7 @@ pub fn cast_bool_to_bool(x: bool) -> bool {
 }
 
 #[allow(unused_variables)]
+#[charon::borrow_check(should_pass, does_pass)]
 pub fn test2() {
     let x: u32 = 23;
     let y: u32 = 44;
@@ -91,15 +94,12 @@ pub fn test2() {
 }
 
 pub fn get_max(x: u32, y: u32) -> u32 {
-    if x >= y {
-        x
-    } else {
-        y
-    }
+    if x >= y { x } else { y }
 }
 
 /// Box creation
 #[allow(unused_variables)]
+#[charon::borrow_check(should_pass, does_pass)]
 pub fn test_list1() {
     let l: List<i32> = List::Cons(0, Box::new(List::Nil));
 }
@@ -143,6 +143,7 @@ pub fn is_cons<T>(l: &List<T>) -> bool {
     }
 }
 
+#[charon::borrow_check(should_pass, does_pass)]
 pub fn split_list<T>(l: List<T>) -> (T, List<T>) {
     match l {
         List::Cons(hd, tl) => (hd, *tl),
@@ -168,19 +169,11 @@ pub enum NodeElem<T> {
 
 /// Mutually recursive functions
 pub fn even(x: u32) -> bool {
-    if x == 0 {
-        true
-    } else {
-        odd(x - 1)
-    }
+    if x == 0 { true } else { odd(x - 1) }
 }
 
 pub fn odd(x: u32) -> bool {
-    if x == 0 {
-        false
-    } else {
-        even(x - 1)
-    }
+    if x == 0 { false } else { even(x - 1) }
 }
 
 pub fn test_even_odd() {

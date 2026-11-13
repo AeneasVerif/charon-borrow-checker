@@ -19,7 +19,7 @@ fn foo<'_0>(x: &'_0 u32) -> Option::<&'_ u32>
 
     storage_live(_0)
     storage_live(_2)
-    _2 = &(*x)
+    _2 = &'3 (*x)
     _0 = Option::<&'_ u32>::Some { _0: move _2 }
     storage_dead(_2)
     storage_dead(x)
@@ -35,14 +35,14 @@ fn main()
     let _3: &'2 u32; // anonymous local
     let mut _4: &'3 u32; // anonymous local
     let mut _5: &'4 u32; // anonymous local
-    let mut _6: &'9 u32; // anonymous local
+    let mut _6: &'11 u32; // anonymous local
     let mut _7: u32; // anonymous local
 
     storage_live(_5)
     storage_live(_6)
     storage_live(_7)
     _7 = const 42u32
-    _6 = &_7
+    _6 = &'12 _7
     _5 = move _6
     storage_live(_0)
     storage_live(_4)
@@ -51,9 +51,9 @@ fn main()
     storage_live(_2)
     storage_live(_3)
     _4 = move _5
-    _3 = &(*_4)
-    _2 = &(*_3)
-    _1 = foo<'8>(move _2)
+    _3 = &'5 (*_4)
+    _2 = &'6 (*_3)
+    _1 = foo<'10>(move _2)
     ↳⚡ storage_dead(_4)
         unwind_continue
     storage_dead(_2)

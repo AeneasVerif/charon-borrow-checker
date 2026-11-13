@@ -1,0 +1,587 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+opaque type core::ops::function::Fn::{vtable}<Args, Ty0>
+
+// Full name: core::ops::function::FnOnce
+#[fundamental]
+#[lang_item(FnOnce)]
+pub trait FnOnce<Self, Args>
+{
+    type Output
+    fn call_once;
+    vtable: core::ops::function::FnOnce::{vtable}<Args, Self::Output>
+}
+
+// Full name: core::ops::function::FnMut
+#[fundamental]
+#[lang_item(FnMut)]
+pub trait FnMut<Self, Args>
+{
+    proof ImpliedClause0: (Self: FnOnce<Args>)
+    fn call_mut<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::ops::function::FnMut::{vtable}<Args, Self::ImpliedClause0::Output>
+}
+
+// Full name: core::ops::function::Fn
+#[fundamental]
+#[lang_item(Fn)]
+pub trait Fn<Self, Args>
+{
+    proof ImpliedClause0: (Self: FnMut<Args>)
+    fn call<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::ops::function::Fn::{vtable}<Args, Self::ImpliedClause0::ImpliedClause0::Output>
+}
+
+// Full name: core::option::Option
+#[lang_item(Option)]
+#[diagnostic_item("Option")]
+pub enum Option<T> {
+  None,
+  Some { _0: T },
+}
+
+struct (_,)<A> {
+  _0: A,
+}
+
+// Full name: core::option::{Option<T>}::map
+pub fn map<T, U, F>(_1: Option<T>, _2: F) -> Option<U>
+where
+    TraitClause0: (F: FnOnce<(T,)>),
+    TraitClause1: (F: Destruct),
+    TypeConstraint0: TraitClause0::Output = U,
+= <opaque>
+
+// Full name: test_crate::map_known_none::{closure}
+struct {closure}<'_0, '_1> {}
+
+// Full name: test_crate::map_known_none::{impl FnOnce<(&'_0 u8,)> for {closure}<'_0, '_1>}::call_once
+extern "rust-call" fn call_once<'_0, '_1>(_1: {closure}<'_0, '_1>, tupled_args: (&'_0 u8,)) -> &'_1 u8
+where
+    Outlives0: ('_0: '_1),
+{
+    let mut _0: &'0 u8; // return
+        where _0 :< &'_1 u8;
+    let mut _1: {closure}<'_0, '_1>; // arg #1
+        where _1 :< {closure}<'_0, '_1>;
+    let mut tupled_args: (&'_0 u8,); // arg #2
+        where tupled_args :< (&'_0 u8,);
+    let mut _3: &'1 u8; // anonymous local
+    let v: &'2 u8; // local
+
+    set _1 := {closure}<'_0, '_1>
+    set tupled_args := (&'_0 u8,)
+    storage_live(_0)
+    storage_live(_3)
+    lifetime_start('1)
+    _3 = noretag move tupled_args._0
+    set tupled_args := (∅,)
+    set _3 := &'_0 u8
+    storage_live(v)
+    lifetime_start('3)
+    set '3 <= '_0
+    v = &'3 (*_3)
+    set v := &'3 u8
+    lifetime_start('2)
+    lifetime_start('4)
+    lifetime_start('5)
+    set '5 <= '4
+    set '4 <= '5
+    set '5 <= '3
+    lifetime_start('6)
+    set '_1 <= '6
+    set '6 <= '3
+    _0 = copy v
+    set _0 := &'3 u8
+    storage_dead(v)
+    storage_dead(_3)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    lifetime_start('7)
+    set '_1 <= '7
+    set '7 <= '_1
+    set _0 :< &'_1 u8
+    return
+}
+
+// Full name: test_crate::map_known_none::{impl FnOnce<(&'_0 u8,)> for {closure}<'_0, '_1>}
+impl<'_0, '_1> "impl_FnOnce_tuple_for_closure" FnOnce<(&'_0 u8,)> for {closure}<'_0, '_1>
+where
+    Outlives0: ('_0: '_1),
+{
+    type Output = &'_1 u8
+    fn call_once = call_once<'_0, '_1>
+    vtable: lazy
+}
+
+// Full name: test_crate::map_known_none
+#[charon::borrow_check(should_pass, does_pass)]
+pub fn map_known_none<'a>()
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: Option<&'0 u8>; // local
+        where x :< Option<&'a u8>;
+        where x := Option<&'a u8>;
+    let mut _2: Option<&'1 u8>; // anonymous local
+    let mut _3: Option<&'2 u8>; // anonymous local
+    let mut _4: {closure}<'3, '4>; // anonymous local
+
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(x)
+    lifetime_start('5)
+    lifetime_start('6)
+    set 'a <= '6
+    set '6 <= 'a
+    x = Option::None {  }
+    set x := Option<&'5 u8>::None { .. }
+    fake_read(x)
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('0)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('10)
+    set '9 <= '8
+    set '8 <= '9
+    set '7 <= '9
+    set '9 <= '7
+    set '10 <= '7
+    set '7 <= '10
+    _3 = copy x
+    set _3 := Option<&'5 u8>::None { .. }
+    storage_live(_4)
+    lifetime_start('11)
+    lifetime_start('12)
+    _4 = {closure} {  }
+    set _4 := {closure}<'11, '12> { .. }
+    lifetime_start('13)
+    lifetime_start('14)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('17)
+    lifetime_start('18)
+    lifetime_start('19)
+    lifetime_start('20)
+    lifetime_start('21)
+    lifetime_start('22)
+    lifetime_start('23)
+    set '18 <= '17
+    set '19 <= '17
+    set '17 <= '19
+    set '20 <= '18
+    set '18 <= '20
+    set '21 <= '17
+    set '17 <= '21
+    set '15 <= '19
+    set '19 <= '15
+    set '16 <= '20
+    set '20 <= '16
+    set '13 <= '21
+    set '21 <= '13
+    set '15 <= '22
+    set '22 <= '15
+    set '16 <= '23
+    set '23 <= '16
+    set '14 <= '18
+    set '18 <= '14
+    _2 = map<&'13 u8, &'14 u8, {closure}<'15, '16>>[impl_FnOnce_tuple_for_closure<'17, '18>, {built_in impl Destruct for {closure}<'22, '23>}](move _3, move _4)
+    ↳⚡ set _3 := ∅
+        set _4 := ∅
+        set _0 := ()
+        set x := Option<&'5 u8>::None { .. }
+        set _2 := ∅
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(x)
+        storage_dead(_0)
+        unwind_continue
+    set _2 := Option<&'14 u8>
+    set _3 := ∅
+    set _4 := ∅
+    set _0 := ()
+    set x := Option<&'5 u8>::None { .. }
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(_2)
+    _0 = const ()
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::call_dyn_fn
+#[charon::borrow_check(should_pass, does_pass)]
+pub fn call_dyn_fn<'_0, T>(x: T, f: &'_0 (dyn Fn<(T,), ImpliedClause0::ImpliedClause0::Output = ()> + '_0))
+where
+    Outlives0: (T: '_0),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: T; // arg #1
+        where x :< T;
+    let f: &'0 (dyn Fn<(T,), ImpliedClause0::ImpliedClause0::Output = ()> + '1); // arg #2
+        where f :< &'_0 (dyn Fn<(T,), ImpliedClause0::ImpliedClause0::Output = ()> + '_0);
+    let mut _3: &'2 (dyn Fn<(T,), ImpliedClause0::ImpliedClause0::Output = ()> + '3); // anonymous local
+    let mut _4: (T,); // anonymous local
+    let mut _5: T; // anonymous local
+
+    set x := T
+    set f := &'_0 (dyn Fn<(T,), ImpliedClause0::ImpliedClause0::Output = ()> + '_0)
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_3)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('4)
+    lifetime_start('5)
+    set '5 <= '_0
+    _3 = &'5 (*f) with_metadata(read f.metadata)
+    set _3 := &'5 (dyn Fn<(T,), ImpliedClause0::ImpliedClause0::Output = ()> + '_0)
+    storage_live(_4)
+    storage_live(_5)
+    _5 = move x
+    set x := ∅
+    set _5 := T
+    _4 = (move _5,)
+    set _5 := ∅
+    set _4 := (T,)
+    lifetime_start('6)
+    lifetime_start('7)
+    set '7 <= 'lub<T>
+    set '7 <= '6
+    set '7 <= '5
+    set '6 <= '_0
+    _0 = Fn<(dyn Fn<(T,), ImpliedClause0::ImpliedClause0::Output = ()> + '6), (T,)>::call<'7>(move _3, move _4)
+    ↳⚡ set _3 := ∅
+        set _4 := ∅
+        set _0 := ()
+        set x := ∅
+        set f := &'_0 (dyn Fn<(T,), ImpliedClause0::ImpliedClause0::Output = ()> + '_0)
+        set _5 := ∅
+        storage_dead(f)
+        storage_dead(x)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_0)
+        unwind_continue
+    set _3 := ∅
+    set _4 := ∅
+    set _0 := ()
+    set x := ∅
+    set f := &'_0 (dyn Fn<(T,), ImpliedClause0::ImpliedClause0::Output = ()> + '_0)
+    set _5 := ∅
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(f)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::promoted_generic_bound::{promoted_const}
+fn {promoted_const}<'a, T>() -> &'static ()
+where
+    Outlives0: (T: 'a),
+{
+    let mut _0: &'0 (); // return
+        where _0 :< &'static ();
+    let mut _1: (); // anonymous local
+
+    storage_live(_0)
+    storage_live(_1)
+    _1 = ()
+    set _1 := ()
+    lifetime_start('1)
+    lifetime_start('2)
+    set 'static <= '2
+    set '2 <= '1
+    _0 = &'1 _1
+    set _1 := shared_loan '1 ()
+    set _0 := &'1 ()
+    lifetime_start('3)
+    set 'static <= '3
+    set _0 :< &'static ()
+    return
+}
+
+// Full name: test_crate::promoted_generic_bound::{promoted_const}
+const {promoted_const}<'a, T>: &'static ()
+where
+    Outlives0: (T: 'a),
+ = {promoted_const}<'a, T>()
+
+// Full name: test_crate::promoted_generic_bound
+#[charon::borrow_check(should_pass, does_pass)]
+pub fn promoted_generic_bound<'a, T>() -> &'a ()
+where
+    Outlives0: (T: 'a),
+{
+    let mut _0: &'0 (); // return
+        where _0 :< &'a ();
+    let _1: &'1 (); // anonymous local
+    let mut _2: &'2 (); // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_1)
+    lifetime_start('3)
+    set '3 <= 'lub<T>
+    _2 = const {promoted_const}<'3, T>
+    set _2 := &'static ()
+    lifetime_start('2)
+    lifetime_start('4)
+    set '4 <= 'static
+    _1 = &'4 (*_2)
+    set _1 := &'4 ()
+    lifetime_start('1)
+    lifetime_start('5)
+    set '5 <= '4
+    lifetime_start('6)
+    set 'a <= '6
+    set '6 <= '5
+    _0 = &'5 (*_1)
+    set _0 := &'5 ()
+    storage_dead(_1)
+    storage_dead(_2)
+    lifetime_start('7)
+    set 'a <= '7
+    set '7 <= 'a
+    set _0 :< &'a ()
+    return
+}
+
+// Full name: test_crate::Tree
+pub enum Tree<mut 'a>
+where
+    Outlives0: ('a: 'a),
+{
+  Leaf,
+  Branch { _0: &'a mut Tree<'a>, _1: u32 },
+}
+
+// Full name: test_crate::guarded_reborrow
+#[charon::borrow_check(should_pass, does_fail)]
+pub fn guarded_reborrow<'a, 'b>(tree: &'b mut Tree<'a>, key: u32) -> &'b mut Tree<'a>
+where
+    Outlives0: ('a: 'b),
+{
+    let mut _0: &'3 mut Tree<'4>; // return
+        where _0 :< &'b mut Tree<'a>;
+    let tree: &'5 mut Tree<'6>; // arg #1
+        where tree :< &'b mut Tree<'a>;
+    let key: u32; // arg #2
+        where key :< u32;
+    let mut _3: &'7 mut Tree<'8>; // anonymous local
+    let mut _4: &'9 mut Tree<'10>; // anonymous local
+    let mut _5: &'14 &'15 mut Tree<'16>; // anonymous local
+    let mut _6: &'19 Tree<'20>; // anonymous local
+    let child_7: &'24 mut &'25 mut Tree<'26>; // local
+    let child_8: &'31 &'32 mut &'33 mut Tree<'34>; // local
+    let value_9: &'36 mut u32; // local
+    let value_10: &'39 &'40 mut u32; // local
+    let mut _11: bool; // anonymous local
+    let mut _12: u32; // anonymous local
+    let mut _13: u32; // anonymous local
+    let mut _14: &'41 mut Tree<'42>; // anonymous local
+    let mut _15: &'43 mut Tree<'44>; // anonymous local
+    let mut _16: u32; // anonymous local
+    let other: &'45 mut Tree<'46>; // local
+
+    // error: BorrowCheck("cannot project a bottom")
+    set tree := &'b mut Tree<'a>
+    set key := u32
+    storage_live(_0)
+    storage_live(_5)
+    storage_live(_6)
+    storage_live(_3)
+    storage_live(_4)
+    match (*tree) {
+        Tree::Branch => {
+            lifetime_start('103)
+            lifetime_start('104)
+            set 'b <= '103
+            set 'a <= '104
+            set '104 <= 'a
+            set '103 <= 'b
+            set tree := &'b mut (Tree<'a> | Tree<'a>::Branch { .. })
+            set _0 := ∅
+            set tree := &'b mut (Tree<'a> | Tree<'a>::Branch { .. })
+            set key := u32
+            set _3 := ∅
+            set _4 := ∅
+            set _5 := ∅
+            set _6 := ∅
+            storage_live(child_8)
+            storage_live(child_7)
+            lifetime_start('5)
+            lifetime_start('6)
+            lifetime_start('51)
+            lifetime_start('53)
+            lifetime_start('54)
+            lifetime_start('55)
+            lifetime_start('107)
+            lifetime_start('108)
+            lifetime_start('109)
+            lifetime_start('110)
+            set 'b <= '109
+            set 'a <= '110
+            set '110 <= 'a
+            set '109 <= 'b
+            set '110 <= '107
+            set '110 <= '108
+            set '108 <= '110
+            child_7 = &'55 mut ((*tree) as variant Tree::Branch)._0
+            set tree := &'b mut (Tree<'a> | Tree<'a>::Branch { _0: mut_loan '55 &'107 mut Tree<'108>, .. })
+            set child_7 := &'55 mut (&'107 mut Tree<'108> | &'a mut Tree<'a>)
+            lifetime_start('24)
+            lifetime_start('25)
+            lifetime_start('26)
+            lifetime_start('56)
+            child_8 = &'56 child_7
+            set child_7 := shared_loan '56 &'55 mut (&'107 mut Tree<'108> | &'a mut Tree<'a>)
+            set child_8 := &'56 &'55 mut (&'107 mut Tree<'108> | &'a mut Tree<'a>)
+            storage_live(value_10)
+            storage_live(value_9)
+            lifetime_start('5)
+            lifetime_start('6)
+            lifetime_start('57)
+            lifetime_start('59)
+            lifetime_start('111)
+            lifetime_start('112)
+            set 'b <= '111
+            set 'a <= '112
+            set '112 <= 'a
+            set '111 <= 'b
+            value_9 = &'59 mut ((*tree) as variant Tree::Branch)._1
+            set tree := &'b mut (Tree<'a> | Tree<'a>::Branch { _0: mut_loan '55 &'107 mut Tree<'108>, _1: mut_loan '59 u32, .. })
+            set value_9 := &'59 mut u32
+            lifetime_start('36)
+            lifetime_start('60)
+            value_10 = &'60 value_9
+            set value_9 := shared_loan '60 &'59 mut u32
+            set value_10 := &'60 &'59 mut u32
+            lifetime_start('5)
+            lifetime_start('6)
+            lifetime_start('61)
+            lifetime_start('113)
+            lifetime_start('114)
+            set 'b <= '113
+            set 'a <= '114
+            set '114 <= 'a
+            set '113 <= 'b
+            _5 = &'61 shallow tree
+            set tree := shared_loan '61 &'b mut (Tree<'a> | Tree<'a>::Branch { _0: mut_loan '55 &'107 mut Tree<'108>, _1: mut_loan '59 u32, .. })
+            set _5 := &'61 &'b mut (Tree<'a> | Tree<'a>::Branch { _0: mut_loan '55 &'107 mut Tree<'108>, _1: mut_loan '59 u32, .. })
+            lifetime_start('115)
+            lifetime_start('116)
+            set 'b <= '115
+            set 'a <= '116
+            set '116 <= 'a
+            set '115 <= 'b
+            set tree :< shared_loan '61 &'b mut (Tree<'a> | Tree<'a>::Branch { _0: &'107 mut Tree<'108>, _1: mut_loan '59 u32, .. })
+            set _5 :< &'61 &'b mut (Tree<'a> | Tree<'a>::Branch { _0: &'107 mut Tree<'108>, _1: mut_loan '59 u32, .. })
+            set '107 <= 'a
+            set child_7 :< shared_loan '56 ⊥
+            set child_8 :< &'56 ⊥
+            lifetime_end('55)
+            lifetime_start('117)
+            lifetime_start('118)
+            set 'b <= '117
+            set 'a <= '118
+            set '118 <= 'a
+            set '117 <= 'b
+            set tree :< shared_loan '61 &'b mut (Tree<'a> | Tree<'a>::Branch { _0: &'107 mut Tree<'108>, _1: u32, .. })
+            set _5 :< &'61 &'b mut (Tree<'a> | Tree<'a>::Branch { _0: &'107 mut Tree<'108>, _1: u32, .. })
+            set value_9 :< shared_loan '60 ⊥
+            set value_10 :< &'60 ⊥
+            lifetime_end('59)
+            lifetime_start('5)
+            lifetime_start('6)
+            lifetime_start('62)
+            lifetime_start('63)
+            set '63 <= '61
+            set '63 <= 'b
+            _6 = &'63 shallow (*tree)
+            set _6 := &'63 Tree<'a>::Branch { _0: &'107 mut Tree<'108>, _1: u32, .. }
+            storage_live(_11)
+            storage_live(_12)
+            _12 = copy (*(*value_10))
+            // error: BorrowCheck("cannot project a bottom")
+            storage_live(_13)
+            _13 = copy key
+            _11 = move _12 > move _13
+            if move _11 {
+                storage_dead(_13)
+                storage_dead(_12)
+                storage_dead(_11)
+                fake_read(_5)
+                fake_read(_6)
+                storage_live(_14)
+                storage_live(_15)
+                _15 = &'70 two-phase-mut (*(*child_7))
+                storage_live(_16)
+                _16 = copy key
+                _14 = guarded_reborrow<'77, '78>(move _15, move _16)
+                ↳⚡ storage_dead(_6)
+                    storage_dead(_5)
+                    storage_dead(key)
+                    storage_dead(tree)
+                    unwind_continue
+                _4 = &'84 mut (*_14)
+                storage_dead(_16)
+                storage_dead(_15)
+                storage_dead(_14)
+                storage_dead(value_9)
+                storage_dead(value_10)
+                storage_dead(child_7)
+                storage_dead(child_8)
+            } else {
+                storage_dead(_13)
+                storage_dead(_12)
+                storage_dead(_11)
+                storage_dead(value_9)
+                storage_dead(value_10)
+                storage_dead(child_7)
+                storage_dead(child_8)
+                storage_live(other)
+                other = move tree
+                _4 = &'66 mut (*other)
+                storage_dead(other)
+            }
+        },
+        _ => {
+            storage_live(other)
+            other = move tree
+            _4 = &'66 mut (*other)
+            storage_dead(other)
+        },
+    }
+    _3 = &'80 mut (*_4)
+    _0 = &'82 mut (*_3)
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(_6)
+    storage_dead(_5)
+    storage_dead(key)
+    storage_dead(tree)
+    return
+}
+
+
+

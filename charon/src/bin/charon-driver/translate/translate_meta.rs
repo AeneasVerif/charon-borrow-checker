@@ -781,6 +781,37 @@ impl<'tcx> TranslateCtx<'tcx> {
                     target: self.resolve_contract_target(def_id, target)?,
                 }
             }
+            // `#[charon::borrow_check(should_{pass,fail}, does_{pass,fail})]`
+            "borrow_check" => {
+                use syn::{parse::Parser, punctuated::Punctuated};
+                let (should_pass, does_pass) = if let Some(args) = args {
+                    let args = Punctuated::<syn::Ident, syn::Token![,]>::parse_terminated
+                        .parse_str(args)
+                        .map_err(|err| format!("invalid borrow_check arguments: {err}"))?;
+                    let args = args.iter().map(ToString::to_string).collect_vec();
+                    match args.as_slice() {
+                        [should, does]
+                            if matches!(should.as_str(), "should_pass" | "should_fail")
+                                && matches!(does.as_str(), "does_pass" | "does_fail") =>
+                        {
+                            (should == "should_pass", does == "does_pass")
+                        }
+                        _ => return Err(
+                            "expected `borrow_check(should_pass|should_fail, does_pass|does_fail)`"
+                                .to_owned(),
+                        ),
+                    }
+                } else {
+                    return Err(
+                        "expected `borrow_check(should_pass|should_fail, does_pass|does_fail)`"
+                            .to_owned(),
+                    );
+                };
+                Attribute::BorrowCheck {
+                    should_pass,
+                    does_pass,
+                }
+            }
             // `#[charon::rename("new_name")]`
             "rename" if let Some(attr) = args => {
                 let Some(attr) = attr
@@ -975,7 +1006,16 @@ impl<'tcx> TranslateCtx<'tcx> {
         let (attr_info, lang_item, diagnostic_item) = if !item_src.is_derived_item()
             || matches!(item_src.kind, TransItemSourceKind::CallableMethod(..))
         {
-            let attr_info = self.translate_attr_info(def);
+            let mut attr_info = self.translate_attr_info(def);
+            if let TransItemSourceKind::CallableMethod(kind) = item_src.kind
+                && let hax::FullDefKind::Closure(closure) = def.kind()
+                && kind != super::translate_closures::translate_closure_kind(closure.kind())
+            {
+                // A closure expression gives rise to several synthetic call methods; the
+                // borrow_check annotation only applies to the one that contains the
+                // original closure body.
+                attr_info.attributes.retain(|attr| !attr.is_borrow_check());
+            }
             let lang_item = def
                 .def_id()
                 .as_real_def_id()

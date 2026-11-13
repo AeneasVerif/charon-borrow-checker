@@ -1,0 +1,1110 @@
+# Final LLBC before serialization:
+
+// Full name: core::clone::Clone
+#[lang_item(Clone)]
+#[diagnostic_item("Clone")]
+pub trait Clone<Self>
+{
+    fn clone<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::marker::Copy
+#[lang_item(Copy)]
+#[diagnostic_item("Copy")]
+pub trait Copy<Self>
+{
+    proof ImpliedClause0: (Self: Clone)
+    non-dyn-compatible
+}
+
+struct () {}
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+struct (_,)<A> {
+  _0: A,
+}
+
+fn test_crate::generic_outlives::demand_static<T>(_1: T)
+where
+    Outlives0: (T: 'static),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut _1: T; // arg #1
+        where _1 :< T;
+
+    set _1 := T
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    _0 = const ()
+    lifetime_start('0)
+    drop[{built_in impl Destruct for T}::drop_glue<'0>] _1
+    ↳⚡ set _1 := ⊥
+        set _0 := ()
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    set _1 := ⊥
+    set _0 := ()
+    storage_dead(_1)
+    return
+}
+
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn test_crate::generic_outlives::bad<T>(x: T)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: T; // arg #1
+        where x :< T;
+    let _2: (); // anonymous local
+    let mut _3: T; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation T: 'static")
+    set x := T
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_2)
+    storage_live(_3)
+    _3 = move x
+    set x := ∅
+    set _3 := T
+    set 'static <= 'lub<T>
+    // error: BorrowCheck("undeclared outlives relation T: 'static")
+    _2 = test_crate::generic_outlives::demand_static<T>(move _3)
+    ↳⚡ storage_dead(x)
+        unwind_continue
+    storage_dead(_3)
+    storage_dead(_2)
+    _0 = const ()
+    storage_dead(x)
+    return
+}
+
+fn test_crate::generic_outlives_control::demand_static<T>(_1: T)
+where
+    Outlives0: (T: 'static),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut _1: T; // arg #1
+        where _1 :< T;
+
+    set _1 := T
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    _0 = const ()
+    lifetime_start('0)
+    drop[{built_in impl Destruct for T}::drop_glue<'0>] _1
+    ↳⚡ set _1 := ⊥
+        set _0 := ()
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    set _1 := ⊥
+    set _0 := ()
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::generic_outlives_control::good
+pub fn good<T>(x: T)
+where
+    Outlives0: (T: 'static),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: T; // arg #1
+        where x :< T;
+    let _2: (); // anonymous local
+    let mut _3: T; // anonymous local
+
+    set x := T
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_2)
+    storage_live(_3)
+    _3 = move x
+    set x := ∅
+    set _3 := T
+    _2 = test_crate::generic_outlives_control::demand_static<T>(move _3)
+    ↳⚡ set _3 := ∅
+        set _0 := ()
+        set x := ∅
+        set _2 := ∅
+        storage_dead(x)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set _2 := ()
+    set _3 := ∅
+    set _0 := ()
+    set x := ∅
+    storage_dead(_3)
+    storage_dead(_2)
+    _0 = const ()
+    storage_dead(x)
+    return
+}
+
+fn test_crate::concrete_outlives_control::demand_static<T>(_1: T)
+where
+    Outlives0: (T: 'static),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut _1: T; // arg #1
+        where _1 :< T;
+
+    set _1 := T
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    _0 = const ()
+    lifetime_start('0)
+    drop[{built_in impl Destruct for T}::drop_glue<'0>] _1
+    ↳⚡ set _1 := ⊥
+        set _0 := ()
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    set _1 := ⊥
+    set _0 := ()
+    storage_dead(_1)
+    return
+}
+
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn test_crate::concrete_outlives_control::bad<'_0>(x: &'_0 u32)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: &'1 u32; // arg #1
+        where x :< &'_0 u32;
+    let _2: (); // anonymous local
+    let mut _3: &'2 u32; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation '_0: 'static")
+    set x := &'_0 u32
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('1)
+    lifetime_start('5)
+    lifetime_start('4)
+    set '4 <= '5
+    set '5 <= '4
+    set '4 <= '_0
+    _3 = copy x
+    set _3 := &'_0 u32
+    lifetime_start('8)
+    set 'static <= '8
+    set '8 <= '_0
+    // error: BorrowCheck("undeclared outlives relation '_0: 'static")
+    _2 = test_crate::concrete_outlives_control::demand_static<&'8 u32>(move _3)
+    ↳⚡ storage_dead(x)
+        unwind_continue
+    storage_dead(_3)
+    storage_dead(_2)
+    _0 = const ()
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::concrete_outlives_control::declared_region_bound
+pub fn declared_region_bound<'a>(x: &'a u32)
+where
+    Outlives0: ('a: 'static),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: &'0 u32; // arg #1
+        where x :< &'a u32;
+    let _2: (); // anonymous local
+    let mut _3: &'1 u32; // anonymous local
+
+    set x := &'a u32
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('0)
+    lifetime_start('2)
+    lifetime_start('3)
+    set '3 <= '2
+    set '2 <= '3
+    _3 = copy x
+    set _3 := &'a u32
+    lifetime_start('4)
+    set 'static <= '4
+    _2 = test_crate::concrete_outlives_control::demand_static<&'4 u32>(move _3)
+    ↳⚡ set _3 := ∅
+        set _0 := ()
+        set x := &'a u32
+        set _2 := ∅
+        storage_dead(x)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set _2 := ()
+    set _3 := ∅
+    set _0 := ()
+    set x := &'a u32
+    storage_dead(_3)
+    storage_dead(_2)
+    _0 = const ()
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::require
+fn require<'a, T>(_1: T, _2: &'a ())
+where
+    Outlives0: (T: 'a),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut _1: T; // arg #1
+        where _1 :< T;
+    let mut _2: &'0 (); // arg #2
+        where _2 :< &'a ();
+
+    set _1 := T
+    set _2 := &'a ()
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    _0 = const ()
+    lifetime_start('1)
+    set '1 <= 'lub<T>
+    drop[{built_in impl Destruct for T}::drop_glue<'1>] _1
+    ↳⚡ set _1 := ⊥
+        set _0 := ()
+        set _2 := &'a ()
+        storage_dead(_2)
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    set _1 := ⊥
+    set _0 := ()
+    set _2 := &'a ()
+    storage_dead(_2)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::transitive
+fn transitive<'a, 'b, T>(x: T, witness: &'b ())
+where
+    Outlives0: ('a: 'b),
+    Outlives1: (T: 'a),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: T; // arg #1
+        where x :< T;
+    let witness: &'0 (); // arg #2
+        where witness :< &'b ();
+    let _3: (); // anonymous local
+    let mut _4: T; // anonymous local
+    let mut _5: &'1 (); // anonymous local
+
+    set x := T
+    set witness := &'b ()
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_3)
+    storage_live(_4)
+    _4 = move x
+    set x := ∅
+    set _4 := T
+    storage_live(_5)
+    lifetime_start('0)
+    lifetime_start('2)
+    set '2 <= 'b
+    _5 = &'2 (*witness)
+    set _5 := &'2 ()
+    lifetime_start('3)
+    set '3 <= 'lub<T>
+    set '3 <= '2
+    _3 = require<'3, T>(move _4, move _5)
+    ↳⚡ set _4 := ∅
+        set _5 := ∅
+        set _0 := ()
+        set x := ∅
+        set witness := &'b ()
+        set _3 := ∅
+        storage_dead(witness)
+        storage_dead(x)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_0)
+        unwind_continue
+    set _3 := ()
+    set _4 := ∅
+    set _5 := ∅
+    set _0 := ()
+    set x := ∅
+    set witness := &'b ()
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    _0 = const ()
+    storage_dead(witness)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::implied
+fn implied<'a, T>(x: &'a T, witness: &'a ())
+where
+    TraitClause0: (T: Copy),
+    Outlives0: (T: 'a),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: &'0 T; // arg #1
+        where x :< &'a T;
+    let witness: &'1 (); // arg #2
+        where witness :< &'a ();
+    let _3: (); // anonymous local
+    let mut _4: T; // anonymous local
+    let mut _5: &'2 (); // anonymous local
+
+    set x := &'a T
+    set witness := &'a ()
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('0)
+    _4 = copy (*x)
+    set _4 := T
+    storage_live(_5)
+    lifetime_start('1)
+    lifetime_start('3)
+    set '3 <= 'a
+    _5 = &'3 (*witness)
+    set _5 := &'3 ()
+    lifetime_start('4)
+    set '4 <= 'lub<T>
+    set '4 <= '3
+    _3 = require<'4, T>(move _4, move _5)
+    ↳⚡ set _4 := ∅
+        set _5 := ∅
+        set _0 := ()
+        set x := &'a T
+        set witness := &'a ()
+        set _3 := ∅
+        storage_dead(witness)
+        storage_dead(x)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_0)
+        unwind_continue
+    set _3 := ()
+    set _4 := ∅
+    set _5 := ∅
+    set _0 := ()
+    set x := &'a T
+    set witness := &'a ()
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    _0 = const ()
+    storage_dead(witness)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::tuple_missing_bound
+#[charon::borrow_check(should_fail, does_fail)]
+fn tuple_missing_bound<T>(x: T)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: T; // arg #1
+        where x :< T;
+    let _2: (); // anonymous local
+    let mut _3: (T,); // anonymous local
+    let mut _4: T; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation T: 'static")
+    set x := T
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    _4 = move x
+    set x := ∅
+    set _4 := T
+    _3 = (move _4,)
+    set _4 := ∅
+    set _3 := (T,)
+    storage_dead(_4)
+    set 'static <= 'lub<T>
+    // error: BorrowCheck("undeclared outlives relation T: 'static")
+    _2 = test_crate::generic_outlives_control::demand_static<(T,)>(move _3)
+    ↳⚡ storage_dead(x)
+        unwind_continue
+    storage_dead(_3)
+    storage_dead(_2)
+    _0 = const ()
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::tuple_declared_bound
+fn tuple_declared_bound<T>(x: T)
+where
+    Outlives0: (T: 'static),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: T; // arg #1
+        where x :< T;
+    let _2: (); // anonymous local
+    let mut _3: (T,); // anonymous local
+    let mut _4: T; // anonymous local
+
+    set x := T
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    _4 = move x
+    set x := ∅
+    set _4 := T
+    _3 = (move _4,)
+    set _4 := ∅
+    set _3 := (T,)
+    storage_dead(_4)
+    _2 = test_crate::generic_outlives_control::demand_static<(T,)>(move _3)
+    ↳⚡ set _3 := ∅
+        set _0 := ()
+        set x := ∅
+        set _2 := ∅
+        storage_dead(x)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set _2 := ()
+    set _3 := ∅
+    set _0 := ()
+    set x := ∅
+    storage_dead(_3)
+    storage_dead(_2)
+    _0 = const ()
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::local_generic
+fn local_generic<T>(x: T)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: T; // arg #1
+        where x :< T;
+    let witness: (); // local
+    let _3: (); // anonymous local
+    let mut _4: T; // anonymous local
+    let mut _5: &'0 (); // anonymous local
+    let _6: &'1 (); // anonymous local
+
+    set x := T
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(witness)
+    witness = ()
+    set witness := ()
+    fake_read(witness)
+    storage_live(_3)
+    storage_live(_4)
+    _4 = move x
+    set x := ∅
+    set _4 := T
+    storage_live(_5)
+    storage_live(_6)
+    lifetime_start('2)
+    _6 = &'2 witness
+    set witness := shared_loan '2 ()
+    set _6 := &'2 ()
+    lifetime_start('1)
+    lifetime_start('3)
+    set '3 <= '2
+    _5 = &'3 (*_6)
+    set _5 := &'3 ()
+    lifetime_start('4)
+    set '4 <= 'lub<T>
+    set '4 <= '3
+    _3 = require<'4, T>(move _4, move _5)
+    ↳⚡ set _4 := ∅
+        set _5 := ∅
+        set _0 := ()
+        set x := ∅
+        set witness := shared_loan '2 ()
+        set _3 := ∅
+        set _6 := &'2 ()
+        storage_dead(x)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        set witness :< ()
+        lifetime_end('2)
+        storage_dead(witness)
+        storage_dead(_0)
+        unwind_continue
+    set _3 := ()
+    set _4 := ∅
+    set _5 := ∅
+    set _0 := ()
+    set x := ∅
+    set witness := shared_loan '2 ()
+    set _6 := &'2 ()
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_6)
+    storage_dead(_3)
+    _0 = const ()
+    set witness :< ()
+    lifetime_end('2)
+    storage_dead(witness)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::constrained_return
+fn constrained_return<'a, T>(_1: T, witness: &'a u32) -> &'a u32
+where
+    Outlives0: (T: 'a),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32;
+    let mut _1: T; // arg #1
+        where _1 :< T;
+    let witness: &'1 u32; // arg #2
+        where witness :< &'a u32;
+
+    set _1 := T
+    set witness := &'a u32
+    storage_live(_0)
+    lifetime_start('1)
+    lifetime_start('2)
+    lifetime_start('3)
+    set '3 <= '2
+    set '2 <= '3
+    set '3 <= 'a
+    lifetime_start('4)
+    set 'a <= '4
+    set '4 <= 'a
+    _0 = copy witness
+    set _0 := &'a u32
+    lifetime_start('5)
+    set '5 <= 'lub<T>
+    drop[{built_in impl Destruct for T}::drop_glue<'5>] _1
+    ↳⚡ set _1 := ⊥
+        set _0 := &'a u32
+        set witness := &'a u32
+        storage_dead(witness)
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    set _1 := ⊥
+    set _0 := &'a u32
+    set witness := &'a u32
+    storage_dead(witness)
+    storage_dead(_1)
+    lifetime_start('6)
+    set 'a <= '6
+    set '6 <= 'a
+    return
+}
+
+// Full name: test_crate::escaping_implicit_bound
+#[charon::borrow_check(should_fail, does_fail)]
+fn escaping_implicit_bound<'a, T>(x: T, witness: &'a u32) -> &'a u32
+{
+    let mut _0: &'1 u32; // return
+        where _0 :< &'a u32;
+    let x: T; // arg #1
+        where x :< T;
+    let witness: &'2 u32; // arg #2
+        where witness :< &'a u32;
+    let _3: &'3 u32; // anonymous local
+    let mut _4: T; // anonymous local
+    let mut _5: &'4 u32; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation T: 'a")
+    set x := T
+    set witness := &'a u32
+    storage_live(_0)
+    storage_live(_3)
+    storage_live(_4)
+    _4 = move x
+    set x := ∅
+    set _4 := T
+    storage_live(_5)
+    lifetime_start('2)
+    lifetime_start('5)
+    set '5 <= 'a
+    _5 = &'5 (*witness)
+    set _5 := &'5 u32
+    lifetime_start('7)
+    set '7 <= 'lub<T>
+    set '7 <= '5
+    _3 = constrained_return<'7, T>(move _4, move _5)
+    ↳⚡ storage_dead(witness)
+        storage_dead(x)
+        unwind_continue
+    set _3 := &'7 u32
+    set _4 := ∅
+    set _5 := ∅
+    set _0 := ∅
+    set x := ∅
+    set witness := &'a u32
+    set _3 := &'7 u32
+    set _4 := ∅
+    set _5 := ∅
+    lifetime_start('3)
+    lifetime_start('9)
+    set '9 <= '7
+    lifetime_start('13)
+    set 'a <= '13
+    set '13 <= '9
+    _0 = &'9 (*_3)
+    set _0 := &'9 u32
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(witness)
+    storage_dead(x)
+    lifetime_start('14)
+    set 'a <= '14
+    set '14 <= 'a
+    set _0 :< &'a u32
+    // error: BorrowCheck("undeclared outlives relation T: 'a")
+    return
+}
+
+// Full name: test_crate::declared_bound_return
+fn declared_bound_return<'a, T>(x: T, witness: &'a u32) -> &'a u32
+where
+    Outlives0: (T: 'a),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32;
+    let x: T; // arg #1
+        where x :< T;
+    let witness: &'1 u32; // arg #2
+        where witness :< &'a u32;
+    let _3: &'2 u32; // anonymous local
+    let mut _4: T; // anonymous local
+    let mut _5: &'3 u32; // anonymous local
+
+    set x := T
+    set witness := &'a u32
+    storage_live(_0)
+    storage_live(_3)
+    storage_live(_4)
+    _4 = move x
+    set x := ∅
+    set _4 := T
+    storage_live(_5)
+    lifetime_start('1)
+    lifetime_start('4)
+    set '4 <= 'a
+    _5 = &'4 (*witness)
+    set _5 := &'4 u32
+    lifetime_start('5)
+    set '5 <= 'lub<T>
+    set '5 <= '4
+    _3 = constrained_return<'5, T>(move _4, move _5)
+    ↳⚡ set _4 := ∅
+        set _5 := ∅
+        set _0 := ∅
+        set x := ∅
+        set witness := &'a u32
+        set _3 := ∅
+        storage_dead(witness)
+        storage_dead(x)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_0)
+        unwind_continue
+    set _3 := &'5 u32
+    set _4 := ∅
+    set _5 := ∅
+    set _0 := ∅
+    set x := ∅
+    set witness := &'a u32
+    lifetime_start('2)
+    lifetime_start('6)
+    set '6 <= '5
+    lifetime_start('7)
+    set 'a <= '7
+    set '7 <= '6
+    _0 = &'6 (*_3)
+    set _0 := &'6 u32
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(witness)
+    storage_dead(x)
+    lifetime_start('8)
+    set 'a <= '8
+    set '8 <= 'a
+    set _0 :< &'a u32
+    return
+}
+
+// Full name: test_crate::RequiresOutlives
+struct RequiresOutlives<'a, 'b>
+where
+    Outlives0: ('a: 'b),
+{
+  _0: &'a (),
+  _1: &'b (),
+}
+
+// Full name: test_crate::Holds
+struct Holds<'a, T>
+where
+    Outlives0: (T: 'a),
+    Outlives1: (T: 'a),
+{
+  _0: &'a T,
+}
+
+// Full name: test_crate::consume_holds
+fn consume_holds<'b>(_1: Holds<'b, fn<'a where 'a: 'b>(&'a ()) -> RequiresOutlives<'a, 'b>>)
+where
+    Outlives0: (fn<'a>(&'a ()) -> RequiresOutlives<'a, 'b>: 'b),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut _1: Holds<'0, fn<'_0_1 where '_0_1: '1>(&'_0_1 ()) -> RequiresOutlives<'_0_1, '1>>; // arg #1
+        where _1 :< Holds<'b, fn<'a where 'a: 'b>(&'a ()) -> RequiresOutlives<'a, 'b>>;
+
+    set _1 := Holds<'b, fn<'a where 'a: 'b>(&'a ()) -> RequiresOutlives<'a, 'b>>
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    _0 = const ()
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::consume_holds_with_outer
+fn consume_holds_with_outer<'b, 'c>(_1: Holds<'b, fn<'a where 'a: 'c>(&'a ()) -> RequiresOutlives<'a, 'c>>)
+where
+    Outlives0: (fn<'a>(&'a ()) -> RequiresOutlives<'a, 'c>: 'b),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut _1: Holds<'0, fn<'_0_1 where '_0_1: '1>(&'_0_1 ()) -> RequiresOutlives<'_0_1, '1>>; // arg #1
+        where _1 :< Holds<'b, fn<'a where 'a: 'c>(&'a ()) -> RequiresOutlives<'a, 'c>>;
+
+    set _1 := Holds<'b, fn<'a where 'a: 'c>(&'a ()) -> RequiresOutlives<'a, 'c>>
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    _0 = const ()
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::higher_ranked_adt
+fn higher_ranked_adt<'b>(x: Holds<'b, fn<'a where 'a: 'b>(&'a ()) -> RequiresOutlives<'a, 'b>>)
+where
+    Outlives0: (fn<'a>(&'a ()) -> RequiresOutlives<'a, 'b>: 'b),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: Holds<'0, fn<'_0_1 where '_0_1: '1>(&'_0_1 ()) -> RequiresOutlives<'_0_1, '1>>; // arg #1
+        where x :< Holds<'b, fn<'a where 'a: 'b>(&'a ()) -> RequiresOutlives<'a, 'b>>;
+    let _2: (); // anonymous local
+    let mut _3: Holds<'2, fn<'_0_1 where '_0_1: '3>(&'_0_1 ()) -> RequiresOutlives<'_0_1, '3>>; // anonymous local
+
+    set x := Holds<'b, fn<'a where 'a: 'b>(&'a ()) -> RequiresOutlives<'a, 'b>>
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('0)
+    lifetime_start('1)
+    _3 = move x
+    set x := ∅
+    set _3 := Holds<'b, fn<'a where 'a: 'b>(&'a ()) -> RequiresOutlives<'a, 'b>>
+    lifetime_start('4)
+    set '4 <= 'b
+    set 'b <= '4
+    _2 = consume_holds<'4>(move _3)
+    ↳⚡ set _3 := ∅
+        set _0 := ()
+        set x := ∅
+        set _2 := ∅
+        storage_dead(x)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set _2 := ()
+    set _3 := ∅
+    set _0 := ()
+    set x := ∅
+    storage_dead(_3)
+    storage_dead(_2)
+    _0 = const ()
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::higher_ranked_adt_missing_outer_bound
+#[charon::borrow_check(should_pass, does_pass)]
+fn higher_ranked_adt_missing_outer_bound<'b, 'c>(x: Holds<'b, fn<'a where 'a: 'c>(&'a ()) -> RequiresOutlives<'a, 'c>>)
+where
+    Outlives0: (fn<'a>(&'a ()) -> RequiresOutlives<'a, 'c>: 'b),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: Holds<'0, fn<'_0_1 where '_0_1: '1>(&'_0_1 ()) -> RequiresOutlives<'_0_1, '1>>; // arg #1
+        where x :< Holds<'b, fn<'a where 'a: 'c>(&'a ()) -> RequiresOutlives<'a, 'c>>;
+    let _2: (); // anonymous local
+    let mut _3: Holds<'2, fn<'_0_1 where '_0_1: '3>(&'_0_1 ()) -> RequiresOutlives<'_0_1, '3>>; // anonymous local
+
+    set x := Holds<'b, fn<'a where 'a: 'c>(&'a ()) -> RequiresOutlives<'a, 'c>>
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('0)
+    lifetime_start('1)
+    _3 = move x
+    set x := ∅
+    set _3 := Holds<'b, fn<'a where 'a: 'c>(&'a ()) -> RequiresOutlives<'a, 'c>>
+    lifetime_start('4)
+    lifetime_start('5)
+    set '4 <= '5
+    set '4 <= 'b
+    set 'c <= '5
+    set '5 <= 'c
+    _2 = consume_holds_with_outer<'4, '5>(move _3)
+    ↳⚡ set _3 := ∅
+        set _0 := ()
+        set x := ∅
+        set _2 := ∅
+        storage_dead(x)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set _2 := ()
+    set _3 := ∅
+    set _0 := ()
+    set x := ∅
+    storage_dead(_3)
+    storage_dead(_2)
+    _0 = const ()
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::higher_ranked_adt_declared_outer_bound
+fn higher_ranked_adt_declared_outer_bound<'b, 'c>(x: Holds<'b, fn<'a where 'a: 'c>(&'a ()) -> RequiresOutlives<'a, 'c>>)
+where
+    Outlives0: ('c: 'b),
+    Outlives1: (fn<'a>(&'a ()) -> RequiresOutlives<'a, 'c>: 'b),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: Holds<'0, fn<'_0_1 where '_0_1: '1>(&'_0_1 ()) -> RequiresOutlives<'_0_1, '1>>; // arg #1
+        where x :< Holds<'b, fn<'a where 'a: 'c>(&'a ()) -> RequiresOutlives<'a, 'c>>;
+    let _2: (); // anonymous local
+    let mut _3: Holds<'2, fn<'_0_1 where '_0_1: '3>(&'_0_1 ()) -> RequiresOutlives<'_0_1, '3>>; // anonymous local
+
+    set x := Holds<'b, fn<'a where 'a: 'c>(&'a ()) -> RequiresOutlives<'a, 'c>>
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('0)
+    lifetime_start('1)
+    _3 = move x
+    set x := ∅
+    set _3 := Holds<'b, fn<'a where 'a: 'c>(&'a ()) -> RequiresOutlives<'a, 'c>>
+    lifetime_start('4)
+    lifetime_start('5)
+    set '4 <= '5
+    set '4 <= 'b
+    set 'c <= '5
+    set '5 <= 'c
+    _2 = consume_holds_with_outer<'4, '5>(move _3)
+    ↳⚡ set _3 := ∅
+        set _0 := ()
+        set x := ∅
+        set _2 := ∅
+        storage_dead(x)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set _2 := ()
+    set _3 := ∅
+    set _0 := ()
+    set x := ∅
+    storage_dead(_3)
+    storage_dead(_2)
+    _0 = const ()
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::projection_normalization::HasValue
+trait HasValue<Self>
+{
+    type Value
+    vtable: {vtable}<Self::Value>
+}
+
+// Full name: test_crate::projection_normalization::require_value
+fn require_value<'a, T>(_1: TraitClause0::Value, _2: &'a ())
+where
+    TraitClause0: (T: HasValue),
+    Outlives0: (TraitClause0::Value: 'a),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut _1: TraitClause0::Value; // arg #1
+        where _1 :< TraitClause0::Value;
+    let mut _2: &'0 (); // arg #2
+        where _2 :< &'a ();
+
+    set _1 := TraitClause0::Value
+    set _2 := &'a ()
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    _0 = const ()
+    lifetime_start('1)
+    set '1 <= 'lub<TraitClause0::Value>
+    drop[{built_in impl Destruct for TraitClause0::Value}::drop_glue<'1>] _1
+    ↳⚡ set _1 := ⊥
+        set _0 := ()
+        set _2 := &'a ()
+        storage_dead(_2)
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    set _1 := ⊥
+    set _0 := ()
+    set _2 := &'a ()
+    storage_dead(_2)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::projection_normalization::requires_normalization
+fn requires_normalization<'a, T>(value: &'a u32, witness: &'a ())
+where
+    TraitClause0: (T: HasValue),
+    TypeConstraint0: TraitClause0::Value = &'a u32,
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let value: &'0 u32; // arg #1
+        where value :< &'a u32;
+    let witness: &'1 (); // arg #2
+        where witness :< &'a ();
+    let _3: (); // anonymous local
+    let mut _4: &'2 u32; // anonymous local
+    let mut _5: &'3 (); // anonymous local
+
+    set value := &'a u32
+    set witness := &'a ()
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    lifetime_start('4)
+    set '4 <= 'a
+    set 'a: '4
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('0)
+    lifetime_start('5)
+    lifetime_start('6)
+    set '6 <= '5
+    set '5 <= '6
+    set '6 <= 'a
+    _4 = copy value
+    set _4 := &'a u32
+    storage_live(_5)
+    lifetime_start('1)
+    lifetime_start('7)
+    set '7 <= 'a
+    _5 = &'7 (*witness)
+    set _5 := &'7 ()
+    set '4 <= '7
+    _3 = require_value<'4, T>[TraitClause0](move _4, move _5)
+    ↳⚡ set _4 := ∅
+        set _5 := ∅
+        set _0 := ()
+        set value := &'a u32
+        set witness := &'a ()
+        set _3 := ∅
+        storage_dead(witness)
+        storage_dead(value)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_0)
+        unwind_continue
+    set _3 := ()
+    set _4 := ∅
+    set _5 := ∅
+    set _0 := ()
+    set value := &'a u32
+    set witness := &'a ()
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    _0 = const ()
+    storage_dead(witness)
+    storage_dead(value)
+    return
+}
+
+
+

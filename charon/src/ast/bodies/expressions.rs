@@ -18,6 +18,7 @@ pub enum Rvalue {
     #[cfg_attr(feature = "charon_on_charon", charon::rename("RvRef"))]
     Ref {
         place: Place,
+        lifetime: Region,
         #[serde_state(stateless)]
         kind: BorrowKind,
         ptr_metadata: Operand,
@@ -53,12 +54,7 @@ pub enum Rvalue {
     /// ```
     /// Because we may want to plug our translation mechanism at various
     /// places, we need to take both into accounts in the translation and in
-    /// our semantics. Aggregate value initialization is easy, you might want
-    /// to have a look at expansion of `Bottom` values for explanations about the
-    /// other case.
-    ///
-    /// Remark: in case of closures, the aggregated value groups the closure id
-    /// together with its state.
+    /// our semantics.
     Aggregate(AggregateKind, Vec<Operand>),
     /// `Repeat(x, n)` creates an array containing `n` copies of `x`.
     Repeat {
@@ -224,6 +220,7 @@ pub enum NullOp {
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]
 #[derive(Serialize, Deserialize, Drive, DriveMut, DriveTwo)]
+#[derive(Hash, Ord, PartialOrd)]
 #[cfg_attr(feature = "charon_on_charon", charon::variants_prefix("B"))]
 pub enum BorrowKind {
     Shared,
@@ -357,9 +354,29 @@ impl BorrowKind {
     pub fn mutable(x: bool) -> Self {
         if x { Self::Mut } else { Self::Shared }
     }
-
     pub fn is_mut(self) -> bool {
         matches!(self, Self::Mut | Self::TwoPhaseMut | Self::UniqueImmutable)
+    }
+
+    /// Return the weakest of two comparable borrow kinds.
+    pub fn weakest(self, other: Self) -> Option<Self> {
+        if self == other || other.is_mut() {
+            Some(self)
+        } else if self.is_mut() {
+            Some(other)
+        } else {
+            None
+        }
+    }
+    /// Return the strongest of two comparable borrow kinds.
+    pub fn strongest(self, other: Self) -> Option<Self> {
+        if self == other {
+            Some(self)
+        } else if self.is_mut() || other.is_mut() {
+            Some(Self::Mut)
+        } else {
+            None
+        }
     }
 }
 

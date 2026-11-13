@@ -1,0 +1,388 @@
+# Final LLBC before serialization:
+
+// Full name: core::cmp::PartialEq
+#[lang_item(PartialEq)]
+#[diagnostic_item("PartialEq")]
+pub trait PartialEq<Self, Rhs>
+{
+    fn eq<'_0_1, '_1_1, Outlives0: (Self: '_0_1), Outlives1: (Rhs: '_1_1)>;
+    vtable: core::cmp::PartialEq::{vtable}<Rhs>
+}
+
+// Full name: core::cmp::impls::{impl PartialEq<u32> for u32}::eq
+pub fn impl_PartialEq_u32_for_u32::eq<'_0, '_1>(_1: &'_0 u32, _2: &'_1 u32) -> bool
+= <opaque>
+
+// Full name: core::cmp::impls::{impl PartialEq<u32> for u32}
+impl "impl_PartialEq_u32_for_u32" PartialEq<u32> for u32 {
+    fn eq<'_0_1, '_1_1> = impl_PartialEq_u32_for_u32::eq<'_0_1, '_1_1>
+    vtable: lazy
+}
+
+// Full name: core::cmp::impls::{impl PartialEq<&'_0 B> for &'_1 A}::eq
+pub fn {impl PartialEq<&'_0 B> for &'_1 A}::eq<'_0, '_1, '_2, '_3, A, B>(_1: &'_2 &'_1 A, _2: &'_3 &'_0 B) -> bool
+where
+    TraitClause0: (A: PartialEq<B>),
+    Outlives0: ('_1: '_2),
+    Outlives1: (A: '_1),
+    Outlives2: ('_0: '_3),
+    Outlives3: (B: '_0),
+= <opaque>
+
+// Full name: core::marker::StructuralPartialEq
+#[lang_item(StructuralPeq)]
+pub trait StructuralPartialEq<Self>
+
+struct () {}
+
+struct (_, _)<A, B> {
+  _0: A,
+  _1: B,
+}
+
+// Full name: test_crate::E
+pub enum E {
+  A { _0: u32 },
+  B,
+}
+
+// Full name: test_crate::{impl StructuralPartialEq for E}
+impl "impl_StructuralPartialEq_for_E" StructuralPartialEq for E {
+    vtable: lazy
+}
+
+// Full name: test_crate::{impl PartialEq<E> for E}::eq
+#[inline(hint)]
+pub fn impl_PartialEq_E_for_E::eq<'_0, '_1>(self: &'_0 E, other: &'_1 E) -> bool
+{
+    let mut _0: bool; // return
+        where _0 :< bool;
+    let self: &'0 E; // arg #1
+        where self :< &'_0 E;
+    let other: &'1 E; // arg #2
+        where other :< &'_1 E;
+    let __self_discr: isize; // local
+    let mut _4: &'2 E; // anonymous local
+    let __arg1_discr: isize; // local
+    let mut _6: &'3 E; // anonymous local
+    let mut _7: bool; // anonymous local
+    let mut _8: isize; // anonymous local
+    let mut _9: isize; // anonymous local
+    let mut _10: (&'4 E, &'5 E); // anonymous local
+    let mut _11: &'6 E; // anonymous local
+    let mut _12: &'7 E; // anonymous local
+    let __self_0: &'8 u32; // local
+    let __arg1_0: &'9 u32; // local
+    let mut _15: &'10 &'11 u32; // anonymous local
+    let mut _16: &'12 &'13 u32; // anonymous local
+
+    set self := &'_0 E
+    set other := &'_1 E
+    storage_live(_0)
+    storage_live(__self_discr)
+    storage_live(_4)
+    lifetime_start('0)
+    lifetime_start('14)
+    set '14 <= '_0
+    _4 = &'14 (*self)
+    set _4 := &'14 E
+    lifetime_start('2)
+    __self_discr = @discriminant((*_4))
+    set __self_discr := isize
+    storage_dead(_4)
+    fake_read(__self_discr)
+    storage_live(__arg1_discr)
+    storage_live(_6)
+    lifetime_start('1)
+    lifetime_start('15)
+    set '15 <= '_1
+    _6 = &'15 (*other)
+    set _6 := &'15 E
+    lifetime_start('3)
+    __arg1_discr = @discriminant((*_6))
+    set __arg1_discr := isize
+    storage_dead(_6)
+    fake_read(__arg1_discr)
+    storage_live(_7)
+    storage_live(_8)
+    _8 = copy __self_discr
+    set _8 := isize
+    storage_live(_9)
+    _9 = copy __arg1_discr
+    set _9 := isize
+    _7 = move _8 == move _9
+    set _8 := ∅
+    set _9 := ∅
+    set _7 := bool
+    if move _7 {
+        set _7 := ∅
+        set _0 := ∅
+        set self := &'_0 E
+        set other := &'_1 E
+        set __self_discr := isize
+        set __arg1_discr := isize
+        set _8 := ∅
+        set _9 := ∅
+        storage_dead(_9)
+        storage_dead(_8)
+        storage_live(_10)
+        storage_live(_11)
+        lifetime_start('0)
+        lifetime_start('16)
+        lifetime_start('17)
+        set '17 <= '16
+        set '16 <= '17
+        set '17 <= '_0
+        _11 = copy self
+        set _11 := &'_0 E
+        storage_live(_12)
+        lifetime_start('1)
+        lifetime_start('18)
+        lifetime_start('19)
+        set '19 <= '18
+        set '18 <= '19
+        set '19 <= '_1
+        _12 = copy other
+        set _12 := &'_1 E
+        lifetime_start('20)
+        lifetime_start('21)
+        lifetime_start('6)
+        lifetime_start('7)
+        set '20 <= '_0
+        set '21 <= '_1
+        _10 = (move _11, move _12)
+        set _11 := ∅
+        set _12 := ∅
+        set _10 := (&'_0 E, &'_1 E)
+        storage_dead(_12)
+        storage_dead(_11)
+        match (*_10._0) {
+            E::A => {
+                set _10 := (&'_0 E::A { .. }, &'_1 E)
+                set _0 := ∅
+                set self := &'_0 E
+                set other := &'_1 E
+                set __self_discr := isize
+                set __arg1_discr := isize
+                set _7 := ∅
+                match (*_10._1) {
+                    E::A => {
+                        set _10 := (&'_0 E::A { .. }, &'_1 E::A { .. })
+                        set _0 := ∅
+                        set self := &'_0 E
+                        set other := &'_1 E
+                        set __self_discr := isize
+                        set __arg1_discr := isize
+                        set _7 := ∅
+                        storage_live(__self_0)
+                        lifetime_start('4)
+                        lifetime_start('5)
+                        lifetime_start('22)
+                        lifetime_start('23)
+                        set '23 <= '_0
+                        __self_0 = &'23 ((*_10._0) as variant E::A)._0
+                        set __self_0 := &'23 u32
+                        storage_live(__arg1_0)
+                        lifetime_start('24)
+                        lifetime_start('25)
+                        set '25 <= '_1
+                        __arg1_0 = &'25 ((*_10._1) as variant E::A)._0
+                        set __arg1_0 := &'25 u32
+                        storage_live(_15)
+                        lifetime_start('8)
+                        lifetime_start('26)
+                        _15 = &'26 __self_0
+                        set __self_0 := shared_loan '26 &'23 u32
+                        set _15 := &'26 &'23 u32
+                        storage_live(_16)
+                        lifetime_start('9)
+                        lifetime_start('27)
+                        _16 = &'27 __arg1_0
+                        set __arg1_0 := shared_loan '27 &'25 u32
+                        set _16 := &'27 &'25 u32
+                        lifetime_start('28)
+                        lifetime_start('29)
+                        lifetime_start('30)
+                        lifetime_start('31)
+                        set '30 <= '29
+                        set '31 <= '28
+                        set '30 <= '26
+                        set '29 <= '23
+                        set '31 <= '27
+                        set '28 <= '25
+                        _0 = {impl PartialEq<&'_0 B> for &'_1 A}::eq<'28, '29, '30, '31, u32, u32>[impl_PartialEq_u32_for_u32](move _15, move _16)
+                        ↳⚡ set _15 := ∅
+                            set _16 := ∅
+                            set _0 := ∅
+                            set self := &'_0 E
+                            set other := &'_1 E
+                            set __self_discr := isize
+                            set __arg1_discr := isize
+                            set _7 := ∅
+                            set _10 := (&'_0 E::A { .. }, &'_1 E::A { .. })
+                            set __self_0 := shared_loan '26 &'23 u32
+                            set __arg1_0 := shared_loan '27 &'25 u32
+                            storage_dead(other)
+                            storage_dead(self)
+                            storage_dead(_16)
+                            storage_dead(_15)
+                            set __arg1_0 :< &'25 u32
+                            lifetime_end('27)
+                            storage_dead(__arg1_0)
+                            set __self_0 :< &'23 u32
+                            lifetime_end('26)
+                            storage_dead(__self_0)
+                            storage_dead(_10)
+                            storage_dead(_7)
+                            storage_dead(__arg1_discr)
+                            storage_dead(__self_discr)
+                            storage_dead(_0)
+                            unwind_continue
+                        set _0 := bool
+                        set _15 := ∅
+                        set _16 := ∅
+                        set self := &'_0 E
+                        set other := &'_1 E
+                        set __self_discr := isize
+                        set __arg1_discr := isize
+                        set _7 := ∅
+                        set _10 := (&'_0 E::A { .. }, &'_1 E::A { .. })
+                        set __self_0 := shared_loan '26 &'23 u32
+                        set __arg1_0 := shared_loan '27 &'25 u32
+                        storage_dead(_16)
+                        storage_dead(_15)
+                        set __arg1_0 :< &'25 u32
+                        lifetime_end('27)
+                        storage_dead(__arg1_0)
+                        set __self_0 :< &'23 u32
+                        lifetime_end('26)
+                        storage_dead(__self_0)
+                        lifetime_start('32)
+                        set '_0 <= '32
+                        set '32 <= '_0
+                        lifetime_start('33)
+                        set '_1 <= '33
+                        set '33 <= '_1
+                        set _10 :< (&'_0 E, &'_1 E)
+                    },
+                    _ => {
+                        set _10 := (&'_0 E::A { .. }, &'_1 E::B { .. })
+                        set _0 := ∅
+                        set self := &'_0 E
+                        set other := &'_1 E
+                        set __self_discr := isize
+                        set __arg1_discr := isize
+                        set _7 := ∅
+                        lifetime_start('34)
+                        set '_0 <= '34
+                        set '34 <= '_0
+                        lifetime_start('35)
+                        set '_1 <= '35
+                        set '35 <= '_1
+                        set _10 :< (&'_0 E, &'_1 E)
+                        set _0 := ∅
+                        set self := &'_0 E
+                        set other := &'_1 E
+                        set __self_discr := isize
+                        set __arg1_discr := isize
+                        set _7 := ∅
+                        set _10 := (&'_0 E, &'_1 E)
+                        _0 = const true
+                        set _0 := bool
+                        lifetime_start('38)
+                        set '_0 <= '38
+                        set '38 <= '_0
+                        lifetime_start('39)
+                        set '_1 <= '39
+                        set '39 <= '_1
+                    },
+                }
+            },
+            _ => {
+                set _10 := (&'_0 E::B { .. }, &'_1 E)
+                set _0 := ∅
+                set self := &'_0 E
+                set other := &'_1 E
+                set __self_discr := isize
+                set __arg1_discr := isize
+                set _7 := ∅
+                lifetime_start('36)
+                set '_0 <= '36
+                set '36 <= '_0
+                lifetime_start('37)
+                set '_1 <= '37
+                set '37 <= '_1
+                set _10 :< (&'_0 E, &'_1 E)
+                set _0 := ∅
+                set self := &'_0 E
+                set other := &'_1 E
+                set __self_discr := isize
+                set __arg1_discr := isize
+                set _7 := ∅
+                set _10 := (&'_0 E, &'_1 E)
+                _0 = const true
+                set _0 := bool
+                lifetime_start('38)
+                set '_0 <= '38
+                set '38 <= '_0
+                lifetime_start('39)
+                set '_1 <= '39
+                set '39 <= '_1
+            },
+        }
+        set _0 := bool
+        set self := &'_0 E
+        set other := &'_1 E
+        set __self_discr := isize
+        set __arg1_discr := isize
+        set _7 := ∅
+        set _10 := (&'_0 E, &'_1 E)
+        storage_dead(_10)
+        lifetime_start('40)
+        set '_0 <= '40
+        set '40 <= '_0
+        lifetime_start('41)
+        set '_1 <= '41
+        set '41 <= '_1
+    } else {
+        set _7 := ∅
+        set _0 := ∅
+        set self := &'_0 E
+        set other := &'_1 E
+        set __self_discr := isize
+        set __arg1_discr := isize
+        set _8 := ∅
+        set _9 := ∅
+        storage_dead(_9)
+        storage_dead(_8)
+        _0 = const false
+        set _0 := bool
+        lifetime_start('42)
+        set '_0 <= '42
+        set '42 <= '_0
+        lifetime_start('43)
+        set '_1 <= '43
+        set '43 <= '_1
+    }
+    set _0 := bool
+    set self := &'_0 E
+    set other := &'_1 E
+    set __self_discr := isize
+    set __arg1_discr := isize
+    set _7 := ∅
+    storage_dead(_7)
+    storage_dead(__arg1_discr)
+    storage_dead(__self_discr)
+    storage_dead(other)
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::{impl PartialEq<E> for E}
+impl "impl_PartialEq_E_for_E" PartialEq<E> for E {
+    fn eq<'_0_1, '_1_1> = impl_PartialEq_E_for_E::eq<'_0_1, '_1_1>
+    vtable: lazy
+}
+
+
+

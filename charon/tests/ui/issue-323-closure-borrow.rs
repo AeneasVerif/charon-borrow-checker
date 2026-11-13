@@ -1,3 +1,4 @@
+//@ charon-args=--charon-borrow-check
 struct Rng;
 
 impl Rng {

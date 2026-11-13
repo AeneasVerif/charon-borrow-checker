@@ -378,6 +378,10 @@ pub struct CliOpts {
     #[clap(long)]
     #[serde(default)]
     pub erase_body_lifetimes: bool,
+    /// Run Charon's experimental borrow-check pass.
+    #[clap(long = "charon-borrow-check")]
+    #[serde(default)]
+    pub charon_borrow_check: bool,
     /// Skip the typecheck passes.
     #[clap(long)]
     #[serde(default)]
@@ -442,6 +446,8 @@ pub enum Preset {
     RawMir,
     /// Skip as many optional transformations as possible.
     Fast,
+    /// Configure translation for borrow-checking, without running Charon's borrow checker.
+    BorrowCheck,
     Aeneas,
     Eurydice,
     Soteria,
@@ -611,6 +617,8 @@ impl CliOpts {
                     self.consts = Some(ConstHandling::Values);
                     self.ullbc = true;
                 }
+                // Applied below, also when `--charon-borrow-check` is set.
+                Preset::BorrowCheck => {}
                 Preset::Tests => {
                     self.inline_anon_consts = true;
                     self.no_dedup_serialized_ast = true; // Helps debug
@@ -641,6 +649,26 @@ impl CliOpts {
                     }
                 }
             }
+        }
+        if self.charon_borrow_check || self.preset == Some(Preset::BorrowCheck) {
+            self.mir = Some(
+                self.mir
+                    .unwrap_or(MirLevel::Elaborated)
+                    .max(MirLevel::Elaborated),
+            );
+            self.skip_borrowck = true;
+            self.reconstruct_matches = true;
+            self.reconstruct_asserts = false;
+            self.reconstruct_fallible_operations = false;
+            self.deallocate_all_locals = true;
+            self.index_to_function_calls = false;
+            self.ops_to_function_calls = false;
+            self.inline_anon_consts = false;
+            self.detect_drop_flags = true;
+            self.resugar_drops = false;
+            self.desugar_drops = false;
+            self.treat_box_as_builtin = true;
+            self.hide_allocator = false;
         }
 
         if self.run_with_minirust || matches!(self.format, Some(SerializationFormatArg::MiniRust)) {
@@ -712,6 +740,22 @@ impl CliOpts {
         }
         if self.resugar_drops && self.desugar_drops {
             anyhow::bail!("`--desugar-drops` and `--resugar-drops` are mutually incompatible")
+        }
+        if self.charon_borrow_check {
+            if self.monomorphize {
+                display_unspanned_error(
+                    Level::WARNING,
+                    "`--monomorphize` is unsound with `--charon-borrow-check`: \
+                     monomorphization erases lifetimes needed by the borrow checker",
+                );
+            }
+            if !self.exclude.is_empty() {
+                display_unspanned_error(
+                    Level::WARNING,
+                    "`--exclude` makes `--charon-borrow-check` unsound: missing declarations \
+                    cannot participate in typechecking; use `--opaque` instead",
+                );
+            }
         }
         Ok(())
     }
@@ -861,6 +905,8 @@ pub struct TranslateOptions {
     pub detect_drop_flags: bool,
     /// Add `Destruct` bounds to all generic params.
     pub add_destruct_bounds: bool,
+    /// Run Charon's experimental borrow-check pass.
+    pub charon_borrow_check: bool,
 }
 
 impl TranslateOptions {
@@ -1034,6 +1080,7 @@ impl TranslateOptions {
             resugar_drops: options.resugar_drops,
             detect_drop_flags: options.detect_drop_flags,
             add_destruct_bounds: options.precise_drops,
+            charon_borrow_check: options.charon_borrow_check,
         }
     }
 

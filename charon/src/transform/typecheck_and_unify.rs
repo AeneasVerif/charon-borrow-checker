@@ -99,10 +99,10 @@ impl TypeCheckVisitor<'_> {
     /// equality, we err on the side of accepting.
     fn match_tys(&mut self, a: &Ty, b: &Ty) -> Result<(), TypeError> {
         match (a.kind(), b.kind()) {
-            (TyKind::Adt(a), TyKind::Adt(b)) if a.id == b.id => {
+            (TyKind::Adt(a, _), TyKind::Adt(b, _)) if a.id == b.id => {
                 self.match_generics(&a.generics, &b.generics)?
             }
-            (TyKind::Adt(a), TyKind::Adt(b))
+            (TyKind::Adt(a, _), TyKind::Adt(b, _))
                 if self.ctx.options.monomorphize_with_hax
                     && self.ctx.translated.item_name(a.id).mono_args().is_some()
                         != self.ctx.translated.item_name(b.id).mono_args().is_some() =>
@@ -113,16 +113,18 @@ impl TypeCheckVisitor<'_> {
             }
             (TyKind::Scalar(a), TyKind::Scalar(b)) if a == b => {}
             (TyKind::Never, TyKind::Never) => {}
+            (TyKind::MovedOut, TyKind::MovedOut) | (TyKind::Bottom, TyKind::Bottom) => {}
+            (TyKind::MaybeMovedOut(a), TyKind::MaybeMovedOut(b)) => self.match_tys(a, b)?,
             (TyKind::Array(aty, ..), TyKind::Array(bty, ..)) => {
                 self.match_tys(aty, bty)?;
             }
             (TyKind::Pattern(aty, apat), TyKind::Pattern(bty, bpat)) if apat == bpat => {
                 self.match_tys(aty, bty)?;
             }
-            (TyKind::Slice(aty, _), TyKind::Slice(bty, _)) => {
+            (TyKind::Slice(aty, ..), TyKind::Slice(bty, ..)) => {
                 self.match_tys(aty, bty)?;
             }
-            (TyKind::Ref(aregion, aty, akind), TyKind::Ref(bregion, bty, bkind))
+            (TyKind::Ref(akind, aregion, aty, _), TyKind::Ref(bkind, bregion, bty, _))
                 if akind == bkind =>
             {
                 self.match_regions(aregion, bregion)?;
@@ -277,13 +279,13 @@ impl TypeCheckVisitor<'_> {
 impl TypeCheckVisitor<'_> {
     fn check_concretization_ty_match(&self, src_ty: &Ty, tar_ty: &Ty) {
         match (src_ty.kind(), tar_ty.kind()) {
-            (TyKind::Ref(.., src_kind), TyKind::Ref(.., tar_kind)) => {
+            (TyKind::Ref(src_kind, ..), TyKind::Ref(tar_kind, ..)) => {
                 assert_eq!(src_kind, tar_kind);
             }
             (TyKind::RawPtr(.., src_kind), TyKind::RawPtr(.., tar_kind)) => {
                 assert_eq!(src_kind, tar_kind);
             }
-            (TyKind::Adt(src), TyKind::Adt(tar)) => {
+            (TyKind::Adt(src, _), TyKind::Adt(tar, _)) => {
                 if !self.ctx.options.monomorphize_with_hax {
                     assert_eq!(src.id, tar.id);
                 } else {
@@ -816,7 +818,8 @@ impl TransformPass for Check {
                     ..
                 })
             );
-            let body_lt_unifier = if let ItemRefMut::Fun(fun_decl) = &item
+            let body_lt_unifier = if !ctx.options.charon_borrow_check
+                && let ItemRefMut::Fun(fun_decl) = &item
                 && let Body::Unstructured(GExprBody {
                     bound_body_regions, ..
                 })

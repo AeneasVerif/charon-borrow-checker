@@ -177,10 +177,9 @@ fn transform_dyn_trait_call(
             "Dyn trait receiver does not have vtable metadata"
         );
     };
-
-    let receiver_vtable_ty = TyKind::Adt(receiver_vtable_ref).into_ty();
+    let receiver_vtable_ty = TyKind::Adt(receiver_vtable_ref, None).into_ty();
     let ptr_to_vtable_ty = Ty::new(TyKind::RawPtr(receiver_vtable_ty.clone(), RefKind::Shared));
-    let Some(receiver_ptr) = receiver_path.iter().try_fold(dyn_trait_place, |p, field| {
+    let Ok(receiver_ptr) = receiver_path.iter().try_fold(dyn_trait_place, |p, field| {
         p.project_auto_ty(&ctx.ctx.translated, ProjectionElem::Field(None, *field))
     }) else {
         raise_error!(ctx.ctx, ctx.span, "Could not project into dyn receiver");

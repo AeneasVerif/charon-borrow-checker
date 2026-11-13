@@ -146,7 +146,7 @@ impl VisitAstMut for OutlivesGatherer<'_> {
                 }
                 return result;
             }
-            TyKind::Adt(type_ref) => {
+            TyKind::Adt(type_ref, _) => {
                 if let Some(decl) = self.type_decls.get(type_ref.id) {
                     let outlives = decl
                         .generics
@@ -163,7 +163,7 @@ impl VisitAstMut for OutlivesGatherer<'_> {
             _ => {}
         }
         match ty.kind() {
-            TyKind::Ref(region @ (Region::Static | Region::Var(_) | Region::Lub(_)), _, _) => {
+            TyKind::Ref(_, region, _, _) if !region.is_erased() => {
                 self.with_shorter_region(region.clone(), |this| this.visit_inner(ty))
             }
             _ => self.visit_inner(ty),
@@ -171,7 +171,7 @@ impl VisitAstMut for OutlivesGatherer<'_> {
     }
 
     fn enter_region(&mut self, region: &mut Region) {
-        if matches!(region, Region::Var(_) | Region::Lub(_)) {
+        if matches!(region, Region::Var(_) | Region::Body(_) | Region::Lub(_)) {
             self.add_outliving_region(region);
         }
     }

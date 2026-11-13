@@ -41,8 +41,8 @@ where
     _0 = ()
     storage_live(_2)
     storage_live(_3)
-    _3 = &two-phase-mut (*bufs)
-    _2 = advance_slices<'2, '50, '51>(move _3, const 0usize)
+    _3 = &'39 two-phase-mut (*bufs)
+    _2 = advance_slices<'2, '51, '52>(move _3, const 0usize)
     ↳⚡ storage_dead(bufs)
         unwind_continue
     storage_dead(_3)

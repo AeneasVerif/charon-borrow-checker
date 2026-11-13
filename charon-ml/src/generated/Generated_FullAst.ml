@@ -378,6 +378,8 @@ and cli_options = {
   erase_body_lifetimes : bool;
       (** Don't generate distinct [Region::Body] lifetimes inside function
           bodies; use [Region::Erased] instead. *)
+  charon_borrow_check : bool;
+      (** Run Charon's experimental borrow-check pass. *)
   no_typecheck : bool;  (** Skip the typecheck passes. *)
   no_normalize : bool;  (** Don't normalize associated types. *)
   no_reorder_decls : bool;
@@ -557,6 +559,9 @@ and preset =
       (** Emit the MIR as unmodified as possible. This is very imperfect for
           now, we should make more passes optional. *)
   | Fast  (** Skip as many optional transformations as possible. *)
+  | BorrowCheck
+      (** Configure translation for borrow-checking, without running Charon's
+          borrow checker. *)
   | Aeneas
   | Eurydice
   | Soteria

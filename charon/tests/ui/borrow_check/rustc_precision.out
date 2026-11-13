@@ -1,0 +1,632 @@
+# Final LLBC before serialization:
+
+// Full name: core::ops::range::RangeFull
+#[lang_item(RangeFull)]
+pub struct RangeFull {}
+
+// Full name: core::option::Option
+#[lang_item(Option)]
+#[diagnostic_item("Option")]
+pub enum Option<T> {
+  None,
+  Some { _0: T },
+}
+
+// Full name: core::slice::index::SliceIndex
+#[diagnostic_item("SliceIndex")]
+pub unsafe trait SliceIndex<Self, T>
+{
+    type Output
+    fn get<'_0_1, Outlives0: (T: '_0_1), Outlives1: (Self::Output: '_0_1)>;
+    fn get_mut<'_0_1, Outlives0: (T: '_0_1), Outlives1: (Self::Output: '_0_1)>;
+    fn get_unchecked;
+    fn get_unchecked_mut;
+    #[track_caller]
+    fn index<'_0_1, Outlives0: (T: '_0_1), Outlives1: (Self::Output: '_0_1)>;
+    #[track_caller]
+    fn index_mut<'_0_1, Outlives0: (T: '_0_1), Outlives1: (Self::Output: '_0_1)>;
+    vtable: core::slice::index::SliceIndex::{vtable}<T, Self::Output>
+}
+
+// Full name: core::slice::index::{impl IndexMut<I> for [T]}::index_mut
+pub fn impl_IndexMut_for_slice::index_mut<'_0, T, I>(_1: &'_0 mut [T], _2: I) -> &'_0 mut TraitClause0::Output
+where
+    TraitClause0: (I: SliceIndex<[T]>),
+    Outlives0: (T: '_0),
+    Outlives1: (TraitClause0::Output: '_0),
+= <opaque>
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for RangeFull}::index_mut
+pub fn impl_SliceIndex_slice_for_RangeFull::index_mut<'_0, T>(_1: RangeFull, _2: &'_0 mut [T]) -> &'_0 mut [T]
+where
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for RangeFull}::index
+pub fn impl_SliceIndex_slice_for_RangeFull::index<'_0, T>(_1: RangeFull, _2: &'_0 [T]) -> &'_0 [T]
+where
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for RangeFull}::get_unchecked_mut
+pub unsafe fn get_unchecked_mut<T>(_1: RangeFull, _2: *mut [T]) -> *mut [T]
+= <opaque>
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for RangeFull}::get_unchecked
+pub unsafe fn get_unchecked<T>(_1: RangeFull, _2: *const [T]) -> *const [T]
+= <opaque>
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for RangeFull}::get_mut
+pub fn get_mut<'_0, T>(_1: RangeFull, _2: &'_0 mut [T]) -> Option<&'_0 mut [T]>
+where
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for RangeFull}::get
+pub fn get<'_0, T>(_1: RangeFull, _2: &'_0 [T]) -> Option<&'_0 [T]>
+where
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for RangeFull}
+unsafe impl<T> "impl_SliceIndex_slice_for_RangeFull" SliceIndex<[T]> for RangeFull {
+    type Output = [T]
+    fn get<'_0_1> = get<'_0_1, T>
+    fn get_mut<'_0_1> = get_mut<'_0_1, T>
+    fn get_unchecked = get_unchecked<T>
+    fn get_unchecked_mut = get_unchecked_mut<T>
+    fn index<'_0_1> = impl_SliceIndex_slice_for_RangeFull::index<'_0_1, T>
+    fn index_mut<'_0_1> = impl_SliceIndex_slice_for_RangeFull::index_mut<'_0_1, T>
+    vtable: lazy
+}
+
+struct () {}
+
+// Full name: test_crate::Pair
+pub struct Pair<'a, 'b> {
+  a: &'a u32,
+  b: &'b u32,
+}
+
+// Full name: test_crate::update_owned_field
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn update_owned_field<'_0, '_1>(pair: Pair<'_0, '_1>) -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let mut pair: Pair<'2, '3>; // arg #1
+        where pair :< Pair<'_0, '_1>;
+    let mut _2: &'5 u32; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation '_1: '_0")
+    set pair := Pair<'_0, '_1>
+    storage_live(_0)
+    storage_live(_2)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('8)
+    lifetime_start('12)
+    set '12 <= '_1
+    _2 = &'12 (*pair.b)
+    set _2 := &'12 u32
+    lifetime_start('5)
+    lifetime_start('22)
+    lifetime_start('23)
+    set '_0 <= '22
+    set '_1 <= '23
+    set '22 <= '12
+    set '23 <= '_1
+    pair.a = move _2
+    set _2 := ∅
+    set pair := Pair<'_0, '_1> { a: &'12 u32, .. }
+    storage_dead(_2)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('14)
+    _0 = copy (*pair.a)
+    set _0 := u32
+    storage_dead(pair)
+    // error: BorrowCheck("undeclared outlives relation '_1: '_0")
+    return
+}
+
+// Full name: test_crate::Buffer
+pub struct Buffer<mut 'a> {
+  buf: &'a mut [u8],
+}
+
+// Full name: test_crate::restore_reborrow
+#[charon::borrow_check(should_fail, does_pass)]
+pub fn restore_reborrow<'_0, '_1>(buffer: &'_0 mut Buffer<'_1>)
+where
+    Outlives0: ('_1: '_0),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let buffer: &'0 mut Buffer<'1>; // arg #1
+        where buffer :< &'_0 mut Buffer<'_1>;
+    let mut _2: &'2 mut [u8]; // anonymous local
+    let mut _3: &'3 mut [u8]; // anonymous local
+    let mut _4: &'4 mut [u8]; // anonymous local
+    let mut _5: &'5 mut [u8]; // anonymous local
+    let mut _6: RangeFull; // anonymous local
+
+    set buffer := &'_0 mut Buffer<'_1>
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('10)
+    set '_0 <= '9
+    set '_1 <= '10
+    set '10 <= '_1
+    set '9 <= '_0
+    _5 = &'8 mut (*(*buffer).buf) with_metadata(read (*buffer).buf.metadata)
+    set buffer := &'_0 mut (Buffer<'_1> | Buffer<'_1> { buf: &'_1 mut ([u8] | mut_loan '8 [u8]), .. })
+    set _5 := &'8 mut [u8]
+    storage_live(_6)
+    _6 = RangeFull {  }
+    set _6 := RangeFull { .. }
+    lifetime_start('11)
+    set '11 <= '8
+    _4 = impl_IndexMut_for_slice::index_mut<'11, u8, RangeFull>[impl_SliceIndex_slice_for_RangeFull<u8>](move _5, move _6)
+    ↳⚡ set _5 := ∅
+        set _6 := ∅
+        set _0 := ()
+        set buffer := &'_0 mut (Buffer<'_1> | Buffer<'_1> { buf: &'_1 mut ([u8] | mut_loan '8 [u8]), .. })
+        set _2 := ∅
+        set _3 := ∅
+        set _4 := ∅
+        set '8 <= '_0
+        storage_dead(buffer)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set _4 := &'11 mut [u8]
+    set _5 := ∅
+    set _6 := ∅
+    set _0 := ()
+    set buffer := &'_0 mut (Buffer<'_1> | Buffer<'_1> { buf: &'_1 mut ([u8] | mut_loan '8 [u8]), .. })
+    set _2 := ∅
+    set _3 := ∅
+    storage_dead(_6)
+    storage_dead(_5)
+    lifetime_start('4)
+    lifetime_start('12)
+    _3 = &'12 mut (*_4) with_metadata(read _4.metadata)
+    set _4 := &'11 mut ([u8] | mut_loan '12 [u8])
+    set _3 := &'12 mut [u8]
+    lifetime_start('3)
+    lifetime_start('13)
+    _2 = &'13 mut (*_3) with_metadata(read _3.metadata)
+    set _3 := &'12 mut ([u8] | mut_loan '13 [u8])
+    set _2 := &'13 mut [u8]
+    lifetime_start('2)
+    set '8 <= '_1
+    lifetime_start('14)
+    lifetime_start('15)
+    set '_0 <= '14
+    set '_1 <= '15
+    set '15 <= '_1
+    set '14 <= '_0
+    set '15 <= '13
+    (*buffer).buf = move _2
+    set _2 := ∅
+    set buffer := &'_0 mut (Buffer<'_1> | Buffer<'_1> { buf: &'13 mut [u8], .. })
+    storage_dead(_2)
+    set '12 <= '11
+    storage_dead(_4)
+    set '13 <= '12
+    storage_dead(_3)
+    _0 = const ()
+    storage_dead(buffer)
+    return
+}
+
+// Full name: test_crate::escape_reborrow
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn escape_reborrow<'a, '_1>(buffer: &'_1 mut Buffer<'a>) -> &'a mut [u8]
+where
+    Outlives0: ('a: '_1),
+{
+    let mut _0: &'1 mut [u8]; // return
+        where _0 :< &'a mut [u8];
+    let buffer: &'5 mut Buffer<'6>; // arg #1
+        where buffer :< &'_1 mut Buffer<'a>;
+    let mut _2: &'7 mut [u8]; // anonymous local
+    let mut _3: &'8 mut [u8]; // anonymous local
+    let mut _4: &'9 mut [u8]; // anonymous local
+    let mut _5: &'10 mut [u8]; // anonymous local
+    let mut _6: RangeFull; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation '_1: 'a")
+    set buffer := &'_1 mut Buffer<'a>
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('14)
+    lifetime_start('28)
+    lifetime_start('29)
+    set '_1 <= '28
+    set 'a <= '29
+    set '29 <= 'a
+    set '28 <= '_1
+    _5 = &'14 mut (*(*buffer).buf) with_metadata(read (*buffer).buf.metadata)
+    set buffer := &'_1 mut (Buffer<'a> | Buffer<'a> { buf: &'a mut ([u8] | mut_loan '14 [u8]), .. })
+    set _5 := &'14 mut [u8]
+    storage_live(_6)
+    _6 = RangeFull {  }
+    set _6 := RangeFull { .. }
+    lifetime_start('18)
+    set '18 <= '14
+    _4 = impl_IndexMut_for_slice::index_mut<'18, u8, RangeFull>[impl_SliceIndex_slice_for_RangeFull<u8>](move _5, move _6)
+    ↳⚡ storage_dead(buffer)
+        unwind_continue
+    set _4 := &'18 mut [u8]
+    set _5 := ∅
+    set _6 := ∅
+    set _0 := ∅
+    set buffer := &'_1 mut (Buffer<'a> | Buffer<'a> { buf: &'a mut ([u8] | mut_loan '14 [u8]), .. })
+    set _2 := ∅
+    set _3 := ∅
+    set _4 := &'18 mut [u8]
+    set _5 := ∅
+    set _6 := ∅
+    storage_dead(_6)
+    storage_dead(_5)
+    lifetime_start('9)
+    lifetime_start('19)
+    _3 = &'19 mut (*_4) with_metadata(read _4.metadata)
+    set _4 := &'18 mut ([u8] | mut_loan '19 [u8])
+    set _3 := &'19 mut [u8]
+    lifetime_start('8)
+    lifetime_start('20)
+    _2 = &'20 mut (*_3) with_metadata(read _3.metadata)
+    set _3 := &'19 mut ([u8] | mut_loan '20 [u8])
+    set _2 := &'20 mut [u8]
+    lifetime_start('7)
+    lifetime_start('21)
+    lifetime_start('30)
+    set 'a <= '30
+    set '30 <= '21
+    _0 = &'21 mut (*_2) with_metadata(read _2.metadata)
+    set _2 := &'20 mut ([u8] | mut_loan '21 [u8])
+    set _0 := &'21 mut [u8]
+    set '19 <= '18
+    storage_dead(_4)
+    set '20 <= '19
+    storage_dead(_3)
+    set '21 <= '20
+    storage_dead(_2)
+    set '14 <= '_1
+    storage_dead(buffer)
+    lifetime_start('31)
+    set 'a <= '31
+    set '31 <= 'a
+    set _0 :< &'a mut [u8]
+    // error: BorrowCheck("undeclared outlives relation '_1: 'a")
+    return
+}
+
+// Full name: test_crate::compare_addresses
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn compare_addresses<'a, 'b, '_2, '_3>(x: *const &'_2 mut &'a u32, y: *const &'_3 mut &'b u32) -> bool
+where
+    Outlives0: ('a: '_2),
+    Outlives1: ('b: '_3),
+{
+    let mut _0: bool; // return
+        where _0 :< bool;
+    let x: *const &'5 mut &'6 u32; // arg #1
+        where x :< *const &'_2 mut &'a u32;
+    let y: *const &'7 mut &'8 u32; // arg #2
+        where y :< *const &'_3 mut &'b u32;
+    let mut _3: *const &'9 mut &'10 u32; // anonymous local
+    let mut _4: *const &'11 mut &'12 u32; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    set x := *const &'_2 mut &'a u32
+    set y := *const &'_3 mut &'b u32
+    storage_live(_0)
+    storage_live(_3)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('20)
+    lifetime_start('21)
+    lifetime_start('18)
+    lifetime_start('19)
+    set '18 <= '20
+    set '19 <= '21
+    set '21 <= '19
+    set '20 <= '18
+    set '18 <= '_2
+    set '19 <= 'a
+    set 'a <= '19
+    _3 = copy x
+    set _3 := *const &'_2 mut &'a u32
+    storage_live(_4)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('29)
+    lifetime_start('30)
+    lifetime_start('27)
+    lifetime_start('28)
+    set '27 <= '29
+    set '28 <= '30
+    set '30 <= '28
+    set '29 <= '27
+    set '27 <= '_3
+    set '28 <= 'b
+    set 'b <= '28
+    _4 = copy y
+    set _4 := *const &'_3 mut &'b u32
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('11)
+    lifetime_start('12)
+    lifetime_start('38)
+    lifetime_start('39)
+    lifetime_start('40)
+    set '38 <= '_2
+    set '39 <= 'a
+    set 'a <= '39
+    set '38 <= '_3
+    set '39 <= 'b
+    set 'b <= '39
+    _0 = move _3 == move _4
+    set _3 := ∅
+    set _4 := ∅
+    set _0 := bool
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(y)
+    storage_dead(x)
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    return
+}
+
+// Full name: test_crate::compare_covariant_addresses
+pub fn compare_covariant_addresses<'a, 'b>(x: *const &'a u32, y: *const &'b u32) -> bool
+{
+    let mut _0: bool; // return
+        where _0 :< bool;
+    let x: *const &'0 u32; // arg #1
+        where x :< *const &'a u32;
+    let y: *const &'1 u32; // arg #2
+        where y :< *const &'b u32;
+    let mut _3: *const &'2 u32; // anonymous local
+    let mut _4: *const &'3 u32; // anonymous local
+
+    set x := *const &'a u32
+    set y := *const &'b u32
+    storage_live(_0)
+    storage_live(_3)
+    lifetime_start('0)
+    lifetime_start('4)
+    lifetime_start('5)
+    set '5 <= '4
+    set '4 <= '5
+    set '5 <= 'a
+    _3 = copy x
+    set _3 := *const &'a u32
+    storage_live(_4)
+    lifetime_start('1)
+    lifetime_start('6)
+    lifetime_start('7)
+    set '7 <= '6
+    set '6 <= '7
+    set '7 <= 'b
+    _4 = copy y
+    set _4 := *const &'b u32
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('8)
+    set '8 <= 'a
+    set '8 <= 'b
+    _0 = move _3 == move _4
+    set _3 := ∅
+    set _4 := ∅
+    set _0 := bool
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(y)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::compare_mut_addresses
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn compare_mut_addresses<'a, 'b>(x: *mut &'a u32, y: *mut &'b u32) -> bool
+{
+    let mut _0: bool; // return
+        where _0 :< bool;
+    let x: *mut &'2 u32; // arg #1
+        where x :< *mut &'a u32;
+    let y: *mut &'3 u32; // arg #2
+        where y :< *mut &'b u32;
+    let mut _3: *mut &'4 u32; // anonymous local
+    let mut _4: *mut &'5 u32; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    set x := *mut &'a u32
+    set y := *mut &'b u32
+    storage_live(_0)
+    storage_live(_3)
+    lifetime_start('2)
+    lifetime_start('9)
+    lifetime_start('8)
+    set '8 <= '9
+    set '9 <= '8
+    set '8 <= 'a
+    set 'a <= '8
+    _3 = copy x
+    set _3 := *mut &'a u32
+    storage_live(_4)
+    lifetime_start('3)
+    lifetime_start('13)
+    lifetime_start('12)
+    set '12 <= '13
+    set '13 <= '12
+    set '12 <= 'b
+    set 'b <= '12
+    _4 = copy y
+    set _4 := *mut &'b u32
+    lifetime_start('4)
+    lifetime_start('5)
+    lifetime_start('17)
+    set '17 <= 'a
+    set 'a <= '17
+    set '17 <= 'b
+    set 'b <= '17
+    _0 = move _3 == move _4
+    set _3 := ∅
+    set _4 := ∅
+    set _0 := bool
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(y)
+    storage_dead(x)
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    return
+}
+
+// Full name: test_crate::compare_same_pointee
+pub fn compare_same_pointee<'a, 'b, 'c>(x: *const &'b mut &'a u32, y: *const &'c mut &'a u32) -> bool
+where
+    Outlives0: ('a: 'b),
+    Outlives1: ('a: 'c),
+{
+    let mut _0: bool; // return
+        where _0 :< bool;
+    let x: *const &'0 mut &'1 u32; // arg #1
+        where x :< *const &'b mut &'a u32;
+    let y: *const &'2 mut &'3 u32; // arg #2
+        where y :< *const &'c mut &'a u32;
+    let mut _3: *const &'4 mut &'5 u32; // anonymous local
+    let mut _4: *const &'6 mut &'7 u32; // anonymous local
+
+    set x := *const &'b mut &'a u32
+    set y := *const &'c mut &'a u32
+    storage_live(_0)
+    storage_live(_3)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('11)
+    set '10 <= '8
+    set '11 <= '9
+    set '9 <= '11
+    set '8 <= '10
+    set '10 <= 'b
+    set '11 <= 'a
+    set 'a <= '11
+    _3 = copy x
+    set _3 := *const &'b mut &'a u32
+    storage_live(_4)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('14)
+    lifetime_start('15)
+    set '14 <= '12
+    set '15 <= '13
+    set '13 <= '15
+    set '12 <= '14
+    set '14 <= 'c
+    set '15 <= 'a
+    set 'a <= '15
+    _4 = copy y
+    set _4 := *const &'c mut &'a u32
+    lifetime_start('4)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('16)
+    set '16 <= 'b
+    set '16 <= 'c
+    _0 = move _3 == move _4
+    set _3 := ∅
+    set _4 := ∅
+    set _0 := bool
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(y)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::compare_fn_addresses
+pub fn compare_fn_addresses<'a, 'b>(x: fn(&'a u32), y: fn(&'b u32)) -> bool
+{
+    let mut _0: bool; // return
+        where _0 :< bool;
+    let x: fn(&'0 u32); // arg #1
+        where x :< fn(&'a u32);
+    let y: fn(&'1 u32); // arg #2
+        where y :< fn(&'b u32);
+    let mut _3: fn(&'2 u32); // anonymous local
+    let mut _4: fn(&'3 u32); // anonymous local
+
+    set x := fn(&'a u32)
+    set y := fn(&'b u32)
+    storage_live(_0)
+    storage_live(_3)
+    lifetime_start('2)
+    lifetime_start('0)
+    lifetime_start('4)
+    lifetime_start('5)
+    set '4 <= '5
+    set '5 <= '4
+    set 'a <= '5
+    set 'a <= '2
+    _3 = subtype<fn(&'2 u32)>(copy x)
+    set _3 := fn(&'2 u32)
+    storage_live(_4)
+    lifetime_start('3)
+    lifetime_start('1)
+    lifetime_start('6)
+    lifetime_start('7)
+    set '6 <= '7
+    set '7 <= '6
+    set 'b <= '7
+    set 'b <= '3
+    _4 = subtype<fn(&'3 u32)>(copy y)
+    set _4 := fn(&'3 u32)
+    lifetime_start('8)
+    set '2 <= '8
+    set '3 <= '8
+    _0 = move _3 == move _4
+    set _3 := ∅
+    set _4 := ∅
+    set _0 := bool
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(y)
+    storage_dead(x)
+    return
+}
+
+
+

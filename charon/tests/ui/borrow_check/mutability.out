@@ -1,0 +1,1164 @@
+# Final LLBC before serialization:
+
+// Full name: core::alloc::layout::Layout
+#[lang_item(AllocLayout)]
+pub opaque type Layout
+
+// Full name: core::alloc::AllocError
+pub struct AllocError {}
+
+struct () {}
+
+// Full name: core::result::Result
+#[diagnostic_item("Result")]
+pub enum Result<T, E> {
+  Ok { _0: T },
+  Err { _0: E },
+}
+
+// Full name: core::ptr::non_null::NonNull
+#[lang_item(NonNull)]
+pub opaque type NonNull<T>
+
+// Full name: core::alloc::Allocator
+pub unsafe trait Allocator<Self>
+{
+    fn allocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    fn deallocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::alloc::Allocator::{vtable}
+}
+
+// Full name: core::clone::Clone
+#[lang_item(Clone)]
+#[diagnostic_item("Clone")]
+pub trait Clone<Self>
+{
+    fn clone<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::clone::impls::{impl Clone for u32}::clone
+pub fn impl_Clone_for_u32::clone<'_0>(_1: &'_0 u32) -> u32
+= <opaque>
+
+// Full name: core::clone::impls::{impl Clone for u32}
+impl "impl_Clone_for_u32" Clone for u32 {
+    fn clone<'_0_1> = impl_Clone_for_u32::clone<'_0_1>
+    non-dyn-compatible
+}
+
+struct (_, _)<A, B> {
+  _0: A,
+  _1: B,
+}
+
+// Full name: core::marker::Copy
+#[lang_item(Copy)]
+#[diagnostic_item("Copy")]
+pub trait Copy<Self>
+{
+    proof ImpliedClause0: (Self: Clone)
+    non-dyn-compatible
+}
+
+// Full name: core::intrinsics::add_with_overflow
+#[rustc_intrinsic]
+pub fn add_with_overflow<T>(x_1: T, y_2: T) -> (T, bool)
+where
+    TraitClause0: (T: Copy),
+= <intrinsic:add_with_overflow>
+
+// Full name: core::marker::{impl Copy for u32}
+impl "impl_Copy_for_u32" Copy for u32 {
+    proof ImpliedClause0: (u32: Clone) = impl_Clone_for_u32
+    non-dyn-compatible
+}
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::mem::drop
+#[diagnostic_item("mem_drop")]
+pub fn drop<T>(_1: T)
+where
+    TraitClause0: (T: Destruct),
+= <opaque>
+
+// Full name: alloc::alloc::Global
+#[lang_item(GlobalAlloc)]
+pub struct Global {}
+
+// Full name: alloc::alloc::{impl Allocator for Global}::deallocate
+#[track_caller]
+pub unsafe fn deallocate<'_0>(_1: &'_0 Global, _2: NonNull<u8>, _3: Layout)
+= <opaque>
+
+// Full name: alloc::alloc::{impl Allocator for Global}::allocate
+#[track_caller]
+pub fn allocate<'_0>(_1: &'_0 Global, _2: Layout) -> Result<NonNull<[u8]>, AllocError>
+= <opaque>
+
+// Full name: alloc::alloc::{impl Allocator for Global}
+unsafe impl "impl_Allocator_for_Global" Allocator for Global {
+    fn allocate<'_0_1> = allocate<'_0_1>
+    fn deallocate<'_0_1> = deallocate<'_0_1>
+    vtable: lazy
+}
+
+// Full name: alloc::boxed::Box
+#[fundamental]
+#[lang_item(OwnedBox)]
+pub opaque type Box<T, A>
+where
+    TraitClause0: (A: Allocator),
+
+// Full name: alloc::boxed::Box::{impl Destruct for Box<T, A>[TraitClause0]}::drop_glue
+unsafe fn drop_glue<'_0, T, A>(_1: &'_0 mut (⊥ | Box<T, A>[TraitClause0]))
+where
+    TraitClause0: (A: Allocator),
+    Outlives0: (T: '_0),
+    Outlives1: (A: '_0),
+= <opaque>
+
+// Full name: alloc::boxed::Box::{impl Destruct for Box<T, A>[TraitClause0]}
+impl<T, A> "impl_Destruct_for_Box" Destruct for Box<T, A>[TraitClause0]
+where
+    TraitClause0: (A: Allocator),
+{
+    fn drop_glue<'_0_1> = drop_glue<'_0_1, T, A>[TraitClause0]
+    non-dyn-compatible
+}
+
+// Full name: alloc::boxed::{Box<T, Global>[impl_Allocator_for_Global]}::new
+#[track_caller]
+#[diagnostic_item("box_new")]
+pub fn new<T>(_1: T) -> Box<T, Global>[impl_Allocator_for_Global]
+= <opaque>
+
+// Full name: test_crate::delayed_initialization
+pub fn delayed_initialization(b: bool) -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let b: bool; // arg #1
+        where b :< bool;
+    let x: u32; // local
+    let _3: (); // anonymous local
+    let mut _4: bool; // anonymous local
+
+    set b := bool
+    storage_live(_0)
+    storage_live(x)
+    storage_live(_3)
+    storage_live(_4)
+    _4 = copy b
+    set _4 := bool
+    if move _4 {
+        set _4 := ∅
+        set _0 := ∅
+        set b := bool
+        set x := ∅
+        set _3 := ∅
+        x = const 1u32
+        set x := u32
+        _3 = const ()
+        set _3 := ()
+    } else {
+        set _4 := ∅
+        set _0 := ∅
+        set b := bool
+        set x := ∅
+        set _3 := ∅
+        x = const 2u32
+        set x := u32
+        _3 = const ()
+        set _3 := ()
+    }
+    set _0 := ∅
+    set b := bool
+    set x := u32
+    set _3 := ()
+    set _4 := ∅
+    storage_dead(_4)
+    storage_dead(_3)
+    _0 = copy x
+    set _0 := u32
+    storage_dead(x)
+    storage_dead(b)
+    return
+}
+
+// Full name: test_crate::initialized_each_iteration
+pub fn initialized_each_iteration() -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let mut sum: u32; // local
+    let mut i: u32; // local
+    let _3: (); // anonymous local
+    let mut _4: (); // anonymous local
+    let mut _5: bool; // anonymous local
+    let mut _6: u32; // anonymous local
+    let x: u32; // local
+    let mut _8: u32; // anonymous local
+    let mut _9: u32; // anonymous local
+    let mut _10: (u32, bool); // anonymous local
+    let mut _11: (u32, bool); // anonymous local
+
+    storage_live(_0)
+    storage_live(_4)
+    storage_live(_10)
+    storage_live(_11)
+    storage_live(sum)
+    sum = const 0u32
+    set sum := u32
+    fake_read(sum)
+    storage_live(i)
+    i = const 0u32
+    set i := u32
+    fake_read(i)
+    storage_live(_3)
+    set _4 :< ()?
+    set _10 :< (∅, ∅)?
+    set _11 :< (∅, ∅)?
+    loop {
+        set _0 := ∅
+        set sum := u32
+        set i := u32
+        set _3 := ∅
+        set _4 := ()?
+        set _10 := (∅, ∅)?
+        set _11 := (∅, ∅)?
+        storage_live(_5)
+        storage_live(_6)
+        _6 = copy i
+        set _6 := u32
+        _5 = move _6 < const 3u32
+        set _6 := ∅
+        set _5 := bool
+        if move _5 {
+            set _5 := ∅
+            set _0 := ∅
+            set sum := u32
+            set i := u32
+            set _3 := ∅
+            set _4 := ()?
+            set _6 := ∅
+            set _10 := (∅, ∅)?
+            set _11 := (∅, ∅)?
+            storage_dead(_6)
+            storage_live(x)
+            storage_live(_8)
+            _8 = copy i
+            set _8 := u32
+            x = move _8
+            set _8 := ∅
+            set x := u32
+            storage_dead(_8)
+            storage_live(_9)
+            _9 = copy x
+            set _9 := u32
+            _10 = add_with_overflow<u32>[impl_Copy_for_u32](copy sum, copy _9)
+            ↳⚡ set _0 := ∅
+                set sum := u32
+                set i := u32
+                set _3 := ∅
+                set _4 := ()?
+                set _5 := ∅
+                set x := u32
+                set _9 := u32
+                set _10 := (∅, ∅)?
+                set _11 := (∅, ∅)?
+                undefined_behavior
+            set _10 := (u32, bool)
+            set _0 := ∅
+            set sum := u32
+            set i := u32
+            set _3 := ∅
+            set _4 := ()?
+            set _5 := ∅
+            set x := u32
+            set _9 := u32
+            set _11 := (∅, ∅)?
+            assert(move _10._1 == false) (overflow) else panic
+            ↳⚡ set _10 := (u32, ∅)
+                set _9 := ∅
+                set _0 := ∅
+                set sum := u32
+                set i := u32
+                set _3 := ∅
+                set _4 := ()?
+                set _5 := ∅
+                set x := u32
+                set _11 := (∅, ∅)?
+                storage_dead(_11)
+                storage_dead(_10)
+                storage_dead(_4)
+                storage_dead(_9)
+                storage_dead(x)
+                storage_dead(_5)
+                storage_dead(_3)
+                storage_dead(i)
+                storage_dead(sum)
+                storage_dead(_0)
+                unwind_continue
+            set _10 := (u32, ∅)
+            set _9 := ∅
+            set _0 := ∅
+            set sum := u32
+            set i := u32
+            set _3 := ∅
+            set _4 := ()?
+            set _5 := ∅
+            set x := u32
+            set _11 := (∅, ∅)?
+            sum = move _10._0
+            set _10 := (∅, ∅)
+            storage_dead(_9)
+            _11 = add_with_overflow<u32>[impl_Copy_for_u32](copy i, const 1u32)
+            ↳⚡ set _0 := ∅
+                set sum := u32
+                set i := u32
+                set _3 := ∅
+                set _4 := ()?
+                set _5 := ∅
+                set x := u32
+                set _10 := (∅, ∅)
+                set _11 := (∅, ∅)?
+                undefined_behavior
+            set _11 := (u32, bool)
+            set _0 := ∅
+            set sum := u32
+            set i := u32
+            set _3 := ∅
+            set _4 := ()?
+            set _5 := ∅
+            set x := u32
+            set _10 := (∅, ∅)
+            assert(move _11._1 == false) (overflow) else panic
+            ↳⚡ set _11 := (u32, ∅)
+                set _0 := ∅
+                set sum := u32
+                set i := u32
+                set _3 := ∅
+                set _4 := ()?
+                set _5 := ∅
+                set x := u32
+                set _10 := (∅, ∅)
+                storage_dead(_11)
+                storage_dead(_10)
+                storage_dead(_4)
+                storage_dead(x)
+                storage_dead(_5)
+                storage_dead(_3)
+                storage_dead(i)
+                storage_dead(sum)
+                storage_dead(_0)
+                unwind_continue
+            set _11 := (u32, ∅)
+            set _0 := ∅
+            set sum := u32
+            set i := u32
+            set _3 := ∅
+            set _4 := ()?
+            set _5 := ∅
+            set x := u32
+            set _10 := (∅, ∅)
+            i = move _11._0
+            set _11 := (∅, ∅)
+            _4 = const ()
+            set _4 := ()
+            storage_dead(x)
+            storage_dead(_5)
+            set _4 :< ()?
+            set _10 :< (∅, ∅)?
+            set _11 :< (∅, ∅)?
+            continue 0
+        } else {
+            break 0
+        }
+    }
+    set _5 := ∅
+    set _0 := ∅
+    set sum := u32
+    set i := u32
+    set _3 := ∅
+    set _4 := ()?
+    set _6 := ∅
+    set _10 := (∅, ∅)?
+    set _11 := (∅, ∅)?
+    storage_dead(_6)
+    _3 = const ()
+    set _3 := ()
+    storage_dead(_5)
+    storage_dead(_3)
+    _0 = copy sum
+    set _0 := u32
+    storage_dead(i)
+    storage_dead(sum)
+    storage_dead(_11)
+    storage_dead(_10)
+    storage_dead(_4)
+    return
+}
+
+// Full name: test_crate::mutable_binding
+pub fn mutable_binding() -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let mut x: u32; // local
+    let r: &'0 mut u32; // local
+
+    storage_live(_0)
+    storage_live(x)
+    x = const 0u32
+    set x := u32
+    fake_read(x)
+    x = const 1u32
+    storage_live(r)
+    lifetime_start('1)
+    r = &'1 mut x
+    set x := mut_loan '1 u32
+    set r := &'1 mut u32
+    fake_read(r)
+    (*r) = const 2u32
+    set x :< u32
+    set r :< ⊥
+    lifetime_end('1)
+    _0 = copy x
+    set _0 := u32
+    storage_dead(r)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::immutable_reference_binding
+pub fn immutable_reference_binding<'_0>(r: &'_0 mut u32)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let r: &'0 mut u32; // arg #1
+        where r :< &'_0 mut u32;
+    let s: &'1 mut u32; // local
+
+    set r := &'_0 mut u32
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    lifetime_start('2)
+    set '_0 <= '2
+    set '2 <= '_0
+    (*r) = const 1u32
+    storage_live(s)
+    lifetime_start('0)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '_0 <= '4
+    set '4 <= '_0
+    s = &'3 mut (*r)
+    set r := &'_0 mut (u32 | mut_loan '3 u32)
+    set s := &'3 mut u32
+    fake_read(s)
+    (*s) = const 2u32
+    _0 = const ()
+    storage_dead(s)
+    set '3 <= '_0
+    storage_dead(r)
+    return
+}
+
+struct test_crate::unique_immutable_capture::{closure}<'_0> {
+  _0: &'_0 mut u32,
+}
+
+// Full name: test_crate::unique_immutable_capture::{impl FnMut<()> for test_crate::unique_immutable_capture::{closure}<'_0>}::call_mut
+extern "rust-call" fn {impl FnMut<()> for test_crate::unique_immutable_capture::{closure}<'_0>}::call_mut<'_0, '_1>(_1: &'_1 mut test_crate::unique_immutable_capture::{closure}<'_0>, tupled_args: ())
+where
+    Outlives0: ('_0: '_1),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut _1: &'0 mut test_crate::unique_immutable_capture::{closure}<'_0>; // arg #1
+        where _1 :< &'_1 mut test_crate::unique_immutable_capture::{closure}<'_0>;
+    let mut tupled_args: (); // arg #2
+        where tupled_args :< ();
+    let mut _3: (u32, bool); // anonymous local
+
+    set _1 := &'_1 mut test_crate::unique_immutable_capture::{closure}<'_0>
+    set tupled_args := ()
+    storage_live(_0)
+    storage_live(_3)
+    _0 = ()
+    set _0 := ()
+    _3 = add_with_overflow<u32>[impl_Copy_for_u32](copy (*(*_1)._0), const 1u32)
+    ↳⚡ set _0 := ()
+        set _1 := &'_1 mut test_crate::unique_immutable_capture::{closure}<'_0>
+        set tupled_args := ()
+        set _3 := ∅
+        undefined_behavior
+    set _3 := (u32, bool)
+    set _0 := ()
+    set _1 := &'_1 mut test_crate::unique_immutable_capture::{closure}<'_0>
+    set tupled_args := ()
+    assert(move _3._1 == false) (overflow) else panic
+    ↳⚡ set _3 := (u32, ∅)
+        set _0 := ()
+        set _1 := &'_1 mut test_crate::unique_immutable_capture::{closure}<'_0>
+        set tupled_args := ()
+        storage_dead(_3)
+        storage_dead(tupled_args)
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    set _3 := (u32, ∅)
+    set _0 := ()
+    set _1 := &'_1 mut test_crate::unique_immutable_capture::{closure}<'_0>
+    set tupled_args := ()
+    lifetime_start('1)
+    set '_1 <= '1
+    set '1 <= '_1
+    (*(*_1)._0) = move _3._0
+    set _3 := (∅, ∅)
+    _0 = const ()
+    storage_dead(_3)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::unique_immutable_capture
+pub fn unique_immutable_capture<'_0>(r: &'_0 mut u32)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let r: &'0 mut u32; // arg #1
+        where r :< &'_0 mut u32;
+    let mut f: test_crate::unique_immutable_capture::{closure}<'1>; // local
+    let mut _3: &'2 mut u32; // anonymous local
+    let _4: (); // anonymous local
+    let mut _5: &'3 mut test_crate::unique_immutable_capture::{closure}<'4>; // anonymous local
+    let mut _6: (); // anonymous local
+    let _7: (); // anonymous local
+    let mut _8: &'5 mut test_crate::unique_immutable_capture::{closure}<'6>; // anonymous local
+    let mut _9: (); // anonymous local
+
+    set r := &'_0 mut u32
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(f)
+    storage_live(_3)
+    lifetime_start('0)
+    lifetime_start('7)
+    lifetime_start('8)
+    set '_0 <= '8
+    set '8 <= '_0
+    _3 = &'7 uniq (*r)
+    set r := &'_0 mut (u32 | mut_loan '7 u32)
+    set _3 := &'7 mut u32
+    lifetime_start('9)
+    lifetime_start('2)
+    set '9 <= '7
+    f = test_crate::unique_immutable_capture::{closure} { _0: move _3 }
+    set _3 := ∅
+    set f := test_crate::unique_immutable_capture::{closure}<'9> { _0: &'7 mut u32, .. }
+    storage_dead(_3)
+    fake_read(f)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('1)
+    lifetime_start('10)
+    lifetime_start('11)
+    _5 = &'10 mut f
+    set f := mut_loan '10 test_crate::unique_immutable_capture::{closure}<'11>
+    set _5 := &'10 mut (test_crate::unique_immutable_capture::{closure}<'11> | test_crate::unique_immutable_capture::{closure}<'9> { _0: &'7 mut u32, .. })
+    storage_live(_6)
+    _6 = ()
+    set _6 := ()
+    set '11 <= '7
+    lifetime_start('12)
+    lifetime_start('13)
+    set '13 <= '12
+    set '13 <= '10
+    set '12 <= '7
+    set '11 <= '12
+    set '12 <= '11
+    _4 = {impl FnMut<()> for test_crate::unique_immutable_capture::{closure}<'_0>}::call_mut<'12, '13>(move _5, move _6)
+    ↳⚡ set _5 := ∅
+        set _6 := ∅
+        set _0 := ()
+        set r := &'_0 mut (u32 | mut_loan '7 u32)
+        set f := mut_loan '10 test_crate::unique_immutable_capture::{closure}<'11>
+        set _4 := ∅
+        set '7 <= '_0
+        storage_dead(r)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_4)
+        set f :< test_crate::unique_immutable_capture::{closure}<'11>
+        lifetime_end('10)
+        storage_dead(f)
+        storage_dead(_0)
+        unwind_continue
+    set _4 := ()
+    set _5 := ∅
+    set _6 := ∅
+    set _0 := ()
+    set r := &'_0 mut (u32 | mut_loan '7 u32)
+    set f := mut_loan '10 test_crate::unique_immutable_capture::{closure}<'11>
+    storage_dead(_6)
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_live(_7)
+    storage_live(_8)
+    set f :< test_crate::unique_immutable_capture::{closure}<'11>
+    lifetime_end('10)
+    lifetime_start('1)
+    lifetime_start('14)
+    lifetime_start('15)
+    _8 = &'14 mut f
+    set f := mut_loan '14 test_crate::unique_immutable_capture::{closure}<'15>
+    set _8 := &'14 mut (test_crate::unique_immutable_capture::{closure}<'15> | test_crate::unique_immutable_capture::{closure}<'11>)
+    storage_live(_9)
+    _9 = ()
+    set _9 := ()
+    set '15 <= '11
+    set '11 <= '15
+    lifetime_start('16)
+    lifetime_start('17)
+    set '17 <= '16
+    set '17 <= '14
+    set '16 <= '11
+    set '11 <= '16
+    _7 = {impl FnMut<()> for test_crate::unique_immutable_capture::{closure}<'_0>}::call_mut<'16, '17>(move _8, move _9)
+    ↳⚡ set _8 := ∅
+        set _9 := ∅
+        set _0 := ()
+        set r := &'_0 mut (u32 | mut_loan '7 u32)
+        set f := mut_loan '14 test_crate::unique_immutable_capture::{closure}<'15>
+        set _7 := ∅
+        set '7 <= '_0
+        storage_dead(r)
+        storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(_7)
+        set f :< test_crate::unique_immutable_capture::{closure}<'15>
+        lifetime_end('14)
+        storage_dead(f)
+        storage_dead(_0)
+        unwind_continue
+    set _7 := ()
+    set _8 := ∅
+    set _9 := ∅
+    set _0 := ()
+    set r := &'_0 mut (u32 | mut_loan '7 u32)
+    set f := mut_loan '14 test_crate::unique_immutable_capture::{closure}<'15>
+    storage_dead(_9)
+    storage_dead(_8)
+    storage_dead(_7)
+    _0 = const ()
+    set f :< test_crate::unique_immutable_capture::{closure}<'15>
+    lifetime_end('14)
+    storage_dead(f)
+    set '7 <= '_0
+    storage_dead(r)
+    return
+}
+
+struct test_crate::owned_mutable_capture::{closure} {
+  _0: u32,
+}
+
+// Full name: test_crate::owned_mutable_capture::{impl FnMut<()> for test_crate::owned_mutable_capture::{closure}}::call_mut
+extern "rust-call" fn {impl FnMut<()> for test_crate::owned_mutable_capture::{closure}}::call_mut<'_0>(_1: &'_0 mut test_crate::owned_mutable_capture::{closure}, tupled_args: ()) -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let mut _1: &'0 mut test_crate::owned_mutable_capture::{closure}; // arg #1
+        where _1 :< &'_0 mut test_crate::owned_mutable_capture::{closure};
+    let mut tupled_args: (); // arg #2
+        where tupled_args :< ();
+    let mut _3: (u32, bool); // anonymous local
+
+    set _1 := &'_0 mut test_crate::owned_mutable_capture::{closure}
+    set tupled_args := ()
+    storage_live(_0)
+    storage_live(_3)
+    _3 = add_with_overflow<u32>[impl_Copy_for_u32](copy (*_1)._0, const 1u32)
+    ↳⚡ set _0 := ∅
+        set _1 := &'_0 mut test_crate::owned_mutable_capture::{closure}
+        set tupled_args := ()
+        set _3 := ∅
+        undefined_behavior
+    set _3 := (u32, bool)
+    set _0 := ∅
+    set _1 := &'_0 mut test_crate::owned_mutable_capture::{closure}
+    set tupled_args := ()
+    assert(move _3._1 == false) (overflow) else panic
+    ↳⚡ set _3 := (u32, ∅)
+        set _0 := ∅
+        set _1 := &'_0 mut test_crate::owned_mutable_capture::{closure}
+        set tupled_args := ()
+        storage_dead(_3)
+        storage_dead(tupled_args)
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    set _3 := (u32, ∅)
+    set _0 := ∅
+    set _1 := &'_0 mut test_crate::owned_mutable_capture::{closure}
+    set tupled_args := ()
+    lifetime_start('1)
+    set '_0 <= '1
+    set '1 <= '_0
+    (*_1)._0 = move _3._0
+    set _3 := (∅, ∅)
+    lifetime_start('0)
+    _0 = copy (*_1)._0
+    set _0 := u32
+    storage_dead(_3)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::owned_mutable_capture
+pub fn owned_mutable_capture() -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let mut x: u32; // local
+    let mut f: test_crate::owned_mutable_capture::{closure}; // local
+    let mut _3: &'0 mut test_crate::owned_mutable_capture::{closure}; // anonymous local
+    let mut _4: (); // anonymous local
+
+    storage_live(_0)
+    storage_live(x)
+    x = const 0u32
+    set x := u32
+    fake_read(x)
+    storage_live(f)
+    f = test_crate::owned_mutable_capture::{closure} { _0: copy x }
+    set f := test_crate::owned_mutable_capture::{closure} { .. }
+    fake_read(f)
+    storage_live(_3)
+    lifetime_start('1)
+    _3 = &'1 mut f
+    set f := mut_loan '1 test_crate::owned_mutable_capture::{closure}
+    set _3 := &'1 mut (test_crate::owned_mutable_capture::{closure} | test_crate::owned_mutable_capture::{closure} { .. })
+    storage_live(_4)
+    _4 = ()
+    set _4 := ()
+    lifetime_start('2)
+    set '2 <= '1
+    _0 = {impl FnMut<()> for test_crate::owned_mutable_capture::{closure}}::call_mut<'2>(move _3, move _4)
+    ↳⚡ set _3 := ∅
+        set _4 := ∅
+        set _0 := ∅
+        set x := u32
+        set f := mut_loan '1 test_crate::owned_mutable_capture::{closure}
+        storage_dead(_4)
+        storage_dead(_3)
+        set f :< test_crate::owned_mutable_capture::{closure}
+        lifetime_end('1)
+        storage_dead(f)
+        storage_dead(x)
+        storage_dead(_0)
+        unwind_continue
+    set _0 := u32
+    set _3 := ∅
+    set _4 := ∅
+    set x := u32
+    set f := mut_loan '1 test_crate::owned_mutable_capture::{closure}
+    storage_dead(_4)
+    storage_dead(_3)
+    set f :< test_crate::owned_mutable_capture::{closure}
+    lifetime_end('1)
+    storage_dead(f)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::mutable_box
+pub fn mutable_box()
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut x: Box<i32, Global>[impl_Allocator_for_Global]; // local
+
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(x)
+    x = new<i32>(const 0i32)
+    ↳⚡ set _0 := ()
+        set x := ∅
+        storage_dead(x)
+        storage_dead(_0)
+        unwind_continue
+    set x := Box<i32, Global>[impl_Allocator_for_Global]
+    set _0 := ()
+    fake_read(x)
+    (*x) = const 1i32
+    _0 = const ()
+    lifetime_start('0)
+    drop[drop_glue<'0, i32, Global>[impl_Allocator_for_Global]] x
+    ↳⚡ set x := ⊥
+        set _0 := ()
+        storage_dead(x)
+        storage_dead(_0)
+        unwind_continue
+    set x := ⊥
+    set _0 := ()
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::mutable_box_slice
+pub fn mutable_box_slice<'_0>(x: &'_0 mut Box<[u32], Global>[impl_Allocator_for_Global]) -> &'_0 mut [u32]
+{
+    let mut _0: &'0 mut [u32]; // return
+        where _0 :< &'_0 mut [u32];
+    let x: &'1 mut Box<[u32], Global>[impl_Allocator_for_Global]; // arg #1
+        where x :< &'_0 mut Box<[u32], Global>[impl_Allocator_for_Global];
+    let mut _2: &'2 mut [u32]; // anonymous local
+    let mut _3: &'3 mut [u32]; // anonymous local
+
+    set x := &'_0 mut Box<[u32], Global>[impl_Allocator_for_Global]
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('1)
+    lifetime_start('4)
+    lifetime_start('5)
+    set '_0 <= '5
+    set '5 <= '_0
+    _3 = &'4 mut (*(*x)) with_metadata(read (*x).metadata)
+    set x := &'_0 mut (Box<[u32], Global>[impl_Allocator_for_Global] | Box<[u32], Global>[impl_Allocator_for_Global] { 0: mut_loan '4 [u32], .. })
+    set _3 := &'4 mut [u32]
+    lifetime_start('3)
+    lifetime_start('6)
+    _2 = &'6 mut (*_3) with_metadata(read _3.metadata)
+    set _3 := &'4 mut ([u32] | mut_loan '6 [u32])
+    set _2 := &'6 mut [u32]
+    lifetime_start('2)
+    lifetime_start('7)
+    lifetime_start('8)
+    set '_0 <= '8
+    set '8 <= '7
+    _0 = &'7 mut (*_2) with_metadata(read _2.metadata)
+    set _2 := &'6 mut ([u32] | mut_loan '7 [u32])
+    set _0 := &'7 mut [u32]
+    set '6 <= '4
+    storage_dead(_3)
+    set '7 <= '6
+    storage_dead(_2)
+    set '4 <= '_0
+    storage_dead(x)
+    lifetime_start('9)
+    set '_0 <= '9
+    set '9 <= '_0
+    set _0 :< &'_0 mut [u32]
+    return
+}
+
+// Full name: test_crate::assign_after_move
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn assign_after_move() -> Box<u32, Global>[impl_Allocator_for_Global]
+{
+    let mut _0: Box<u32, Global>[impl_Allocator_for_Global]; // return
+        where _0 :< Box<u32, Global>[impl_Allocator_for_Global];
+    let x: Box<u32, Global>[impl_Allocator_for_Global]; // local
+    let _y: Box<u32, Global>[impl_Allocator_for_Global]; // local
+    let mut _3: Box<u32, Global>[impl_Allocator_for_Global]; // anonymous local
+
+    // error: BorrowCheck("mutable access to an immutable local")
+    storage_live(_0)
+    storage_live(x)
+    x = new<u32>(const 0u32)
+    ↳⚡ unwind_continue
+    set x := Box<u32, Global>[impl_Allocator_for_Global]
+    set _0 := ∅
+    set x := Box<u32, Global>[impl_Allocator_for_Global]
+    fake_read(x)
+    storage_live(_y)
+    _y = move x
+    set x := ∅
+    set _y := Box<u32, Global>[impl_Allocator_for_Global]
+    fake_read(_y)
+    storage_live(_3)
+    _3 = new<u32>(const 1u32)
+    ↳⚡ drop[drop_glue<'0, u32, Global>[impl_Allocator_for_Global]] _y
+        ↳⚡ unwind_terminate
+        unwind_continue
+    set _3 := Box<u32, Global>[impl_Allocator_for_Global]
+    set _0 := ∅
+    set x := ∅
+    set _y := Box<u32, Global>[impl_Allocator_for_Global]
+    set _3 := Box<u32, Global>[impl_Allocator_for_Global]
+    x = move _3
+    // error: BorrowCheck("mutable access to an immutable local")
+    storage_dead(_3)
+    _0 = move x
+    drop[drop_glue<'1, u32, Global>[impl_Allocator_for_Global]] _y
+    ↳⚡ unwind_continue
+    storage_dead(_y)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::assign_after_drop
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn assign_after_drop()
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: Box<i32, Global>[impl_Allocator_for_Global]; // local
+    let _2: (); // anonymous local
+    let mut _3: Box<i32, Global>[impl_Allocator_for_Global]; // anonymous local
+    let mut _4: Box<i32, Global>[impl_Allocator_for_Global]; // anonymous local
+
+    // error: BorrowCheck("mutable access to an immutable local")
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(x)
+    x = new<i32>(const 0i32)
+    ↳⚡ unwind_continue
+    set x := Box<i32, Global>[impl_Allocator_for_Global]
+    set _0 := ()
+    set x := Box<i32, Global>[impl_Allocator_for_Global]
+    fake_read(x)
+    storage_live(_2)
+    storage_live(_3)
+    _3 = move x
+    set x := ∅
+    set _3 := Box<i32, Global>[impl_Allocator_for_Global]
+    _2 = drop<Box<i32, Global>[impl_Allocator_for_Global]>[impl_Destruct_for_Box<i32, Global>[impl_Allocator_for_Global]](move _3)
+    ↳⚡ unwind_continue
+    set _2 := ()
+    set _3 := ∅
+    set _0 := ()
+    set x := ∅
+    set _2 := ()
+    set _3 := ∅
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_live(_4)
+    _4 = new<i32>(const 1i32)
+    ↳⚡ unwind_continue
+    set _4 := Box<i32, Global>[impl_Allocator_for_Global]
+    set _0 := ()
+    set x := ∅
+    set _4 := Box<i32, Global>[impl_Allocator_for_Global]
+    x = move _4
+    // error: BorrowCheck("mutable access to an immutable local")
+    storage_dead(_4)
+    _0 = const ()
+    drop[drop_glue<'0, i32, Global>[impl_Allocator_for_Global]] x
+    ↳⚡ unwind_continue
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::assign_after_join
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn assign_after_join(b: bool) -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let b: bool; // arg #1
+        where b :< bool;
+    let x: u32; // local
+    let _3: (); // anonymous local
+    let mut _4: bool; // anonymous local
+
+    // error: BorrowCheck("mutable access to an immutable local")
+    set b := bool
+    storage_live(_0)
+    storage_live(x)
+    storage_live(_3)
+    storage_live(_4)
+    _4 = copy b
+    set _4 := bool
+    if move _4 {
+        set _4 := ∅
+        set _0 := ∅
+        set b := bool
+        set x := ∅
+        set _3 := ∅
+        set _4 := ∅
+        x = const 1u32
+        set x := u32
+        _3 = const ()
+        set _3 := ()
+        set x :< u32?
+    } else {
+        set _4 := ∅
+        set _0 := ∅
+        set b := bool
+        set x := ∅
+        set _3 := ∅
+        set _4 := ∅
+        _3 = const ()
+        set _3 := ()
+        set x :< u32?
+    }
+    set _0 := ∅
+    set b := bool
+    set x := u32?
+    set _3 := ()
+    set _4 := ∅
+    storage_dead(_4)
+    storage_dead(_3)
+    x = const 2u32
+    // error: BorrowCheck("mutable access to an immutable local")
+    _0 = copy x
+    storage_dead(x)
+    storage_dead(b)
+    return
+}
+
+// Full name: test_crate::assign_in_loop
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn assign_in_loop(b: bool)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let b: bool; // arg #1
+        where b :< bool;
+    let x: i32; // local
+    let mut _3: (); // anonymous local
+    let mut _4: bool; // anonymous local
+
+    // error: BorrowCheck("mutable access to an immutable local")
+    set b := bool
+    storage_live(_0)
+    storage_live(_3)
+    _0 = ()
+    set _0 := ()
+    storage_live(x)
+    set x :< i32?
+    set _3 :< ()?
+    loop {
+        set _0 := ()
+        set b := bool
+        set x := i32?
+        set _3 := ()?
+        storage_live(_4)
+        _4 = copy b
+        set _4 := bool
+        if move _4 {
+            set _4 := ∅
+            set _0 := ()
+            set b := bool
+            set x := i32?
+            set _3 := ()?
+            set _4 := ∅
+            x = const 1i32
+            // error: BorrowCheck("mutable access to an immutable local")
+            _3 = const ()
+            storage_dead(_4)
+            continue 0
+        } else {
+            break 0
+        }
+    }
+    _0 = const ()
+    storage_dead(_4)
+    storage_dead(x)
+    storage_dead(_3)
+    storage_dead(b)
+    return
+}
+
+// Full name: test_crate::borrow_immutable
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn borrow_immutable()
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: i32; // local
+    let _r: &'1 mut i32; // local
+
+    // error: BorrowCheck("mutable access to an immutable local")
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(x)
+    x = const 0i32
+    set x := i32
+    fake_read(x)
+    storage_live(_r)
+    _r = &'2 mut x
+    // error: BorrowCheck("mutable access to an immutable local")
+    fake_read(_r)
+    _0 = const ()
+    storage_dead(_r)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::immutable_box
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn immutable_box()
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: Box<i32, Global>[impl_Allocator_for_Global]; // local
+
+    // error: BorrowCheck("mutable access to an immutable local")
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(x)
+    x = new<i32>(const 0i32)
+    ↳⚡ unwind_continue
+    set x := Box<i32, Global>[impl_Allocator_for_Global]
+    set _0 := ()
+    set x := Box<i32, Global>[impl_Allocator_for_Global]
+    fake_read(x)
+    (*x) = const 1i32
+    // error: BorrowCheck("mutable access to an immutable local")
+    _0 = const ()
+    drop[drop_glue<'0, i32, Global>[impl_Allocator_for_Global]] x
+    ↳⚡ unwind_continue
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::mutable_raw_borrow
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn mutable_raw_borrow()
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: i32; // local
+    let _p: *mut i32; // local
+
+    // error: BorrowCheck("mutable access to an immutable local")
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(x)
+    x = const 0i32
+    set x := i32
+    fake_read(x)
+    storage_live(_p)
+    _p = &raw mut x
+    // error: BorrowCheck("mutable access to an immutable local")
+    fake_read(_p)
+    _0 = const ()
+    storage_dead(_p)
+    storage_dead(x)
+    return
+}
+
+
+

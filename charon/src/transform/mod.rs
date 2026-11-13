@@ -14,6 +14,7 @@ pub mod finish_translation {
 pub mod add_missing_info {
     pub mod add_implied_outlives;
     pub mod add_missing_alias_clauses;
+    pub mod borrow_check;
     pub mod compute_layout_guarantees;
     pub mod compute_short_names;
     pub mod detect_drop_flags;
@@ -30,6 +31,7 @@ pub mod normalize {
     pub mod expand_associated_types;
     pub mod normalize_trait_refs;
     pub mod partial_monomorphization;
+    pub mod resugar_slice_assignments;
     pub mod skip_trait_refs_when_known;
     pub mod transform_dyn_trait_calls;
 }
@@ -75,6 +77,7 @@ pub mod simplify_output {
 pub mod control_flow {
     pub mod merge_goto_chains;
     pub mod prettify_cfg;
+    pub mod split_merge_edges;
     pub mod ullbc_to_llbc;
 }
 
@@ -211,10 +214,22 @@ pub fn run_transformation_passes(options: &CliOpts, ctx: &mut TransformCtx) {
         CowBox::Borrowed(&simplify_output::remove_unused_locals::Transform),
         // Another round.
         CowBox::Borrowed(&control_flow::merge_goto_chains::Transform),
-        // Renumber rechable blocks to be consecutive and in topological order.
+        // Replace `drop(x[i]); x[i] = ...;` with `let _0 = &mut x[i]; drop(*_0); *_0 = ...;`.
+        CowBox::Borrowed(&normalize::resugar_slice_assignments::Transform),
+        // Make it so that each cfg edge either comes from a split or goes to a merge, but not
+        // both. This leaves space for adding statements relevant to that edge transition.
+        CowBox::Borrowed(&control_flow::split_merge_edges::Transform),
+        // Renumber reachable blocks to be consecutive and in topological order.
         CowBox::Borrowed(&simplify_output::update_block_indices::Transform),
     ]));
     ctx.run_pass(pass);
+
+    if options.charon_borrow_check {
+        ctx.run_passes([
+            mixed_body(&finish_translation::insert_storage_statements::Transform),
+            global(&add_missing_info::borrow_check::Transform),
+        ]);
+    }
 
     if !options.ullbc {
         // If we're reconstructing control-flow, print the ullbc here.

@@ -1,0 +1,129 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+// Full name: test_crate::List
+pub enum List {
+  End { _0: u32 },
+  Next { _0: &'static mut List },
+}
+
+// Full name: test_crate::walk
+pub fn walk<'_0>(p: &'_0 mut List)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut p: &'0 mut List; // arg #1
+        where p :< &'_0 mut List;
+    let mut _2: (); // anonymous local
+    let n: &'1 mut u32; // local
+    let next: &'2 mut &'3 mut List; // local
+    let mut _5: &'4 mut List; // anonymous local
+    let mut _6: &'5 mut List; // anonymous local
+
+    set p := &'_0 mut List
+    storage_live(_0)
+    storage_live(_2)
+    _0 = ()
+    set _0 := ()
+    lifetime_start('6)
+    lifetime_start('7)
+    set '_0 <= '7
+    set '7 <= '_0
+    set p :< &'_0 mut (List | mut_loan '6 List)
+    set _2 :< ()?
+    loop {
+        set _0 := ()
+        set p := &'_0 mut (List | mut_loan '6 List)
+        set _2 := ()?
+        lifetime_start('8)
+        set '_0 <= '8
+        set '8 <= '_0
+        set p :< &'_0 mut List
+        lifetime_end('6)
+        match (*p) {
+            List::End => {
+                lifetime_start('9)
+                set '_0 <= '9
+                set '9 <= '_0
+                set p := &'_0 mut (List | List::End { .. })
+                set _0 := ()
+                set _2 := ()?
+                storage_live(n)
+                lifetime_start('0)
+                lifetime_start('10)
+                lifetime_start('11)
+                set '_0 <= '11
+                set '11 <= '_0
+                n = &'10 mut ((*p) as variant List::End)._0
+                set p := &'_0 mut (List | List::End { _0: mut_loan '10 u32, .. })
+                set n := &'10 mut u32
+                _2 = const ()
+                set _2 := ()
+                storage_dead(n)
+                lifetime_start('6)
+                set '10 <= '6
+                lifetime_start('12)
+                set '_0 <= '12
+                set '12 <= '_0
+                set p :< &'_0 mut (List | mut_loan '6 List)
+                set _2 :< ()?
+                continue 0
+            },
+            List::Next => {
+                lifetime_start('13)
+                set '_0 <= '13
+                set '13 <= '_0
+                set p := &'_0 mut (List | List::Next { .. })
+                set _0 := ()
+                set _2 := ()?
+                storage_live(next)
+                lifetime_start('0)
+                lifetime_start('14)
+                lifetime_start('15)
+                lifetime_start('16)
+                set '_0 <= '16
+                set '16 <= '_0
+                next = &'15 mut ((*p) as variant List::Next)._0
+                set p := &'_0 mut (List | List::Next { _0: mut_loan '15 &'static mut List, .. })
+                set next := &'15 mut &'static mut List
+                storage_live(_5)
+                storage_live(_6)
+                lifetime_start('2)
+                lifetime_start('3)
+                lifetime_start('17)
+                lifetime_start('18)
+                _6 = &'18 mut (*(*next))
+                set next := &'15 mut (&'static mut List | &'static mut (List | mut_loan '18 List))
+                set _6 := &'18 mut List
+                lifetime_start('5)
+                lifetime_start('19)
+                _5 = &'19 mut (*_6)
+                set _6 := &'18 mut (List | mut_loan '19 List)
+                set _5 := &'19 mut List
+                lifetime_start('4)
+                lifetime_start('20)
+                set '_0 <= '20
+                set '20 <= '19
+                p = move _5
+                set _5 := ∅
+                set p := &'19 mut List
+                _2 = const ()
+                set _2 := ()
+                storage_dead(_5)
+                storage_dead(_6)
+                storage_dead(next)
+                lifetime_start('6)
+                lifetime_start('21)
+                set '_0 <= '21
+                set '21 <= '_0
+                set p :< &'_0 mut (List | mut_loan '6 List)
+                set _2 :< ()?
+                continue 0
+            },
+        }
+    }
+}
+
+
+

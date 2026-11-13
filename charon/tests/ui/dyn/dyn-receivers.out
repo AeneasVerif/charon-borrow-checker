@@ -166,18 +166,18 @@ where
     _0 = ()
     _6 = transmute<*const T>(copy (*_1)._0.pointer)
     drop[{built_in impl Destruct for T}::drop_glue<'4>] (*_6)
-    ↳⚡ _4 = &mut (*_1)
-        _5 = impl_Drop_for_Box::drop<'11, T, A>[TraitClause0, TraitClause1, TraitClause2](move _4)
+    ↳⚡ _4 = &'10 mut (*_1)
+        _5 = impl_Drop_for_Box::drop<'13, T, A>[TraitClause0, TraitClause1, TraitClause2](move _4)
         ↳⚡ unwind_terminate
-        drop[{built_in impl Destruct for A}::drop_glue<'12>] (*_1)._1
-        ↳⚡ unwind_terminate
-        unwind_continue
-    _2 = &mut (*_1)
-    _3 = impl_Drop_for_Box::drop<'8, T, A>[TraitClause0, TraitClause1, TraitClause2](move _2)
-    ↳⚡ drop[{built_in impl Destruct for A}::drop_glue<'12>] (*_1)._1
+        drop[{built_in impl Destruct for A}::drop_glue<'14>] (*_1)._1
         ↳⚡ unwind_terminate
         unwind_continue
-    drop[{built_in impl Destruct for A}::drop_glue<'13>] (*_1)._1
+    _2 = &'5 mut (*_1)
+    _3 = impl_Drop_for_Box::drop<'9, T, A>[TraitClause0, TraitClause1, TraitClause2](move _2)
+    ↳⚡ drop[{built_in impl Destruct for A}::drop_glue<'14>] (*_1)._1
+        ↳⚡ unwind_terminate
+        unwind_continue
+    drop[{built_in impl Destruct for A}::drop_glue<'15>] (*_1)._1
     ↳⚡ unwind_continue
     return
 }
@@ -228,12 +228,12 @@ where
     storage_live(_2)
     storage_live(_3)
     _0 = ()
-    _2 = &mut (*_1)
-    _3 = impl_Drop_for_Rc::drop<'6, T, A>[TraitClause0, TraitClause1, TraitClause2](move _2)
-    ↳⚡ drop[{built_in impl Destruct for A}::drop_glue<'7>] (*_1).alloc
+    _2 = &'3 mut (*_1)
+    _3 = impl_Drop_for_Rc::drop<'7, T, A>[TraitClause0, TraitClause1, TraitClause2](move _2)
+    ↳⚡ drop[{built_in impl Destruct for A}::drop_glue<'8>] (*_1).alloc
         ↳⚡ unwind_terminate
         unwind_continue
-    drop[{built_in impl Destruct for A}::drop_glue<'8>] (*_1).alloc
+    drop[{built_in impl Destruct for A}::drop_glue<'9>] (*_1).alloc
     ↳⚡ unwind_continue
     return
 }
@@ -284,12 +284,12 @@ where
     storage_live(_2)
     storage_live(_3)
     _0 = ()
-    _2 = &mut (*_1)
-    _3 = impl_Drop_for_Arc::drop<'6, T, A>[TraitClause0, TraitClause1, TraitClause2](move _2)
-    ↳⚡ drop[{built_in impl Destruct for A}::drop_glue<'7>] (*_1).alloc
+    _2 = &'3 mut (*_1)
+    _3 = impl_Drop_for_Arc::drop<'7, T, A>[TraitClause0, TraitClause1, TraitClause2](move _2)
+    ↳⚡ drop[{built_in impl Destruct for A}::drop_glue<'8>] (*_1).alloc
         ↳⚡ unwind_terminate
         unwind_continue
-    drop[{built_in impl Destruct for A}::drop_glue<'8>] (*_1).alloc
+    drop[{built_in impl Destruct for A}::drop_glue<'9>] (*_1).alloc
     ↳⚡ unwind_continue
     return
 }

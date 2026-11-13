@@ -1007,9 +1007,9 @@ fn unsafe_call_unsafe_dyn_method<'_0>(s: &'_0 (dyn DynTrait + '_0))
     storage_live(_0)
     _0 = ()
     storage_live(_2)
-    _2 = &(*s) with_metadata(read s.metadata)
+    _2 = &'8 (*s) with_metadata(read s.metadata)
     // unsafe
-    _0 = (read (*_2.metadata).method_unsafe_method)<'14>(move _2)
+    _0 = (read (*_2.metadata).method_unsafe_method)<'15>(move _2)
     ↳⚡ storage_dead(s)
         unwind_continue
     storage_dead(_2)
@@ -1346,8 +1346,8 @@ fn safe_call_dyn_method<'_0>(s: &'_0 (dyn DynTrait + '_0))
     storage_live(_0)
     _0 = ()
     storage_live(_2)
-    _2 = &(*s) with_metadata(read s.metadata)
-    _0 = (read (*_2.metadata).method_safe_method)<'14>(move _2)
+    _2 = &'8 (*s) with_metadata(read s.metadata)
+    _0 = (read (*_2.metadata).method_safe_method)<'15>(move _2)
     ↳⚡ storage_dead(s)
         unwind_continue
     storage_dead(_2)
@@ -1473,10 +1473,10 @@ unsafe fn safe_call_target_feature_fn_in_closure()
     storage_live(_1)
     storage_live(_2)
     _2 = test_crate::safe_call_target_feature_fn_in_closure::{closure} {  }
-    _1 = &_2
+    _1 = &'2 _2
     storage_live(_3)
     _3 = ()
-    _0 = {impl Fn<()> for test_crate::safe_call_target_feature_fn_in_closure::{closure}}::call<'3>(move _1, move _3)
+    _0 = {impl Fn<()> for test_crate::safe_call_target_feature_fn_in_closure::{closure}}::call<'4>(move _1, move _3)
     ↳⚡ unwind_continue
     storage_dead(_3)
     storage_dead(_1)
@@ -1521,10 +1521,10 @@ unsafe fn safe_call_target_feature_fn_in_inline_closure()
     storage_live(_1)
     storage_live(_2)
     _2 = test_crate::safe_call_target_feature_fn_in_inline_closure::{closure} {  }
-    _1 = &_2
+    _1 = &'2 _2
     storage_live(_3)
     _3 = ()
-    _0 = {impl Fn<()> for test_crate::safe_call_target_feature_fn_in_inline_closure::{closure}}::call<'3>(move _1, move _3)
+    _0 = {impl Fn<()> for test_crate::safe_call_target_feature_fn_in_inline_closure::{closure}}::call<'4>(move _1, move _3)
     ↳⚡ unwind_continue
     storage_dead(_3)
     storage_dead(_1)

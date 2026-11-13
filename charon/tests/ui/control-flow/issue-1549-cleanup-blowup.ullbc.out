@@ -55,8 +55,8 @@ unsafe fn drop_glue<'_0>(_1: &'_0 mut Ticket)
         storage_live(_2);
         storage_live(_3);
         _0 = ();
-        _2 = &mut (*_1);
-        _3 = impl_Drop_for_Ticket::drop<'6>(move _2) -> bb1 (unwind: bb2);
+        _2 = &'3 mut (*_1);
+        _3 = impl_Drop_for_Ticket::drop<'7>(move _2) -> bb1 (unwind: bb2);
     }
 
     bb1: {
@@ -140,31 +140,31 @@ pub fn cleanup_dag(fail: bool, tag: u8) -> u8
         storage_dead(_10);
         fake_read(_d);
         storage_live(_11);
-        _11 = adds_an_unwind_edge() -> bb1 (unwind: bb9);
+        _11 = adds_an_unwind_edge() -> bb1 (unwind: bb16);
     }
 
     bb1: {
         storage_dead(_11);
         storage_live(_12);
-        _12 = adds_an_unwind_edge() -> bb2 (unwind: bb9);
+        _12 = adds_an_unwind_edge() -> bb2 (unwind: bb15);
     }
 
     bb2: {
         storage_dead(_12);
         storage_live(_13);
-        _13 = adds_an_unwind_edge() -> bb3 (unwind: bb9);
+        _13 = adds_an_unwind_edge() -> bb3 (unwind: bb14);
     }
 
     bb3: {
         storage_dead(_13);
         storage_live(_14);
-        _14 = adds_an_unwind_edge() -> bb4 (unwind: bb9);
+        _14 = adds_an_unwind_edge() -> bb4 (unwind: bb13);
     }
 
     bb4: {
         storage_dead(_14);
         _0 = const 7u8;
-        conditional_drop[drop_glue<'4>] _d -> bb5 (unwind: bb10);
+        conditional_drop[drop_glue<'4>] _d -> bb5 (unwind: bb12);
     }
 
     bb5: {
@@ -174,12 +174,12 @@ pub fn cleanup_dag(fail: bool, tag: u8) -> u8
 
     bb6: {
         storage_dead(_c);
-        conditional_drop[drop_glue<'6>] _b -> bb7 (unwind: bb12);
+        conditional_drop[drop_glue<'6>] _b -> bb7 (unwind: bb10);
     }
 
     bb7: {
         storage_dead(_b);
-        conditional_drop[drop_glue<'7>] _a -> bb8 (unwind: bb13);
+        conditional_drop[drop_glue<'7>] _a -> bb8 (unwind: bb9);
     }
 
     bb8: {
@@ -190,46 +190,94 @@ pub fn cleanup_dag(fail: bool, tag: u8) -> u8
     }
 
     bb9 (cleanup): {
-        conditional_drop[drop_glue<'0>] _d -> bb10 (unwind: bb17);
+        goto bb25;
     }
 
     bb10 (cleanup): {
-        conditional_drop[drop_glue<'1>] _c -> bb11 (unwind: bb16);
+        goto bb23;
     }
 
     bb11 (cleanup): {
-        conditional_drop[drop_glue<'2>] _b -> bb12 (unwind: bb15);
+        goto bb21;
     }
 
     bb12 (cleanup): {
-        conditional_drop[drop_glue<'3>] _a -> bb13 (unwind: bb14);
+        goto bb19;
     }
 
     bb13 (cleanup): {
+        goto bb17;
+    }
+
+    bb14 (cleanup): {
+        goto bb17;
+    }
+
+    bb15 (cleanup): {
+        goto bb17;
+    }
+
+    bb16 (cleanup): {
+        goto bb17;
+    }
+
+    bb17 (cleanup): {
+        conditional_drop[drop_glue<'0>] _d -> bb18 (unwind: bb29);
+    }
+
+    bb18 (cleanup): {
+        goto bb19;
+    }
+
+    bb19 (cleanup): {
+        conditional_drop[drop_glue<'1>] _c -> bb20 (unwind: bb28);
+    }
+
+    bb20 (cleanup): {
+        goto bb21;
+    }
+
+    bb21 (cleanup): {
+        conditional_drop[drop_glue<'2>] _b -> bb22 (unwind: bb27);
+    }
+
+    bb22 (cleanup): {
+        goto bb23;
+    }
+
+    bb23 (cleanup): {
+        conditional_drop[drop_glue<'3>] _a -> bb24 (unwind: bb26);
+    }
+
+    bb24 (cleanup): {
+        goto bb25;
+    }
+
+    bb25 (cleanup): {
         storage_dead(tag);
         storage_dead(fail);
         unwind_continue;
     }
 
-    bb14 (terminate): {
+    bb26 (terminate): {
         storage_dead(tag);
         storage_dead(fail);
         unwind_terminate;
     }
 
-    bb15 (terminate): {
+    bb27 (terminate): {
         storage_dead(tag);
         storage_dead(fail);
         unwind_terminate;
     }
 
-    bb16 (terminate): {
+    bb28 (terminate): {
         storage_dead(tag);
         storage_dead(fail);
         unwind_terminate;
     }
 
-    bb17 (terminate): {
+    bb29 (terminate): {
         storage_dead(tag);
         storage_dead(fail);
         unwind_terminate;
