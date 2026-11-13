@@ -127,7 +127,7 @@ Charon causing extra errors.
 ## Latest full evaluation: 2026-11-11
 
 Evaluated the **4,274 cases** found in the directories listed above with Charon
-`2a6ef6c91`; see [the detailed results](rustc_borrowck_results.tsv).
+`011e4d730`; see [the detailed results](rustc_borrowck_results.tsv).
 
 | Bucket | Cases |
 | --- | ---: |
