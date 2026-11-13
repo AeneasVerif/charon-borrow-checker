@@ -99,8 +99,8 @@ fn main()
 {
     let mut _0: (); // return
     let mut buf: Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]; // local
-        where buf :< Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}];
-        where buf := Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}];
+        where buf :< Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}] (modulo loans and bottoms);
+        where buf := Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}] (modulo loans and bottoms);
     let _2: (); // anonymous local
     let mut _3: Result<(), Error>[{built_in impl Sized for ()}, {built_in impl Sized for Error}]; // anonymous local
     let mut _4: &'1 mut Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]; // anonymous local
@@ -118,29 +118,29 @@ fn main()
     storage_live(_2)
     storage_live(_3)
     storage_live(_4)
-    _4 = &two-phase-mut buf
+    _4 = &'7 two-phase-mut buf
     storage_live(_5)
     storage_live(_6)
     storage_live(_7)
     storage_live(_8)
     _8 = [const 104u8, const 101u8, const 108u8, const 108u8, const 111u8]
     _7 = &_8
-    _6 = &(*_7)
+    _6 = &'10 (*_7)
     _5 = as_slice<'_, u8, 5usize>[{built_in impl Sized for u8}](move _6)
     ↳⚡ undefined_behavior
     storage_dead(_6)
-    _3 = impl_Write_for_Vec_u8::write_all<'15, '16, Global>[{built_in impl Sized for Global}](move _4, move _5)
-    ↳⚡ conditional_drop[impl_Destruct_for_Vec::drop_glue<'17, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] buf
+    _3 = impl_Write_for_Vec_u8::write_all<'18, '19, Global>[{built_in impl Sized for Global}](move _4, move _5)
+    ↳⚡ conditional_drop[impl_Destruct_for_Vec::drop_glue<'20, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] buf
         ↳⚡ storage_dead(_8)
             unwind_terminate
         unwind_continue
     storage_dead(_5)
     storage_dead(_4)
     _2 = unwrap<(), Error>[{built_in impl Sized for ()}, {built_in impl Sized for Error}, impl_Debug_for_Error](move _3)
-    ↳⚡ conditional_drop[impl_Destruct_for_Result::drop_glue<'18, (), Error>[{built_in impl Sized for ()}, {built_in impl Sized for Error}]] _3
+    ↳⚡ conditional_drop[impl_Destruct_for_Result::drop_glue<'21, (), Error>[{built_in impl Sized for ()}, {built_in impl Sized for Error}]] _3
         ↳⚡ storage_dead(_8)
             unwind_terminate
-        conditional_drop[impl_Destruct_for_Vec::drop_glue<'17, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] buf
+        conditional_drop[impl_Destruct_for_Vec::drop_glue<'20, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] buf
         ↳⚡ storage_dead(_8)
             unwind_terminate
         unwind_continue
@@ -148,7 +148,7 @@ fn main()
     storage_dead(_7)
     storage_dead(_2)
     _0 = ()
-    conditional_drop[impl_Destruct_for_Vec::drop_glue<'19, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] buf
+    conditional_drop[impl_Destruct_for_Vec::drop_glue<'22, u8, Global>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]] buf
     ↳⚡ unwind_continue
     storage_dead(buf)
     storage_dead(_8)

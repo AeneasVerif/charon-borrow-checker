@@ -9,8 +9,8 @@ fn SOME_INT() -> &'static &'static i32
     let _1: &'5 &'6 i32; // anonymous local
     let mut _2: &'8 &'9 i32; // anonymous local
     let mut _3: &'10 &'11 i32; // anonymous local
-    let mut _4: &'14 &'15 i32; // anonymous local
-    let mut _5: &'16 i32; // anonymous local
+    let mut _4: &'16 &'17 i32; // anonymous local
+    let mut _5: &'18 i32; // anonymous local
     let mut _6: i32; // anonymous local
 
     storage_live(_3)
@@ -18,15 +18,15 @@ fn SOME_INT() -> &'static &'static i32
     storage_live(_5)
     storage_live(_6)
     _6 = const 0i32
-    _5 = &_6
-    _4 = &_5
+    _5 = &'19 _6
+    _4 = &'20 _5
     _3 = move _4
     storage_live(_0)
     storage_live(_2)
     storage_live(_1)
     _2 = move _3
-    _1 = &(*_2)
-    _0 = &(*_1)
+    _1 = &'13 (*_2)
+    _0 = &'15 (*_1)
     storage_dead(_1)
     return
 }

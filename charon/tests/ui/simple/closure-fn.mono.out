@@ -84,10 +84,10 @@ fn apply_to::<{closure}<'_, '_>><'_0>(f: &'_0 {closure}<'_, '_>) -> u8
 
     storage_live(_0)
     storage_live(_2)
-    _2 = &(*f)
+    _2 = &'11 (*f)
     storage_live(_3)
     _3 = (const 10u8, const 20u8)
-    _0 = call<'14, '15, '20>(move _2, move _3)
+    _0 = call<'15, '16, '21>(move _2, move _3)
     ↳⚡ storage_dead(f)
         unwind_continue
     storage_dead(_3)
@@ -109,8 +109,8 @@ where
 
     storage_live(_0)
     storage_live(_3)
-    _3 = &(*state)
-    _0 = call<'_0, '_1, '2>(move _3, move args)
+    _3 = &'2 (*state)
+    _0 = call<'_0, '_1, '3>(move _3, move args)
     ↳⚡ storage_dead(_3)
         storage_dead(args)
         storage_dead(state)
@@ -131,10 +131,10 @@ fn apply_to_mut::<{closure}<'_, '_>><'_0>(f: &'_0 mut {closure}<'_, '_>) -> u8
 
     storage_live(_0)
     storage_live(_2)
-    _2 = &mut (*f)
+    _2 = &'11 mut (*f)
     storage_live(_3)
     _3 = (const 10u8, const 20u8)
-    _0 = call_mut<'14, '15, '20>(move _2, move _3)
+    _0 = call_mut<'15, '16, '21>(move _2, move _3)
     ↳⚡ storage_dead(f)
         unwind_continue
     storage_dead(_3)
@@ -153,8 +153,8 @@ extern "rust-call" fn call_once<'_0, '_1>(_1: {closure}<'_0, '_1>, _2: (u8, u8))
 
     storage_live(_0)
     storage_live(_3)
-    _3 = &mut _1
-    _0 = call_mut<'_0, '_1, '11>(move _3, move _2)
+    _3 = &'4 mut _1
+    _0 = call_mut<'_0, '_1, '12>(move _3, move _2)
     ↳⚡ storage_dead(_3)
         storage_dead(_2)
         storage_dead(_1)
@@ -218,19 +218,19 @@ fn main()
     fake_read(z)
     storage_live(f)
     storage_live(_4)
-    _4 = &v
+    _4 = &'30 v
     storage_live(_5)
-    _5 = &z
+    _5 = &'31 z
     f = {closure} { _0: move _4, _1: move _5 }
     storage_dead(_5)
     storage_dead(_4)
     fake_read(f)
     storage_live(_6)
     storage_live(_7)
-    _7 = &f
+    _7 = &'34 f
     storage_live(_8)
     _8 = (const 10u8, const 20u8)
-    _6 = call<'35, '36, '41>(move _7, move _8)
+    _6 = call<'38, '39, '44>(move _7, move _8)
     ↳⚡ unwind_continue
     storage_dead(_8)
     storage_dead(_7)
@@ -238,9 +238,9 @@ fn main()
     storage_live(_9)
     storage_live(_10)
     storage_live(_11)
-    _11 = &f
-    _10 = &(*_11)
-    _9 = apply_to::<{closure}<'_, '_>><'47>(move _10)
+    _11 = &'45 f
+    _10 = &'48 (*_11)
+    _9 = apply_to::<{closure}<'_, '_>><'52>(move _10)
     ↳⚡ unwind_continue
     storage_dead(_10)
     storage_dead(_11)
@@ -248,9 +248,9 @@ fn main()
     storage_live(_12)
     storage_live(_13)
     storage_live(_14)
-    _14 = &mut f
-    _13 = &two-phase-mut (*_14)
-    _12 = apply_to_mut::<{closure}<'_, '_>><'53>(move _13)
+    _14 = &'53 mut f
+    _13 = &'56 two-phase-mut (*_14)
+    _12 = apply_to_mut::<{closure}<'_, '_>><'61>(move _13)
     ↳⚡ unwind_continue
     storage_dead(_13)
     storage_dead(_14)

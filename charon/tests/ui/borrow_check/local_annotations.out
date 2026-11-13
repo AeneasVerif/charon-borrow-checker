@@ -1,0 +1,304 @@
+# Final LLBC before serialization:
+
+// Full name: core::cell::Cell
+#[diagnostic_item("Cell")]
+pub opaque type Cell<T>
+
+struct () {}
+
+// Full name: test_crate::Invariant
+struct Invariant<'a> {
+  _0: Cell<&'a u32>,
+}
+
+// Full name: test_crate::unannotated
+#[charon::borrow_check(should_pass, does_pass)]
+fn unannotated<'a, 'b>(a: Invariant<'a>, b: Invariant<'b>)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let a: Invariant<'0>; // arg #1
+        where a :< Invariant<'a> (modulo loans and bottoms);
+    let b: Invariant<'1>; // arg #2
+        where b :< Invariant<'b> (modulo loans and bottoms);
+    let mut value: Invariant<'2>; // local
+    let mut _4: Invariant<'3>; // anonymous local
+    let mut _5: (); // anonymous local
+
+    check a := Invariant<'a>
+    check b := Invariant<'b>
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_5)
+    _5 = ()
+    check _5 := ()
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_live(value)
+    lifetime_start('0)
+    lifetime_start('4)
+    set '4: 'a
+    set 'a: '4
+    value = move a
+    check a := ∅
+    check a :< Invariant<'4> (modulo loans and bottoms)
+    check value := Invariant<'a>
+    fake_read(value)
+    storage_live(_4)
+    lifetime_start('1)
+    lifetime_start('5)
+    set '5: 'b
+    set 'b: '5
+    _4 = move b
+    check b := ∅
+    check b :< Invariant<'5> (modulo loans and bottoms)
+    check _4 := Invariant<'b>
+    lifetime_start('3)
+    value = move _4
+    check _4 := ∅
+    check value := Invariant<'b>
+    storage_dead(_4)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(value)
+    storage_dead(b)
+    storage_dead(a)
+    return
+}
+
+// Full name: test_crate::annotated
+#[charon::borrow_check(should_fail, does_fail)]
+fn annotated<'a, 'b>(a: Invariant<'a>, b: Invariant<'b>)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let a: Invariant<'1>; // arg #1
+        where a :< Invariant<'a> (modulo loans and bottoms);
+    let b: Invariant<'2>; // arg #2
+        where b :< Invariant<'b> (modulo loans and bottoms);
+    let mut value: Invariant<'3>; // local
+        where value :< Invariant<'a> (modulo loans and bottoms);
+        where value := Invariant<'a> (modulo loans and bottoms);
+    let mut _4: Invariant<'4>; // anonymous local
+    let mut _5: (); // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    check a := Invariant<'a>
+    check b := Invariant<'b>
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_5)
+    _5 = ()
+    check _5 := ()
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_5)
+    lifetime_start('12)
+    set '12: 'a
+    set 'a: '12
+    storage_live(value)
+    check value := ∅
+    check value :< Invariant<'12> (modulo loans and bottoms)
+    lifetime_start('1)
+    lifetime_start('13)
+    set '13: 'a
+    set 'a: '13
+    lifetime_start('14)
+    set '14: 'a
+    set 'a: '14
+    value = move a
+    check a := ∅
+    check a :< Invariant<'13> (modulo loans and bottoms)
+    check value := Invariant<'a>
+    check value :< Invariant<'14> (modulo loans and bottoms)
+    fake_read(value)
+    storage_live(_4)
+    lifetime_start('2)
+    lifetime_start('15)
+    set '15: 'b
+    set 'b: '15
+    _4 = move b
+    check b := ∅
+    check b :< Invariant<'15> (modulo loans and bottoms)
+    check _4 := Invariant<'b>
+    lifetime_start('4)
+    lifetime_start('16)
+    set '16: 'a
+    set 'a: '16
+    set 'b: '16
+    set '16: 'b
+    value = move _4
+    check _4 := ∅
+    check value := Invariant<'b>
+    check value :< Invariant<'16> (modulo loans and bottoms)
+    storage_dead(_4)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(value)
+    storage_dead(b)
+    storage_dead(a)
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    return
+}
+
+// Full name: test_crate::argument
+#[charon::borrow_check(should_fail, does_fail)]
+fn argument<'a, 'b>(value: Invariant<'a>, b: Invariant<'b>)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let mut value: Invariant<'1>; // arg #1
+        where value :< Invariant<'a> (modulo loans and bottoms);
+    let b: Invariant<'2>; // arg #2
+        where b :< Invariant<'b> (modulo loans and bottoms);
+    let mut _3: Invariant<'3>; // anonymous local
+    let mut _4: (); // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    check value := Invariant<'a>
+    check b := Invariant<'b>
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_4)
+    _4 = ()
+    check _4 := ()
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_4)
+    storage_live(_3)
+    lifetime_start('2)
+    lifetime_start('8)
+    set '8: 'b
+    set 'b: '8
+    _3 = move b
+    check b := ∅
+    check b :< Invariant<'8> (modulo loans and bottoms)
+    check _3 := Invariant<'b>
+    lifetime_start('3)
+    lifetime_start('9)
+    set '9: 'a
+    set 'a: '9
+    set 'b: '9
+    set '9: 'b
+    value = move _3
+    check _3 := ∅
+    check value := Invariant<'b>
+    check value :< Invariant<'9> (modulo loans and bottoms)
+    storage_dead(_3)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(b)
+    storage_dead(value)
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    return
+}
+
+// Full name: test_crate::annotated_reborrow
+fn annotated_reborrow<'a>(a: &'a u32)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let a: &'0 u32; // arg #1
+        where a :< &'a u32 (modulo loans and bottoms);
+    let mut value: &'1 u32; // local
+        where value :< &'a u32 (modulo loans and bottoms);
+        where value := &'a u32 (modulo loans and bottoms);
+    let r: &'2 mut &'3 u32; // local
+    let mut _4: &'4 u32; // anonymous local
+    let mut _5: (); // anonymous local
+    let mut _6: &'2 mut &'3 u32; // anonymous local
+
+    check a := &'a u32
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_5)
+    _5 = ()
+    check _5 := ()
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_5)
+    lifetime_start('5)
+    set '5: 'a
+    set 'a: '5
+    storage_live(value)
+    check value :< &'5 u32 (modulo loans and bottoms)
+    lifetime_start('0)
+    lifetime_start('6)
+    lifetime_start('7)
+    set '6: '7
+    set '7: '6
+    set 'a: '7
+    lifetime_start('8)
+    set '8: 'a
+    set 'a: '8
+    value = copy a
+    check value := &'a u32
+    check value :< &'8 u32 (modulo loans and bottoms)
+    fake_read(value)
+    storage_live(r)
+    storage_live(_6)
+    lifetime_start('9)
+    lifetime_start('1)
+    lifetime_start('10)
+    lifetime_start('11)
+    set '11: 'a
+    set 'a: '11
+    set '9: '11
+    _6 = &'10 mut value
+    check value := mut_loan '10 &'9 u32
+    check value :< &'11 u32 (modulo loans and bottoms)
+    check _6 := &'10 mut (&'9 u32 | &'a u32)
+    set 'a: '9
+    lifetime_start('2)
+    lifetime_start('3)
+    r = noretag move _6
+    check _6 := ∅
+    check r := &'10 mut (&'9 u32 | &'a u32)
+    storage_dead(_6)
+    fake_read(r)
+    storage_live(_4)
+    lifetime_start('0)
+    lifetime_start('12)
+    lifetime_start('13)
+    set '12: '13
+    set '13: '12
+    set 'a: '13
+    _4 = copy a
+    check _4 := &'a u32
+    lifetime_start('4)
+    (*r) = move _4
+    check _4 := ∅
+    storage_dead(_4)
+    lifetime_end('10)
+    lifetime_start('14)
+    set '14: 'a
+    set 'a: '14
+    set value :< &'9 u32
+    check value :< &'14 u32 (modulo loans and bottoms)
+    set r :< ⊥
+    _ = (*value)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(r)
+    storage_dead(value)
+    storage_dead(a)
+    return
+}
+
+
+

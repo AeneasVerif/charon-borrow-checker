@@ -76,8 +76,8 @@ where
     _3 = copy (*self) panic.+ const 1i32
     (*self) = move _3
     storage_live(_4)
-    _4 = &(*arg)
-    _0 = TraitClause1::clone<'6>(move _4)
+    _4 = &'5 (*arg)
+    _0 = TraitClause1::clone<'7>(move _4)
     ↳⚡ storage_dead(_3)
         storage_dead(arg)
         storage_dead(self)
@@ -100,12 +100,12 @@ where
     let mut _0: T; // return
     let mut _1: &'_0 mut (dyn Modifiable<T> + '0); // arg #1
     let mut _2: &'_1 T; // arg #2
-    let mut _3: &'_0 mut i32; // anonymous local
+    let mut _3: &'1 mut i32; // anonymous local
 
     storage_live(_0)
     storage_live(_3)
-    _3 = concretize<&'_0 mut i32>(move _1)
-    _0 = modify<'_0, '_1, T>[TraitClause0, TraitClause1](move _3, move _2)
+    _3 = concretize<&'3 mut i32>(move _1)
+    _0 = modify<'5, '6, T>[TraitClause0, TraitClause1](move _3, move _2)
     ↳⚡ storage_dead(_3)
         storage_dead(_2)
         storage_dead(_1)
@@ -165,8 +165,8 @@ where
     let mut _0: T; // return
     let arg: &'5 T; // arg #1
     let x: &'9 mut (dyn Modifiable<T> + '10); // local
-        where x :< &'0 mut (dyn Modifiable<T> + '1);
-        where x := &'2 mut (dyn Modifiable<T> + '3);
+        where x :< &'0 mut (dyn Modifiable<T> + '1) (modulo loans and bottoms);
+        where x := &'2 mut (dyn Modifiable<T> + '3) (modulo loans and bottoms);
     let mut _3: &'12 mut i32; // anonymous local
     let mut _4: &'13 mut i32; // anonymous local
     let mut _5: i32; // anonymous local
@@ -174,26 +174,26 @@ where
     let mut _7: &'16 T; // anonymous local
 
     storage_live(_0)
-    set T: '0
-    set T: '2
-    set '1: '0
-    set '3: '2
+    check T: '0
+    check T: '2
+    check '1: '0
+    check '3: '2
     storage_live(x)
     storage_live(_3)
     storage_live(_4)
     storage_live(_5)
     _5 = const 199i32
-    _4 = &mut _5
-    _3 = &mut (*_4)
-    x = unsize_cast<&'17 mut (dyn Modifiable<T> + '18), &impl_Modifiable_for_i32::{vtable}<T>[TraitClause0, TraitClause1]>(move _3)
+    _4 = &'17 mut _5
+    _3 = &'18 mut (*_4)
+    x = unsize_cast<&'19 mut (dyn Modifiable<T> + '20), &impl_Modifiable_for_i32::{vtable}<T>[TraitClause0, TraitClause1]>(move _3)
     storage_dead(_3)
     fake_read(x)
     storage_dead(_4)
     storage_live(_6)
-    _6 = &two-phase-mut (*x) with_metadata(read x.metadata)
+    _6 = &'22 two-phase-mut (*x) with_metadata(read x.metadata)
     storage_live(_7)
-    _7 = &(*arg)
-    _0 = (read (*_6.metadata).method_modify)<'27, '28>(move _6, move _7)
+    _7 = &'24 (*arg)
+    _0 = (read (*_6.metadata).method_modify)<'32, '33>(move _6, move _7)
     ↳⚡ storage_dead(arg)
         unwind_continue
     storage_dead(_7)
@@ -213,14 +213,14 @@ fn main()
     let _3: &'2 i32; // anonymous local
     let mut _4: &'3 i32; // anonymous local
     let mut _5: &'4 i32; // anonymous local
-    let mut _6: &'9 i32; // anonymous local
+    let mut _6: &'11 i32; // anonymous local
     let mut _7: i32; // anonymous local
 
     storage_live(_5)
     storage_live(_6)
     storage_live(_7)
     _7 = const 42i32
-    _6 = &_7
+    _6 = &'12 _7
     _5 = move _6
     storage_live(_0)
     storage_live(_4)
@@ -229,9 +229,9 @@ fn main()
     storage_live(_2)
     storage_live(_3)
     _4 = move _5
-    _3 = &(*_4)
-    _2 = &(*_3)
-    _1 = modify_trait_object<'8, i32>[{built_in impl Sized for i32}, impl_Clone_for_i32](move _2)
+    _3 = &'5 (*_4)
+    _2 = &'6 (*_3)
+    _1 = modify_trait_object<'10, i32>[{built_in impl Sized for i32}, impl_Clone_for_i32](move _2)
     ↳⚡ storage_dead(_4)
         unwind_continue
     storage_dead(_2)

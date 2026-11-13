@@ -1,0 +1,999 @@
+# Final LLBC before serialization:
+
+// Full name: core::alloc::layout::Layout
+#[lang_item(AllocLayout)]
+pub opaque type Layout
+
+// Full name: core::alloc::AllocError
+pub struct AllocError {}
+
+struct () {}
+
+// Full name: core::result::Result
+#[diagnostic_item("Result")]
+pub enum Result<T, E> {
+  Ok { _0: T },
+  Err { _0: E },
+}
+
+// Full name: core::ptr::non_null::NonNull
+#[lang_item(NonNull)]
+pub opaque type NonNull<T>
+
+// Full name: core::alloc::Allocator
+pub unsafe trait Allocator<Self>
+{
+    fn allocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    fn deallocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::alloc::Allocator::{vtable}
+}
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::mem::drop
+#[diagnostic_item("mem_drop")]
+pub fn drop<T>(_1: T)
+where
+    TraitClause0: (T: Destruct),
+= <opaque>
+
+// Full name: core::ptr::drop_glue
+#[lang_item(DropGlue)]
+unsafe fn drop_glue<'_0, T>(_1: &'_0 mut (⊥ | T))
+where
+    TraitClause0: (T: Destruct),
+    Outlives0: (T: '_0),
+{
+    let mut ret: (); // return
+        where ret :< () (modulo loans and bottoms);
+    let mut _1: &'_0 mut (⊥ | T); // arg #1
+        where _1 :< &'_0 mut (⊥ | T) (modulo loans and bottoms);
+    let mut _2: (); // anonymous local
+
+    check _1 := &'_0 mut (⊥ | T)
+    storage_live(ret)
+    check ret :< () (modulo loans and bottoms)
+    storage_live(_2)
+    _2 = ()
+    check _2 := ()
+    ret = noretag move _2
+    check _2 := ∅
+    check ret := ()
+    check ret :< () (modulo loans and bottoms)
+    storage_dead(_2)
+    lifetime_start('0)
+    set T: '0
+    drop[TraitClause0::drop_glue<'0>] (*_1)
+    ↳⚡ check _1 := &'_0 mut ⊥
+        check _1 :< &'_0 mut (⊥ | T) (modulo loans and bottoms)
+        check ret := ()
+        storage_dead(_1)
+        storage_dead(ret)
+        unwind_continue
+    check _1 := &'_0 mut ⊥
+    check _1 :< &'_0 mut (⊥ | T) (modulo loans and bottoms)
+    check ret := ()
+    storage_dead(_1)
+    return
+}
+
+// Full name: alloc::alloc::Global
+#[lang_item(GlobalAlloc)]
+pub struct Global {}
+
+// Full name: alloc::alloc::{impl Allocator for Global}::deallocate
+#[track_caller]
+pub unsafe fn deallocate<'_0>(_1: &'_0 Global, _2: NonNull<u8>, _3: Layout)
+= <opaque>
+
+// Full name: alloc::alloc::{impl Allocator for Global}::allocate
+#[track_caller]
+pub fn allocate<'_0>(_1: &'_0 Global, _2: Layout) -> Result<NonNull<[u8]>, AllocError>
+= <opaque>
+
+// Full name: alloc::alloc::{impl Allocator for Global}
+unsafe impl "impl_Allocator_for_Global" Allocator for Global {
+    fn allocate<'_0_1> = allocate<'_0_1>
+    fn deallocate<'_0_1> = deallocate<'_0_1>
+    vtable: lazy
+}
+
+// Full name: alloc::boxed::Box
+#[fundamental]
+#[lang_item(OwnedBox)]
+pub opaque type Box<T, A>
+where
+    TraitClause0: (A: Allocator),
+
+// Full name: alloc::boxed::Box::{impl Destruct for Box<T, A>[TraitClause0]}::drop_glue
+unsafe fn impl_Destruct_for_Box::drop_glue<'_0, T, A>(_1: &'_0 mut (⊥ | Box<T, A>[TraitClause0]))
+where
+    TraitClause0: (A: Allocator),
+    Outlives0: (T: '_0),
+    Outlives1: (A: '_0),
+= <opaque>
+
+// Full name: alloc::boxed::{Box<T, Global>[impl_Allocator_for_Global]}::new
+#[track_caller]
+#[diagnostic_item("box_new")]
+pub fn new<T>(_1: T) -> Box<T, Global>[impl_Allocator_for_Global]
+= <opaque>
+
+// Full name: {impl Destruct for [T]}::drop_glue
+unsafe fn impl_Destruct_for_slice::drop_glue<'_0, T>(_1: &'_0 mut (⊥ | [T]))
+where
+    Outlives0: (T: '_0),
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let _1: &'0 mut [T]; // arg #1
+        where _1 :< &'_0 mut (⊥ | [T]) (modulo loans and bottoms);
+    let mut _2: usize; // anonymous local
+    let mut _3: usize; // anonymous local
+    let mut _4: *mut T; // anonymous local
+    let mut _5: bool; // anonymous local
+    let mut _6: *mut T; // anonymous local
+    let mut _7: bool; // anonymous local
+    let mut _8: (); // anonymous local
+    let mut _9: usize; // anonymous local
+    let mut _10: usize; // anonymous local
+    let mut _11: bool; // anonymous local
+    let mut _12: usize; // anonymous local
+    let mut _13: *mut T; // anonymous local
+    let mut _14: usize; // anonymous local
+    let mut _15: usize; // anonymous local
+    let mut _16: usize; // anonymous local
+    let mut _17: usize; // anonymous local
+    let mut _18: bool; // anonymous local
+    let mut _19: usize; // anonymous local
+    let mut _20: *mut T; // anonymous local
+    let mut _21: usize; // anonymous local
+    let mut _22: usize; // anonymous local
+    let mut _23: bool; // anonymous local
+    let mut _24: bool; // anonymous local
+
+    check _1 := &'_0 mut (⊥ | [T])
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    storage_live(_6)
+    storage_live(_7)
+    storage_live(_8)
+    _8 = ()
+    check _8 := ()
+    _0 = noretag move _8
+    check _8 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_8)
+    lifetime_start('0)
+    _2 = noretag copy _1.metadata
+    check _2 := usize
+    _3 = const 0usize
+    check _3 := usize
+    set _6 :< (*mut ⊥)?
+    loop {
+        check _0 := ()
+        check _1 := &'_0 mut (⊥ | [T])
+        check _2 := usize
+        check _3 := usize
+        check _4 := ∅
+        check _5 := ∅
+        check _6 := (*mut ⊥)?
+        check _7 := ∅
+        storage_live(_9)
+        _9 = noretag copy _3
+        check _9 := usize
+        storage_live(_10)
+        _10 = noretag copy _2
+        check _10 := usize
+        storage_live(_11)
+        _11 = move _9 == move _10
+        check _9 := ∅
+        check _10 := ∅
+        check _11 := bool
+        storage_dead(_9)
+        storage_dead(_10)
+        _7 = noretag move _11
+        check _11 := ∅
+        check _7 := bool
+        storage_dead(_11)
+        storage_live(_23)
+        _23 = noretag move _7
+        check _7 := ∅
+        check _23 := bool
+        if move _23 {
+            break 0
+        } else {
+            check _23 := ∅
+            check _0 := ()
+            check _1 := &'_0 mut (⊥ | [T])
+            check _2 := usize
+            check _3 := usize
+            check _4 := ∅
+            check _5 := ∅
+            check _6 := (*mut ⊥)?
+            check _7 := ∅
+            storage_dead(_23)
+            check _0 := ()
+            check _1 := &'_0 mut (⊥ | [T])
+            check _2 := usize
+            check _3 := usize
+            check _4 := ∅
+            check _5 := ∅
+            check _6 := (*mut ⊥)?
+            check _7 := ∅
+            storage_live(_12)
+            _12 = noretag copy _3
+            check _12 := usize
+            storage_live(_13)
+            lifetime_start('0)
+            _13 = &raw mut (*_1)[move _12 @ s1]
+            check _12 := ∅
+            check _13 := *mut T
+            storage_dead(_12)
+            _6 = noretag move _13
+            check _13 := ∅
+            check _6 := *mut T
+            storage_dead(_13)
+            storage_live(_14)
+            _14 = noretag move _3
+            check _3 := ∅
+            check _14 := usize
+            storage_live(_15)
+            _15 = move _14 wrap.+ const 1usize
+            check _14 := ∅
+            check _15 := usize
+            storage_dead(_14)
+            _3 = noretag move _15
+            check _15 := ∅
+            check _3 := usize
+            storage_dead(_15)
+            lifetime_start('1)
+            set T: '1
+            drop[{built_in impl Destruct for T}::drop_glue<'1>] (*_6)
+            ↳⚡ check _6 := *mut ⊥
+                check _0 := ()
+                check _1 := &'_0 mut (⊥ | [T])
+                check _2 := usize
+                check _3 := usize
+                check _4 := ∅
+                check _5 := ∅
+                check _7 := ∅
+                set _4 :< (*mut ⊥)?
+                loop {
+                    check _0 := ()
+                    check _1 := &'_0 mut (⊥ | [T])
+                    check _2 := usize
+                    check _3 := usize
+                    check _4 := (*mut ⊥)?
+                    check _5 := ∅
+                    check _6 := *mut ⊥
+                    check _7 := ∅
+                    storage_live(_16)
+                    _16 = noretag copy _3
+                    check _16 := usize
+                    storage_live(_17)
+                    _17 = noretag copy _2
+                    check _17 := usize
+                    storage_live(_18)
+                    _18 = move _16 == move _17
+                    check _16 := ∅
+                    check _17 := ∅
+                    check _18 := bool
+                    storage_dead(_16)
+                    storage_dead(_17)
+                    _5 = noretag move _18
+                    check _18 := ∅
+                    check _5 := bool
+                    storage_dead(_18)
+                    storage_live(_24)
+                    _24 = noretag move _5
+                    check _5 := ∅
+                    check _24 := bool
+                    if move _24 {
+                        break 0
+                    } else {
+                        check _24 := ∅
+                        check _0 := ()
+                        check _1 := &'_0 mut (⊥ | [T])
+                        check _2 := usize
+                        check _3 := usize
+                        check _4 := (*mut ⊥)?
+                        check _5 := ∅
+                        check _6 := *mut ⊥
+                        check _7 := ∅
+                        storage_dead(_24)
+                        check _0 := ()
+                        check _1 := &'_0 mut (⊥ | [T])
+                        check _2 := usize
+                        check _3 := usize
+                        check _4 := (*mut ⊥)?
+                        check _5 := ∅
+                        check _6 := *mut ⊥
+                        check _7 := ∅
+                        storage_live(_19)
+                        _19 = noretag copy _3
+                        check _19 := usize
+                        storage_live(_20)
+                        lifetime_start('0)
+                        _20 = &raw mut (*_1)[move _19 @ s2]
+                        check _19 := ∅
+                        check _20 := *mut T
+                        storage_dead(_19)
+                        _4 = noretag move _20
+                        check _20 := ∅
+                        check _4 := *mut T
+                        storage_dead(_20)
+                        storage_live(_21)
+                        _21 = noretag move _3
+                        check _3 := ∅
+                        check _21 := usize
+                        storage_live(_22)
+                        _22 = move _21 wrap.+ const 1usize
+                        check _21 := ∅
+                        check _22 := usize
+                        storage_dead(_21)
+                        _3 = noretag move _22
+                        check _22 := ∅
+                        check _3 := usize
+                        storage_dead(_22)
+                        lifetime_start('2)
+                        set T: '2
+                        drop[{built_in impl Destruct for T}::drop_glue<'2>] (*_4)
+                        ↳⚡ check _4 := *mut ⊥
+                            check _0 := ()
+                            check _1 := &'_0 mut (⊥ | [T])
+                            check _2 := usize
+                            check _3 := usize
+                            check _5 := ∅
+                            check _6 := *mut ⊥
+                            check _7 := ∅
+                            storage_dead(_7)
+                            storage_dead(_6)
+                            storage_dead(_5)
+                            storage_dead(_4)
+                            storage_dead(_3)
+                            storage_dead(_2)
+                            storage_dead(_1)
+                            unwind_terminate
+                        check _4 := *mut ⊥
+                        check _0 := ()
+                        check _1 := &'_0 mut (⊥ | [T])
+                        check _2 := usize
+                        check _3 := usize
+                        check _5 := ∅
+                        check _6 := *mut ⊥
+                        check _7 := ∅
+                        set _4 :< (*mut ⊥)?
+                        continue 0
+                    }
+                }
+                check _24 := ∅
+                check _0 := ()
+                check _1 := &'_0 mut (⊥ | [T])
+                check _2 := usize
+                check _3 := usize
+                check _4 := (*mut ⊥)?
+                check _5 := ∅
+                check _6 := *mut ⊥
+                check _7 := ∅
+                storage_dead(_24)
+                check _0 := ()
+                check _1 := &'_0 mut (⊥ | [T])
+                check _2 := usize
+                check _3 := usize
+                check _4 := (*mut ⊥)?
+                check _5 := ∅
+                check _6 := *mut ⊥
+                check _7 := ∅
+                storage_dead(_7)
+                storage_dead(_6)
+                storage_dead(_5)
+                storage_dead(_4)
+                storage_dead(_3)
+                storage_dead(_2)
+                storage_dead(_1)
+                storage_dead(_0)
+                unwind_continue
+            check _6 := *mut ⊥
+            check _0 := ()
+            check _1 := &'_0 mut (⊥ | [T])
+            check _2 := usize
+            check _3 := usize
+            check _4 := ∅
+            check _5 := ∅
+            check _7 := ∅
+            set _6 :< (*mut ⊥)?
+            continue 0
+        }
+    }
+    check _23 := ∅
+    check _0 := ()
+    check _1 := &'_0 mut (⊥ | [T])
+    check _2 := usize
+    check _3 := usize
+    check _4 := ∅
+    check _5 := ∅
+    check _6 := (*mut ⊥)?
+    check _7 := ∅
+    storage_dead(_23)
+    check _0 := ()
+    check _1 := &'_0 mut (⊥ | [T])
+    check _2 := usize
+    check _3 := usize
+    check _4 := ∅
+    check _5 := ∅
+    check _6 := (*mut ⊥)?
+    check _7 := ∅
+    storage_dead(_7)
+    storage_dead(_6)
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(_1)
+    return
+}
+
+// Full name: {impl Destruct for [T]}
+impl<T> "impl_Destruct_for_slice" Destruct for [T] {
+    fn drop_glue<'_0_1> = impl_Destruct_for_slice::drop_glue<'_0_1, T>
+    non-dyn-compatible
+}
+
+// Full name: {impl Destruct for [T; N]}::drop_glue
+unsafe fn impl_Destruct_for_array::drop_glue<'_0, T, const N : usize>(_1: &'_0 mut (⊥ | [T; N]))
+where
+    Outlives0: (T: '_0),
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let _1: &'0 mut [T; N]; // arg #1
+        where _1 :< &'_0 mut (⊥ | [T; N]) (modulo loans and bottoms);
+    let mut _2: &'1 mut [T]; // anonymous local
+    let mut _3: (); // anonymous local
+    let mut _4: &'0 mut [T; N]; // anonymous local
+    let mut _5: &'1 mut [T]; // anonymous local
+    let mut _6: (); // anonymous local
+    let mut _7: &'1 mut [T]; // anonymous local
+
+    check _1 := &'_0 mut (⊥ | [T; N])
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    _3 = ()
+    check _3 := ()
+    _0 = noretag move _3
+    check _3 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_3)
+    storage_live(_4)
+    lifetime_start('0)
+    lifetime_start('2)
+    set '2: '_0
+    _4 = noretag move _1
+    check _1 := ∅
+    check _1 :< &'2 mut [T; N] (modulo loans and bottoms)
+    check _4 := &'_0 mut (⊥ | [T; N])
+    storage_live(_5)
+    lifetime_start('3)
+    lifetime_start('0)
+    set '_0: '3
+    _5 = unsize_cast<&'3 mut [T], N>(move _4)
+    check _4 := ∅
+    check _5 := &'_0 mut (⊥ | [T])
+    storage_dead(_4)
+    lifetime_start('1)
+    _2 = noretag move _5
+    check _5 := ∅
+    check _2 := &'_0 mut (⊥ | [T])
+    storage_dead(_5)
+    storage_live(_6)
+    storage_live(_7)
+    lifetime_start('1)
+    _7 = noretag move _2
+    check _2 := ∅
+    check _7 := &'_0 mut (⊥ | [T])
+    lifetime_start('4)
+    set T: '4
+    set '_0: '4
+    _6 = drop_glue<'4, [T]>[impl_Destruct_for_slice<T>](move _7)
+    ↳⚡ check _7 := ∅
+        check _0 := ()
+        check _1 := ∅
+        check _2 := ∅
+        check _6 := ∅
+        storage_dead(_2)
+        storage_dead(_1)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_0)
+        unwind_continue
+    check _6 := ()
+    check _7 := ∅
+    check _0 := ()
+    check _1 := ∅
+    check _2 := ∅
+    _0 = noretag move _6
+    check _6 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_6)
+    storage_dead(_7)
+    check _0 := ()
+    check _1 := ∅
+    check _2 := ∅
+    storage_dead(_2)
+    storage_dead(_1)
+    return
+}
+
+// Full name: {impl Destruct for [T; N]}
+impl<T, const N : usize> "impl_Destruct_for_array" Destruct for [T; N] {
+    fn drop_glue<'_0_1> = impl_Destruct_for_array::drop_glue<'_0_1, T, N>
+    non-dyn-compatible
+}
+
+// Full name: test_crate::drop_array
+fn drop_array<T>(values: [T; 2usize])
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let values: [T; 2usize]; // arg #1
+        where values :< [T; 2usize] (modulo loans and bottoms);
+    let mut _2: (); // anonymous local
+
+    check values := [T; 2usize]
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_2)
+    _2 = ()
+    check _2 := ()
+    _0 = noretag move _2
+    check _2 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_2)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    lifetime_start('0)
+    set T: '0
+    drop[impl_Destruct_for_array::drop_glue<'0, T, 2usize>] values
+    ↳⚡ check values := ⊥
+        check values :< [T; 2usize] (modulo loans and bottoms)
+        check _0 := ()
+        storage_dead(values)
+        storage_dead(_0)
+        unwind_continue
+    check values := ⊥
+    check values :< [T; 2usize] (modulo loans and bottoms)
+    check _0 := ()
+    storage_dead(values)
+    return
+}
+
+// Full name: test_crate::drop_array::{const}
+fn {const}() -> usize
+{
+    let mut _0: usize; // return
+        where _0 :< usize (modulo loans and bottoms);
+
+    storage_live(_0)
+    check _0 :< usize (modulo loans and bottoms)
+    _0 = const 2usize
+    check _0 := usize
+    check _0 :< usize (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::drop_array::{const}
+const {const}: usize = {const}()
+
+// Full name: test_crate::drop_array_of_boxes
+fn drop_array_of_boxes()
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let _values: [Box<i32, Global>[impl_Allocator_for_Global]; 2usize]; // local
+    let mut _2: Box<i32, Global>[impl_Allocator_for_Global]; // anonymous local
+    let mut _3: Box<i32, Global>[impl_Allocator_for_Global]; // anonymous local
+    let mut _4: (); // anonymous local
+    let mut _5: Box<i32, Global>[impl_Allocator_for_Global]; // anonymous local
+    let mut _6: Box<i32, Global>[impl_Allocator_for_Global]; // anonymous local
+    let mut _7: [Box<i32, Global>[impl_Allocator_for_Global]; 2usize]; // anonymous local
+    let mut _8: Box<i32, Global>[impl_Allocator_for_Global]; // anonymous local
+    let mut _9: Box<i32, Global>[impl_Allocator_for_Global]; // anonymous local
+
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_4)
+    _4 = ()
+    check _4 := ()
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_4)
+    storage_live(_values)
+    storage_live(_2)
+    storage_live(_8)
+    _8 = new<i32>(const 1i32)
+    ↳⚡ check _0 := ()
+        check _values := ∅
+        check _2 := ∅
+        check _8 := ∅
+        storage_dead(_8)
+        storage_dead(_2)
+        storage_dead(_values)
+        storage_dead(_0)
+        unwind_continue
+    check _8 := Box<i32, Global>[impl_Allocator_for_Global]
+    check _0 := ()
+    check _values := ∅
+    check _2 := ∅
+    _2 = noretag move _8
+    check _8 := ∅
+    check _2 := Box<i32, Global>[impl_Allocator_for_Global]
+    storage_dead(_8)
+    check _0 := ()
+    check _values := ∅
+    check _2 := Box<i32, Global>[impl_Allocator_for_Global]
+    storage_live(_3)
+    storage_live(_9)
+    _9 = new<i32>(const 2i32)
+    ↳⚡ check _0 := ()
+        check _values := ∅
+        check _2 := Box<i32, Global>[impl_Allocator_for_Global]
+        check _3 := ∅
+        check _9 := ∅
+        lifetime_start('1)
+        drop[impl_Destruct_for_Box::drop_glue<'1, i32, Global>[impl_Allocator_for_Global]] _2
+        ↳⚡ check _2 := ⊥
+            check _0 := ()
+            check _values := ∅
+            check _3 := ∅
+            check _9 := ∅
+            unwind_terminate
+        check _2 := ⊥
+        check _0 := ()
+        check _values := ∅
+        check _3 := ∅
+        check _9 := ∅
+        set _values :< ⊥
+        check _0 := ()
+        check _values := ⊥
+        check _2 := ⊥
+        check _3 := ∅
+        check _9 := ∅
+        storage_dead(_9)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_values)
+        storage_dead(_0)
+        unwind_continue
+    check _9 := Box<i32, Global>[impl_Allocator_for_Global]
+    check _0 := ()
+    check _values := ∅
+    check _2 := Box<i32, Global>[impl_Allocator_for_Global]
+    check _3 := ∅
+    _3 = noretag move _9
+    check _9 := ∅
+    check _3 := Box<i32, Global>[impl_Allocator_for_Global]
+    storage_dead(_9)
+    check _0 := ()
+    check _values := ∅
+    check _2 := Box<i32, Global>[impl_Allocator_for_Global]
+    check _3 := Box<i32, Global>[impl_Allocator_for_Global]
+    storage_live(_5)
+    _5 = noretag move _2
+    check _2 := ∅
+    check _5 := Box<i32, Global>[impl_Allocator_for_Global]
+    storage_live(_6)
+    _6 = noretag move _3
+    check _3 := ∅
+    check _6 := Box<i32, Global>[impl_Allocator_for_Global]
+    storage_live(_7)
+    _7 = [move _5, move _6]
+    check _5 := ∅
+    check _6 := ∅
+    check _7 := [Box<i32, Global>[impl_Allocator_for_Global]; 2usize]
+    storage_dead(_5)
+    storage_dead(_6)
+    _values = noretag move _7
+    check _7 := ∅
+    check _values := [Box<i32, Global>[impl_Allocator_for_Global]; 2usize]
+    storage_dead(_7)
+    storage_dead(_3)
+    storage_dead(_2)
+    fake_read(_values)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    lifetime_start('0)
+    drop[impl_Destruct_for_array::drop_glue<'0, Box<i32, Global>[impl_Allocator_for_Global], 2usize>] _values
+    ↳⚡ check _values := ⊥
+        check _0 := ()
+        set _2 :< ⊥
+        check _0 := ()
+        check _values := ⊥
+        check _2 := ⊥
+        check _3 := ∅
+        check _9 := ∅
+        storage_dead(_9)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_values)
+        storage_dead(_0)
+        unwind_continue
+    check _values := ⊥
+    check _0 := ()
+    storage_dead(_values)
+    return
+}
+
+// Full name: test_crate::borrowed_element
+#[charon::borrow_check(should_fail, does_fail)]
+fn borrowed_element()
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let values: [Box<i32, Global>[impl_Allocator_for_Global]; 2usize]; // local
+    let mut _2: Box<i32, Global>[impl_Allocator_for_Global]; // anonymous local
+    let mut _3: Box<i32, Global>[impl_Allocator_for_Global]; // anonymous local
+    let borrowed: &'1 Box<i32, Global>[impl_Allocator_for_Global]; // local
+    let _5: usize; // anonymous local
+    let mut _6: bool; // anonymous local
+    let _7: (); // anonymous local
+    let mut _8: [Box<i32, Global>[impl_Allocator_for_Global]; 2usize]; // anonymous local
+    let mut _9: bool; // anonymous local; drop flag for values
+    let mut _10: (); // anonymous local
+    let mut _11: Box<i32, Global>[impl_Allocator_for_Global]; // anonymous local
+    let mut _12: Box<i32, Global>[impl_Allocator_for_Global]; // anonymous local
+    let mut _13: [Box<i32, Global>[impl_Allocator_for_Global]; 2usize]; // anonymous local
+    let mut _14: usize; // anonymous local
+    let mut _15: bool; // anonymous local
+    let mut _16: usize; // anonymous local
+    let mut _17: &'1 Box<i32, Global>[impl_Allocator_for_Global]; // anonymous local
+    let mut _18: Box<i32, Global>[impl_Allocator_for_Global]; // anonymous local
+    let mut _19: Box<i32, Global>[impl_Allocator_for_Global]; // anonymous local
+    let mut _20: bool; // anonymous local
+    let mut _21: usize; // anonymous local
+    let mut _22: (); // anonymous local
+    let mut _23: [Box<i32, Global>[impl_Allocator_for_Global]; 2usize]; // anonymous local
+
+    // error: BorrowCheck("cannot project a bottom")
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_6)
+    storage_live(_9)
+    storage_live(_10)
+    _10 = ()
+    check _10 := ()
+    _0 = noretag move _10
+    check _10 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_10)
+    _9 = const false
+    check _9 := bool
+    storage_live(values)
+    storage_live(_2)
+    storage_live(_18)
+    _18 = new<i32>(const 1i32)
+    ↳⚡ storage_dead(_9)
+        storage_dead(_6)
+        unwind_continue
+    check _18 := Box<i32, Global>[impl_Allocator_for_Global]
+    check _0 := ()
+    check values := ∅
+    check _2 := ∅
+    check _6 := ∅
+    check _9 := bool
+    check _18 := Box<i32, Global>[impl_Allocator_for_Global]
+    _2 = noretag move _18
+    check _18 := ∅
+    check _2 := Box<i32, Global>[impl_Allocator_for_Global]
+    storage_dead(_18)
+    check _0 := ()
+    check values := ∅
+    check _2 := Box<i32, Global>[impl_Allocator_for_Global]
+    check _6 := ∅
+    check _9 := bool
+    storage_live(_3)
+    storage_live(_19)
+    _19 = new<i32>(const 2i32)
+    ↳⚡ drop[impl_Destruct_for_Box::drop_glue<'2, i32, Global>[impl_Allocator_for_Global]] _2
+        ↳⚡ storage_dead(_9)
+            storage_dead(_6)
+            unwind_terminate
+        storage_dead(_9)
+        storage_dead(_6)
+        unwind_continue
+    check _19 := Box<i32, Global>[impl_Allocator_for_Global]
+    check _0 := ()
+    check values := ∅
+    check _2 := Box<i32, Global>[impl_Allocator_for_Global]
+    check _3 := ∅
+    check _6 := ∅
+    check _9 := bool
+    check _19 := Box<i32, Global>[impl_Allocator_for_Global]
+    _3 = noretag move _19
+    check _19 := ∅
+    check _3 := Box<i32, Global>[impl_Allocator_for_Global]
+    storage_dead(_19)
+    check _0 := ()
+    check values := ∅
+    check _2 := Box<i32, Global>[impl_Allocator_for_Global]
+    check _3 := Box<i32, Global>[impl_Allocator_for_Global]
+    check _6 := ∅
+    check _9 := bool
+    _9 = const true
+    storage_live(_11)
+    _11 = noretag move _2
+    check _2 := ∅
+    check _11 := Box<i32, Global>[impl_Allocator_for_Global]
+    storage_live(_12)
+    _12 = noretag move _3
+    check _3 := ∅
+    check _12 := Box<i32, Global>[impl_Allocator_for_Global]
+    storage_live(_13)
+    _13 = [move _11, move _12]
+    check _11 := ∅
+    check _12 := ∅
+    check _13 := [Box<i32, Global>[impl_Allocator_for_Global]; 2usize]
+    storage_dead(_11)
+    storage_dead(_12)
+    values = noretag move _13
+    check _13 := ∅
+    check values := [Box<i32, Global>[impl_Allocator_for_Global]; 2usize]
+    storage_dead(_13)
+    storage_dead(_3)
+    storage_dead(_2)
+    fake_read(values)
+    storage_live(borrowed)
+    storage_live(_5)
+    _5 = const 0usize
+    check _5 := usize
+    fake_read(values)
+    storage_live(_14)
+    _14 = noretag copy _5
+    check _14 := usize
+    storage_live(_15)
+    _15 = move _14 < const 2usize
+    check _14 := ∅
+    check _15 := bool
+    storage_dead(_14)
+    _6 = noretag move _15
+    check _15 := ∅
+    check _6 := bool
+    storage_dead(_15)
+    storage_live(_20)
+    _20 = noretag move _6
+    check _6 := ∅
+    check _20 := bool
+    storage_live(_21)
+    _21 = noretag copy _5
+    check _21 := usize
+    assert(move _20 == true) (bounds_check) else panic
+    ↳⚡ if copy _9 {
+            drop[impl_Destruct_for_array::drop_glue<'4, Box<i32, Global>[impl_Allocator_for_Global], 2usize>] values
+            ↳⚡ storage_dead(_9)
+                storage_dead(_6)
+                unwind_terminate
+        } else {
+        }
+        storage_dead(_9)
+        storage_dead(_6)
+        unwind_continue
+    check _20 := ∅
+    check _21 := ∅
+    check _0 := ()
+    check values := [Box<i32, Global>[impl_Allocator_for_Global]; 2usize]
+    check borrowed := ∅
+    check _5 := usize
+    check _6 := ∅
+    check _9 := bool
+    check _20 := ∅
+    check _21 := ∅
+    storage_dead(_20)
+    storage_dead(_21)
+    check _0 := ()
+    check values := [Box<i32, Global>[impl_Allocator_for_Global]; 2usize]
+    check borrowed := ∅
+    check _5 := usize
+    check _6 := ∅
+    check _9 := bool
+    storage_live(_16)
+    _16 = noretag copy _5
+    check _16 := usize
+    storage_live(_17)
+    lifetime_start('3)
+    _17 = &'3 values[move _16 @ s0]
+    check values := [Box<i32, Global>[impl_Allocator_for_Global]; 2usize] { [s0]: shared_loan '3 Box<i32, Global>[impl_Allocator_for_Global] }
+    check _16 := ∅
+    check _17 := &'3 Box<i32, Global>[impl_Allocator_for_Global]
+    storage_dead(_16)
+    lifetime_start('1)
+    borrowed = noretag move _17
+    check _17 := ∅
+    check borrowed := &'3 Box<i32, Global>[impl_Allocator_for_Global]
+    storage_dead(_17)
+    fake_read(borrowed)
+    storage_dead(_5)
+    storage_live(_7)
+    storage_live(_8)
+    _9 = const false
+    lifetime_end('3)
+    set values :< [Box<i32, Global>[impl_Allocator_for_Global]; 2usize] { [s0]: Box<i32, Global>[impl_Allocator_for_Global] }
+    set borrowed :< ⊥
+    _8 = move values
+    check values := ∅
+    check _8 := [Box<i32, Global>[impl_Allocator_for_Global]; 2usize] { [s0]: Box<i32, Global>[impl_Allocator_for_Global] }
+    storage_live(_22)
+    storage_live(_23)
+    _23 = noretag move _8
+    check _8 := ∅
+    check _23 := [Box<i32, Global>[impl_Allocator_for_Global]; 2usize] { [s0]: Box<i32, Global>[impl_Allocator_for_Global] }
+    _22 = drop<[Box<i32, Global>[impl_Allocator_for_Global]; 2usize]>[impl_Destruct_for_array<Box<i32, Global>[impl_Allocator_for_Global], 2usize>](move _23)
+    ↳⚡ if copy _9 {
+            drop[impl_Destruct_for_array::drop_glue<'4, Box<i32, Global>[impl_Allocator_for_Global], 2usize>] values
+            ↳⚡ storage_dead(_9)
+                storage_dead(_6)
+                unwind_terminate
+        } else {
+        }
+        storage_dead(_9)
+        storage_dead(_6)
+        unwind_continue
+    check _22 := ()
+    check _23 := ∅
+    check _0 := ()
+    check values := ∅
+    check borrowed := ⊥
+    check _6 := ∅
+    check _7 := ∅
+    check _8 := ∅
+    check _9 := bool
+    check _22 := ()
+    check _23 := ∅
+    _7 = noretag move _22
+    check _22 := ∅
+    check _7 := ()
+    storage_dead(_22)
+    storage_dead(_23)
+    check _0 := ()
+    check values := ∅
+    check borrowed := ⊥
+    check _6 := ∅
+    check _7 := ()
+    check _8 := ∅
+    check _9 := bool
+    storage_dead(_8)
+    storage_dead(_7)
+    _ = (*(*borrowed))
+    // error: BorrowCheck("cannot project a bottom")
+    _0 = const ()
+    storage_dead(borrowed)
+    _9 = const false
+    storage_dead(values)
+    storage_dead(_9)
+    storage_dead(_6)
+    return
+}
+
+
+

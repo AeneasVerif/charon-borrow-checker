@@ -124,7 +124,7 @@ fn main()
     _3 = Range::<u32> { start: const 0u32, end: const 1u32 }
     storage_live(_4)
     storage_live(_5)
-    _5 = &mut total
+    _5 = &'10 mut total
     _4 = test_crate::main::{closure} { _0: move _5 }
     storage_dead(_5)
     iter = map::<Range::<u32>, u32, test_crate::main::{closure}<'_>>(move _3, move _4)
@@ -134,8 +134,8 @@ fn main()
     fake_read(iter)
     storage_live(_6)
     storage_live(_7)
-    _7 = &two-phase-mut iter
-    _6 = next::<u32, Range::<u32>, test_crate::main::{closure}<'_>><'14>(move _7)
+    _7 = &'12 two-phase-mut iter
+    _6 = next::<u32, Range::<u32>, test_crate::main::{closure}<'_>><'17>(move _7)
     ↳⚡ unwind_continue
     storage_dead(_7)
     storage_dead(_6)
@@ -145,7 +145,7 @@ fn main()
     storage_live(_9)
     storage_live(_10)
     storage_live(_11)
-    _11 = &offset
+    _11 = &'18 offset
     _10 = test_crate::main::{closure#1} { _0: move _11 }
     storage_dead(_11)
     _9 = apply_fn::<test_crate::main::{closure#1}<'_>>(move _10)

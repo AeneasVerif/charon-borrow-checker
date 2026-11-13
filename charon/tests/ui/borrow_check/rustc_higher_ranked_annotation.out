@@ -1,0 +1,9 @@
+warning: `--exclude` makes `--charon-borrow-check` unsound: missing declarations cannot participate in typechecking; use `--opaque` instead
+
+error: unsupported region in user type ascription constraints
+  --> tests/ui/borrow_check/rustc_higher_ranked_annotation.rs:17:16
+   |
+17 |         let _: for<'a> fn(<&'a () as Trait>::Ty) = |_| {};
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+ERROR Charon failed to translate this code (1 errors)

@@ -1,0 +1,744 @@
+# Final ULLBC before serialization:
+
+// Full name: core::clone::Clone
+#[lang_item(Clone)]
+#[diagnostic_item("Clone")]
+pub trait Clone<Self>
+{
+    fn clone<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::clone::impls::{impl Clone for u32}::clone
+pub fn impl_Clone_for_u32::clone<'_0>(_1: &'_0 u32) -> u32
+= <opaque>
+
+// Full name: core::clone::impls::{impl Clone for u32}
+impl "impl_Clone_for_u32" Clone for u32 {
+    fn clone<'_0_1> = impl_Clone_for_u32::clone<'_0_1>
+    non-dyn-compatible
+}
+
+struct (_, _)<A, B> {
+  _0: A,
+  _1: B,
+}
+
+// Full name: core::marker::Copy
+#[lang_item(Copy)]
+#[diagnostic_item("Copy")]
+pub trait Copy<Self>
+{
+    proof ImpliedClause0: (Self: Clone)
+    non-dyn-compatible
+}
+
+// Full name: core::intrinsics::sub_with_overflow
+#[rustc_intrinsic]
+pub fn sub_with_overflow<T>(x_1: T, y_2: T) -> (T, bool)
+where
+    TraitClause0: (T: Copy),
+= <intrinsic:sub_with_overflow>
+
+// Full name: core::marker::{impl Copy for u32}
+impl "impl_Copy_for_u32" Copy for u32 {
+    proof ImpliedClause0: (u32: Clone) = impl_Clone_for_u32
+    non-dyn-compatible
+}
+
+struct () {}
+
+// Full name: test_crate::identity
+fn identity<'_0>(x: &'_0 mut u32) -> &'_0 mut u32
+{
+    let mut _0: &'0 mut u32; // return
+        where _0 :< &'_0 mut u32 (modulo loans and bottoms);
+    let x: &'1 mut u32; // arg #1
+        where x :< &'_0 mut u32 (modulo loans and bottoms);
+    let mut _2: &'2 mut u32; // anonymous local
+    let mut _3: &'2 mut u32; // anonymous local
+    let mut _4: &'0 mut u32; // anonymous local
+
+    bb0: {
+        check x := &'_0 mut u32;
+        lifetime_start('3);
+        set '3: '_0;
+        storage_live(_0);
+        check _0 :< &'3 mut u32 (modulo loans and bottoms);
+        storage_live(_2);
+        storage_live(_3);
+        lifetime_start('1);
+        lifetime_start('4);
+        lifetime_start('5);
+        set '5: '_0;
+        set '_0: '5;
+        _3 = &'4 mut (*x);
+        check x := &'_0 mut (u32 | mut_loan '4 u32);
+        check x :< &'5 mut u32 (modulo loans and bottoms);
+        check _3 := &'4 mut u32;
+        lifetime_start('2);
+        _2 = noretag move _3;
+        check _3 := ∅;
+        check _2 := &'4 mut u32;
+        storage_dead(_3);
+        storage_live(_4);
+        lifetime_start('2);
+        lifetime_start('6);
+        _4 = &'6 mut (*_2);
+        check _2 := &'4 mut (u32 | mut_loan '6 u32);
+        check _4 := &'6 mut u32;
+        lifetime_start('0);
+        lifetime_start('7);
+        set '7: '_0;
+        set '6: '7;
+        _0 = noretag move _4;
+        check _4 := ∅;
+        check _0 := &'6 mut u32;
+        check _0 :< &'7 mut u32 (modulo loans and bottoms);
+        storage_dead(_4);
+        set '4: '6;
+        storage_dead(_2);
+        set '_0: '4;
+        storage_dead(x);
+        lifetime_start('8);
+        set '8: '_0;
+        set '_0: '8;
+        set _0 :< &'_0 mut u32;
+        check _0 :< &'8 mut u32 (modulo loans and bottoms);
+        return;
+    }
+}
+
+// Full name: test_crate::call_into_join
+fn call_into_join<'_0>(choose: bool, x: &'_0 mut u32)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let choose: bool; // arg #1
+        where choose :< bool (modulo loans and bottoms);
+    let mut x: &'0 mut u32; // arg #2
+        where x :< &'_0 mut u32 (modulo loans and bottoms);
+    let _3: (); // anonymous local
+    let mut _4: bool; // anonymous local
+    let mut _5: &'1 mut u32; // anonymous local
+    let mut _6: &'2 mut u32; // anonymous local
+    let mut _7: &'3 mut u32; // anonymous local
+    let mut _8: (); // anonymous local
+    let mut _9: &'3 mut u32; // anonymous local
+    let mut _10: &'1 mut u32; // anonymous local
+    let mut _11: bool; // anonymous local
+    let mut _12: &'2 mut u32; // anonymous local
+    let mut _13: &'3 mut u32; // anonymous local
+
+    bb0: {
+        check choose := bool;
+        check x := &'_0 mut u32;
+        storage_live(_0);
+        check _0 :< () (modulo loans and bottoms);
+        storage_live(_8);
+        _8 = ();
+        check _8 := ();
+        _0 = noretag move _8;
+        check _8 := ∅;
+        check _0 := ();
+        check _0 :< () (modulo loans and bottoms);
+        storage_dead(_8);
+        storage_live(_3);
+        storage_live(_4);
+        _4 = copy choose;
+        check _4 := bool;
+        storage_live(_11);
+        _11 = noretag move _4;
+        check _4 := ∅;
+        check _11 := bool;
+        if move _11 -> bb1 else -> bb6;
+    }
+
+    bb1: {
+        check _11 := ∅;
+        check _0 := ();
+        check choose := bool;
+        check x := &'_0 mut u32;
+        check _3 := ∅;
+        check _4 := ∅;
+        storage_dead(_11);
+        goto bb2;
+    }
+
+    bb2: {
+        check _0 := ();
+        check choose := bool;
+        check x := &'_0 mut u32;
+        check _3 := ∅;
+        check _4 := ∅;
+        storage_live(_5);
+        storage_live(_6);
+        storage_live(_7);
+        storage_live(_9);
+        lifetime_start('0);
+        lifetime_start('4);
+        lifetime_start('5);
+        set '4: '5;
+        lifetime_start('6);
+        set '6: '_0;
+        set '_0: '6;
+        _9 = &'4 two-phase-mut (*x);
+        check x := &'_0 mut (u32 | two_phase_loan '5 (u32 | u32) (mut_loan '4 u32));
+        check x :< &'6 mut u32 (modulo loans and bottoms);
+        check _9 := reserved '5 (&'4 mut u32);
+        lifetime_start('3);
+        _7 = noretag move _9;
+        check _9 := ∅;
+        check _7 := reserved '5 (&'4 mut u32);
+        storage_dead(_9);
+        storage_live(_12);
+        storage_live(_13);
+        lifetime_start('3);
+        _13 = noretag move _7;
+        check _7 := ∅;
+        check _13 := reserved '5 (&'4 mut u32);
+        lifetime_start('7);
+        lifetime_end('5);
+        lifetime_start('8);
+        set '8: '_0;
+        set '_0: '8;
+        set x :< &'_0 mut (u32 | mut_loan '4 u32);
+        check x :< &'8 mut u32 (modulo loans and bottoms);
+        set _13 :< &'4 mut u32;
+        set '4: '7;
+        _12 = identity<'7>(move _13) -> bb3 (unwind: bb5);
+    }
+
+    bb3: {
+        check _12 := &'7 mut u32;
+        check _13 := ∅;
+        check _0 := ();
+        check choose := bool;
+        check x := &'_0 mut (u32 | mut_loan '4 u32);
+        check _3 := ∅;
+        check _4 := ∅;
+        check _5 := ∅;
+        check _6 := ∅;
+        check _7 := ∅;
+        check '4: '7;
+        lifetime_start('2);
+        _6 = noretag move _12;
+        check _12 := ∅;
+        check _6 := &'7 mut u32;
+        storage_dead(_12);
+        storage_dead(_13);
+        goto bb4;
+    }
+
+    bb4: {
+        check _0 := ();
+        check choose := bool;
+        check x := &'_0 mut (u32 | mut_loan '4 u32);
+        check _3 := ∅;
+        check _4 := ∅;
+        check _5 := ∅;
+        check _6 := &'7 mut u32;
+        check _7 := ∅;
+        check '4: '7;
+        storage_live(_10);
+        lifetime_start('2);
+        lifetime_start('9);
+        _10 = &'9 mut (*_6);
+        check _6 := &'7 mut (u32 | mut_loan '9 u32);
+        check _10 := &'9 mut u32;
+        lifetime_start('1);
+        _5 = noretag move _10;
+        check _10 := ∅;
+        check _5 := &'9 mut u32;
+        storage_dead(_10);
+        storage_dead(_7);
+        lifetime_start('1);
+        set '_0: '4;
+        lifetime_start('10);
+        set '10: '_0;
+        set '9: '10;
+        x = move _5;
+        check _5 := ∅;
+        check x := &'9 mut u32;
+        check x :< &'10 mut u32 (modulo loans and bottoms);
+        storage_dead(_5);
+        set '7: '9;
+        storage_dead(_6);
+        _3 = const ();
+        check _3 := ();
+        goto bb8;
+    }
+
+    bb5 (cleanup): {
+        check _13 := ∅;
+        check _0 := ();
+        check choose := bool;
+        check x := &'_0 mut (u32 | mut_loan '4 u32);
+        check _3 := ∅;
+        check _4 := ∅;
+        check _5 := ∅;
+        check _6 := ∅;
+        check _7 := ∅;
+        check _12 := ∅;
+        set '_0: '4;
+        storage_dead(x);
+        storage_dead(choose);
+        storage_dead(_13);
+        storage_dead(_12);
+        storage_dead(_7);
+        storage_dead(_6);
+        storage_dead(_5);
+        storage_dead(_4);
+        storage_dead(_3);
+        storage_dead(_0);
+        unwind_continue;
+    }
+
+    bb6: {
+        check _11 := ∅;
+        check _0 := ();
+        check choose := bool;
+        check x := &'_0 mut u32;
+        check _3 := ∅;
+        check _4 := ∅;
+        storage_dead(_11);
+        goto bb7;
+    }
+
+    bb7: {
+        check _0 := ();
+        check choose := bool;
+        check x := &'_0 mut u32;
+        check _3 := ∅;
+        check _4 := ∅;
+        _3 = const ();
+        check _3 := ();
+        lifetime_start('9);
+        set '_0: '9;
+        lifetime_start('11);
+        set '11: '_0;
+        set '9: '11;
+        set x :< &'9 mut u32;
+        check x :< &'11 mut u32 (modulo loans and bottoms);
+        goto bb8;
+    }
+
+    bb8: {
+        check _0 := ();
+        check choose := bool;
+        check x := &'9 mut u32;
+        check _3 := ();
+        check _4 := ∅;
+        check '_0: '9;
+        check '9: '_0;
+        storage_dead(_4);
+        storage_dead(_3);
+        lifetime_start('12);
+        set '12: '_0;
+        set '9: '12;
+        (*x) = const 1u32;
+        check x := &'9 mut u32;
+        check x :< &'12 mut u32 (modulo loans and bottoms);
+        _0 = const ();
+        check _0 := ();
+        check _0 :< () (modulo loans and bottoms);
+        storage_dead(x);
+        storage_dead(choose);
+        return;
+    }
+}
+
+// Full name: test_crate::conditional_write
+fn conditional_write<'_0>(choose: bool, x: &'_0 mut u32)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let choose: bool; // arg #1
+        where choose :< bool (modulo loans and bottoms);
+    let x: &'0 mut u32; // arg #2
+        where x :< &'_0 mut u32 (modulo loans and bottoms);
+    let _3: (); // anonymous local
+    let mut _4: bool; // anonymous local
+    let mut _5: (); // anonymous local
+    let mut _6: bool; // anonymous local
+
+    bb0: {
+        check choose := bool;
+        check x := &'_0 mut u32;
+        storage_live(_0);
+        check _0 :< () (modulo loans and bottoms);
+        storage_live(_5);
+        _5 = ();
+        check _5 := ();
+        _0 = noretag move _5;
+        check _5 := ∅;
+        check _0 := ();
+        check _0 :< () (modulo loans and bottoms);
+        storage_dead(_5);
+        storage_live(_3);
+        storage_live(_4);
+        _4 = copy choose;
+        check _4 := bool;
+        storage_live(_6);
+        _6 = noretag move _4;
+        check _4 := ∅;
+        check _6 := bool;
+        if move _6 -> bb1 else -> bb3;
+    }
+
+    bb1: {
+        check _6 := ∅;
+        check _0 := ();
+        check choose := bool;
+        check x := &'_0 mut u32;
+        check _3 := ∅;
+        check _4 := ∅;
+        storage_dead(_6);
+        goto bb2;
+    }
+
+    bb2: {
+        check _0 := ();
+        check choose := bool;
+        check x := &'_0 mut u32;
+        check _3 := ∅;
+        check _4 := ∅;
+        lifetime_start('1);
+        set '1: '_0;
+        set '_0: '1;
+        (*x) = const 1u32;
+        check x := &'_0 mut u32;
+        check x :< &'1 mut u32 (modulo loans and bottoms);
+        _3 = const ();
+        check _3 := ();
+        goto bb5;
+    }
+
+    bb3: {
+        check _6 := ∅;
+        check _0 := ();
+        check choose := bool;
+        check x := &'_0 mut u32;
+        check _3 := ∅;
+        check _4 := ∅;
+        storage_dead(_6);
+        goto bb4;
+    }
+
+    bb4: {
+        check _0 := ();
+        check choose := bool;
+        check x := &'_0 mut u32;
+        check _3 := ∅;
+        check _4 := ∅;
+        _3 = const ();
+        check _3 := ();
+        lifetime_start('2);
+        set '2: '_0;
+        set '_0: '2;
+        set x :< &'_0 mut u32;
+        check x :< &'2 mut u32 (modulo loans and bottoms);
+        goto bb5;
+    }
+
+    bb5: {
+        check _0 := ();
+        check choose := bool;
+        check x := &'_0 mut u32;
+        check _3 := ();
+        check _4 := ∅;
+        storage_dead(_4);
+        storage_dead(_3);
+        lifetime_start('3);
+        set '3: '_0;
+        set '_0: '3;
+        (*x) = const 2u32;
+        check x := &'_0 mut u32;
+        check x :< &'3 mut u32 (modulo loans and bottoms);
+        _0 = const ();
+        check _0 := ();
+        check _0 :< () (modulo loans and bottoms);
+        storage_dead(x);
+        storage_dead(choose);
+        return;
+    }
+}
+
+// Full name: test_crate::loop_entry
+fn loop_entry() -> !
+{
+    let mut _0: !; // return
+        where _0 :< ! (modulo loans and bottoms);
+    let mut _1: (); // anonymous local
+
+    bb0: {
+        storage_live(_0);
+        check _0 :< ! (modulo loans and bottoms);
+        storage_live(_1);
+        set _1 :< ()?;
+        goto bb1;
+    }
+
+    bb1: {
+        check _0 := ∅;
+        check _1 := ()?;
+        _1 = const ();
+        check _1 := ();
+        set _1 :< ()?;
+        goto bb1;
+    }
+}
+
+// Full name: test_crate::loop_backedge
+fn loop_backedge<'_0>(count: u32, x: &'_0 mut u32)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let mut count: u32; // arg #1
+        where count :< u32 (modulo loans and bottoms);
+    let x: &'0 mut u32; // arg #2
+        where x :< &'_0 mut u32 (modulo loans and bottoms);
+    let mut _3: (); // anonymous local
+    let mut _4: bool; // anonymous local
+    let mut _5: u32; // anonymous local
+    let mut _6: u32; // anonymous local
+    let mut _7: (u32, bool); // anonymous local
+    let mut _8: (); // anonymous local
+    let mut _9: u32; // anonymous local
+    let mut _10: bool; // anonymous local
+    let mut _11: bool; // anonymous local
+    let mut _12: (u32, bool); // anonymous local
+    let mut _13: u32; // anonymous local
+    let mut _14: bool; // anonymous local
+    let mut _15: u32; // anonymous local
+
+    bb0: {
+        check count := u32;
+        check x := &'_0 mut u32;
+        storage_live(_0);
+        check _0 :< () (modulo loans and bottoms);
+        storage_live(_3);
+        storage_live(_7);
+        storage_live(_8);
+        _8 = ();
+        check _8 := ();
+        _0 = noretag move _8;
+        check _8 := ∅;
+        check _0 := ();
+        check _0 :< () (modulo loans and bottoms);
+        storage_dead(_8);
+        set _3 :< ()?;
+        set _7 :< (∅, ∅)?;
+        goto bb1;
+    }
+
+    bb1: {
+        check _0 := ();
+        check count := u32;
+        check x := &'_0 mut u32;
+        check _3 := ()?;
+        check _7 := (∅, ∅)?;
+        storage_live(_4);
+        storage_live(_5);
+        _5 = copy count;
+        check _5 := u32;
+        storage_live(_9);
+        _9 = noretag move _5;
+        check _5 := ∅;
+        check _9 := u32;
+        storage_live(_10);
+        _10 = move _9 != const 0u32;
+        check _9 := ∅;
+        check _10 := bool;
+        storage_dead(_9);
+        _4 = noretag move _10;
+        check _10 := ∅;
+        check _4 := bool;
+        storage_dead(_10);
+        storage_live(_11);
+        _11 = noretag move _4;
+        check _4 := ∅;
+        check _11 := bool;
+        if move _11 -> bb2 else -> bb10;
+    }
+
+    bb2: {
+        check _11 := ∅;
+        check _0 := ();
+        check count := u32;
+        check x := &'_0 mut u32;
+        check _3 := ()?;
+        check _4 := ∅;
+        check _5 := ∅;
+        check _7 := (∅, ∅)?;
+        storage_dead(_11);
+        goto bb3;
+    }
+
+    bb3: {
+        check _0 := ();
+        check count := u32;
+        check x := &'_0 mut u32;
+        check _3 := ()?;
+        check _4 := ∅;
+        check _5 := ∅;
+        check _7 := (∅, ∅)?;
+        storage_dead(_5);
+        storage_live(_6);
+        _6 = copy count;
+        check _6 := u32;
+        lifetime_start('1);
+        set '1: '_0;
+        set '_0: '1;
+        (*x) = move _6;
+        check _6 := ∅;
+        check x := &'_0 mut u32;
+        check x :< &'1 mut u32 (modulo loans and bottoms);
+        storage_dead(_6);
+        storage_live(_12);
+        storage_live(_13);
+        _13 = noretag copy count;
+        check _13 := u32;
+        _12 = sub_with_overflow<u32>[impl_Copy_for_u32](move _13, const 1u32) -> bb4 (unwind: bb9);
+    }
+
+    bb4: {
+        check _12 := (u32, bool);
+        check _13 := ∅;
+        check _0 := ();
+        check count := u32;
+        check x := &'_0 mut u32;
+        check _3 := ()?;
+        check _4 := ∅;
+        check _7 := (∅, ∅)?;
+        _7 = noretag move _12;
+        check _12 := ∅;
+        check _7 := (u32, bool);
+        storage_dead(_12);
+        storage_dead(_13);
+        goto bb5;
+    }
+
+    bb5: {
+        check _0 := ();
+        check count := u32;
+        check x := &'_0 mut u32;
+        check _3 := ()?;
+        check _4 := ∅;
+        check _7 := (u32, bool);
+        storage_live(_14);
+        _14 = noretag move _7._1;
+        check _7 := (u32, ∅);
+        check _14 := bool;
+        storage_live(_15);
+        _15 = noretag copy count;
+        check _15 := u32;
+        assert assert(move _14 == false) (overflow) -> bb6 (unwind: bb8);
+    }
+
+    bb6: {
+        check _14 := ∅;
+        check _15 := ∅;
+        check _0 := ();
+        check count := u32;
+        check x := &'_0 mut u32;
+        check _3 := ()?;
+        check _4 := ∅;
+        check _7 := (u32, ∅);
+        storage_dead(_14);
+        storage_dead(_15);
+        goto bb7;
+    }
+
+    bb7: {
+        check _0 := ();
+        check count := u32;
+        check x := &'_0 mut u32;
+        check _3 := ()?;
+        check _4 := ∅;
+        check _7 := (u32, ∅);
+        count = move _7._0;
+        check _7 := (∅, ∅);
+        check count := u32;
+        check count :< u32 (modulo loans and bottoms);
+        _3 = const ();
+        check _3 := ();
+        storage_dead(_4);
+        lifetime_start('2);
+        set '2: '_0;
+        set '_0: '2;
+        set x :< &'_0 mut u32;
+        check x :< &'2 mut u32 (modulo loans and bottoms);
+        set _3 :< ()?;
+        set _7 :< (∅, ∅)?;
+        goto bb1;
+    }
+
+    bb8 (cleanup): {
+        check _14 := ∅;
+        check _15 := ∅;
+        check _0 := ();
+        check count := u32;
+        check x := &'_0 mut u32;
+        check _3 := ()?;
+        check _4 := ∅;
+        check _7 := (u32, ∅);
+        storage_dead(_7);
+        storage_dead(_3);
+        storage_dead(x);
+        storage_dead(count);
+        storage_dead(_15);
+        storage_dead(_14);
+        storage_dead(_4);
+        storage_dead(_0);
+        unwind_continue;
+    }
+
+    bb9 (cleanup): {
+        check _13 := ∅;
+        check _0 := ();
+        check count := u32;
+        check x := &'_0 mut u32;
+        check _3 := ()?;
+        check _4 := ∅;
+        check _7 := (∅, ∅)?;
+        check _12 := ∅;
+        undefined_behavior;
+    }
+
+    bb10: {
+        check _11 := ∅;
+        check _0 := ();
+        check count := u32;
+        check x := &'_0 mut u32;
+        check _3 := ()?;
+        check _4 := ∅;
+        check _5 := ∅;
+        check _7 := (∅, ∅)?;
+        storage_dead(_11);
+        goto bb11;
+    }
+
+    bb11: {
+        check _0 := ();
+        check count := u32;
+        check x := &'_0 mut u32;
+        check _3 := ()?;
+        check _4 := ∅;
+        check _5 := ∅;
+        check _7 := (∅, ∅)?;
+        storage_dead(_5);
+        _0 = const ();
+        check _0 := ();
+        check _0 :< () (modulo loans and bottoms);
+        storage_dead(_4);
+        storage_dead(_7);
+        storage_dead(_3);
+        storage_dead(x);
+        storage_dead(count);
+        return;
+    }
+}
+
+
+

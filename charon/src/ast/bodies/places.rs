@@ -49,6 +49,10 @@ pub enum ProjectionElem {
     Index {
         offset: Box<Operand>,
         from_end: bool,
+        /// Symbolic index used to identify a given projection during borrow-checking. This is
+        /// recorded here to make borrow-checking deterministic once inference is done. This is of
+        /// course not reused across loops. `None` before borrow-checking.
+        symbolic_index: Option<SymbolicVal>,
     },
     /// Take a subslice of a slice or array. If `from_end` is `true` this is
     /// `slice[from..slice.len() - to]`, otherwise this is `slice[from..to]`.
@@ -73,6 +77,28 @@ pub enum ProjectionElem {
         ty: Ty,
         ty_is_sized: Option<TraitRef>,
     },
+}
+
+/// Error raised when trying to create a projected place.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ProjectError {
+    /// The crate is missing information we need.
+    MissingItem,
+    /// This projection is never valid for the base type.
+    InvalidProjection,
+    /// Trying to `project_mut` but the projected type isn't constrainted enough by the current one
+    /// that it can be modified, e.g. `PtrMetadata` projection.
+    CannotMutate,
+    /// Trying to project into a moved-out value.
+    ProjectMovedOut,
+    /// Trying to project into the bottom type.
+    ProjectBottom,
+    /// Trying to project into a mutable loan.
+    ProjectMutLoan,
+    /// Trying to project a field of a variant that is not known to be active.
+    InactiveVariant,
+    /// An unknown-index override can't be projected through.
+    UnknownIndexOverride,
 }
 
 impl Place {
@@ -119,6 +145,13 @@ impl Place {
             PlaceKind::Global(_) => None,
         }
     }
+    pub fn global_base(&self) -> Option<&GlobalDeclRef> {
+        match &self.kind {
+            PlaceKind::Local(..) => None,
+            PlaceKind::Projection(subplace, _) => subplace.global_base(),
+            PlaceKind::Global(gref) => Some(gref),
+        }
+    }
 
     pub fn project(self, elem: ProjectionElem, ty: Ty) -> Self {
         Self {
@@ -127,8 +160,12 @@ impl Place {
         }
     }
 
-    pub fn project_auto_ty(self, krate: &TranslatedCrate, proj: ProjectionElem) -> Option<Self> {
-        Some(Place {
+    pub fn project_auto_ty(
+        self,
+        krate: &TranslatedCrate,
+        proj: ProjectionElem,
+    ) -> Result<Self, ProjectError> {
+        Ok(Place {
             ty: proj.project_type(krate, &self.ty)?,
             kind: PlaceKind::Projection(Box::new(self), proj),
         })
@@ -137,11 +174,12 @@ impl Place {
     /// Dereferences the place. Panics if the type cannot be dereferenced.
     pub fn deref(self) -> Place {
         use TyKind::*;
-        let proj_ty = match self.ty.kind() {
-            Ref(_, ty, _) | RawPtr(ty, _) => ty.clone(),
+        let proj_ty = match self.ty.skip_overrides().kind() {
+            Ref(_, _, ty, _) | RawPtr(ty, _) => ty.clone(),
             Adt(tref) if tref.is_box() => tref.generics.types[0].clone(),
-            Adt(..) | TypeVar(_) | Scalar(_) | Never | TraitType(..) | DynTrait(..) | FnPtr(..)
-            | FnDef(..) | PtrMetadata(..) | Array(..) | Slice(..) | Pattern(..) | Error(..) => {
+            Adt(..) | TypeVar(_) | Scalar(_) | Never | Borrowck(_) | TraitType(..)
+            | DynTrait(..) | FnPtr(..) | FnDef(..) | PtrMetadata(..) | Array(..) | Slice(..)
+            | Pattern(..) | Error(..) => {
                 panic!("internal type error")
             }
         };
@@ -181,65 +219,138 @@ impl Place {
 
 impl ProjectionElem {
     /// Compute the type obtained when applying the current projection to a place of type `ty`.
-    pub fn project_type(&self, krate: &TranslatedCrate, ty: &Ty) -> Option<Ty> {
+    pub fn project_type(&self, krate: &TranslatedCrate, ty: &Ty) -> Result<Ty, ProjectError> {
         use ProjectionElem::*;
-        Some(match self {
+        match ty.kind() {
+            TyKind::Borrowck(BorrowckTy::Loan(_, _, kind)) if kind.is_unique() => {
+                return Err(ProjectError::ProjectMutLoan);
+            }
+            // Loans have the same projections as the type they contain.
+            TyKind::Borrowck(BorrowckTy::Loan(_, inner, _)) => {
+                return self.project_type(krate, inner);
+            }
+            TyKind::Borrowck(BorrowckTy::TwoPhaseLoan { current, .. }) => {
+                return self.project_type(krate, current);
+            }
+            TyKind::Borrowck(BorrowckTy::MovedOut)
+            | TyKind::Borrowck(BorrowckTy::MaybeMovedOut(_)) => {
+                return Err(ProjectError::ProjectMovedOut);
+            }
+            TyKind::Borrowck(BorrowckTy::Bottom) => return Err(ProjectError::ProjectBottom),
+            _ => (),
+        }
+        Ok(match self {
             Deref => {
                 use TyKind::*;
-                match ty.kind() {
-                    Ref(_, ty, _) | RawPtr(ty, _) => ty.clone(),
-                    Adt(tref) if tref.is_box() => tref.generics.types[0].clone(),
-                    Adt(..) | TypeVar(_) | Scalar(_) | Never | TraitType(..) | DynTrait(..)
-                    | Array(..) | Slice(..) | FnPtr(..) | FnDef(..) | PtrMetadata(..)
-                    | Pattern(..) | Error(..) => {
-                        // Type error
-                        return None;
+                match ty.skip_overrides().kind() {
+                    Ref(_, _, ty, _) | RawPtr(ty, _) => ty.clone(),
+                    Adt(tref) if tref.is_box() => ty
+                        .adt_override()
+                        .and_then(|adt_override| adt_override.field_types.get(FieldId::ZERO))
+                        .unwrap_or(&tref.generics.types[0])
+                        .clone(),
+                    Adt(..) | TypeVar(_) | Scalar(_) | Never | Borrowck(_) | TraitType(..)
+                    | DynTrait(..) | Array(..) | Slice(..) | FnPtr(..) | FnDef(..)
+                    | PtrMetadata(..) | Pattern(..) | Error(..) => {
+                        return Err(ProjectError::InvalidProjection);
                     }
                 }
             }
             Field(variant_id, field_id) => {
-                let tref = ty.as_adt()?;
-                let type_decl = krate.type_decls.get(tref.id)?;
+                let tref = ty.as_adt().ok_or(ProjectError::InvalidProjection)?;
+                let adt_override = ty.adt_override();
+                if let Some(adt_override) = adt_override
+                    && let Some(active_variant) = adt_override.variant
+                    && let Some(projected_variant) = *variant_id
+                    && active_variant != projected_variant
+                {
+                    return Err(ProjectError::InactiveVariant);
+                }
+                let type_decl = krate
+                    .type_decls
+                    .get(tref.id)
+                    .ok_or(ProjectError::MissingItem)?;
                 use TypeDeclKind::*;
                 match &type_decl.kind {
                     Struct(fields) | Union(fields) => {
                         if variant_id.is_some() {
-                            return None;
+                            return Err(ProjectError::InvalidProjection);
                         };
-                        fields.get(*field_id)?.ty.clone().substitute(&tref.generics)
+                        if let Some(ty) = adt_override
+                            .as_ref()
+                            .and_then(|adt_override| adt_override.field_types.get(*field_id))
+                        {
+                            ty.clone()
+                        } else {
+                            fields
+                                .get(*field_id)
+                                .ok_or(ProjectError::InvalidProjection)?
+                                .ty
+                                .clone()
+                                .substitute(&tref.generics)
+                        }
                     }
                     Enum(variants) => {
-                        let variant_id = (*variant_id)?;
-                        let variant = variants.get(variant_id)?;
-                        variant
-                            .fields
-                            .get(*field_id)?
-                            .ty
-                            .clone()
-                            .substitute(&tref.generics)
+                        let variant_id = (*variant_id).ok_or(ProjectError::InvalidProjection)?;
+                        let variant = variants
+                            .get(variant_id)
+                            .ok_or(ProjectError::InvalidProjection)?;
+                        if let Some(adt_override) = adt_override
+                            && let Some(ty) = adt_override.field_types.get(*field_id)
+                        {
+                            assert_eq!(adt_override.variant, Some(variant_id));
+                            ty.clone()
+                        } else {
+                            variant
+                                .fields
+                                .get(*field_id)
+                                .ok_or(ProjectError::InvalidProjection)?
+                                .ty
+                                .clone()
+                                .substitute(&tref.generics)
+                        }
                     }
-                    Opaque | Alias(_) | Error(_) => return None,
+                    Opaque | Alias(_) | Error(_) => {
+                        return Err(ProjectError::InvalidProjection);
+                    }
                 }
             }
-            PtrMetadata => ty.builtin_deref(krate)?.get_ptr_metadata(krate).into_type(),
-            Index { .. } => ty.as_array_or_slice()?.clone(),
+            PtrMetadata => ty
+                .skip_overrides()
+                .builtin_deref(krate)
+                .ok_or(ProjectError::InvalidProjection)?
+                .get_ptr_metadata(krate)
+                .into_type(),
+            Index { .. } => match ty.kind() {
+                TyKind::Array(inner, _, _) | TyKind::Slice(inner, _) => inner.clone(),
+                TyKind::Borrowck(BorrowckTy::SliceOverride(..)) => {
+                    return Err(ProjectError::UnknownIndexOverride);
+                }
+                _ => return Err(ProjectError::InvalidProjection),
+            },
             Subslice { from, to, from_end } => match ty.kind() {
-                TyKind::Slice(..) => ty.clone(),
-                TyKind::Array(elem, len, ty_is_sized) => {
-                    let lit = |op: &Operand| op.as_const()?.as_usize_literal();
+                TyKind::Slice(_, _) => ty.clone(),
+                TyKind::Array(inner, len, sized) => {
+                    let lit = |op: &Operand| {
+                        op.as_const()
+                            .and_then(ConstantExpr::as_usize_literal)
+                            .ok_or(ProjectError::InvalidProjection)
+                    };
                     let (from, to) = (lit(from)?, lit(to)?);
                     let len = if *from_end {
-                        len.as_usize_literal()?.checked_sub(from + to)?
+                        len.as_usize_literal()
+                            .and_then(|len| len.checked_sub(from + to))
+                            .ok_or(ProjectError::InvalidProjection)?
                     } else {
-                        to.checked_sub(from)?
+                        to.checked_sub(from)
+                            .ok_or(ProjectError::InvalidProjection)?
                     };
-                    Ty::mk_array(
-                        elem.clone(),
-                        ConstantExpr::mk_usize(len),
-                        ty_is_sized.clone(),
-                    )
+                    Ty::mk_array(inner.clone(), ConstantExpr::mk_usize(len), sized.clone())
                 }
-                _ => return None,
+                TyKind::Borrowck(BorrowckTy::SliceOverride(..)) => {
+                    return Err(ProjectError::UnknownIndexOverride);
+                }
+                _ => return Err(ProjectError::InvalidProjection),
             },
             Offset { ty, .. } => ty.clone(),
         })

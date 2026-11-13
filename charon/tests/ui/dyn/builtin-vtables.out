@@ -633,8 +633,8 @@ extern "rust-call" fn impl_FnMut_tuple_for_closure::call_mut<'_0>(state: &'_0 mu
 
     storage_live(_0)
     storage_live(_3)
-    _3 = &(*state)
-    _0 = impl_Fn_tuple_for_closure::call<'2>(move _3, move args)
+    _3 = &'2 (*state)
+    _0 = impl_Fn_tuple_for_closure::call<'3>(move _3, move args)
     ↳⚡ storage_dead(_3)
         storage_dead(args)
         storage_dead(state)
@@ -655,8 +655,8 @@ extern "rust-call" fn impl_FnOnce_tuple_for_closure::call_once(_1: {closure}, _2
 
     storage_live(_0)
     storage_live(_3)
-    _3 = &mut _1
-    _0 = impl_FnMut_tuple_for_closure::call_mut<'3>(move _3, move _2)
+    _3 = &'2 mut _1
+    _0 = impl_FnMut_tuple_for_closure::call_mut<'4>(move _3, move _2)
     ↳⚡ storage_dead(_3)
         storage_dead(_2)
         storage_dead(_1)
@@ -841,20 +841,20 @@ fn main()
     let mut _14: &'19 {closure}; // anonymous local
     let mut _15: &'20 some_fn; // anonymous local
     let mut _16: &'21 some_fn; // anonymous local
-    let mut _17: &'28 {closure}; // anonymous local
-    let mut _18: &'34 generic_fn<u32>[{built_in impl Sized for u32}]; // anonymous local
-    let mut _19: &'40 some_fn; // anonymous local
+    let mut _17: &'30 {closure}; // anonymous local
+    let mut _18: &'38 generic_fn<u32>[{built_in impl Sized for u32}]; // anonymous local
+    let mut _19: &'46 some_fn; // anonymous local
     let mut _20: some_fn; // anonymous local
-    let mut _21: &'41 {closure}; // anonymous local
+    let mut _21: &'48 {closure}; // anonymous local
     let mut _22: {closure}; // anonymous local
-    let mut _23: &'42 generic_fn<u32>[{built_in impl Sized for u32}]; // anonymous local
+    let mut _23: &'50 generic_fn<u32>[{built_in impl Sized for u32}]; // anonymous local
     let mut _24: generic_fn<u32>[{built_in impl Sized for u32}]; // anonymous local
 
     storage_live(_16)
     storage_live(_19)
     storage_live(_20)
     _20 = const some_fn
-    _19 = &_20
+    _19 = &'47 _20
     _16 = move _19
     storage_live(_0)
     storage_live(_13)
@@ -866,11 +866,11 @@ fn main()
     storage_live(_3)
     storage_live(_4)
     _15 = move _16
-    _4 = &(*_15)
-    _3 = &(*_4)
-    _2 = unsize_cast<&'22 (dyn Fn<(u32,), ImpliedClause1::ImpliedClause1::Output = u32> + '23), &{impl Fn<(u32,)> for some_fn}::{vtable}>(move _3)
+    _4 = &'22 (*_15)
+    _3 = &'23 (*_4)
+    _2 = unsize_cast<&'24 (dyn Fn<(u32,), ImpliedClause1::ImpliedClause1::Output = u32> + '25), &{impl Fn<(u32,)> for some_fn}::{vtable}>(move _3)
     storage_dead(_3)
-    _1 = takes_fn<'27>(move _2)
+    _1 = takes_fn<'29>(move _2)
     ↳⚡ storage_dead(_15)
         storage_dead(_14)
         storage_dead(_13)
@@ -879,7 +879,7 @@ fn main()
     storage_live(_21)
     storage_live(_22)
     _22 = {closure} {  }
-    _21 = &_22
+    _21 = &'49 _22
     _17 = move _21
     storage_dead(_2)
     storage_dead(_4)
@@ -889,11 +889,11 @@ fn main()
     storage_live(_7)
     storage_live(_8)
     _14 = move _17
-    _8 = &(*_14)
-    _7 = &(*_8)
-    _6 = unsize_cast<&'29 (dyn Fn<(u32,), ImpliedClause1::ImpliedClause1::Output = u32> + '30), &impl_Fn_tuple_for_closure::{vtable}>(move _7)
+    _8 = &'31 (*_14)
+    _7 = &'32 (*_8)
+    _6 = unsize_cast<&'33 (dyn Fn<(u32,), ImpliedClause1::ImpliedClause1::Output = u32> + '34), &impl_Fn_tuple_for_closure::{vtable}>(move _7)
     storage_dead(_7)
-    _5 = takes_fn<'33>(move _6)
+    _5 = takes_fn<'37>(move _6)
     ↳⚡ storage_dead(_15)
         storage_dead(_14)
         storage_dead(_13)
@@ -903,7 +903,7 @@ fn main()
     storage_live(_24)
     // The `Fn*` impls of an instantiated generic fn item.
     _24 = const generic_fn<u32>[{built_in impl Sized for u32}]
-    _23 = &_24
+    _23 = &'51 _24
     _18 = move _23
     storage_dead(_6)
     storage_dead(_8)
@@ -913,11 +913,11 @@ fn main()
     storage_live(_11)
     storage_live(_12)
     _13 = move _18
-    _12 = &(*_13)
-    _11 = &(*_12)
-    _10 = unsize_cast<&'35 (dyn Fn<(u32,), ImpliedClause1::ImpliedClause1::Output = u32> + '36), &{impl Fn<(T,)> for generic_fn<T>[TraitClause0]}::{vtable}<u32>[{built_in impl Sized for u32}]>(move _11)
+    _12 = &'39 (*_13)
+    _11 = &'40 (*_12)
+    _10 = unsize_cast<&'41 (dyn Fn<(u32,), ImpliedClause1::ImpliedClause1::Output = u32> + '42), &{impl Fn<(T,)> for generic_fn<T>[TraitClause0]}::{vtable}<u32>[{built_in impl Sized for u32}]>(move _11)
     storage_dead(_11)
-    _9 = takes_fn<'39>(move _10)
+    _9 = takes_fn<'45>(move _10)
     ↳⚡ storage_dead(_15)
         storage_dead(_14)
         storage_dead(_13)

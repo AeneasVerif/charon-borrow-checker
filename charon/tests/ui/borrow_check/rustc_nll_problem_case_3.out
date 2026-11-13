@@ -1,0 +1,360 @@
+# Final LLBC before serialization:
+
+// Full name: alloc::string::String
+#[lang_item(String)]
+pub opaque type String
+
+struct str {
+  _0: [u8],
+}
+
+// Full name: alloc::string::{impl Deref for String}::deref
+pub fn deref<'_0>(_1: &'_0 String) -> &'_0 str
+= <opaque>
+
+struct () {}
+
+// Full name: test_crate::S
+struct S {
+  field: String,
+}
+
+// Full name: test_crate::{S}::f
+fn f<'_0>(self: &'_0 mut S) -> &'_0 str
+{
+    let mut _0: &'0 str; // return
+        where _0 :< &'_0 str (modulo loans and bottoms);
+    let self: &'1 mut S; // arg #1
+        where self :< &'_0 mut S (modulo loans and bottoms);
+    let a: &'2 mut String; // local
+    let _3: (); // anonymous local
+    let mut _4: bool; // anonymous local
+    let _5: &'3 str; // anonymous local
+    let mut _6: &'4 String; // anonymous local
+    let _7: &'5 str; // anonymous local
+    let mut _8: &'6 String; // anonymous local
+    let _9: &'7 String; // anonymous local
+    let mut _10: &'2 mut String; // anonymous local
+    let mut _11: &'4 String; // anonymous local
+    let mut _12: &'7 String; // anonymous local
+    let mut _13: &'6 String; // anonymous local
+    let mut _14: usize; // anonymous local
+    let mut _15: &'0 str; // anonymous local
+    let mut _16: usize; // anonymous local
+    let mut _17: &'0 str; // anonymous local
+    let mut _18: bool; // anonymous local
+    let mut _19: &'3 str; // anonymous local
+    let mut _20: &'4 String; // anonymous local
+    let mut _21: &'5 str; // anonymous local
+    let mut _22: &'6 String; // anonymous local
+
+    check self := &'_0 mut S
+    lifetime_start('8)
+    set '8: '_0
+    storage_live(_0)
+    check _0 :< &'8 str (modulo loans and bottoms)
+    storage_live(a)
+    storage_live(_10)
+    lifetime_start('1)
+    lifetime_start('9)
+    lifetime_start('10)
+    set '10: '_0
+    set '_0: '10
+    _10 = &'9 mut (*self).field
+    check self := &'_0 mut (S | S { field: mut_loan '9 String, .. })
+    check self :< &'10 mut S (modulo loans and bottoms)
+    check _10 := &'9 mut String
+    lifetime_start('2)
+    a = noretag move _10
+    check _10 := ∅
+    check a := &'9 mut String
+    storage_dead(_10)
+    fake_read(a)
+    storage_live(_3)
+    storage_live(_4)
+    _4 = const false
+    check _4 := bool
+    storage_live(_18)
+    _18 = noretag move _4
+    check _4 := ∅
+    check _18 := bool
+    if move _18 {
+        check _18 := ∅
+        check _0 := ∅
+        check self := &'_0 mut (S | S { field: mut_loan '9 String, .. })
+        check a := &'9 mut String
+        check _3 := ∅
+        check _4 := ∅
+        storage_dead(_18)
+        check _0 := ∅
+        check self := &'_0 mut (S | S { field: mut_loan '9 String, .. })
+        check a := &'9 mut String
+        check _3 := ∅
+        check _4 := ∅
+        storage_live(_5)
+        storage_live(_6)
+        storage_live(_11)
+        lifetime_start('2)
+        lifetime_start('11)
+        _11 = &'11 (*a)
+        check a := &'9 mut (String | shared_loan '11 String)
+        check _11 := &'11 String
+        lifetime_start('4)
+        _6 = noretag move _11
+        check _11 := ∅
+        check _6 := &'11 String
+        storage_dead(_11)
+        storage_live(_19)
+        storage_live(_20)
+        lifetime_start('4)
+        _20 = noretag move _6
+        check _6 := ∅
+        check _20 := &'11 String
+        lifetime_start('12)
+        set '11: '12
+        _19 = deref<'12>(move _20)
+        ↳⚡ check _20 := ∅
+            check _0 := ∅
+            check self := &'_0 mut (S | S { field: mut_loan '9 String, .. })
+            check a := &'9 mut (String | shared_loan '11 String)
+            check _3 := ∅
+            check _4 := ∅
+            check _5 := ∅
+            check _6 := ∅
+            check _19 := ∅
+            set '_0: '9
+            storage_dead(self)
+            storage_dead(_20)
+            storage_dead(_19)
+            storage_dead(_6)
+            storage_dead(_5)
+            storage_dead(_4)
+            storage_dead(_3)
+            set '9: '11
+            storage_dead(a)
+            storage_dead(_0)
+            unwind_continue
+        check _19 := &'12 str
+        check _20 := ∅
+        check _0 := ∅
+        check self := &'_0 mut (S | S { field: mut_loan '9 String, .. })
+        check a := &'9 mut (String | shared_loan '11 String)
+        check _3 := ∅
+        check _4 := ∅
+        check _5 := ∅
+        check _6 := ∅
+        check '11: '12
+        lifetime_start('3)
+        _5 = noretag move _19
+        check _19 := ∅
+        check _5 := &'12 str
+        storage_dead(_19)
+        storage_dead(_20)
+        check _0 := ∅
+        check self := &'_0 mut (S | S { field: mut_loan '9 String, .. })
+        check a := &'9 mut (String | shared_loan '11 String)
+        check _3 := ∅
+        check _4 := ∅
+        check _5 := &'12 str
+        check _6 := ∅
+        check '11: '12
+        storage_live(_14)
+        lifetime_start('3)
+        _14 = noretag read _5.metadata
+        check _14 := usize
+        storage_live(_15)
+        lifetime_start('3)
+        lifetime_start('13)
+        set '12: '13
+        _15 = &'13 (*_5) with_metadata(move _14)
+        check _14 := ∅
+        check _15 := &'13 str
+        storage_dead(_14)
+        lifetime_start('0)
+        lifetime_start('14)
+        set '14: '_0
+        set '13: '14
+        _0 = noretag move _15
+        check _15 := ∅
+        check _0 := &'13 str
+        check _0 :< &'14 str (modulo loans and bottoms)
+        storage_dead(_15)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        lifetime_start('15)
+        lifetime_start('16)
+        set '13: '15
+        lifetime_start('17)
+        set '17: '_0
+        set '15: '17
+        set _0 :< &'15 str
+        check _0 :< &'17 str (modulo loans and bottoms)
+        set '16: '9
+        lifetime_start('18)
+        set '18: '_0
+        set '_0: '18
+        set self :< &'_0 mut (S | S { field: mut_loan '16 String, .. })
+        check self :< &'18 mut S (modulo loans and bottoms)
+        set '9: '11
+        set a :< ⊥
+    } else {
+        check _18 := ∅
+        check _0 := ∅
+        check self := &'_0 mut (S | S { field: mut_loan '9 String, .. })
+        check a := &'9 mut String
+        check _3 := ∅
+        check _4 := ∅
+        storage_dead(_18)
+        check _0 := ∅
+        check self := &'_0 mut (S | S { field: mut_loan '9 String, .. })
+        check a := &'9 mut String
+        check _3 := ∅
+        check _4 := ∅
+        _3 = const ()
+        check _3 := ()
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_live(_7)
+        storage_live(_8)
+        storage_live(_9)
+        storage_live(_12)
+        lifetime_end('9)
+        lifetime_start('19)
+        set '19: '_0
+        set '_0: '19
+        set self :< &'_0 mut (S | S { field: String, .. })
+        check self :< &'19 mut S (modulo loans and bottoms)
+        set a :< ⊥
+        lifetime_start('1)
+        lifetime_start('20)
+        lifetime_start('21)
+        set '21: '_0
+        set '_0: '21
+        _12 = &'20 (*self).field
+        check self := &'_0 mut (S | S { field: shared_loan '20 String, .. })
+        check self :< &'21 mut S (modulo loans and bottoms)
+        check _12 := &'20 String
+        lifetime_start('7)
+        _9 = noretag move _12
+        check _12 := ∅
+        check _9 := &'20 String
+        storage_dead(_12)
+        storage_live(_13)
+        lifetime_start('7)
+        lifetime_start('22)
+        set '20: '22
+        _13 = &'22 (*_9)
+        check _13 := &'22 String
+        lifetime_start('6)
+        _8 = noretag move _13
+        check _13 := ∅
+        check _8 := &'22 String
+        storage_dead(_13)
+        storage_live(_21)
+        storage_live(_22)
+        lifetime_start('6)
+        _22 = noretag move _8
+        check _8 := ∅
+        check _22 := &'22 String
+        lifetime_start('23)
+        set '22: '23
+        _21 = deref<'23>(move _22)
+        ↳⚡ check _22 := ∅
+            check _0 := ∅
+            check self := &'_0 mut (S | S { field: shared_loan '20 String, .. })
+            check a := ⊥
+            check _7 := ∅
+            check _8 := ∅
+            check _9 := &'20 String
+            check _21 := ∅
+            set '_0: '20
+            storage_dead(self)
+            storage_dead(_22)
+            storage_dead(_21)
+            storage_dead(_9)
+            storage_dead(_8)
+            storage_dead(_7)
+            storage_dead(a)
+            storage_dead(_0)
+            unwind_continue
+        check _21 := &'23 str
+        check _22 := ∅
+        check _0 := ∅
+        check self := &'_0 mut (S | S { field: shared_loan '20 String, .. })
+        check a := ⊥
+        check _7 := ∅
+        check _8 := ∅
+        check _9 := &'20 String
+        check '20: '23
+        lifetime_start('5)
+        _7 = noretag move _21
+        check _21 := ∅
+        check _7 := &'23 str
+        storage_dead(_21)
+        storage_dead(_22)
+        check _0 := ∅
+        check self := &'_0 mut (S | S { field: shared_loan '20 String, .. })
+        check a := ⊥
+        check _7 := &'23 str
+        check _8 := ∅
+        check _9 := &'20 String
+        check '20: '23
+        storage_live(_16)
+        lifetime_start('5)
+        _16 = noretag read _7.metadata
+        check _16 := usize
+        storage_live(_17)
+        lifetime_start('5)
+        lifetime_start('24)
+        set '23: '24
+        _17 = &'24 (*_7) with_metadata(move _16)
+        check _16 := ∅
+        check _17 := &'24 str
+        storage_dead(_16)
+        lifetime_start('0)
+        lifetime_start('25)
+        set '25: '_0
+        set '24: '25
+        _0 = noretag move _17
+        check _17 := ∅
+        check _0 := &'24 str
+        check _0 :< &'25 str (modulo loans and bottoms)
+        storage_dead(_17)
+        storage_dead(_8)
+        storage_dead(_9)
+        storage_dead(_7)
+        lifetime_start('15)
+        lifetime_start('16)
+        set '24: '15
+        lifetime_start('26)
+        set '26: '_0
+        set '15: '26
+        set _0 :< &'15 str
+        check _0 :< &'26 str (modulo loans and bottoms)
+        set '16: '20
+        lifetime_start('27)
+        set '27: '_0
+        set '_0: '27
+        set self :< &'_0 mut (S | S { field: mut_loan '16 String, .. })
+        check self :< &'27 mut S (modulo loans and bottoms)
+    }
+    check _0 := &'15 str
+    check self := &'_0 mut (S | S { field: mut_loan '16 String, .. })
+    check a := ⊥
+    check '15: '_0
+    check '16: '15
+    storage_dead(a)
+    set '_0: '16
+    storage_dead(self)
+    lifetime_start('28)
+    set '28: '_0
+    set '_0: '28
+    set _0 :< &'_0 str
+    check _0 :< &'28 str (modulo loans and bottoms)
+    return
+}
+
+
+

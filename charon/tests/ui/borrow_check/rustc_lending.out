@@ -1,0 +1,865 @@
+# Final LLBC before serialization:
+
+// Full name: core::clone::Clone
+#[lang_item(Clone)]
+#[diagnostic_item("Clone")]
+pub trait Clone<Self>
+{
+    fn clone<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::marker::Copy
+#[lang_item(Copy)]
+#[diagnostic_item("Copy")]
+pub trait Copy<Self>
+{
+    proof ImpliedClause0: (Self: Clone)
+    non-dyn-compatible
+}
+
+struct () {}
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::mem::drop
+#[diagnostic_item("mem_drop")]
+pub fn drop<T>(_1: T)
+where
+    TraitClause0: (T: Destruct),
+= <opaque>
+
+struct (_, _)<A, B> {
+  _0: A,
+  _1: B,
+}
+
+// Full name: test_crate::Lending
+pub trait Lending<Self>
+{
+    type Item<'a>
+    where
+        Outlives0: (Self: 'a);
+    fn next<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: test_crate::pair
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn pair<'_0, T>(x: &'_0 mut T) -> (TraitClause0::Item<'_0>, TraitClause0::Item<'_0>)
+where
+    TraitClause0: (T: Lending),
+    Outlives0: (T: '_0),
+{
+    let mut _0: (TraitClause0::Item<'3>, TraitClause0::Item<'4>); // return
+        where _0 :< (TraitClause0::Item<'_0>, TraitClause0::Item<'_0>) (modulo loans and bottoms);
+    let x: &'6 mut T; // arg #1
+        where x :< &'_0 mut T (modulo loans and bottoms);
+    let a: TraitClause0::Item<'7>; // local
+    let mut _3: &'8 mut T; // anonymous local
+    let b: TraitClause0::Item<'9>; // local
+    let mut _5: &'10 mut T; // anonymous local
+    let mut _6: TraitClause0::Item<'11>; // anonymous local
+    let mut _7: TraitClause0::Item<'12>; // anonymous local
+    let mut _8: &'8 mut T; // anonymous local
+    let mut _9: &'10 mut T; // anonymous local
+    let mut _10: TraitClause0::Item<'11>; // anonymous local
+    let mut _11: TraitClause0::Item<'12>; // anonymous local
+    let mut _12: (TraitClause0::Item<'3>, TraitClause0::Item<'4>); // anonymous local
+    let mut _13: TraitClause0::Item<'7>; // anonymous local
+    let mut _14: &'8 mut T; // anonymous local
+    let mut _15: TraitClause0::Item<'9>; // anonymous local
+    let mut _16: &'10 mut T; // anonymous local
+
+    // error: BorrowCheck("cannot use an uninitialized value")
+    check x := &'_0 mut T
+    lifetime_start('34)
+    lifetime_start('35)
+    set T: '34
+    set T: '35
+    set '34: '_0
+    set '_0: '34
+    set '35: '_0
+    set '_0: '35
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< (TraitClause0::Item<'34>, TraitClause0::Item<'35>) (modulo loans and bottoms)
+    storage_live(a)
+    storage_live(_3)
+    storage_live(_8)
+    lifetime_start('6)
+    lifetime_start('13)
+    lifetime_start('14)
+    set '13: '14
+    lifetime_start('36)
+    set '36: '_0
+    set '_0: '36
+    _8 = &'13 two-phase-mut (*x)
+    check x := &'_0 mut (T | two_phase_loan '14 (T | T) (mut_loan '13 T))
+    check x :< &'36 mut T (modulo loans and bottoms)
+    check _8 := reserved '14 (&'13 mut T)
+    lifetime_start('8)
+    _3 = noretag move _8
+    check _8 := ∅
+    check _3 := reserved '14 (&'13 mut T)
+    storage_dead(_8)
+    storage_live(_13)
+    storage_live(_14)
+    lifetime_start('8)
+    _14 = noretag move _3
+    check _3 := ∅
+    check _14 := reserved '14 (&'13 mut T)
+    lifetime_start('16)
+    set T: '16
+    lifetime_end('14)
+    lifetime_start('37)
+    set '37: '_0
+    set '_0: '37
+    set x :< &'_0 mut (T | mut_loan '13 T)
+    check x :< &'37 mut T (modulo loans and bottoms)
+    set _14 :< &'13 mut T
+    set '13: '16
+    _13 = TraitClause0::next<'16>(move _14)
+    ↳⚡ storage_dead(x)
+        unwind_continue
+    check _13 := TraitClause0::Item<'16>
+    check _14 := ∅
+    check _0 := ∅
+    check x := &'_0 mut (T | mut_loan '13 T)
+    check a := ∅
+    check _3 := ∅
+    check _13 := TraitClause0::Item<'16>
+    check _14 := ∅
+    check T: '16
+    check '13: '16
+    lifetime_start('7)
+    a = noretag move _13
+    check _13 := ∅
+    check a := TraitClause0::Item<'16>
+    storage_dead(_13)
+    storage_dead(_14)
+    check _0 := ∅
+    check x := &'_0 mut (T | mut_loan '13 T)
+    check a := TraitClause0::Item<'16>
+    check _3 := ∅
+    check T: '16
+    check '13: '16
+    storage_dead(_3)
+    fake_read(a)
+    storage_live(b)
+    storage_live(_5)
+    storage_live(_9)
+    lifetime_end('13)
+    lifetime_end('16)
+    lifetime_start('38)
+    set '38: '_0
+    set '_0: '38
+    set x :< &'_0 mut T
+    check x :< &'38 mut T (modulo loans and bottoms)
+    set a :< ⊥
+    lifetime_start('6)
+    lifetime_start('17)
+    lifetime_start('18)
+    set '17: '18
+    lifetime_start('39)
+    set '39: '_0
+    set '_0: '39
+    _9 = &'17 two-phase-mut (*x)
+    check x := &'_0 mut (T | two_phase_loan '18 (T | T) (mut_loan '17 T))
+    check x :< &'39 mut T (modulo loans and bottoms)
+    check _9 := reserved '18 (&'17 mut T)
+    lifetime_start('10)
+    _5 = noretag move _9
+    check _9 := ∅
+    check _5 := reserved '18 (&'17 mut T)
+    storage_dead(_9)
+    storage_live(_15)
+    storage_live(_16)
+    lifetime_start('10)
+    _16 = noretag move _5
+    check _5 := ∅
+    check _16 := reserved '18 (&'17 mut T)
+    lifetime_start('20)
+    set T: '20
+    lifetime_end('18)
+    lifetime_start('40)
+    set '40: '_0
+    set '_0: '40
+    set x :< &'_0 mut (T | mut_loan '17 T)
+    check x :< &'40 mut T (modulo loans and bottoms)
+    set _16 :< &'17 mut T
+    set '17: '20
+    _15 = TraitClause0::next<'20>(move _16)
+    ↳⚡ drop[{built_in impl Destruct for TraitClause0::Item<'22>}::drop_glue<'23>] a
+        ↳⚡ storage_dead(x)
+            unwind_terminate
+        storage_dead(x)
+        unwind_continue
+    check _15 := TraitClause0::Item<'20>
+    check _16 := ∅
+    check _0 := ∅
+    check x := &'_0 mut (T | mut_loan '17 T)
+    check a := ⊥
+    check b := ∅
+    check _5 := ∅
+    check _15 := TraitClause0::Item<'20>
+    check _16 := ∅
+    check T: '20
+    check '17: '20
+    lifetime_start('9)
+    b = noretag move _15
+    check _15 := ∅
+    check b := TraitClause0::Item<'20>
+    storage_dead(_15)
+    storage_dead(_16)
+    check _0 := ∅
+    check x := &'_0 mut (T | mut_loan '17 T)
+    check a := ⊥
+    check b := TraitClause0::Item<'20>
+    check _5 := ∅
+    check T: '20
+    check '17: '20
+    storage_dead(_5)
+    fake_read(b)
+    storage_live(_6)
+    _6 = move a
+    // error: BorrowCheck("cannot use an uninitialized value")
+    storage_live(_7)
+    _7 = move b
+    storage_live(_10)
+    _10 = noretag move _6
+    storage_live(_11)
+    _11 = noretag move _7
+    storage_live(_12)
+    _12 = (move _10, move _11)
+    storage_dead(_10)
+    storage_dead(_11)
+    _0 = noretag move _12
+    storage_dead(_12)
+    storage_dead(_7)
+    storage_dead(_6)
+    storage_dead(b)
+    storage_dead(a)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::sequential
+pub fn sequential<'_0, T>(x: &'_0 mut T) -> TraitClause0::Item<'_0>
+where
+    TraitClause0: (T: Lending),
+    Outlives0: (T: '_0),
+{
+    let mut _0: TraitClause0::Item<'0>; // return
+        where _0 :< TraitClause0::Item<'_0> (modulo loans and bottoms);
+    let x: &'1 mut T; // arg #1
+        where x :< &'_0 mut T (modulo loans and bottoms);
+    let _2: (); // anonymous local
+    let mut _3: TraitClause0::Item<'2>; // anonymous local
+    let mut _4: &'3 mut T; // anonymous local
+    let mut _5: &'4 mut T; // anonymous local
+    let mut _6: &'3 mut T; // anonymous local
+    let mut _7: &'4 mut T; // anonymous local
+    let mut _8: TraitClause0::Item<'2>; // anonymous local
+    let mut _9: &'3 mut T; // anonymous local
+    let mut _10: (); // anonymous local
+    let mut _11: TraitClause0::Item<'2>; // anonymous local
+    let mut _12: TraitClause0::Item<'0>; // anonymous local
+    let mut _13: &'4 mut T; // anonymous local
+
+    check x := &'_0 mut T
+    lifetime_start('5)
+    set T: '5
+    set '5: '_0
+    set '_0: '5
+    storage_live(_0)
+    check _0 :< TraitClause0::Item<'5> (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_6)
+    lifetime_start('1)
+    lifetime_start('6)
+    lifetime_start('7)
+    set '6: '7
+    lifetime_start('8)
+    set '8: '_0
+    set '_0: '8
+    _6 = &'6 two-phase-mut (*x)
+    check x := &'_0 mut (T | two_phase_loan '7 (T | T) (mut_loan '6 T))
+    check x :< &'8 mut T (modulo loans and bottoms)
+    check _6 := reserved '7 (&'6 mut T)
+    lifetime_start('3)
+    _4 = noretag move _6
+    check _6 := ∅
+    check _4 := reserved '7 (&'6 mut T)
+    storage_dead(_6)
+    storage_live(_8)
+    storage_live(_9)
+    lifetime_start('3)
+    _9 = noretag move _4
+    check _4 := ∅
+    check _9 := reserved '7 (&'6 mut T)
+    lifetime_start('9)
+    set T: '9
+    lifetime_end('7)
+    lifetime_start('10)
+    set '10: '_0
+    set '_0: '10
+    set x :< &'_0 mut (T | mut_loan '6 T)
+    check x :< &'10 mut T (modulo loans and bottoms)
+    set _9 :< &'6 mut T
+    set '6: '9
+    _8 = TraitClause0::next<'9>(move _9)
+    ↳⚡ check _9 := ∅
+        check _0 := ∅
+        check x := &'_0 mut (T | mut_loan '6 T)
+        check _2 := ∅
+        check _3 := ∅
+        check _4 := ∅
+        check _8 := ∅
+        set '_0: '6
+        storage_dead(x)
+        storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check _8 := TraitClause0::Item<'9>
+    check _9 := ∅
+    check _0 := ∅
+    check x := &'_0 mut (T | mut_loan '6 T)
+    check _2 := ∅
+    check _3 := ∅
+    check _4 := ∅
+    check T: '9
+    check '6: '9
+    lifetime_start('2)
+    _3 = noretag move _8
+    check _8 := ∅
+    check _3 := TraitClause0::Item<'9>
+    storage_dead(_8)
+    storage_dead(_9)
+    check _0 := ∅
+    check x := &'_0 mut (T | mut_loan '6 T)
+    check _2 := ∅
+    check _3 := TraitClause0::Item<'9>
+    check _4 := ∅
+    check T: '9
+    check '6: '9
+    storage_dead(_4)
+    storage_live(_10)
+    storage_live(_11)
+    lifetime_start('2)
+    _11 = noretag move _3
+    check _3 := ∅
+    check _11 := TraitClause0::Item<'9>
+    lifetime_start('11)
+    lifetime_start('12)
+    set T: '11
+    set T: '12
+    set '12: '11
+    set '11: '12
+    set '9: '11
+    set '11: '9
+    _10 = drop<TraitClause0::Item<'11>>[{built_in impl Destruct for TraitClause0::Item<'12>}](move _11)
+    ↳⚡ check _11 := ∅
+        check _0 := ∅
+        check x := &'_0 mut (T | mut_loan '6 T)
+        check _2 := ∅
+        check _3 := ∅
+        check _10 := ∅
+        set '_0: '6
+        storage_dead(x)
+        storage_dead(_11)
+        storage_dead(_10)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check _10 := ()
+    check _11 := ∅
+    check _0 := ∅
+    check x := &'_0 mut (T | mut_loan '6 T)
+    check _2 := ∅
+    check _3 := ∅
+    _2 = noretag move _10
+    check _10 := ∅
+    check _2 := ()
+    storage_dead(_10)
+    storage_dead(_11)
+    check _0 := ∅
+    check x := &'_0 mut (T | mut_loan '6 T)
+    check _2 := ()
+    check _3 := ∅
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_live(_5)
+    storage_live(_7)
+    lifetime_end('6)
+    lifetime_start('13)
+    set '13: '_0
+    set '_0: '13
+    set x :< &'_0 mut T
+    check x :< &'13 mut T (modulo loans and bottoms)
+    lifetime_start('1)
+    lifetime_start('14)
+    lifetime_start('15)
+    set '14: '15
+    lifetime_start('16)
+    set '16: '_0
+    set '_0: '16
+    _7 = &'14 two-phase-mut (*x)
+    check x := &'_0 mut (T | two_phase_loan '15 (T | T) (mut_loan '14 T))
+    check x :< &'16 mut T (modulo loans and bottoms)
+    check _7 := reserved '15 (&'14 mut T)
+    lifetime_start('4)
+    _5 = noretag move _7
+    check _7 := ∅
+    check _5 := reserved '15 (&'14 mut T)
+    storage_dead(_7)
+    storage_live(_12)
+    storage_live(_13)
+    lifetime_start('4)
+    _13 = noretag move _5
+    check _5 := ∅
+    check _13 := reserved '15 (&'14 mut T)
+    lifetime_start('17)
+    set T: '17
+    lifetime_end('15)
+    lifetime_start('18)
+    set '18: '_0
+    set '_0: '18
+    set x :< &'_0 mut (T | mut_loan '14 T)
+    check x :< &'18 mut T (modulo loans and bottoms)
+    set _13 :< &'14 mut T
+    set '14: '17
+    _12 = TraitClause0::next<'17>(move _13)
+    ↳⚡ check _13 := ∅
+        check _0 := ∅
+        check x := &'_0 mut (T | mut_loan '14 T)
+        check _5 := ∅
+        check _12 := ∅
+        set '_0: '14
+        storage_dead(x)
+        storage_dead(_13)
+        storage_dead(_12)
+        storage_dead(_5)
+        storage_dead(_0)
+        unwind_continue
+    check _12 := TraitClause0::Item<'17>
+    check _13 := ∅
+    check _0 := ∅
+    check x := &'_0 mut (T | mut_loan '14 T)
+    check _5 := ∅
+    check T: '17
+    check '14: '17
+    lifetime_start('0)
+    lifetime_start('19)
+    set T: '19
+    set '19: '_0
+    set '_0: '19
+    set '17: '19
+    set '19: '17
+    _0 = noretag move _12
+    check _12 := ∅
+    check _0 := TraitClause0::Item<'17>
+    check _0 :< TraitClause0::Item<'19> (modulo loans and bottoms)
+    storage_dead(_12)
+    storage_dead(_13)
+    check _0 := TraitClause0::Item<'17>
+    check x := &'_0 mut (T | mut_loan '14 T)
+    check _5 := ∅
+    check '_0: '17
+    check '14: '_0
+    check '17: '_0
+    storage_dead(_5)
+    set '_0: '14
+    storage_dead(x)
+    lifetime_start('20)
+    set T: '20
+    set '20: '_0
+    set '_0: '20
+    set _0 :< TraitClause0::Item<'_0>
+    check _0 :< TraitClause0::Item<'20> (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::unrelated
+pub fn unrelated<'a, '_1, T>(x: &'a mut T, y: &'_1 mut u32) -> TraitClause0::Item<'a>
+where
+    TraitClause0: (T: Lending),
+    Outlives0: (T: 'a),
+{
+    let mut _0: TraitClause0::Item<'0>; // return
+        where _0 :< TraitClause0::Item<'a> (modulo loans and bottoms);
+    let x: &'1 mut T; // arg #1
+        where x :< &'a mut T (modulo loans and bottoms);
+    let y: &'2 mut u32; // arg #2
+        where y :< &'_1 mut u32 (modulo loans and bottoms);
+    let item: TraitClause0::Item<'3>; // local
+    let mut _4: &'4 mut T; // anonymous local
+    let r: &'5 mut u32; // local
+    let mut _6: &'4 mut T; // anonymous local
+    let mut _7: &'5 mut u32; // anonymous local
+    let mut _8: TraitClause0::Item<'3>; // anonymous local
+    let mut _9: &'4 mut T; // anonymous local
+
+    check x := &'a mut T
+    check y := &'_1 mut u32
+    lifetime_start('6)
+    set T: '6
+    set '6: 'a
+    set 'a: '6
+    storage_live(_0)
+    check _0 :< TraitClause0::Item<'6> (modulo loans and bottoms)
+    storage_live(item)
+    storage_live(_4)
+    storage_live(_6)
+    lifetime_start('1)
+    lifetime_start('7)
+    lifetime_start('8)
+    set '7: '8
+    lifetime_start('9)
+    set '9: 'a
+    set 'a: '9
+    _6 = &'7 two-phase-mut (*x)
+    check x := &'a mut (T | two_phase_loan '8 (T | T) (mut_loan '7 T))
+    check x :< &'9 mut T (modulo loans and bottoms)
+    check _6 := reserved '8 (&'7 mut T)
+    lifetime_start('4)
+    _4 = noretag move _6
+    check _6 := ∅
+    check _4 := reserved '8 (&'7 mut T)
+    storage_dead(_6)
+    storage_live(_8)
+    storage_live(_9)
+    lifetime_start('4)
+    _9 = noretag move _4
+    check _4 := ∅
+    check _9 := reserved '8 (&'7 mut T)
+    lifetime_start('10)
+    set T: '10
+    lifetime_end('8)
+    lifetime_start('11)
+    set '11: 'a
+    set 'a: '11
+    set x :< &'a mut (T | mut_loan '7 T)
+    check x :< &'11 mut T (modulo loans and bottoms)
+    set _9 :< &'7 mut T
+    set '7: '10
+    _8 = TraitClause0::next<'10>(move _9)
+    ↳⚡ check _9 := ∅
+        check _0 := ∅
+        check x := &'a mut (T | mut_loan '7 T)
+        check y := &'_1 mut u32
+        check item := ∅
+        check _4 := ∅
+        check _8 := ∅
+        storage_dead(y)
+        set 'a: '7
+        storage_dead(x)
+        storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(_4)
+        storage_dead(item)
+        storage_dead(_0)
+        unwind_continue
+    check _8 := TraitClause0::Item<'10>
+    check _9 := ∅
+    check _0 := ∅
+    check x := &'a mut (T | mut_loan '7 T)
+    check y := &'_1 mut u32
+    check item := ∅
+    check _4 := ∅
+    check T: '10
+    check '7: '10
+    lifetime_start('3)
+    item = noretag move _8
+    check _8 := ∅
+    check item := TraitClause0::Item<'10>
+    storage_dead(_8)
+    storage_dead(_9)
+    check _0 := ∅
+    check x := &'a mut (T | mut_loan '7 T)
+    check y := &'_1 mut u32
+    check item := TraitClause0::Item<'10>
+    check _4 := ∅
+    check T: '10
+    check '7: '10
+    storage_dead(_4)
+    fake_read(item)
+    storage_live(r)
+    storage_live(_7)
+    lifetime_start('2)
+    lifetime_start('12)
+    lifetime_start('13)
+    set '13: '_1
+    set '_1: '13
+    _7 = &'12 mut (*y)
+    check y := &'_1 mut (u32 | mut_loan '12 u32)
+    check y :< &'13 mut u32 (modulo loans and bottoms)
+    check _7 := &'12 mut u32
+    lifetime_start('5)
+    r = noretag move _7
+    check _7 := ∅
+    check r := &'12 mut u32
+    storage_dead(_7)
+    fake_read(r)
+    (*r) = const 1u32
+    lifetime_end('12)
+    lifetime_start('14)
+    set '14: '_1
+    set '_1: '14
+    set y :< &'_1 mut u32
+    check y :< &'14 mut u32 (modulo loans and bottoms)
+    set r :< ⊥
+    lifetime_start('15)
+    set '15: '_1
+    set '_1: '15
+    (*y) = const 2u32
+    check y := &'_1 mut u32
+    check y :< &'15 mut u32 (modulo loans and bottoms)
+    lifetime_start('3)
+    lifetime_start('16)
+    set T: '16
+    set '16: 'a
+    set 'a: '16
+    set '10: '16
+    set '16: '10
+    _0 = move item
+    check item := ∅
+    check _0 := TraitClause0::Item<'10>
+    check _0 :< TraitClause0::Item<'16> (modulo loans and bottoms)
+    storage_dead(r)
+    storage_dead(item)
+    storage_dead(y)
+    set 'a: '7
+    storage_dead(x)
+    lifetime_start('17)
+    set T: '17
+    set '17: 'a
+    set 'a: '17
+    set _0 :< TraitClause0::Item<'a>
+    check _0 :< TraitClause0::Item<'17> (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::CopyLending
+pub trait CopyLending<Self>
+{
+    type Item<'a>
+    where
+        Outlives0: (Self: 'a),
+        proof ImpliedClause0: (Self::Item<'a>: Copy);
+    fn next<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: test_crate::copy_pair
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn copy_pair<'_0, T>(x: &'_0 mut T) -> (TraitClause0::Item<'_0>, TraitClause0::Item<'_0>)
+where
+    TraitClause0: (T: CopyLending),
+    Outlives0: (T: '_0),
+{
+    let mut _0: (TraitClause0::Item<'3>, TraitClause0::Item<'4>); // return
+        where _0 :< (TraitClause0::Item<'_0>, TraitClause0::Item<'_0>) (modulo loans and bottoms);
+    let x: &'6 mut T; // arg #1
+        where x :< &'_0 mut T (modulo loans and bottoms);
+    let a: TraitClause0::Item<'7>; // local
+    let mut _3: &'8 mut T; // anonymous local
+    let b: TraitClause0::Item<'9>; // local
+    let mut _5: &'10 mut T; // anonymous local
+    let mut _6: TraitClause0::Item<'11>; // anonymous local
+    let mut _7: TraitClause0::Item<'12>; // anonymous local
+    let mut _8: &'8 mut T; // anonymous local
+    let mut _9: &'10 mut T; // anonymous local
+    let mut _10: TraitClause0::Item<'11>; // anonymous local
+    let mut _11: TraitClause0::Item<'12>; // anonymous local
+    let mut _12: (TraitClause0::Item<'3>, TraitClause0::Item<'4>); // anonymous local
+    let mut _13: TraitClause0::Item<'7>; // anonymous local
+    let mut _14: &'8 mut T; // anonymous local
+    let mut _15: TraitClause0::Item<'9>; // anonymous local
+    let mut _16: &'10 mut T; // anonymous local
+
+    // error: BorrowCheck("cannot use an uninitialized value")
+    check x := &'_0 mut T
+    lifetime_start('37)
+    lifetime_start('38)
+    set T: '37
+    set T: '38
+    set '37: '_0
+    set '_0: '37
+    set '38: '_0
+    set '_0: '38
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< (TraitClause0::Item<'37>, TraitClause0::Item<'38>) (modulo loans and bottoms)
+    storage_live(a)
+    storage_live(_3)
+    storage_live(_8)
+    lifetime_start('6)
+    lifetime_start('13)
+    lifetime_start('14)
+    set '13: '14
+    lifetime_start('39)
+    set '39: '_0
+    set '_0: '39
+    _8 = &'13 two-phase-mut (*x)
+    check x := &'_0 mut (T | two_phase_loan '14 (T | T) (mut_loan '13 T))
+    check x :< &'39 mut T (modulo loans and bottoms)
+    check _8 := reserved '14 (&'13 mut T)
+    lifetime_start('8)
+    _3 = noretag move _8
+    check _8 := ∅
+    check _3 := reserved '14 (&'13 mut T)
+    storage_dead(_8)
+    storage_live(_13)
+    storage_live(_14)
+    lifetime_start('8)
+    _14 = noretag move _3
+    check _3 := ∅
+    check _14 := reserved '14 (&'13 mut T)
+    lifetime_start('16)
+    set T: '16
+    lifetime_end('14)
+    lifetime_start('40)
+    set '40: '_0
+    set '_0: '40
+    set x :< &'_0 mut (T | mut_loan '13 T)
+    check x :< &'40 mut T (modulo loans and bottoms)
+    set _14 :< &'13 mut T
+    set '13: '16
+    _13 = TraitClause0::next<'16>(move _14)
+    ↳⚡ storage_dead(x)
+        unwind_continue
+    check _13 := TraitClause0::Item<'16>
+    check _14 := ∅
+    check _0 := ∅
+    check x := &'_0 mut (T | mut_loan '13 T)
+    check a := ∅
+    check _3 := ∅
+    check _13 := TraitClause0::Item<'16>
+    check _14 := ∅
+    check T: '16
+    check '13: '16
+    lifetime_start('7)
+    a = noretag move _13
+    check _13 := ∅
+    check a := TraitClause0::Item<'16>
+    storage_dead(_13)
+    storage_dead(_14)
+    check _0 := ∅
+    check x := &'_0 mut (T | mut_loan '13 T)
+    check a := TraitClause0::Item<'16>
+    check _3 := ∅
+    check T: '16
+    check '13: '16
+    storage_dead(_3)
+    fake_read(a)
+    storage_live(b)
+    storage_live(_5)
+    storage_live(_9)
+    lifetime_end('13)
+    lifetime_end('16)
+    lifetime_start('41)
+    set '41: '_0
+    set '_0: '41
+    set x :< &'_0 mut T
+    check x :< &'41 mut T (modulo loans and bottoms)
+    set a :< ⊥
+    lifetime_start('6)
+    lifetime_start('17)
+    lifetime_start('18)
+    set '17: '18
+    lifetime_start('42)
+    set '42: '_0
+    set '_0: '42
+    _9 = &'17 two-phase-mut (*x)
+    check x := &'_0 mut (T | two_phase_loan '18 (T | T) (mut_loan '17 T))
+    check x :< &'42 mut T (modulo loans and bottoms)
+    check _9 := reserved '18 (&'17 mut T)
+    lifetime_start('10)
+    _5 = noretag move _9
+    check _9 := ∅
+    check _5 := reserved '18 (&'17 mut T)
+    storage_dead(_9)
+    storage_live(_15)
+    storage_live(_16)
+    lifetime_start('10)
+    _16 = noretag move _5
+    check _5 := ∅
+    check _16 := reserved '18 (&'17 mut T)
+    lifetime_start('20)
+    set T: '20
+    lifetime_end('18)
+    lifetime_start('43)
+    set '43: '_0
+    set '_0: '43
+    set x :< &'_0 mut (T | mut_loan '17 T)
+    check x :< &'43 mut T (modulo loans and bottoms)
+    set _16 :< &'17 mut T
+    set '17: '20
+    _15 = TraitClause0::next<'20>(move _16)
+    ↳⚡ storage_dead(x)
+        unwind_continue
+    check _15 := TraitClause0::Item<'20>
+    check _16 := ∅
+    check _0 := ∅
+    check x := &'_0 mut (T | mut_loan '17 T)
+    check a := ⊥
+    check b := ∅
+    check _5 := ∅
+    check _15 := TraitClause0::Item<'20>
+    check _16 := ∅
+    check T: '20
+    check '17: '20
+    lifetime_start('9)
+    b = noretag move _15
+    check _15 := ∅
+    check b := TraitClause0::Item<'20>
+    storage_dead(_15)
+    storage_dead(_16)
+    check _0 := ∅
+    check x := &'_0 mut (T | mut_loan '17 T)
+    check a := ⊥
+    check b := TraitClause0::Item<'20>
+    check _5 := ∅
+    check T: '20
+    check '17: '20
+    storage_dead(_5)
+    fake_read(b)
+    storage_live(_6)
+    _6 = copy a
+    // error: BorrowCheck("cannot use an uninitialized value")
+    storage_live(_7)
+    _7 = copy b
+    storage_live(_10)
+    _10 = noretag move _6
+    storage_live(_11)
+    _11 = noretag move _7
+    storage_live(_12)
+    _12 = (move _10, move _11)
+    storage_dead(_10)
+    storage_dead(_11)
+    _0 = noretag move _12
+    storage_dead(_12)
+    storage_dead(_7)
+    storage_dead(_6)
+    storage_dead(b)
+    storage_dead(a)
+    storage_dead(x)
+    return
+}
+
+
+

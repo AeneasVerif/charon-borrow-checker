@@ -72,6 +72,7 @@ impl<'a> PythonTranspiler<'a> {
                 ProjectionElem::Index {
                     offset,
                     from_end: false,
+                    ..
                 },
             ) => {
                 format!("{}[{}]", self.place(place), self.operand(offset))
@@ -121,7 +122,7 @@ impl<'a> PythonTranspiler<'a> {
     fn rvalue(&self, rvalue: &Rvalue) -> String {
         match rvalue {
             Rvalue::Use(operand, _) => self.operand(operand),
-            Rvalue::BinaryOp(operation, left, right) => {
+            Rvalue::BinaryOp(operation, _, left, right) => {
                 let left = self.operand(left);
                 let right = self.operand(right);
                 match operation {

@@ -246,7 +246,7 @@ impl<'tcx, 'ctx> ItemTransCtx<'tcx, 'ctx> {
                 } else {
                     RefKind::Shared
                 };
-                TyKind::Ref(region, ty, kind)
+                TyKind::Ref(kind, region, ty, None)
             }
             hax::TyKind::RawPtr(ptr) => {
                 trace!("RawPtr: {:?}", (&ptr.ty, &ptr.mutbl));

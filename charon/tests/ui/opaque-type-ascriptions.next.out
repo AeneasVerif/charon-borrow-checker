@@ -41,9 +41,9 @@ pub fn destructure<'a>(x_1: &'a u32) -> &'a u32
     let mut _0: &'1 u32; // return
     let x_1: &'2 u32; // arg #1
     let x_2: &'3 u32; // local
-        where x_2 :< &'a u32;
+        where x_2 :< &'a u32 (modulo loans and bottoms);
     let mut _3: (&'11 u32, u32); // anonymous local
-        where _3 :< (&'a u32, u32);
+        where _3 :< (&'a u32, u32) (modulo loans and bottoms);
     let mut _4: &'15 u32; // anonymous local
 
     storage_live(_0)
@@ -55,7 +55,7 @@ pub fn destructure<'a>(x_1: &'a u32) -> &'a u32
     storage_live(x_2)
     x_2 = copy _3._0
     storage_dead(_3)
-    _0 = &(*x_2)
+    _0 = &'27 (*x_2)
     storage_dead(x_2)
     storage_dead(x_1)
     return

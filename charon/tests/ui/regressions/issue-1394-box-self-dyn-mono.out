@@ -119,8 +119,8 @@ fn main()
 {
     let mut _0: (); // return
     let b: Box::<(dyn Trait), Global>; // local
-        where b :< Box::<(dyn Trait), Global>;
-        where b := Box::<(dyn Trait), Global>;
+        where b :< Box::<(dyn Trait), Global> (modulo loans and bottoms);
+        where b := Box::<(dyn Trait), Global> (modulo loans and bottoms);
     let mut _2: Box::<S, Global>; // anonymous local
     let mut _3: S; // anonymous local
     let _4: (); // anonymous local

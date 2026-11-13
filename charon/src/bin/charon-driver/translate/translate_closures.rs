@@ -21,7 +21,7 @@
 //! ```text
 //! struct {test_closure_capture::closure#0}<'a, T: Clone> (&'a mut Vec<u32>);
 //!
-//! // The 'a comes from captured variables, the 'b comes from the closure higher-kinded signature.
+//! // The 'a comes from captured variables, the 'b comes from the closure higher-ranked signature.
 //! impl<'a, 'b, T: Clone> FnMut<(&'b u32,)> for {test_closure_capture::closure#0}<'a, T> {
 //!     fn call_mut<'c>(&'c mut self, arg: (&'b u32,)) {
 //!         self.0.push(*arg.0);
@@ -201,12 +201,12 @@ impl<'a, 'tcx> CallableFnImpls<'a, 'tcx> {
 }
 
 /// References to callable items are subtle because there are three sources of lifetimes on top of
-/// the normal generics: closure upvars, the higher-kindedness of the callable itself, and the
+/// the normal generics: closure upvars, the higher-rankedness of the callable itself, and the
 /// late-bound generics of the `call`/`call_mut` methods. One must be careful to choose the right
 /// method from these.
 impl<'tcx> ItemTransCtx<'tcx, '_> {
     /// Translate a reference to a callable item that takes late-bound lifetimes. The binder binds
-    /// the late-bound lifetimes of the callable itself, if it is higher-kinded.
+    /// the late-bound lifetimes of the callable itself, if it is higher-ranked.
     fn translate_callable_bound_ref_with_late_bound(
         &mut self,
         span: Span,
@@ -629,9 +629,10 @@ impl<'tcx> ItemTransCtx<'tcx, '_> {
                 let args = builder.new_var(Some("args".to_string()), signature.inputs[1].clone());
                 let deref_state = state.deref();
                 let reborrow_ty = TyKind::Ref(
+                    RefKind::Shared,
                     self.translate_erased_region(),
                     deref_state.ty.clone(),
-                    RefKind::Shared,
+                    None,
                 )
                 .into_ty();
                 let reborrow = builder.new_var(None, reborrow_ty);
@@ -640,6 +641,9 @@ impl<'tcx> ItemTransCtx<'tcx, '_> {
                     reborrow.clone(),
                     Rvalue::Ref {
                         place: deref_state,
+                        lifetime: self.translate_erased_region(),
+                        promised: None,
+                        shared_for: None,
                         kind: BorrowKind::Shared,
                         // The state must be Sized, hence `()` as ptr-metadata
                         ptr_metadata: Operand::mk_const_unit(),

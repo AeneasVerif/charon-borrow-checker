@@ -93,9 +93,31 @@ impl<'a> OutlivesGatherer<'a> {
         self.binders.innermost_mut().shorter_region = previous;
         result
     }
+
+    /// Temporarily remove `shorter_regions` from all binders for the duration of the function call.
+    fn without_shorter_regions(
+        &mut self,
+        f: impl FnOnce(&mut Self) -> ControlFlow<Infallible>,
+    ) -> ControlFlow<Infallible> {
+        let shorter_regions = self
+            .binders
+            .iter_mut()
+            .map(|binder| binder.shorter_region.take())
+            .collect_vec();
+        let result = f(self);
+        for (binder, shorter) in self.binders.iter_mut().zip(shorter_regions) {
+            binder.shorter_region = shorter;
+        }
+        result
+    }
 }
 
 impl VisitAstMut for OutlivesGatherer<'_> {
+    fn visit_trait_ref(&mut self, proof: &mut TraitRef) -> ControlFlow<Self::Break> {
+        // A trait proof inside a reference doesn't contribute to implied outlives bounds.
+        self.without_shorter_regions(|this| this.visit_inner(proof))
+    }
+
     fn visit_binder<T: AstVisitable>(
         &mut self,
         binder: &mut Binder<T>,
@@ -135,16 +157,7 @@ impl VisitAstMut for OutlivesGatherer<'_> {
                 self.add_outliving_region(&Region::Lub(ty.clone()));
                 // `T::Assoc: 'a` does not imply `T: 'a`. We temporarily remove `shorter_region`
                 // from all binders while we visit the type.
-                let shorter_regions = self
-                    .binders
-                    .iter_mut()
-                    .map(|binder| binder.shorter_region.take())
-                    .collect_vec();
-                let result = self.visit_inner(ty);
-                for (binder, shorter) in self.binders.iter_mut().zip(shorter_regions) {
-                    binder.shorter_region = shorter;
-                }
-                return result;
+                return self.without_shorter_regions(|this| this.visit_inner(ty));
             }
             TyKind::Adt(type_ref) => {
                 if let Some(decl) = self.type_decls.get(type_ref.id) {
@@ -163,7 +176,7 @@ impl VisitAstMut for OutlivesGatherer<'_> {
             _ => {}
         }
         match ty.kind() {
-            TyKind::Ref(region @ (Region::Static | Region::Var(_) | Region::Lub(_)), _, _) => {
+            TyKind::Ref(_, region, _, _) if !region.is_erased() => {
                 self.with_shorter_region(region.clone(), |this| this.visit_inner(ty))
             }
             _ => self.visit_inner(ty),
@@ -171,7 +184,7 @@ impl VisitAstMut for OutlivesGatherer<'_> {
     }
 
     fn enter_region(&mut self, region: &mut Region) {
-        if matches!(region, Region::Var(_) | Region::Lub(_)) {
+        if matches!(region, Region::Var(_) | Region::Body(_) | Region::Lub(_)) {
             self.add_outliving_region(region);
         }
     }

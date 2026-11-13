@@ -278,7 +278,7 @@ pub trait BodyTransformCtx: Sized {
     ) -> Operand {
         if from_end {
             let len = match len_place.ty().kind() {
-                TyKind::Array(_, len, _) => Operand::Const(len.clone()),
+                TyKind::Array(_, len, ..) => Operand::Const(len.clone()),
                 TyKind::Slice(..) => self.compute_place_metadata(len_place),
                 _ => panic!(
                     "called `compute_subslice_end_idx` on something that isn't an array or slice: {:?}",
@@ -290,7 +290,7 @@ pub trait BodyTransformCtx: Sized {
             let index_var = self.fresh_var(None, Ty::mk_usize());
             self.insert_assn_stmt(
                 index_var.clone(),
-                Rvalue::BinaryOp(BinOp::Sub(OverflowMode::UB), len, last_arg),
+                Rvalue::BinaryOp(BinOp::Sub(OverflowMode::UB), Ty::mk_usize(), len, last_arg),
             );
             Operand::Read(index_var)
         } else {
@@ -382,7 +382,12 @@ pub trait BodyTransformCtx: Sized {
                     ctx.insert_assn_stmt(
                         diff_place.clone(),
                         // Overflow is UB and should have been prevented by a bound check beforehand.
-                        Rvalue::BinaryOp(BinOp::Sub(OverflowMode::UB), to_idx, *from.clone()),
+                        Rvalue::BinaryOp(
+                            BinOp::Sub(OverflowMode::UB),
+                            Ty::mk_usize(),
+                            to_idx,
+                            *from.clone(),
+                        ),
                     );
                     Some(Operand::Read(diff_place))
                 }
@@ -429,7 +434,12 @@ pub trait BodyTransformCtx: Sized {
                 } else {
                     OverflowMode::Wrap
                 };
-                let rval = Rvalue::BinaryOp(BinOp::Mul(mode), count, Operand::Const(size));
+                let rval = Rvalue::BinaryOp(
+                    BinOp::Mul(mode),
+                    count_ty.clone(),
+                    count,
+                    Operand::Const(size),
+                );
                 Operand::Read(self.rval_to_place(rval, count_ty))
             }
         };
@@ -444,8 +454,12 @@ pub trait BodyTransformCtx: Sized {
     /// Create a `&` borrow of the place.
     fn borrow(&mut self, place: Place, kind: BorrowKind) -> Rvalue {
         let ptr_metadata = self.compute_place_metadata(&place);
+        let promised = kind.is_mut().then_some(place.ty().clone());
         Rvalue::Ref {
             place,
+            lifetime: Region::Erased,
+            promised,
+            shared_for: matches!(kind, BorrowKind::TwoPhaseMut).then_some(Region::Erased),
             kind,
             ptr_metadata,
         }
@@ -462,7 +476,7 @@ pub trait BodyTransformCtx: Sized {
 
     /// Store a `&` borrow of the place into a new place.
     fn borrow_to_new_var(&mut self, place: Place, kind: BorrowKind, name: Option<String>) -> Place {
-        let ref_ty = TyKind::Ref(Region::Erased, place.ty().clone(), kind.into()).into_ty();
+        let ref_ty = TyKind::Ref(kind.into(), Region::Erased, place.ty().clone(), None).into_ty();
         let target_place = self.fresh_var(name, ref_ty);
         let rvalue = self.borrow(place, kind);
         self.insert_assn_stmt(target_place.clone(), rvalue);
@@ -490,8 +504,11 @@ pub struct UllbcStatementTransformCtx<'a> {
     pub locals: &'a mut Locals,
     /// Span of the statement being explored
     pub span: Span,
-    /// Statements to prepend to the statement currently being explored.
-    pub statements: Vec<ullbc_ast::Statement>,
+    /// Statements to insert before the statement/terminator currently being explored.
+    pub before_statements: Vec<ullbc_ast::Statement>,
+    /// Statements to insert after the statement/terminator currently being explored. For
+    /// terminators, we add these to new blocks on every non-unwind outgoing edge.
+    pub after_statements: Vec<ullbc_ast::Statement>,
 }
 
 impl BodyTransformCtx for UllbcStatementTransformCtx<'_> {
@@ -509,21 +526,21 @@ impl BodyTransformCtx for UllbcStatementTransformCtx<'_> {
     }
 
     fn insert_storage_live_stmt(&mut self, local: LocalId) {
-        self.statements.push(ullbc_ast::Statement::new(
+        self.before_statements.push(ullbc_ast::Statement::new(
             self.span,
             ullbc_ast::StatementKind::StorageLive(local),
         ));
     }
 
     fn insert_assn_stmt(&mut self, place: Place, rvalue: Rvalue) {
-        self.statements.push(ullbc_ast::Statement::new(
+        self.before_statements.push(ullbc_ast::Statement::new(
             self.span,
             ullbc_ast::StatementKind::Assign(place, rvalue),
         ));
     }
 
     fn insert_storage_dead_stmt(&mut self, local: LocalId) {
-        self.statements.push(ullbc_ast::Statement::new(
+        self.before_statements.push(ullbc_ast::Statement::new(
             self.span,
             ullbc_ast::StatementKind::StorageDead(local),
         ));
@@ -589,16 +606,18 @@ impl FunDecl {
                 def_id: &self.def_id,
                 locals: &mut body.locals,
                 span: self.item_meta.span,
-                statements: Vec::new(),
+                before_statements: Vec::new(),
+                after_statements: Vec::new(),
             };
             body.body.iter_mut().for_each(|block| {
-                ctx.statements = Vec::with_capacity(block.statements.len());
+                ctx.before_statements = Vec::with_capacity(block.statements.len());
                 for mut st in mem::take(&mut block.statements) {
                     ctx.span = st.span;
                     f(&mut ctx, &mut st);
-                    ctx.statements.push(st);
+                    ctx.before_statements.push(st);
+                    ctx.before_statements.append(&mut ctx.after_statements);
                 }
-                block.statements = mem::take(&mut ctx.statements);
+                block.statements = mem::take(&mut ctx.before_statements);
             });
         }
     }
@@ -615,14 +634,27 @@ impl FunDecl {
                 def_id: &self.def_id,
                 locals: &mut body.locals,
                 span: self.item_meta.span,
-                statements: Vec::new(),
+                before_statements: Vec::new(),
+                after_statements: Vec::new(),
             };
-            body.body.iter_mut().for_each(|block| {
+            for block_id in body.body.indices() {
+                let mut block = body.body[block_id].take();
                 ctx.span = block.terminator.span;
-                ctx.statements = mem::take(&mut block.statements);
+                ctx.before_statements = mem::take(&mut block.statements);
                 f(&mut ctx, &mut block.terminator);
-                block.statements = mem::take(&mut ctx.statements);
-            });
+                block.statements = mem::take(&mut ctx.before_statements);
+                let after_statements = mem::take(&mut ctx.after_statements);
+                if !after_statements.is_empty() {
+                    for target in block.terminator.targets_ignoring_unwind_mut() {
+                        // Add a new block for each target.
+                        *target = body.body.push(ullbc_ast::BlockData {
+                            statements: after_statements.clone(),
+                            ..ullbc_ast::BlockData::new_goto(ctx.span, *target, block.kind)
+                        });
+                    }
+                }
+                body.body[block_id] = block;
+            }
         }
     }
 

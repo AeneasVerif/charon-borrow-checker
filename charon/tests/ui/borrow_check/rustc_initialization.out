@@ -1,0 +1,483 @@
+# Final LLBC before serialization:
+
+// Full name: core::clone::Clone
+#[lang_item(Clone)]
+#[diagnostic_item("Clone")]
+pub trait Clone<Self>
+{
+    fn clone<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::clone::impls::{impl Clone for u32}::clone
+pub fn impl_Clone_for_u32::clone<'_0>(_1: &'_0 u32) -> u32
+= <opaque>
+
+// Full name: core::clone::impls::{impl Clone for u32}
+impl "impl_Clone_for_u32" Clone for u32 {
+    fn clone<'_0_1> = impl_Clone_for_u32::clone<'_0_1>
+    non-dyn-compatible
+}
+
+struct (_, _)<A, B> {
+  _0: A,
+  _1: B,
+}
+
+// Full name: core::marker::Copy
+#[lang_item(Copy)]
+#[diagnostic_item("Copy")]
+pub trait Copy<Self>
+{
+    proof ImpliedClause0: (Self: Clone)
+    non-dyn-compatible
+}
+
+// Full name: core::intrinsics::add_with_overflow
+#[rustc_intrinsic]
+pub fn add_with_overflow<T>(x_1: T, y_2: T) -> (T, bool)
+where
+    TraitClause0: (T: Copy),
+= <intrinsic:add_with_overflow>
+
+// Full name: core::intrinsics::sub_with_overflow
+#[rustc_intrinsic]
+pub fn sub_with_overflow<T>(x_1: T, y_2: T) -> (T, bool)
+where
+    TraitClause0: (T: Copy),
+= <intrinsic:sub_with_overflow>
+
+// Full name: core::marker::{impl Copy for u32}
+impl "impl_Copy_for_u32" Copy for u32 {
+    proof ImpliedClause0: (u32: Clone) = impl_Clone_for_u32
+    non-dyn-compatible
+}
+
+struct () {}
+
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn test_crate::generic_uninitialized::bad<T>() -> T
+{
+    let mut _0: T; // return
+        where _0 :< T (modulo loans and bottoms);
+    let x: T; // local
+        where x :< T (modulo loans and bottoms);
+
+    // error: BorrowCheck("cannot use an uninitialized value")
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< T (modulo loans and bottoms)
+    storage_live(x)
+    check x := ∅
+    check x :< T (modulo loans and bottoms)
+    _0 = move x
+    // error: BorrowCheck("cannot use an uninitialized value")
+    storage_dead(x)
+    return
+}
+
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn test_crate::uninit_return::bad() -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32 (modulo loans and bottoms);
+    let x: u32; // local
+        where x :< u32 (modulo loans and bottoms);
+
+    // error: BorrowCheck("cannot use an uninitialized value")
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< u32 (modulo loans and bottoms)
+    storage_live(x)
+    check x := ∅
+    check x :< u32 (modulo loans and bottoms)
+    _0 = copy x
+    // error: BorrowCheck("cannot use an uninitialized value")
+    storage_dead(x)
+    return
+}
+
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn test_crate::uninit_binary::bad() -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32 (modulo loans and bottoms);
+    let x: u32; // local
+        where x :< u32 (modulo loans and bottoms);
+    let mut _2: u32; // anonymous local
+    let mut _3: (u32, bool); // anonymous local
+    let mut _4: (u32, bool); // anonymous local
+    let mut _5: u32; // anonymous local
+    let mut _6: bool; // anonymous local
+    let mut _7: u32; // anonymous local
+
+    // error: BorrowCheck("cannot use an uninitialized value")
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< u32 (modulo loans and bottoms)
+    storage_live(_3)
+    storage_live(x)
+    check x := ∅
+    check x :< u32 (modulo loans and bottoms)
+    storage_live(_2)
+    _2 = copy x
+    // error: BorrowCheck("cannot use an uninitialized value")
+    storage_live(_4)
+    storage_live(_5)
+    _5 = noretag copy _2
+    _4 = add_with_overflow<u32>[impl_Copy_for_u32](move _5, const 1u32)
+    ↳⚡ undefined_behavior
+    _3 = noretag move _4
+    storage_dead(_4)
+    storage_dead(_5)
+    storage_live(_6)
+    _6 = noretag move _3._1
+    storage_live(_7)
+    _7 = noretag move _2
+    assert(move _6 == false) (overflow) else panic
+    ↳⚡ storage_dead(_3)
+        unwind_continue
+    storage_dead(_6)
+    storage_dead(_7)
+    _0 = move _3._0
+    storage_dead(_2)
+    storage_dead(x)
+    storage_dead(_3)
+    return
+}
+
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn test_crate::uninit_branch::bad() -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32 (modulo loans and bottoms);
+    let x: bool; // local
+        where x :< bool (modulo loans and bottoms);
+    let mut _2: bool; // anonymous local
+    let mut _3: bool; // anonymous local
+
+    // error: BorrowCheck("cannot use an uninitialized value")
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< u32 (modulo loans and bottoms)
+    storage_live(x)
+    check x := ∅
+    check x :< bool (modulo loans and bottoms)
+    storage_live(_2)
+    _2 = copy x
+    // error: BorrowCheck("cannot use an uninitialized value")
+    storage_live(_3)
+    _3 = noretag move _2
+    if move _3 {
+    } else {
+        storage_dead(_3)
+        _0 = const 2u32
+        storage_dead(_2)
+        storage_dead(x)
+        return
+    }
+    storage_dead(_3)
+    _0 = const 1u32
+    storage_dead(_2)
+    storage_dead(x)
+    return
+}
+
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn test_crate::uninit_borrow::bad() -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32 (modulo loans and bottoms);
+    let x: u32; // local
+        where x :< u32 (modulo loans and bottoms);
+    let r: &'1 u32; // local
+    let mut _3: &'1 u32; // anonymous local
+
+    // error: BorrowCheck("cannot use an uninitialized value")
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< u32 (modulo loans and bottoms)
+    storage_live(x)
+    check x := ∅
+    check x :< u32 (modulo loans and bottoms)
+    storage_live(r)
+    storage_live(_3)
+    _3 = &'2 x
+    // error: BorrowCheck("cannot use an uninitialized value")
+    r = noretag move _3
+    storage_dead(_3)
+    fake_read(r)
+    _0 = copy (*r)
+    storage_dead(r)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::noncopy_uninitialized::S
+pub struct S {
+  _0: u32,
+}
+
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn test_crate::noncopy_uninitialized::bad() -> S
+{
+    let mut _0: S; // return
+        where _0 :< S (modulo loans and bottoms);
+    let x: S; // local
+        where x :< S (modulo loans and bottoms);
+
+    // error: BorrowCheck("cannot use an uninitialized value")
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< S (modulo loans and bottoms)
+    storage_live(x)
+    check x := ∅
+    check x :< S (modulo loans and bottoms)
+    _0 = move x
+    // error: BorrowCheck("cannot use an uninitialized value")
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::initialized
+fn initialized<T>(x: T) -> T
+{
+    let mut _0: T; // return
+        where _0 :< T (modulo loans and bottoms);
+    let x: T; // arg #1
+        where x :< T (modulo loans and bottoms);
+    let y: T; // local
+    let mut _3: T; // anonymous local
+
+    check x := T
+    storage_live(_0)
+    check _0 :< T (modulo loans and bottoms)
+    storage_live(y)
+    storage_live(_3)
+    _3 = move x
+    check x := ∅
+    check x :< T (modulo loans and bottoms)
+    check _3 := T
+    y = move _3
+    check _3 := ∅
+    check y := T
+    storage_dead(_3)
+    _0 = move y
+    check y := ∅
+    check _0 := T
+    check _0 :< T (modulo loans and bottoms)
+    storage_dead(y)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::initialize_in_loop
+fn initialize_in_loop(n: u32)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let mut n: u32; // arg #1
+        where n :< u32 (modulo loans and bottoms);
+    let mut _2: (); // anonymous local
+    let mut _3: bool; // anonymous local
+    let mut _4: u32; // anonymous local
+    let x: i32; // local
+    let _y: i32; // local
+    let mut _7: (u32, bool); // anonymous local
+    let mut _8: (); // anonymous local
+    let mut _9: u32; // anonymous local
+    let mut _10: bool; // anonymous local
+    let mut _11: bool; // anonymous local
+    let mut _12: (u32, bool); // anonymous local
+    let mut _13: u32; // anonymous local
+    let mut _14: bool; // anonymous local
+    let mut _15: u32; // anonymous local
+
+    check n := u32
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_7)
+    storage_live(_8)
+    _8 = ()
+    check _8 := ()
+    _0 = noretag move _8
+    check _8 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_8)
+    set _2 :< ()?
+    set _7 :< (∅, ∅)?
+    loop {
+        check _0 := ()
+        check n := u32
+        check _2 := ()?
+        check _7 := (∅, ∅)?
+        storage_live(_3)
+        storage_live(_4)
+        _4 = copy n
+        check _4 := u32
+        storage_live(_9)
+        _9 = noretag move _4
+        check _4 := ∅
+        check _9 := u32
+        storage_live(_10)
+        _10 = move _9 > const 0u32
+        check _9 := ∅
+        check _10 := bool
+        storage_dead(_9)
+        _3 = noretag move _10
+        check _10 := ∅
+        check _3 := bool
+        storage_dead(_10)
+        storage_live(_11)
+        _11 = noretag move _3
+        check _3 := ∅
+        check _11 := bool
+        if move _11 {
+            check _11 := ∅
+            check _0 := ()
+            check n := u32
+            check _2 := ()?
+            check _3 := ∅
+            check _4 := ∅
+            check _7 := (∅, ∅)?
+            storage_dead(_11)
+            check _0 := ()
+            check n := u32
+            check _2 := ()?
+            check _3 := ∅
+            check _4 := ∅
+            check _7 := (∅, ∅)?
+            storage_dead(_4)
+            storage_live(x)
+            x = const 1i32
+            check x := i32
+            storage_live(_y)
+            _y = copy x
+            check _y := i32
+            fake_read(_y)
+            storage_live(_12)
+            storage_live(_13)
+            _13 = noretag copy n
+            check _13 := u32
+            _12 = sub_with_overflow<u32>[impl_Copy_for_u32](move _13, const 1u32)
+            ↳⚡ check _13 := ∅
+                check _0 := ()
+                check n := u32
+                check _2 := ()?
+                check _3 := ∅
+                check x := i32
+                check _y := i32
+                check _7 := (∅, ∅)?
+                check _12 := ∅
+                undefined_behavior
+            check _12 := (u32, bool)
+            check _13 := ∅
+            check _0 := ()
+            check n := u32
+            check _2 := ()?
+            check _3 := ∅
+            check x := i32
+            check _y := i32
+            check _7 := (∅, ∅)?
+            _7 = noretag move _12
+            check _12 := ∅
+            check _7 := (u32, bool)
+            storage_dead(_12)
+            storage_dead(_13)
+            check _0 := ()
+            check n := u32
+            check _2 := ()?
+            check _3 := ∅
+            check x := i32
+            check _y := i32
+            check _7 := (u32, bool)
+            storage_live(_14)
+            _14 = noretag move _7._1
+            check _7 := (u32, ∅)
+            check _14 := bool
+            storage_live(_15)
+            _15 = noretag copy n
+            check _15 := u32
+            assert(move _14 == false) (overflow) else panic
+            ↳⚡ check _14 := ∅
+                check _15 := ∅
+                check _0 := ()
+                check n := u32
+                check _2 := ()?
+                check _3 := ∅
+                check x := i32
+                check _y := i32
+                check _7 := (u32, ∅)
+                storage_dead(_7)
+                storage_dead(_2)
+                storage_dead(n)
+                storage_dead(_15)
+                storage_dead(_14)
+                storage_dead(_y)
+                storage_dead(x)
+                storage_dead(_3)
+                storage_dead(_0)
+                unwind_continue
+            check _14 := ∅
+            check _15 := ∅
+            check _0 := ()
+            check n := u32
+            check _2 := ()?
+            check _3 := ∅
+            check x := i32
+            check _y := i32
+            check _7 := (u32, ∅)
+            storage_dead(_14)
+            storage_dead(_15)
+            check _0 := ()
+            check n := u32
+            check _2 := ()?
+            check _3 := ∅
+            check x := i32
+            check _y := i32
+            check _7 := (u32, ∅)
+            n = move _7._0
+            check _7 := (∅, ∅)
+            check n := u32
+            check n :< u32 (modulo loans and bottoms)
+            _2 = const ()
+            check _2 := ()
+            storage_dead(_y)
+            storage_dead(x)
+            storage_dead(_3)
+            set _2 :< ()?
+            set _7 :< (∅, ∅)?
+            continue 0
+        } else {
+            break 0
+        }
+    }
+    check _11 := ∅
+    check _0 := ()
+    check n := u32
+    check _2 := ()?
+    check _3 := ∅
+    check _4 := ∅
+    check _7 := (∅, ∅)?
+    storage_dead(_11)
+    check _0 := ()
+    check n := u32
+    check _2 := ()?
+    check _3 := ∅
+    check _4 := ∅
+    check _7 := (∅, ∅)?
+    storage_dead(_4)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_3)
+    storage_dead(_7)
+    storage_dead(_2)
+    storage_dead(n)
+    return
+}
+
+
+

@@ -4,8 +4,8 @@ use rustc_hir::{def::DefKind, def_id::DefId};
 use rustc_middle::ty::{self, GenericArg, GenericArgsRef, TypeVisitableExt};
 
 use crate::{
-    ItemPredicates, PredicateDirection, PredicateSearcher, TraitProof, TraitProofKind,
-    inherits_parent_clauses, normalize, self_predicate,
+    ItemPredicates, PredicateDirection, PredicateSearcher, TraitProof, TraitProofKind, normalize,
+    self_predicate,
 };
 
 /// The identifier of an item; generalizes over rustc's `DefId` to allow for virtual items.
@@ -107,7 +107,16 @@ impl ItemId for DefId {
     }
 
     fn parent_for_clauses<'tcx>(&self, tcx: &Self::State<'tcx>) -> Option<Self> {
-        inherits_parent_clauses(*tcx, *self).then(|| tcx.parent(*self))
+        use DefKind::*;
+        match tcx.def_kind(*self) {
+            // The semantic parent is always the syntactic parent.
+            AssocConst | AssocFn | AssocTy | Closure | Ctor(..) | Variant => {
+                Some(tcx.parent(*self))
+            }
+            // Some anon constants don't have a semantic parent, so we don't guess.
+            AnonConst => tcx.generics_of(*self).parent,
+            _ => None,
+        }
     }
 
     fn takes_explicit_self_clause<'tcx>(&self, tcx: &Self::State<'tcx>) -> bool {

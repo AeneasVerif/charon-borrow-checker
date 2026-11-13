@@ -1,0 +1,179 @@
+# Final ULLBC before serialization:
+
+struct () {}
+
+// Full name: test_crate::identity
+fn identity<'_0>(x: &'_0 mut u32) -> &'_0 mut u32
+{
+    let mut _0: &'1 mut u32; // return
+    let x: &'2 mut u32; // arg #1
+    let mut _2: &'3 mut u32; // anonymous local
+
+    bb0: {
+        storage_live(_0);
+        storage_live(_2);
+        _2 = &'4 mut (*x);
+        _0 = &'5 mut (*_2);
+        storage_dead(_2);
+        storage_dead(x);
+        return;
+    }
+}
+
+// Full name: test_crate::call_into_join
+fn call_into_join<'_0>(choose: bool, x: &'_0 mut u32)
+{
+    let mut _0: (); // return
+    let choose: bool; // arg #1
+    let mut x: &'1 mut u32; // arg #2
+    let mut _3: bool; // anonymous local
+    let mut _4: &'2 mut u32; // anonymous local
+    let mut _5: &'3 mut u32; // anonymous local
+    let mut _6: &'4 mut u32; // anonymous local
+
+    bb0: {
+        storage_live(_0);
+        _0 = ();
+        storage_live(_3);
+        _3 = copy choose;
+        if move _3 -> bb1 else -> bb4;
+    }
+
+    bb1: {
+        storage_live(_4);
+        storage_live(_5);
+        storage_live(_6);
+        _6 = &'5 two-phase-mut (*x);
+        _5 = identity<'10>(move _6) -> bb2 (unwind: bb3);
+    }
+
+    bb2: {
+        _4 = &'11 mut (*_5);
+        storage_dead(_6);
+        x = move _4;
+        storage_dead(_4);
+        storage_dead(_5);
+        goto bb5;
+    }
+
+    bb3 (cleanup): {
+        storage_dead(x);
+        storage_dead(choose);
+        unwind_continue;
+    }
+
+    bb4: {
+        goto bb5;
+    }
+
+    bb5: {
+        storage_dead(_3);
+        (*x) = const 1u32;
+        _0 = ();
+        storage_dead(x);
+        storage_dead(choose);
+        return;
+    }
+}
+
+// Full name: test_crate::conditional_write
+fn conditional_write<'_0>(choose: bool, x: &'_0 mut u32)
+{
+    let mut _0: (); // return
+    let choose: bool; // arg #1
+    let x: &'1 mut u32; // arg #2
+    let mut _3: bool; // anonymous local
+
+    bb0: {
+        storage_live(_0);
+        _0 = ();
+        storage_live(_3);
+        _3 = copy choose;
+        if move _3 -> bb1 else -> bb2;
+    }
+
+    bb1: {
+        (*x) = const 1u32;
+        goto bb3;
+    }
+
+    bb2: {
+        goto bb3;
+    }
+
+    bb3: {
+        storage_dead(_3);
+        (*x) = const 2u32;
+        _0 = ();
+        storage_dead(x);
+        storage_dead(choose);
+        return;
+    }
+}
+
+// Full name: test_crate::loop_entry
+fn loop_entry() -> !
+{
+    let mut _0: !; // return
+
+    bb0: {
+        storage_live(_0);
+        goto bb1;
+    }
+
+    bb1: {
+        goto bb1;
+    }
+}
+
+// Full name: test_crate::loop_backedge
+fn loop_backedge<'_0>(count: u32, x: &'_0 mut u32)
+{
+    let mut _0: (); // return
+    let mut count: u32; // arg #1
+    let x: &'1 mut u32; // arg #2
+    let mut _3: bool; // anonymous local
+    let mut _4: u32; // anonymous local
+    let mut _5: u32; // anonymous local
+    let mut _6: u32; // anonymous local
+
+    bb0: {
+        storage_live(_0);
+        storage_live(_6);
+        _0 = ();
+        goto bb1;
+    }
+
+    bb1: {
+        storage_live(_3);
+        storage_live(_4);
+        _4 = copy count;
+        _3 = move _4 != const 0u32;
+        if move _3 -> bb2 else -> bb3;
+    }
+
+    bb2: {
+        storage_dead(_4);
+        storage_live(_5);
+        _5 = copy count;
+        (*x) = move _5;
+        storage_dead(_5);
+        _6 = copy count panic.- const 1u32;
+        count = move _6;
+        storage_dead(_3);
+        goto bb1;
+    }
+
+    bb3: {
+        storage_dead(_4);
+        _0 = ();
+        storage_dead(_3);
+        storage_dead(_6);
+        storage_dead(x);
+        storage_dead(count);
+        return;
+    }
+}
+
+
+

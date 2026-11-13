@@ -1,0 +1,471 @@
+# Final LLBC before serialization:
+
+// Full name: core::clone::Clone
+#[lang_item(Clone)]
+#[diagnostic_item("Clone")]
+pub trait Clone<Self>
+{
+    fn clone<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::clone::impls::{impl Clone for &'_0 T}::clone
+#[diagnostic_item("noop_method_clone")]
+pub fn {impl Clone for &'_0 T}::clone<'_0, '_1, T>(_1: &'_1 &'_0 T) -> &'_0 T
+where
+    Outlives0: ('_0: '_1),
+    Outlives1: (T: '_0),
+= <opaque>
+
+// Full name: core::marker::Copy
+#[lang_item(Copy)]
+#[diagnostic_item("Copy")]
+pub trait Copy<Self>
+{
+    proof ImpliedClause0: (Self: Clone)
+    non-dyn-compatible
+}
+
+struct () {}
+
+struct (_, _)<A, B> {
+  _0: A,
+  _1: B,
+}
+
+struct (_,)<A> {
+  _0: A,
+}
+
+// Full name: test_crate::Value
+pub struct Value<'a> {
+  _0: &'a u32,
+}
+
+// Full name: test_crate::{impl Clone for Value<'a>}::clone
+#[inline(hint)]
+pub fn impl_Clone_for_Value::clone<'a, '_1>(self: &'_1 Value<'a>) -> Value<'a>
+where
+    Outlives0: ('a: '_1),
+{
+    let mut _0: Value<'0>; // return
+        where _0 :< Value<'a> (modulo loans and bottoms);
+    let self: &'1 Value<'2>; // arg #1
+        where self :< &'_1 Value<'a> (modulo loans and bottoms);
+    let mut _2: &'3 u32; // anonymous local
+    let _3: &'4 u32; // anonymous local
+    let mut _4: &'5 &'6 u32; // anonymous local
+    let _5: &'7 &'8 u32; // anonymous local
+    let mut _6: &'7 &'8 u32; // anonymous local
+    let mut _7: &'5 &'6 u32; // anonymous local
+    let mut _8: &'3 u32; // anonymous local
+    let mut _9: &'3 u32; // anonymous local
+    let mut _10: Value<'0>; // anonymous local
+    let mut _11: &'4 u32; // anonymous local
+    let mut _12: &'5 &'6 u32; // anonymous local
+
+    check self := &'_1 Value<'a>
+    lifetime_start('9)
+    set '9: 'a
+    storage_live(_0)
+    check _0 :< Value<'9> (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    storage_live(_6)
+    lifetime_start('1)
+    lifetime_start('2)
+    lifetime_start('10)
+    lifetime_start('11)
+    lifetime_start('12)
+    set '_1: '12
+    _6 = &'12 (*self)._0
+    check _6 := &'12 &'a u32
+    lifetime_start('7)
+    lifetime_start('8)
+    _5 = noretag move _6
+    check _6 := ∅
+    check _5 := &'12 &'a u32
+    storage_dead(_6)
+    storage_live(_7)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('13)
+    lifetime_start('14)
+    set '12: '14
+    _7 = &'14 (*_5)
+    check _7 := &'14 &'a u32
+    lifetime_start('5)
+    lifetime_start('6)
+    _4 = noretag move _7
+    check _7 := ∅
+    check _4 := &'14 &'a u32
+    storage_dead(_7)
+    storage_live(_11)
+    storage_live(_12)
+    lifetime_start('5)
+    lifetime_start('6)
+    _12 = noretag move _4
+    check _4 := ∅
+    check _12 := &'14 &'a u32
+    lifetime_start('15)
+    lifetime_start('16)
+    set '15: '16
+    set '14: '16
+    set 'a: '15
+    _11 = {impl Clone for &'_0 T}::clone<'15, '16, u32>(move _12)
+    ↳⚡ check _12 := ∅
+        check _0 := ∅
+        check self := &'_1 Value<'a>
+        check _2 := ∅
+        check _3 := ∅
+        check _4 := ∅
+        check _5 := &'12 &'a u32
+        check _11 := ∅
+        check '_1: '12
+        storage_dead(self)
+        storage_dead(_12)
+        storage_dead(_11)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check _11 := &'15 u32
+    check _12 := ∅
+    check _0 := ∅
+    check self := &'_1 Value<'a>
+    check _2 := ∅
+    check _3 := ∅
+    check _4 := ∅
+    check _5 := &'12 &'a u32
+    check 'a: '15
+    check '_1: '12
+    lifetime_start('4)
+    _3 = noretag move _11
+    check _11 := ∅
+    check _3 := &'15 u32
+    storage_dead(_11)
+    storage_dead(_12)
+    check _0 := ∅
+    check self := &'_1 Value<'a>
+    check _2 := ∅
+    check _3 := &'15 u32
+    check _4 := ∅
+    check _5 := &'12 &'a u32
+    check 'a: '15
+    check '_1: '12
+    storage_live(_8)
+    lifetime_start('4)
+    lifetime_start('17)
+    set '15: '17
+    _8 = &'17 (*_3)
+    check _8 := &'17 u32
+    lifetime_start('3)
+    _2 = noretag move _8
+    check _8 := ∅
+    check _2 := &'17 u32
+    storage_dead(_8)
+    storage_dead(_4)
+    storage_live(_9)
+    lifetime_start('3)
+    _9 = noretag move _2
+    check _2 := ∅
+    check _9 := &'17 u32
+    storage_live(_10)
+    lifetime_start('18)
+    lifetime_start('3)
+    set '17: '18
+    _10 = Value { _0: move _9 }
+    check _9 := ∅
+    check _10 := Value<'18> { _0: &'17 u32, .. }
+    storage_dead(_9)
+    lifetime_start('0)
+    lifetime_start('19)
+    set '19: 'a
+    set '18: '19
+    _0 = noretag move _10
+    check _10 := ∅
+    check _0 := Value<'18> { _0: &'17 u32, .. }
+    check _0 :< Value<'19> (modulo loans and bottoms)
+    storage_dead(_10)
+    storage_dead(_5)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(self)
+    lifetime_start('20)
+    set '20: 'a
+    set 'a: '20
+    set _0 :< Value<'a>
+    check _0 :< Value<'20> (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::{impl Clone for Value<'a>}
+impl<'a> "impl_Clone_for_Value" Clone for Value<'a> {
+    fn clone<'_0_1> = impl_Clone_for_Value::clone<'a, '_0_1>
+    non-dyn-compatible
+}
+
+// Full name: test_crate::{impl Copy for Value<'static>}
+impl "impl_Copy_for_Value" Copy for Value<'static> {
+    proof ImpliedClause0: (Value<'static>: Clone) = impl_Clone_for_Value<'_>
+    non-dyn-compatible
+}
+
+// Full name: test_crate::copy
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn copy<'a>(value: Value<'a>) -> (Value<'a>, Value<'a>)
+{
+    let mut _0: (Value<'3>, Value<'4>); // return
+        where _0 :< (Value<'a>, Value<'a>) (modulo loans and bottoms);
+    let value: Value<'5>; // arg #1
+        where value :< Value<'a> (modulo loans and bottoms);
+    let mut _2: Value<'6>; // anonymous local
+    let mut _3: Value<'7>; // anonymous local
+    let mut _4: Value<'6>; // anonymous local
+    let mut _5: Value<'7>; // anonymous local
+    let mut _6: (Value<'3>, Value<'4>); // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    check value := Value<'a>
+    lifetime_start('21)
+    lifetime_start('22)
+    set '21: 'a
+    set '22: 'a
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< (Value<'21>, Value<'22>) (modulo loans and bottoms)
+    storage_live(_2)
+    lifetime_start('5)
+    lifetime_start('9)
+    set '9: 'static
+    set 'a: '9
+    _2 = copy value
+    check _2 := Value<'a>
+    storage_live(_3)
+    lifetime_start('5)
+    lifetime_start('11)
+    set '11: 'static
+    set 'a: '11
+    _3 = copy value
+    check _3 := Value<'a>
+    storage_live(_4)
+    lifetime_start('6)
+    _4 = noretag move _2
+    check _2 := ∅
+    check _4 := Value<'a>
+    storage_live(_5)
+    lifetime_start('7)
+    _5 = noretag move _3
+    check _3 := ∅
+    check _5 := Value<'a>
+    storage_live(_6)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('6)
+    lifetime_start('7)
+    set 'a: '12
+    set 'a: '13
+    _6 = (move _4, move _5)
+    check _4 := ∅
+    check _5 := ∅
+    check _6 := (Value<'a>, Value<'a>)
+    storage_dead(_4)
+    storage_dead(_5)
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('23)
+    lifetime_start('24)
+    set '23: 'a
+    set '24: 'a
+    set '12: '23
+    set '13: '24
+    _0 = noretag move _6
+    check _6 := ∅
+    check _0 := (Value<'a>, Value<'a>)
+    check _0 :< (Value<'23>, Value<'24>) (modulo loans and bottoms)
+    storage_dead(_6)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(value)
+    lifetime_start('25)
+    lifetime_start('26)
+    set '25: 'a
+    set '26: 'a
+    set _0 :< (Value<'a>, Value<'a>)
+    check _0 :< (Value<'25>, Value<'26>) (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    return
+}
+
+// Full name: test_crate::copy_static
+pub fn copy_static(value: Value<'static>) -> (Value<'static>, Value<'static>)
+{
+    let mut _0: (Value<'0>, Value<'1>); // return
+        where _0 :< (Value<'static>, Value<'static>) (modulo loans and bottoms);
+    let value: Value<'2>; // arg #1
+        where value :< Value<'static> (modulo loans and bottoms);
+    let mut _2: Value<'3>; // anonymous local
+    let mut _3: Value<'4>; // anonymous local
+    let mut _4: Value<'3>; // anonymous local
+    let mut _5: Value<'4>; // anonymous local
+    let mut _6: (Value<'0>, Value<'1>); // anonymous local
+
+    check value := Value<'static>
+    lifetime_start('5)
+    lifetime_start('6)
+    set '5: 'static
+    set '6: 'static
+    storage_live(_0)
+    check _0 :< (Value<'5>, Value<'6>) (modulo loans and bottoms)
+    storage_live(_2)
+    lifetime_start('2)
+    lifetime_start('7)
+    set '7: 'static
+    _2 = copy value
+    check _2 := Value<'static>
+    storage_live(_3)
+    lifetime_start('2)
+    lifetime_start('8)
+    set '8: 'static
+    _3 = copy value
+    check _3 := Value<'static>
+    storage_live(_4)
+    lifetime_start('3)
+    _4 = noretag move _2
+    check _2 := ∅
+    check _4 := Value<'static>
+    storage_live(_5)
+    lifetime_start('4)
+    _5 = noretag move _3
+    check _3 := ∅
+    check _5 := Value<'static>
+    storage_live(_6)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('3)
+    lifetime_start('4)
+    _6 = (move _4, move _5)
+    check _4 := ∅
+    check _5 := ∅
+    check _6 := (Value<'static>, Value<'static>)
+    storage_dead(_4)
+    storage_dead(_5)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('11)
+    lifetime_start('12)
+    set '11: 'static
+    set '12: 'static
+    set '9: '11
+    set '10: '12
+    _0 = noretag move _6
+    check _6 := ∅
+    check _0 := (Value<'static>, Value<'static>)
+    check _0 :< (Value<'11>, Value<'12>) (modulo loans and bottoms)
+    storage_dead(_6)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(value)
+    lifetime_start('13)
+    lifetime_start('14)
+    set '13: 'static
+    set '14: 'static
+    set _0 :< (Value<'static>, Value<'static>)
+    check _0 :< (Value<'13>, Value<'14>) (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::copy_field
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn copy_field<'a>(pair: (Value<'a>,)) -> (Value<'a>, Value<'a>)
+{
+    let mut _0: (Value<'3>, Value<'4>); // return
+        where _0 :< (Value<'a>, Value<'a>) (modulo loans and bottoms);
+    let pair: (Value<'6>,); // arg #1
+        where pair :< (Value<'a>,) (modulo loans and bottoms);
+    let mut _2: Value<'7>; // anonymous local
+    let mut _3: Value<'8>; // anonymous local
+    let mut _4: Value<'7>; // anonymous local
+    let mut _5: Value<'8>; // anonymous local
+    let mut _6: (Value<'3>, Value<'4>); // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    check pair := (Value<'a>,)
+    lifetime_start('24)
+    lifetime_start('25)
+    set '24: 'a
+    set '25: 'a
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< (Value<'24>, Value<'25>) (modulo loans and bottoms)
+    storage_live(_2)
+    lifetime_start('6)
+    lifetime_start('9)
+    lifetime_start('11)
+    set '11: 'static
+    set 'a: '11
+    _2 = copy pair._0
+    check _2 := Value<'a>
+    storage_live(_3)
+    lifetime_start('6)
+    lifetime_start('12)
+    lifetime_start('14)
+    set '14: 'static
+    set 'a: '14
+    _3 = copy pair._0
+    check _3 := Value<'a>
+    storage_live(_4)
+    lifetime_start('7)
+    _4 = noretag move _2
+    check _2 := ∅
+    check _4 := Value<'a>
+    storage_live(_5)
+    lifetime_start('8)
+    _5 = noretag move _3
+    check _3 := ∅
+    check _5 := Value<'a>
+    storage_live(_6)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('7)
+    lifetime_start('8)
+    set 'a: '15
+    set 'a: '16
+    _6 = (move _4, move _5)
+    check _4 := ∅
+    check _5 := ∅
+    check _6 := (Value<'a>, Value<'a>)
+    storage_dead(_4)
+    storage_dead(_5)
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('26)
+    lifetime_start('27)
+    set '26: 'a
+    set '27: 'a
+    set '15: '26
+    set '16: '27
+    _0 = noretag move _6
+    check _6 := ∅
+    check _0 := (Value<'a>, Value<'a>)
+    check _0 :< (Value<'26>, Value<'27>) (modulo loans and bottoms)
+    storage_dead(_6)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(pair)
+    lifetime_start('28)
+    lifetime_start('29)
+    set '28: 'a
+    set '29: 'a
+    set _0 :< (Value<'a>, Value<'a>)
+    check _0 :< (Value<'28>, Value<'29>) (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    return
+}
+
+
+

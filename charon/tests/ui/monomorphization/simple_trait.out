@@ -44,13 +44,13 @@ fn {vtable_method}<'_0>(_1: &'_0 (dyn Trait))
 {
     let mut _0: (); // return
     let mut _1: &'_0 (dyn Trait + '0); // arg #1
-    let mut _2: &'_0 i32; // anonymous local
+    let mut _2: &'1 i32; // anonymous local
 
     storage_live(_0)
     _0 = ()
     storage_live(_2)
-    _2 = concretize<&'_0 i32>(move _1)
-    _0 = comsume<'_0>(move _2)
+    _2 = concretize<&'3 i32>(move _1)
+    _0 = comsume<'5>(move _2)
     ↳⚡ storage_dead(_2)
         storage_dead(_1)
         unwind_continue
@@ -89,8 +89,8 @@ fn main()
 {
     let mut _0: (); // return
     let b: &'7 (dyn Trait + '8); // local
-        where b :< &'0 (dyn Trait + '1);
-        where b := &'2 (dyn Trait + '3);
+        where b :< &'0 (dyn Trait + '1) (modulo loans and bottoms);
+        where b := &'2 (dyn Trait + '3) (modulo loans and bottoms);
     let mut _2: &'10 i32; // anonymous local
     let _3: &'11 i32; // anonymous local
     let _4: (); // anonymous local
@@ -98,33 +98,33 @@ fn main()
     let mut _6: &'14 i32; // anonymous local
     let mut _7: fn(&'12 (dyn Trait + '13)); // anonymous local
     let mut _8: &'15 i32; // anonymous local
-    let mut _9: &'26 i32; // anonymous local
+    let mut _9: &'29 i32; // anonymous local
     let mut _10: i32; // anonymous local
 
     storage_live(_8)
     storage_live(_9)
     storage_live(_10)
     _10 = const 42i32
-    _9 = &_10
+    _9 = &'30 _10
     _8 = move _9
     storage_live(_0)
     storage_live(_6)
     _0 = ()
-    set '1: '0
-    set '3: '2
+    check '1: '0
+    check '3: '2
     storage_live(b)
     storage_live(_2)
     storage_live(_3)
     _6 = move _8
-    _3 = &(*_6)
-    _2 = &(*_3)
-    b = unsize_cast<&'16 (dyn Trait + '17), &impl_Trait_for_i32::{vtable}>(move _2)
+    _3 = &'16 (*_6)
+    _2 = &'17 (*_3)
+    b = unsize_cast<&'18 (dyn Trait + '19), &impl_Trait_for_i32::{vtable}>(move _2)
     storage_dead(_2)
     fake_read(b)
     storage_dead(_3)
     storage_live(_4)
     storage_live(_5)
-    _5 = &(*b) with_metadata(read b.metadata)
+    _5 = &'21 (*b) with_metadata(read b.metadata)
     storage_live(_7)
     _7 = cast<fn(&'12 (dyn Trait + '13))>(read (*_5.metadata).method_comsume)
     _4 = (read _7)(move _5)

@@ -18,7 +18,7 @@ fn overflow() -> &'static u32
     let mut _2: u32; // anonymous local
     let mut _3: &'3 u32; // anonymous local
     let mut _4: &'4 u32; // anonymous local
-    let mut _5: &'5 u32; // anonymous local
+    let mut _5: &'7 u32; // anonymous local
     let mut _6: u32; // anonymous local
     let mut _7: u32; // anonymous local
 
@@ -33,11 +33,11 @@ fn overflow() -> &'static u32
     storage_live(_7)
     _7 = read MAX wrap.+ const 1u32
     _6 = move _7
-    _5 = &_6
+    _5 = &'8 _6
     _4 = move _5
     _3 = move _4
-    _1 = &(*_3)
-    _0 = &(*_1)
+    _1 = &'5 (*_3)
+    _0 = &'6 (*_1)
     storage_dead(_1)
     storage_dead(_3)
     storage_dead(_2)

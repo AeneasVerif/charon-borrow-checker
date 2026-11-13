@@ -27,12 +27,17 @@
     clippy::borrowed_box,
     clippy::derivable_impls,
     clippy::field_reassign_with_default,
+    clippy::large_enum_variant,
     clippy::manual_map,
     clippy::mem_replace_with_default,
     clippy::new_ret_no_self,
     clippy::new_without_default,
     clippy::redundant_field_names,
+    clippy::result_large_err,
     clippy::should_implement_trait,
+    clippy::single_match,
+    clippy::skip_while_next,
+    clippy::unneeded_wildcard_pattern,
     clippy::useless_format
 )]
 // For when we use charon on itself :3
@@ -60,6 +65,7 @@ pub mod options;
 pub mod pretty;
 pub mod timing;
 pub mod transform;
+pub mod typecheck;
 pub mod utils;
 
 pub use ast::{llbc_ast, ullbc_ast};

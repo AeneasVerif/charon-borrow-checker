@@ -178,14 +178,14 @@ where
     storage_live(_0)
     storage_live(_3)
     storage_live(_4)
-    _4 = &(*_1)._0
+    _4 = &'28 (*_1)._0
     storage_live(_5)
     _5 = ()
-    _3 = {impl Fn<()> for test_crate::captured_closure::{closure}<'_0, '_1>}::call<'42, '43, '61>(move _4, move _5)
+    _3 = {impl Fn<()> for test_crate::captured_closure::{closure}<'_0, '_1>}::call<'43, '44, '62>(move _4, move _5)
     ↳⚡ storage_dead(tupled_args)
         storage_dead(_1)
         unwind_continue
-    _0 = &(*_3)
+    _0 = &'63 (*_3)
     storage_dead(_5)
     storage_dead(_4)
     storage_dead(_3)
@@ -278,14 +278,14 @@ where
     storage_live(_0)
     storage_live(_3)
     storage_live(_4)
-    _4 = &(*_1)._0
+    _4 = &'55 (*_1)._0
     storage_live(_5)
     _5 = ()
-    _3 = {impl Fn<()> for test_crate::generic_closure::{closure}<T>[TraitClause0, TraitClause1]}::call<'122, &'82 u8>[{built_in impl Sized for &'82 u8}, {impl Copy for &'_0 T}<'82, u8>](move _4, move _5)
+    _3 = {impl Fn<()> for test_crate::generic_closure::{closure}<T>[TraitClause0, TraitClause1]}::call<'123, &'83 u8>[{built_in impl Sized for &'83 u8}, {impl Copy for &'_0 T}<'83, u8>](move _4, move _5)
     ↳⚡ storage_dead(tupled_args)
         storage_dead(_1)
         unwind_continue
-    _0 = &(*_3)
+    _0 = &'124 (*_3)
     storage_dead(_5)
     storage_dead(_4)
     storage_dead(_3)
@@ -328,13 +328,13 @@ extern "rust-call" fn {impl Fn<(&'_0 u8,)> for test_crate::captured_fn_ptr::{clo
     storage_live(_5)
     _5 = copy (*_1)._0
     storage_live(_6)
-    _6 = &(*x)
-    _4 = (move _5)<'7>(move _6)
+    _6 = &'7 (*x)
+    _4 = (move _5)<'8>(move _6)
     ↳⚡ storage_dead(x)
         storage_dead(tupled_args)
         storage_dead(_1)
         unwind_continue
-    _0 = &(*_4)
+    _0 = &'9 (*_4)
     storage_dead(_6)
     storage_dead(_5)
     storage_dead(_4)
@@ -377,10 +377,10 @@ where
     storage_live(x)
     x = noretag move tupled_args._0
     storage_live(_4)
-    _4 = copy (*_1)._0
+    _4 = subtype<fn<'b>(&'b u8) -> &'14 u8>(copy (*_1)._0)
     storage_live(_5)
-    _5 = &(*x)
-    _0 = (move _4)<'38>(move _5)
+    _5 = &'38 (*x)
+    _0 = (move _4)<'39>(move _5)
     ↳⚡ storage_dead(x)
         storage_dead(tupled_args)
         storage_dead(_1)
@@ -479,8 +479,8 @@ where
     storage_live(_0)
     storage_live(inner)
     storage_live(_3)
-    _3 = &(*x)
-    inner = generic_assoc_closure<'24, ()>[{built_in impl Sized for ()}, impl_WithItem_for_unit](move _3)
+    _3 = &'21 (*x)
+    inner = generic_assoc_closure<'25, ()>[{built_in impl Sized for ()}, impl_WithItem_for_unit](move _3)
     ↳⚡ storage_dead(x)
         unwind_continue
     storage_dead(_3)
@@ -508,14 +508,14 @@ where
     storage_live(_0)
     storage_live(_3)
     storage_live(_4)
-    _4 = &(*_1)._0
+    _4 = &'27 (*_1)._0
     storage_live(_5)
     _5 = ()
-    _3 = {impl Fn<()> for test_crate::generic_assoc_closure::{closure}<'_0, '_1, T>[TraitClause0, TraitClause1]}::call<'41, '42, '60, ()>[{built_in impl Sized for ()}, impl_WithItem_for_unit](move _4, move _5)
+    _3 = {impl Fn<()> for test_crate::generic_assoc_closure::{closure}<'_0, '_1, T>[TraitClause0, TraitClause1]}::call<'42, '43, '61, ()>[{built_in impl Sized for ()}, impl_WithItem_for_unit](move _4, move _5)
     ↳⚡ storage_dead(tupled_args)
         storage_dead(_1)
         unwind_continue
-    _0 = &(*_3)
+    _0 = &'62 (*_3)
     storage_dead(_5)
     storage_dead(_4)
     storage_dead(_3)
@@ -636,10 +636,10 @@ where
 
     storage_live(_0)
     storage_live(_3)
-    _3 = &(*_1)._0
+    _3 = &'62 (*_1)._0
     storage_live(_4)
     _4 = ()
-    _0 = {impl Fn<()> for test_crate::lifetime_assoc_closure::{closure}<'a, '_1, '_2, '_3, T>[TraitClause0, TraitClause1]}::call<'82, '82, '84, '85, '112, T>[TraitClause0, TraitClause1](move _3, move _4)
+    _0 = {impl Fn<()> for test_crate::lifetime_assoc_closure::{closure}<'a, '_1, '_2, '_3, T>[TraitClause0, TraitClause1]}::call<'83, '83, '85, '86, '113, T>[TraitClause0, TraitClause1](move _3, move _4)
     ↳⚡ storage_dead(tupled_args)
         storage_dead(_1)
         unwind_continue

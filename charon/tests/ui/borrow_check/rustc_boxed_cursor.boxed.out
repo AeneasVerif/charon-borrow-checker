@@ -1,0 +1,520 @@
+# Final LLBC before serialization:
+
+// Full name: core::alloc::layout::Layout
+#[lang_item(AllocLayout)]
+pub opaque type Layout
+
+// Full name: core::alloc::AllocError
+pub struct AllocError {}
+
+struct () {}
+
+// Full name: core::result::Result
+#[diagnostic_item("Result")]
+pub enum Result<T, E> {
+  Ok { _0: T },
+  Err { _0: E },
+}
+
+// Full name: core::ptr::non_null::NonNull
+#[lang_item(NonNull)]
+pub opaque type NonNull<T>
+
+// Full name: core::alloc::Allocator
+pub unsafe trait Allocator<Self>
+{
+    fn allocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    fn deallocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::alloc::Allocator::{vtable}
+}
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::option::Option
+#[lang_item(Option)]
+#[diagnostic_item("Option")]
+pub enum Option<T> {
+  None,
+  Some { _0: T },
+}
+
+// Full name: core::option::{Option<T>}::as_mut
+pub fn as_mut<'_0, T>(_1: &'_0 mut Option<T>) -> Option<&'_0 mut T>
+where
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: alloc::alloc::Global
+#[lang_item(GlobalAlloc)]
+pub struct Global {}
+
+// Full name: alloc::alloc::{impl Allocator for Global}::deallocate
+#[track_caller]
+pub unsafe fn deallocate<'_0>(_1: &'_0 Global, _2: NonNull<u8>, _3: Layout)
+= <opaque>
+
+// Full name: alloc::alloc::{impl Allocator for Global}::allocate
+#[track_caller]
+pub fn allocate<'_0>(_1: &'_0 Global, _2: Layout) -> Result<NonNull<[u8]>, AllocError>
+= <opaque>
+
+// Full name: alloc::alloc::{impl Allocator for Global}
+unsafe impl "impl_Allocator_for_Global" Allocator for Global {
+    fn allocate<'_0_1> = allocate<'_0_1>
+    fn deallocate<'_0_1> = deallocate<'_0_1>
+    vtable: lazy
+}
+
+// Full name: alloc::boxed::Box
+#[fundamental]
+#[lang_item(OwnedBox)]
+pub opaque type Box<T, A>
+where
+    TraitClause0: (A: Allocator),
+
+// Full name: alloc::boxed::Box::{impl Destruct for Box<T, A>[TraitClause0]}::drop_glue
+unsafe fn impl_Destruct_for_Box::drop_glue<'_0, T, A>(_1: &'_0 mut (⊥ | Box<T, A>[TraitClause0]))
+where
+    TraitClause0: (A: Allocator),
+    Outlives0: (T: '_0),
+    Outlives1: (A: '_0),
+= <opaque>
+
+// Full name: alloc::vec::Vec
+#[diagnostic_item("Vec")]
+pub opaque type Vec<T, A>
+where
+    TraitClause0: (A: Allocator),
+
+// Full name: alloc::vec::Vec::{impl Destruct for Vec<T, A>[TraitClause0]}::drop_glue
+unsafe fn impl_Destruct_for_Vec::drop_glue<'_0, T, A>(_1: &'_0 mut (⊥ | Vec<T, A>[TraitClause0]))
+where
+    TraitClause0: (A: Allocator),
+    Outlives0: (T: '_0),
+    Outlives1: (A: '_0),
+= <opaque>
+
+// Full name: alloc::vec::{Vec<T, Global>[impl_Allocator_for_Global]}::new
+#[diagnostic_item("vec_new")]
+pub fn new<T>() -> Vec<T, Global>[impl_Allocator_for_Global]
+= <opaque>
+
+// Full name: alloc::vec::{Vec<T, A>[TraitClause0]}::push
+pub fn push<'_0, T, A>(_1: &'_0 mut Vec<T, A>[TraitClause0], _2: T)
+where
+    TraitClause0: (A: Allocator),
+    TraitClause1: (A: Destruct),
+    Outlives0: (T: '_0),
+    Outlives1: (A: '_0),
+= <opaque>
+
+// Full name: test_crate::List
+pub struct List<T> {
+  value: T,
+  next: Option<Box<List<T>, Global>[impl_Allocator_for_Global]>,
+}
+
+// Full name: test_crate::Cursor
+type Cursor<'a, T> = Box<&'a mut List<T>, Global>[impl_Allocator_for_Global]
+
+// Full name: test_crate::values
+#[charon::borrow_check(should_pass, does_fail)]
+pub fn values<'_0, T>(list: Box<&'_0 mut List<T>, Global>[impl_Allocator_for_Global]) -> Vec<&'_0 mut T, Global>[impl_Allocator_for_Global]
+where
+    Outlives0: (T: '_0),
+{
+    let mut _0: Vec<&'3 mut T, Global>[impl_Allocator_for_Global]; // return
+        where _0 :< Vec<&'_0 mut T, Global>[impl_Allocator_for_Global] (modulo loans and bottoms);
+    let mut list: Box<&'6 mut List<T>, Global>[impl_Allocator_for_Global]; // arg #1
+        where list :< Box<&'_0 mut List<T>, Global>[impl_Allocator_for_Global] (modulo loans and bottoms);
+    let mut result: Vec<&'7 mut T, Global>[impl_Allocator_for_Global]; // local
+    let mut _3: (); // anonymous local
+    let _4: (); // anonymous local
+    let mut _5: &'10 mut Vec<&'11 mut T, Global>[impl_Allocator_for_Global]; // anonymous local
+    let mut _6: &'12 mut T; // anonymous local
+    let mut _7: Option<&'15 mut Box<List<T>, Global>[impl_Allocator_for_Global]>; // anonymous local
+    let mut _8: &'17 mut Option<Box<List<T>, Global>[impl_Allocator_for_Global]>; // anonymous local
+    let next: &'18 mut Box<List<T>, Global>[impl_Allocator_for_Global]; // local
+    let mut _10: &'19 mut List<T>; // anonymous local
+    let mut _11: &'10 mut Vec<&'11 mut T, Global>[impl_Allocator_for_Global]; // anonymous local
+    let mut _12: &'12 mut T; // anonymous local
+    let mut _13: &'17 mut Option<Box<List<T>, Global>[impl_Allocator_for_Global]>; // anonymous local
+    let mut _14: &'19 mut List<T>; // anonymous local
+    let mut _15: Vec<&'7 mut T, Global>[impl_Allocator_for_Global]; // anonymous local
+    let mut _16: (); // anonymous local
+    let mut _17: &'10 mut Vec<&'11 mut T, Global>[impl_Allocator_for_Global]; // anonymous local
+    let mut _18: &'12 mut T; // anonymous local
+    let mut _19: Option<&'15 mut Box<List<T>, Global>[impl_Allocator_for_Global]>; // anonymous local
+    let mut _20: &'17 mut Option<Box<List<T>, Global>[impl_Allocator_for_Global]>; // anonymous local
+
+    // error: BorrowCheck("cannot end lifetime '_0 which comes from the function signature")
+    check list := Box<&'_0 mut List<T>, Global>[impl_Allocator_for_Global]
+    lifetime_start('102)
+    set '102: '_0
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< Vec<&'102 mut T, Global>[impl_Allocator_for_Global] (modulo loans and bottoms)
+    storage_live(_3)
+    lifetime_start('0)
+    set T: '0
+    check T: '0
+    storage_live(result)
+    storage_live(_15)
+    lifetime_start('0)
+    set T: '0
+    _15 = new<&'0 mut T>()
+    ↳⚡ drop[impl_Destruct_for_Box::drop_glue<'35, &'34 mut List<T>, Global>[impl_Allocator_for_Global]] list
+        ↳⚡ storage_dead(_3)
+            storage_dead(list)
+            unwind_terminate
+        storage_dead(_3)
+        storage_dead(list)
+        unwind_continue
+    check _15 := Vec<&'0 mut T, Global>[impl_Allocator_for_Global]
+    check _0 := ∅
+    check list := Box<&'_0 mut List<T>, Global>[impl_Allocator_for_Global]
+    check result := ∅
+    check _3 := ∅
+    check _15 := Vec<&'0 mut T, Global>[impl_Allocator_for_Global]
+    check T: '0
+    lifetime_start('7)
+    result = noretag move _15
+    check _15 := ∅
+    check result := Vec<&'0 mut T, Global>[impl_Allocator_for_Global]
+    storage_dead(_15)
+    check _0 := ∅
+    check list := Box<&'_0 mut List<T>, Global>[impl_Allocator_for_Global]
+    check result := Vec<&'0 mut T, Global>[impl_Allocator_for_Global]
+    check _3 := ∅
+    check T: '0
+    fake_read(result)
+    lifetime_start('36)
+    lifetime_start('97)
+    lifetime_start('98)
+    set '_0: '97
+    lifetime_start('103)
+    set '103: '_0
+    set '97: '103
+    set list :< Box<&'_0 mut List<T>, Global>[impl_Allocator_for_Global] { 0: &'97 mut List<T>, .. }
+    check list :< Box<&'103 mut List<T>, Global>[impl_Allocator_for_Global] (modulo loans and bottoms)
+    set '0: '98
+    set result :< mut_loan '36 Vec<&'98 mut T, Global>[impl_Allocator_for_Global]
+    set _3 :< ()?
+    set '_0: '98
+    loop {
+        check _0 := ∅
+        check list := Box<&'_0 mut List<T>, Global>[impl_Allocator_for_Global] { 0: &'97 mut List<T>, .. }
+        check result := mut_loan '36 Vec<&'98 mut T, Global>[impl_Allocator_for_Global]
+        check _3 := ()?
+        check '_0: '97
+        check '_0: '98
+        check '97: '_0
+        storage_live(_4)
+        storage_live(_5)
+        storage_live(_11)
+        lifetime_end('36)
+        set result :< Vec<&'98 mut T, Global>[impl_Allocator_for_Global]
+        lifetime_start('104)
+        lifetime_start('7)
+        lifetime_start('36)
+        lifetime_start('37)
+        set '36: '37
+        _11 = &'36 two-phase-mut result
+        check result := two_phase_loan '37 (Vec<&'104 mut T, Global>[impl_Allocator_for_Global] | Vec<&'98 mut T, Global>[impl_Allocator_for_Global]) (mut_loan '36 Vec<&'104 mut T, Global>[impl_Allocator_for_Global])
+        check _11 := reserved '37 (&'36 mut Vec<&'104 mut T, Global>[impl_Allocator_for_Global])
+        lifetime_start('10)
+        lifetime_start('11)
+        _5 = noretag move _11
+        check _11 := ∅
+        check _5 := reserved '37 (&'36 mut Vec<&'104 mut T, Global>[impl_Allocator_for_Global])
+        storage_dead(_11)
+        storage_live(_6)
+        storage_live(_12)
+        lifetime_start('6)
+        lifetime_start('45)
+        lifetime_start('46)
+        set '_0: '46
+        set '46: '98
+        lifetime_start('105)
+        set '105: '_0
+        set '97: '105
+        _12 = &'46 mut (*(*list)).value
+        check list := Box<&'_0 mut List<T>, Global>[impl_Allocator_for_Global] { 0: &'97 mut (List<T> | List<T> { value: mut_loan '46 T, .. }), .. }
+        check list :< Box<&'105 mut List<T>, Global>[impl_Allocator_for_Global] (modulo loans and bottoms)
+        check _12 := &'46 mut T
+        lifetime_start('12)
+        _6 = noretag move _12
+        check _12 := ∅
+        check _6 := &'46 mut T
+        storage_dead(_12)
+        storage_live(_16)
+        storage_live(_17)
+        lifetime_start('10)
+        lifetime_start('11)
+        _17 = noretag move _5
+        check _5 := ∅
+        check _17 := reserved '37 (&'36 mut Vec<&'104 mut T, Global>[impl_Allocator_for_Global])
+        storage_live(_18)
+        lifetime_start('12)
+        _18 = noretag move _6
+        check _6 := ∅
+        check _18 := &'46 mut T
+        lifetime_start('55)
+        set '36: '55
+        set '46: '55
+        lifetime_start('50)
+        set '46: '50
+        set '50: '55
+        set '50: '98
+        lifetime_end('37)
+        set '98: '104
+        set result :< mut_loan '36 Vec<&'104 mut T, Global>[impl_Allocator_for_Global]
+        set _17 :< &'36 mut Vec<&'104 mut T, Global>[impl_Allocator_for_Global]
+        set '104: '50
+        _16 = push<'55, &'50 mut T, Global>[impl_Allocator_for_Global, {built_in impl Destruct for Global}](move _17, move _18)
+        ↳⚡ drop[impl_Destruct_for_Vec::drop_glue<'60, &'59 mut T, Global>[impl_Allocator_for_Global]] result
+            ↳⚡ storage_dead(_3)
+                storage_dead(list)
+                unwind_terminate
+            drop[impl_Destruct_for_Box::drop_glue<'35, &'34 mut List<T>, Global>[impl_Allocator_for_Global]] list
+            ↳⚡ storage_dead(_3)
+                storage_dead(list)
+                unwind_terminate
+            storage_dead(_3)
+            storage_dead(list)
+            unwind_continue
+        check _16 := ()
+        check _17 := ∅
+        check _18 := ∅
+        check _0 := ∅
+        check list := Box<&'_0 mut List<T>, Global>[impl_Allocator_for_Global] { 0: &'97 mut (List<T> | List<T> { value: mut_loan '46 T, .. }), .. }
+        check result := mut_loan '36 Vec<&'104 mut T, Global>[impl_Allocator_for_Global]
+        check _3 := ()?
+        check _4 := ∅
+        check _5 := ∅
+        check _6 := ∅
+        check _16 := ()
+        check _17 := ∅
+        check _18 := ∅
+        check '_0: '46
+        check '_0: '97
+        check '46: '104
+        check '97: '_0
+        _4 = noretag move _16
+        check _16 := ∅
+        check _4 := ()
+        storage_dead(_16)
+        storage_dead(_17)
+        storage_dead(_18)
+        check _0 := ∅
+        check list := Box<&'_0 mut List<T>, Global>[impl_Allocator_for_Global] { 0: &'97 mut (List<T> | List<T> { value: mut_loan '46 T, .. }), .. }
+        check result := mut_loan '36 Vec<&'104 mut T, Global>[impl_Allocator_for_Global]
+        check _3 := ()?
+        check _4 := ()
+        check _5 := ∅
+        check _6 := ∅
+        check '_0: '46
+        check '_0: '97
+        check '46: '104
+        check '97: '_0
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_live(_7)
+        storage_live(_8)
+        storage_live(_13)
+        lifetime_start('6)
+        lifetime_start('67)
+        lifetime_start('68)
+        set '_0: '68
+        set '68: '97
+        lifetime_start('69)
+        set '_0: '69
+        lifetime_start('106)
+        set '106: '_0
+        set '97: '106
+        _13 = &'68 two-phase-mut (*(*list)).next
+        check list := Box<&'_0 mut List<T>, Global>[impl_Allocator_for_Global] { 0: &'97 mut (List<T> | List<T> { value: mut_loan '46 T, next: two_phase_loan '69 (Option<Box<List<T>, Global>[impl_Allocator_for_Global]> | Option<Box<List<T>, Global>[impl_Allocator_for_Global]>) (mut_loan '68 Option<Box<List<T>, Global>[impl_Allocator_for_Global]>), .. }), .. }
+        check list :< Box<&'106 mut List<T>, Global>[impl_Allocator_for_Global] (modulo loans and bottoms)
+        check _13 := reserved '69 (&'68 mut Option<Box<List<T>, Global>[impl_Allocator_for_Global]>)
+        lifetime_start('17)
+        _8 = noretag move _13
+        check _13 := ∅
+        check _8 := reserved '69 (&'68 mut Option<Box<List<T>, Global>[impl_Allocator_for_Global]>)
+        storage_dead(_13)
+        storage_live(_19)
+        storage_live(_20)
+        lifetime_start('17)
+        _20 = noretag move _8
+        check _8 := ∅
+        check _20 := reserved '69 (&'68 mut Option<Box<List<T>, Global>[impl_Allocator_for_Global]>)
+        lifetime_start('73)
+        set '68: '73
+        set '73: '97
+        lifetime_end('69)
+        lifetime_start('107)
+        set '107: '_0
+        set '97: '107
+        set list :< Box<&'_0 mut List<T>, Global>[impl_Allocator_for_Global] { 0: &'97 mut (List<T> | List<T> { value: mut_loan '46 T, next: mut_loan '68 Option<Box<List<T>, Global>[impl_Allocator_for_Global]>, .. }), .. }
+        check list :< Box<&'107 mut List<T>, Global>[impl_Allocator_for_Global] (modulo loans and bottoms)
+        set _20 :< &'68 mut Option<Box<List<T>, Global>[impl_Allocator_for_Global]>
+        _19 = as_mut<'73, Box<List<T>, Global>[impl_Allocator_for_Global]>(move _20)
+        ↳⚡ drop[impl_Destruct_for_Vec::drop_glue<'60, &'59 mut T, Global>[impl_Allocator_for_Global]] result
+            ↳⚡ storage_dead(_3)
+                storage_dead(list)
+                unwind_terminate
+            drop[impl_Destruct_for_Box::drop_glue<'35, &'34 mut List<T>, Global>[impl_Allocator_for_Global]] list
+            ↳⚡ storage_dead(_3)
+                storage_dead(list)
+                unwind_terminate
+            storage_dead(_3)
+            storage_dead(list)
+            unwind_continue
+        check _19 := Option<&'73 mut Box<List<T>, Global>[impl_Allocator_for_Global]>
+        check _20 := ∅
+        check _0 := ∅
+        check list := Box<&'_0 mut List<T>, Global>[impl_Allocator_for_Global] { 0: &'97 mut (List<T> | List<T> { value: mut_loan '46 T, next: mut_loan '68 Option<Box<List<T>, Global>[impl_Allocator_for_Global]>, .. }), .. }
+        check result := mut_loan '36 Vec<&'104 mut T, Global>[impl_Allocator_for_Global]
+        check _3 := ()?
+        check _7 := ∅
+        check _8 := ∅
+        check _19 := Option<&'73 mut Box<List<T>, Global>[impl_Allocator_for_Global]>
+        check _20 := ∅
+        check '_0: '46
+        check '_0: '68
+        check '46: '104
+        check '68: '73
+        check '73: '97
+        check '97: '_0
+        lifetime_start('15)
+        _7 = noretag move _19
+        check _19 := ∅
+        check _7 := Option<&'73 mut Box<List<T>, Global>[impl_Allocator_for_Global]>
+        storage_dead(_19)
+        storage_dead(_20)
+        check _0 := ∅
+        check list := Box<&'_0 mut List<T>, Global>[impl_Allocator_for_Global] { 0: &'97 mut (List<T> | List<T> { value: mut_loan '46 T, next: mut_loan '68 Option<Box<List<T>, Global>[impl_Allocator_for_Global]>, .. }), .. }
+        check result := mut_loan '36 Vec<&'104 mut T, Global>[impl_Allocator_for_Global]
+        check _3 := ()?
+        check _7 := Option<&'73 mut Box<List<T>, Global>[impl_Allocator_for_Global]>
+        check _8 := ∅
+        check '_0: '46
+        check '_0: '68
+        check '46: '104
+        check '68: '73
+        check '73: '97
+        check '97: '_0
+        storage_dead(_8)
+        match _7 {
+            Option::Some => {
+            },
+            _ => {
+                break 0
+            },
+        }
+        check _7 := Option<&'73 mut Box<List<T>, Global>[impl_Allocator_for_Global]>::Some { .. }
+        check _0 := ∅
+        check list := Box<&'_0 mut List<T>, Global>[impl_Allocator_for_Global] { 0: &'97 mut (List<T> | List<T> { value: mut_loan '46 T, next: mut_loan '68 Option<Box<List<T>, Global>[impl_Allocator_for_Global]>, .. }), .. }
+        check result := mut_loan '36 Vec<&'104 mut T, Global>[impl_Allocator_for_Global]
+        check _3 := ()?
+        check _7 := Option<&'73 mut Box<List<T>, Global>[impl_Allocator_for_Global]>::Some { .. }
+        check '_0: '46
+        check '_0: '68
+        check '46: '104
+        check '68: '73
+        check '73: '97
+        check '97: '_0
+        storage_live(next)
+        lifetime_start('15)
+        lifetime_start('75)
+        next = move (_7 as variant Option::Some)._0
+        check _7 := Option<&'73 mut Box<List<T>, Global>[impl_Allocator_for_Global]>::Some { _0: ∅, .. }
+        check next := &'73 mut Box<List<T>, Global>[impl_Allocator_for_Global]
+        storage_live(_10)
+        storage_live(_14)
+        lifetime_start('18)
+        lifetime_start('76)
+        set '73: '76
+        set '76: '97
+        _14 = &'76 mut (*(*next))
+        check next := &'73 mut (Box<List<T>, Global>[impl_Allocator_for_Global] | Box<List<T>, Global>[impl_Allocator_for_Global] { 0: mut_loan '76 List<T>, .. })
+        check _14 := &'76 mut List<T>
+        lifetime_start('19)
+        _10 = noretag move _14
+        check _14 := ∅
+        check _10 := &'76 mut List<T>
+        storage_dead(_14)
+        lifetime_start('19)
+        lifetime_start('108)
+        set '108: '_0
+        set '76: '108
+        (*list) = move _10
+        check _10 := ∅
+        check list := Box<&'_0 mut List<T>, Global>[impl_Allocator_for_Global] { 0: &'76 mut List<T>, .. }
+        check list :< Box<&'108 mut List<T>, Global>[impl_Allocator_for_Global] (modulo loans and bottoms)
+        storage_dead(_10)
+        _3 = const ()
+        check _3 := ()
+        storage_dead(next)
+        storage_dead(_7)
+        lifetime_start('97)
+        set '76: '97
+        set '97: '_0
+        lifetime_start('98)
+        lifetime_start('109)
+        set '109: '_0
+        set '97: '109
+        set list :< Box<&'_0 mut List<T>, Global>[impl_Allocator_for_Global] { 0: &'97 mut List<T>, .. }
+        check list :< Box<&'109 mut List<T>, Global>[impl_Allocator_for_Global] (modulo loans and bottoms)
+        set '104: '98
+        set result :< mut_loan '36 Vec<&'98 mut T, Global>[impl_Allocator_for_Global]
+        set _3 :< ()?
+        continue 0
+    }
+    check _7 := Option<&'73 mut Box<List<T>, Global>[impl_Allocator_for_Global]>::None { .. }
+    check _0 := ∅
+    check list := Box<&'_0 mut List<T>, Global>[impl_Allocator_for_Global] { 0: &'97 mut (List<T> | List<T> { value: mut_loan '46 T, next: mut_loan '68 Option<Box<List<T>, Global>[impl_Allocator_for_Global]>, .. }), .. }
+    check result := mut_loan '36 Vec<&'104 mut T, Global>[impl_Allocator_for_Global]
+    check _3 := ()?
+    check _7 := Option<&'73 mut Box<List<T>, Global>[impl_Allocator_for_Global]>::None { .. }
+    check '_0: '46
+    check '_0: '68
+    check '46: '104
+    check '68: '73
+    check '73: '97
+    check '97: '_0
+    lifetime_end('36)
+    set result :< Vec<&'104 mut T, Global>[impl_Allocator_for_Global]
+    lifetime_start('7)
+    lifetime_start('110)
+    set '110: '_0
+    set '104: '110
+    _0 = move result
+    check result := ∅
+    check _0 := Vec<&'104 mut T, Global>[impl_Allocator_for_Global]
+    check _0 :< Vec<&'110 mut T, Global>[impl_Allocator_for_Global] (modulo loans and bottoms)
+    storage_dead(_7)
+    storage_dead(result)
+    lifetime_start('88)
+    lifetime_start('87)
+    set '87: '88
+    set T: '88
+    set '97: '87
+    // error: BorrowCheck("cannot end lifetime '_0 which comes from the function signature")
+    drop[impl_Destruct_for_Box::drop_glue<'88, &'87 mut List<T>, Global>[impl_Allocator_for_Global]] list
+    ↳⚡ storage_dead(_3)
+        storage_dead(list)
+        unwind_continue
+    storage_dead(_3)
+    storage_dead(list)
+    return
+}
+
+
+

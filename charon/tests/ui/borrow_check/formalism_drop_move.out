@@ -1,0 +1,57 @@
+# Final LLBC before serialization:
+
+// Full name: alloc::string::String
+#[lang_item(String)]
+pub opaque type String
+
+struct () {}
+
+// Full name: alloc::string::String::{impl Destruct for String}::drop_glue
+unsafe fn drop_glue<'_0>(_1: &'_0 mut (⊥ | String))
+= <opaque>
+
+// Full name: test_crate::move_and_restore
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn move_and_restore<'_0>(r: &'_0 mut String)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let r: &'1 mut String; // arg #1
+        where r :< &'_0 mut String (modulo loans and bottoms);
+    let x: String; // local
+    let mut _3: String; // anonymous local
+    let mut _4: (); // anonymous local
+
+    // error: BorrowCheck("cannot move out of a mutable reference or pointer")
+    check r := &'_0 mut String
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_4)
+    _4 = ()
+    check _4 := ()
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_4)
+    storage_live(x)
+    x = move (*r)
+    // error: BorrowCheck("cannot move out of a mutable reference or pointer")
+    fake_read(x)
+    storage_live(_3)
+    _3 = move x
+    drop[drop_glue<'2>] (*r)
+    ↳⚡ (*r) = move _3
+        storage_dead(r)
+        unwind_continue
+    (*r) = move _3
+    storage_dead(_3)
+    _0 = const ()
+    storage_dead(x)
+    storage_dead(r)
+    return
+}
+
+
+

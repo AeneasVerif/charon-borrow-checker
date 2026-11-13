@@ -1,0 +1,4064 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::ops::function::FnOnce
+#[fundamental]
+#[lang_item(FnOnce)]
+pub trait FnOnce<Self, Args>
+{
+    type Output
+    fn call_once;
+    vtable: core::ops::function::FnOnce::{vtable}<Args, Self::Output>
+}
+
+// Full name: core::ops::function::FnMut
+#[fundamental]
+#[lang_item(FnMut)]
+pub trait FnMut<Self, Args>
+{
+    proof ImpliedClause0: (Self: FnOnce<Args>)
+    fn call_mut<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::ops::function::FnMut::{vtable}<Args, Self::ImpliedClause0::Output>
+}
+
+// Full name: core::ops::function::Fn
+#[fundamental]
+#[lang_item(Fn)]
+pub trait Fn<Self, Args>
+{
+    proof ImpliedClause0: (Self: FnMut<Args>)
+    fn call<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::ops::function::Fn::{vtable}<Args, Self::ImpliedClause0::ImpliedClause0::Output>
+}
+
+struct (_, _, _)<A, B, C> {
+  _0: A,
+  _1: B,
+  _2: C,
+}
+
+// Full name: test_crate::Token
+struct Token {}
+
+// Full name: test_crate::consume
+fn consume(_1: Token)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let mut _1: Token; // arg #1
+        where _1 :< Token (modulo loans and bottoms);
+    let mut _2: (); // anonymous local
+
+    check _1 := Token
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_2)
+    _2 = ()
+    check _2 := ()
+    _0 = noretag move _2
+    check _2 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_2)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_1)
+    return
+}
+
+#[charon::borrow_check(should_fail, does_fail)]
+struct test_crate::move_out_twice::{closure} {
+  _0: Token,
+}
+
+// Full name: test_crate::move_out_twice::{impl FnOnce<()> for test_crate::move_out_twice::{closure}}::call_once
+#[charon::borrow_check(should_fail, does_fail)]
+extern "rust-call" fn {impl FnOnce<()> for test_crate::move_out_twice::{closure}}::call_once(_1: test_crate::move_out_twice::{closure}, tupled_args: ())
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let mut _1: test_crate::move_out_twice::{closure}; // arg #1
+        where _1 :< test_crate::move_out_twice::{closure} (modulo loans and bottoms);
+    let mut tupled_args: (); // arg #2
+        where tupled_args :< () (modulo loans and bottoms);
+    let _3: (); // anonymous local
+    let mut _4: Token; // anonymous local
+    let _5: (); // anonymous local
+    let mut _6: Token; // anonymous local
+    let mut _7: (); // anonymous local
+    let mut _8: (); // anonymous local
+    let mut _9: Token; // anonymous local
+    let mut _10: (); // anonymous local
+    let mut _11: Token; // anonymous local
+
+    // error: BorrowCheck("cannot use an uninitialized value")
+    check _1 := test_crate::move_out_twice::{closure}
+    check tupled_args := ()
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_7)
+    _7 = ()
+    check _7 := ()
+    _0 = noretag move _7
+    check _7 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_7)
+    storage_live(_3)
+    storage_live(_4)
+    _4 = move _1._0
+    check _1 := test_crate::move_out_twice::{closure} { _0: ∅, .. }
+    check _1 :< test_crate::move_out_twice::{closure} (modulo loans and bottoms)
+    check _4 := Token
+    storage_live(_8)
+    storage_live(_9)
+    _9 = noretag move _4
+    check _4 := ∅
+    check _9 := Token
+    _8 = consume(move _9)
+    ↳⚡ storage_dead(tupled_args)
+        storage_dead(_1)
+        unwind_continue
+    check _8 := ()
+    check _9 := ∅
+    check _0 := ()
+    check _1 := test_crate::move_out_twice::{closure} { _0: ∅, .. }
+    check tupled_args := ()
+    check _3 := ∅
+    check _4 := ∅
+    check _8 := ()
+    check _9 := ∅
+    _3 = noretag move _8
+    check _8 := ∅
+    check _3 := ()
+    storage_dead(_8)
+    storage_dead(_9)
+    check _0 := ()
+    check _1 := test_crate::move_out_twice::{closure} { _0: ∅, .. }
+    check tupled_args := ()
+    check _3 := ()
+    check _4 := ∅
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_live(_5)
+    storage_live(_6)
+    _6 = move _1._0
+    // error: BorrowCheck("cannot use an uninitialized value")
+    storage_live(_10)
+    storage_live(_11)
+    _11 = noretag move _6
+    _10 = consume(move _11)
+    ↳⚡ storage_dead(tupled_args)
+        storage_dead(_1)
+        unwind_continue
+    _5 = noretag move _10
+    storage_dead(_10)
+    storage_dead(_11)
+    storage_dead(_6)
+    storage_dead(_5)
+    _0 = const ()
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::move_out_twice
+fn move_out_twice(token: Token)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let token: Token; // arg #1
+        where token :< Token (modulo loans and bottoms);
+    let mut _2: (); // anonymous local
+    let mut _3: test_crate::move_out_twice::{closure}; // anonymous local
+    let mut _4: (); // anonymous local
+    let mut _5: (); // anonymous local
+    let mut _6: Token; // anonymous local
+    let mut _7: test_crate::move_out_twice::{closure}; // anonymous local
+    let mut _8: (); // anonymous local
+    let mut _9: (); // anonymous local
+    let mut _10: test_crate::move_out_twice::{closure}; // anonymous local
+    let mut _11: (); // anonymous local
+
+    check token := Token
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_5)
+    _5 = ()
+    check _5 := ()
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_6)
+    _6 = noretag move token
+    check token := ∅
+    check token :< Token (modulo loans and bottoms)
+    check _6 := Token
+    storage_live(_7)
+    _7 = test_crate::move_out_twice::{closure} { _0: move _6 }
+    check _6 := ∅
+    check _7 := test_crate::move_out_twice::{closure}
+    storage_dead(_6)
+    _3 = noretag move _7
+    check _7 := ∅
+    check _3 := test_crate::move_out_twice::{closure}
+    storage_dead(_7)
+    storage_live(_4)
+    storage_live(_8)
+    _8 = ()
+    check _8 := ()
+    _4 = noretag move _8
+    check _8 := ∅
+    check _4 := ()
+    storage_dead(_8)
+    storage_live(_9)
+    storage_live(_10)
+    _10 = noretag move _3
+    check _3 := ∅
+    check _10 := test_crate::move_out_twice::{closure}
+    storage_live(_11)
+    _11 = noretag move _4
+    check _4 := ∅
+    check _11 := ()
+    _9 = {impl FnOnce<()> for test_crate::move_out_twice::{closure}}::call_once(move _10, move _11)
+    ↳⚡ check _10 := ∅
+        check _11 := ∅
+        check _0 := ()
+        check token := ∅
+        check _2 := ∅
+        check _3 := ∅
+        check _4 := ∅
+        check _9 := ∅
+        storage_dead(token)
+        storage_dead(_11)
+        storage_dead(_10)
+        storage_dead(_9)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check _9 := ()
+    check _10 := ∅
+    check _11 := ∅
+    check _0 := ()
+    check token := ∅
+    check _2 := ∅
+    check _3 := ∅
+    check _4 := ∅
+    _2 = noretag move _9
+    check _9 := ∅
+    check _2 := ()
+    storage_dead(_9)
+    storage_dead(_10)
+    storage_dead(_11)
+    check _0 := ()
+    check token := ∅
+    check _2 := ()
+    check _3 := ∅
+    check _4 := ∅
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(_2)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(token)
+    return
+}
+
+struct test_crate::return_borrowed_upvar::{closure}<'_0, '_1> {
+  _0: &'_1 u8,
+}
+
+// Full name: test_crate::return_borrowed_upvar::{impl Fn<()> for test_crate::return_borrowed_upvar::{closure}<'_0, '_1>}::call
+extern "rust-call" fn {impl Fn<()> for test_crate::return_borrowed_upvar::{closure}<'_0, '_1>}::call<'_0, '_1, '_2>(_1: &'_2 test_crate::return_borrowed_upvar::{closure}<'_0, '_1>, tupled_args: ()) -> &'_0 u8
+where
+    Outlives0: ('_0: '_2),
+    Outlives1: ('_1: '_2),
+    Outlives2: ('_1: '_0),
+{
+    let mut _0: &'0 u8; // return
+        where _0 :< &'_0 u8 (modulo loans and bottoms);
+    let mut _1: &'1 test_crate::return_borrowed_upvar::{closure}<'_0, '_1>; // arg #1
+        where _1 :< &'_2 test_crate::return_borrowed_upvar::{closure}<'_0, '_1> (modulo loans and bottoms);
+    let mut tupled_args: (); // arg #2
+        where tupled_args :< () (modulo loans and bottoms);
+    let mut _3: &'0 u8; // anonymous local
+
+    check _1 := &'_2 test_crate::return_borrowed_upvar::{closure}<'_0, '_1>
+    check tupled_args := ()
+    lifetime_start('2)
+    set '2: '_0
+    storage_live(_0)
+    check _0 :< &'2 u8 (modulo loans and bottoms)
+    storage_live(_3)
+    lifetime_start('1)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '_1: '4
+    _3 = &'4 (*(*_1)._0)
+    check _3 := &'4 u8
+    lifetime_start('0)
+    lifetime_start('5)
+    set '5: '_0
+    set '4: '5
+    _0 = noretag move _3
+    check _3 := ∅
+    check _0 := &'4 u8
+    check _0 :< &'5 u8 (modulo loans and bottoms)
+    storage_dead(_3)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    lifetime_start('6)
+    set '6: '_0
+    set '_0: '6
+    set _0 :< &'_0 u8
+    check _0 :< &'6 u8 (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::return_borrowed_upvar
+fn return_borrowed_upvar<'_0>(s: &'_0 u8)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let s: &'0 u8; // arg #1
+        where s :< &'_0 u8 (modulo loans and bottoms);
+    let mut _2: &'1 u8; // anonymous local
+    let mut _3: &'2 test_crate::return_borrowed_upvar::{closure}<'3, '4>; // anonymous local
+    let _4: test_crate::return_borrowed_upvar::{closure}<'5, '6>; // anonymous local
+    let mut _5: &'7 u8; // anonymous local
+    let mut _6: (); // anonymous local
+    let mut _7: (); // anonymous local
+    let mut _8: &'7 u8; // anonymous local
+    let mut _9: &'7 u8; // anonymous local
+    let mut _10: test_crate::return_borrowed_upvar::{closure}<'5, '6>; // anonymous local
+    let mut _11: &'2 test_crate::return_borrowed_upvar::{closure}<'3, '4>; // anonymous local
+    let mut _12: (); // anonymous local
+    let mut _13: &'1 u8; // anonymous local
+    let mut _14: &'2 test_crate::return_borrowed_upvar::{closure}<'3, '4>; // anonymous local
+    let mut _15: (); // anonymous local
+
+    check s := &'_0 u8
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_7)
+    _7 = ()
+    check _7 := ()
+    _0 = noretag move _7
+    check _7 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_7)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    storage_live(_8)
+    lifetime_start('0)
+    lifetime_start('8)
+    set '_0: '8
+    _8 = &'8 (*s)
+    check _8 := &'8 u8
+    lifetime_start('7)
+    _5 = noretag move _8
+    check _8 := ∅
+    check _5 := &'8 u8
+    storage_dead(_8)
+    storage_live(_9)
+    lifetime_start('7)
+    _9 = noretag move _5
+    check _5 := ∅
+    check _9 := &'8 u8
+    storage_live(_10)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('7)
+    set '8: '10
+    _10 = test_crate::return_borrowed_upvar::{closure} { _0: move _9 }
+    check _9 := ∅
+    check _10 := test_crate::return_borrowed_upvar::{closure}<'9, '10> { _0: &'8 u8, .. }
+    storage_dead(_9)
+    lifetime_start('5)
+    lifetime_start('6)
+    _4 = noretag move _10
+    check _10 := ∅
+    check _4 := test_crate::return_borrowed_upvar::{closure}<'9, '10> { _0: &'8 u8, .. }
+    storage_dead(_10)
+    storage_live(_11)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('11)
+    _11 = &'11 _4
+    check _4 := shared_loan '11 test_crate::return_borrowed_upvar::{closure}<'9, '10> { _0: &'8 u8, .. }
+    check _11 := &'11 test_crate::return_borrowed_upvar::{closure}<'9, '10> { _0: &'8 u8, .. }
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('4)
+    _3 = noretag move _11
+    check _11 := ∅
+    check _3 := &'11 test_crate::return_borrowed_upvar::{closure}<'9, '10> { _0: &'8 u8, .. }
+    storage_dead(_11)
+    storage_dead(_5)
+    storage_live(_6)
+    storage_live(_12)
+    _12 = ()
+    check _12 := ()
+    _6 = noretag move _12
+    check _12 := ∅
+    check _6 := ()
+    storage_dead(_12)
+    storage_live(_13)
+    storage_live(_14)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('4)
+    _14 = noretag move _3
+    check _3 := ∅
+    check _14 := &'11 test_crate::return_borrowed_upvar::{closure}<'9, '10> { _0: &'8 u8, .. }
+    storage_live(_15)
+    _15 = noretag move _6
+    check _6 := ∅
+    check _15 := ()
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('14)
+    set '12: '14
+    set '13: '14
+    set '13: '12
+    set '11: '14
+    set '9: '12
+    set '12: '9
+    set '10: '13
+    set '13: '10
+    _13 = {impl Fn<()> for test_crate::return_borrowed_upvar::{closure}<'_0, '_1>}::call<'12, '13, '14>(move _14, move _15)
+    ↳⚡ check _14 := ∅
+        check _15 := ∅
+        check _0 := ()
+        check s := &'_0 u8
+        check _2 := ∅
+        check _3 := ∅
+        check _4 := shared_loan '11 test_crate::return_borrowed_upvar::{closure}<'9, '10> { _0: &'8 u8, .. }
+        check _6 := ∅
+        check _13 := ∅
+        check '_0: '8
+        check '8: '10
+        check '10: '9
+        storage_dead(s)
+        storage_dead(_15)
+        storage_dead(_14)
+        storage_dead(_13)
+        storage_dead(_6)
+        lifetime_end('11)
+        set _4 :< test_crate::return_borrowed_upvar::{closure}<'9, '10> { _0: &'8 u8, .. }
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check _13 := &'12 u8
+    check _14 := ∅
+    check _15 := ∅
+    check _0 := ()
+    check s := &'_0 u8
+    check _2 := ∅
+    check _3 := ∅
+    check _4 := shared_loan '11 test_crate::return_borrowed_upvar::{closure}<'9, '10> { _0: &'8 u8, .. }
+    check _6 := ∅
+    check '_0: '8
+    check '8: '10
+    check '9: '12
+    check '10: '9
+    check '12: '9
+    lifetime_start('1)
+    _2 = noretag move _13
+    check _13 := ∅
+    check _2 := &'12 u8
+    storage_dead(_13)
+    storage_dead(_14)
+    storage_dead(_15)
+    check _0 := ()
+    check s := &'_0 u8
+    check _2 := &'12 u8
+    check _3 := ∅
+    check _4 := shared_loan '11 test_crate::return_borrowed_upvar::{closure}<'9, '10> { _0: &'8 u8, .. }
+    check _6 := ∅
+    check '_0: '8
+    check '8: '10
+    check '9: '12
+    check '10: '9
+    check '12: '9
+    storage_dead(_6)
+    storage_dead(_3)
+    lifetime_end('11)
+    set _4 :< test_crate::return_borrowed_upvar::{closure}<'9, '10> { _0: &'8 u8, .. }
+    storage_dead(_4)
+    storage_dead(_2)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(s)
+    return
+}
+
+fn test_crate::call_once<'a, F>(f: F) -> &'a u32
+where
+    TraitClause0: (F: FnOnce<()>),
+    TypeConstraint0: TraitClause0::Output = &'a u32,
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32 (modulo loans and bottoms);
+    let f: F; // arg #1
+        where f :< F (modulo loans and bottoms);
+    let mut _2: F; // anonymous local
+    let mut _3: (); // anonymous local
+    let mut _4: (); // anonymous local
+    let mut _5: &'0 u32; // anonymous local
+    let mut _6: F; // anonymous local
+    let mut _7: (); // anonymous local
+
+    check f := F
+    lifetime_start('1)
+    set '1: 'a
+    storage_live(_0)
+    check _0 :< &'1 u32 (modulo loans and bottoms)
+    storage_live(_2)
+    _2 = move f
+    check f := ∅
+    check f :< F (modulo loans and bottoms)
+    check _2 := F
+    storage_live(_3)
+    storage_live(_4)
+    _4 = ()
+    check _4 := ()
+    _3 = noretag move _4
+    check _4 := ∅
+    check _3 := ()
+    storage_dead(_4)
+    storage_live(_5)
+    storage_live(_6)
+    _6 = noretag move _2
+    check _2 := ∅
+    check _6 := F
+    storage_live(_7)
+    _7 = noretag move _3
+    check _3 := ∅
+    check _7 := ()
+    _5 = TraitClause0::call_once(move _6, move _7)
+    ↳⚡ check _6 := ∅
+        check _7 := ∅
+        check _0 := ∅
+        check f := ∅
+        check _2 := ∅
+        check _3 := ∅
+        check _5 := ∅
+        storage_dead(f)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check _5 := &'a u32
+    check _6 := ∅
+    check _7 := ∅
+    check _0 := ∅
+    check f := ∅
+    check _2 := ∅
+    check _3 := ∅
+    lifetime_start('0)
+    lifetime_start('2)
+    set '2: 'a
+    set 'a: '2
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := &'a u32
+    check _0 :< &'2 u32 (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_dead(_6)
+    storage_dead(_7)
+    check _0 := &'a u32
+    check f := ∅
+    check _2 := ∅
+    check _3 := ∅
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(f)
+    return
+}
+
+fn test_crate::call_mut<'a, F>(f: F) -> &'a u32
+where
+    TraitClause0: (F: FnMut<()>),
+    TypeConstraint0: TraitClause0::ImpliedClause0::Output = &'a u32,
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32 (modulo loans and bottoms);
+    let mut f: F; // arg #1
+        where f :< F (modulo loans and bottoms);
+    let mut _2: &'1 mut F; // anonymous local
+    let mut _3: (); // anonymous local
+    let mut _4: &'1 mut F; // anonymous local
+    let mut _5: (); // anonymous local
+    let mut _6: &'0 u32; // anonymous local
+    let mut _7: &'1 mut F; // anonymous local
+    let mut _8: (); // anonymous local
+
+    check f := F
+    lifetime_start('2)
+    set '2: 'a
+    storage_live(_0)
+    check _0 :< &'2 u32 (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_4)
+    lifetime_start('3)
+    _4 = &'3 mut f
+    check f := mut_loan '3 F
+    check f :< F (modulo loans and bottoms)
+    check _4 := &'3 mut F
+    lifetime_start('1)
+    _2 = noretag move _4
+    check _4 := ∅
+    check _2 := &'3 mut F
+    storage_dead(_4)
+    storage_live(_3)
+    storage_live(_5)
+    _5 = ()
+    check _5 := ()
+    _3 = noretag move _5
+    check _5 := ∅
+    check _3 := ()
+    storage_dead(_5)
+    storage_live(_6)
+    storage_live(_7)
+    lifetime_start('1)
+    _7 = noretag move _2
+    check _2 := ∅
+    check _7 := &'3 mut F
+    storage_live(_8)
+    _8 = noretag move _3
+    check _3 := ∅
+    check _8 := ()
+    lifetime_start('4)
+    set F: '4
+    set '3: '4
+    _6 = TraitClause0::call_mut<'4>(move _7, move _8)
+    ↳⚡ check _7 := ∅
+        check _8 := ∅
+        check _0 := ∅
+        check f := mut_loan '3 F
+        check _2 := ∅
+        check _3 := ∅
+        check _6 := ∅
+        lifetime_end('3)
+        set f :< F
+        check f :< F (modulo loans and bottoms)
+        lifetime_start('8)
+        set F: '8
+        drop[{built_in impl Destruct for F}::drop_glue<'8>] f
+        ↳⚡ check f := ⊥
+            check f :< F (modulo loans and bottoms)
+            check _0 := ∅
+            check _2 := ∅
+            check _3 := ∅
+            check _6 := ∅
+            check _7 := ∅
+            check _8 := ∅
+            storage_dead(f)
+            unwind_terminate
+        check f := ⊥
+        check f :< F (modulo loans and bottoms)
+        check _0 := ∅
+        check _2 := ∅
+        check _3 := ∅
+        check _6 := ∅
+        check _7 := ∅
+        check _8 := ∅
+        lifetime_start('9)
+        set '9: 'a
+        set 'a: '9
+        set _0 :< (&'a u32)?
+        check _0 :< &'9 u32 (modulo loans and bottoms)
+        check _0 := (&'a u32)?
+        check f := ⊥
+        check _2 := ∅
+        check _3 := ∅
+        check _6 := ∅
+        check _7 := ∅
+        check _8 := ∅
+        storage_dead(f)
+        storage_dead(_8)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check _6 := &'a u32
+    check _7 := ∅
+    check _8 := ∅
+    check _0 := ∅
+    check f := mut_loan '3 F
+    check _2 := ∅
+    check _3 := ∅
+    lifetime_start('0)
+    lifetime_start('5)
+    set '5: 'a
+    set 'a: '5
+    _0 = noretag move _6
+    check _6 := ∅
+    check _0 := &'a u32
+    check _0 :< &'5 u32 (modulo loans and bottoms)
+    storage_dead(_6)
+    storage_dead(_7)
+    storage_dead(_8)
+    check _0 := &'a u32
+    check f := mut_loan '3 F
+    check _2 := ∅
+    check _3 := ∅
+    storage_dead(_3)
+    storage_dead(_2)
+    lifetime_end('3)
+    set f :< F
+    check f :< F (modulo loans and bottoms)
+    lifetime_start('6)
+    set F: '6
+    drop[{built_in impl Destruct for F}::drop_glue<'6>] f
+    ↳⚡ check f := ⊥
+        check f :< F (modulo loans and bottoms)
+        check _0 := &'a u32
+        lifetime_start('7)
+        set '7: 'a
+        set 'a: '7
+        set _0 :< (&'a u32)?
+        check _0 :< &'7 u32 (modulo loans and bottoms)
+        check _0 := (&'a u32)?
+        check f := ⊥
+        check _2 := ∅
+        check _3 := ∅
+        check _6 := ∅
+        check _7 := ∅
+        check _8 := ∅
+        storage_dead(f)
+        storage_dead(_8)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check f := ⊥
+    check f :< F (modulo loans and bottoms)
+    check _0 := &'a u32
+    storage_dead(f)
+    return
+}
+
+// Full name: test_crate::call_shared
+fn call_shared<'a, F>(f: F) -> &'a u32
+where
+    TraitClause0: (F: Fn<()>),
+    TypeConstraint0: TraitClause0::ImpliedClause0::ImpliedClause0::Output = &'a u32,
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32 (modulo loans and bottoms);
+    let f: F; // arg #1
+        where f :< F (modulo loans and bottoms);
+    let mut _2: &'1 F; // anonymous local
+    let mut _3: (); // anonymous local
+    let mut _4: &'1 F; // anonymous local
+    let mut _5: (); // anonymous local
+    let mut _6: &'0 u32; // anonymous local
+    let mut _7: &'1 F; // anonymous local
+    let mut _8: (); // anonymous local
+
+    check f := F
+    lifetime_start('2)
+    set '2: 'a
+    storage_live(_0)
+    check _0 :< &'2 u32 (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_4)
+    lifetime_start('3)
+    _4 = &'3 f
+    check f := shared_loan '3 F
+    check f :< F (modulo loans and bottoms)
+    check _4 := &'3 F
+    lifetime_start('1)
+    _2 = noretag move _4
+    check _4 := ∅
+    check _2 := &'3 F
+    storage_dead(_4)
+    storage_live(_3)
+    storage_live(_5)
+    _5 = ()
+    check _5 := ()
+    _3 = noretag move _5
+    check _5 := ∅
+    check _3 := ()
+    storage_dead(_5)
+    storage_live(_6)
+    storage_live(_7)
+    lifetime_start('1)
+    _7 = noretag move _2
+    check _2 := ∅
+    check _7 := &'3 F
+    storage_live(_8)
+    _8 = noretag move _3
+    check _3 := ∅
+    check _8 := ()
+    lifetime_start('4)
+    set F: '4
+    set '3: '4
+    _6 = TraitClause0::call<'4>(move _7, move _8)
+    ↳⚡ check _7 := ∅
+        check _8 := ∅
+        check _0 := ∅
+        check f := shared_loan '3 F
+        check _2 := ∅
+        check _3 := ∅
+        check _6 := ∅
+        lifetime_end('3)
+        set f :< F
+        check f :< F (modulo loans and bottoms)
+        lifetime_start('8)
+        set F: '8
+        drop[{built_in impl Destruct for F}::drop_glue<'8>] f
+        ↳⚡ check f := ⊥
+            check f :< F (modulo loans and bottoms)
+            check _0 := ∅
+            check _2 := ∅
+            check _3 := ∅
+            check _6 := ∅
+            check _7 := ∅
+            check _8 := ∅
+            storage_dead(f)
+            unwind_terminate
+        check f := ⊥
+        check f :< F (modulo loans and bottoms)
+        check _0 := ∅
+        check _2 := ∅
+        check _3 := ∅
+        check _6 := ∅
+        check _7 := ∅
+        check _8 := ∅
+        lifetime_start('9)
+        set '9: 'a
+        set 'a: '9
+        set _0 :< (&'a u32)?
+        check _0 :< &'9 u32 (modulo loans and bottoms)
+        check _0 := (&'a u32)?
+        check f := ⊥
+        check _2 := ∅
+        check _3 := ∅
+        check _6 := ∅
+        check _7 := ∅
+        check _8 := ∅
+        storage_dead(f)
+        storage_dead(_8)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check _6 := &'a u32
+    check _7 := ∅
+    check _8 := ∅
+    check _0 := ∅
+    check f := shared_loan '3 F
+    check _2 := ∅
+    check _3 := ∅
+    lifetime_start('0)
+    lifetime_start('5)
+    set '5: 'a
+    set 'a: '5
+    _0 = noretag move _6
+    check _6 := ∅
+    check _0 := &'a u32
+    check _0 :< &'5 u32 (modulo loans and bottoms)
+    storage_dead(_6)
+    storage_dead(_7)
+    storage_dead(_8)
+    check _0 := &'a u32
+    check f := shared_loan '3 F
+    check _2 := ∅
+    check _3 := ∅
+    storage_dead(_3)
+    storage_dead(_2)
+    lifetime_end('3)
+    set f :< F
+    check f :< F (modulo loans and bottoms)
+    lifetime_start('6)
+    set F: '6
+    drop[{built_in impl Destruct for F}::drop_glue<'6>] f
+    ↳⚡ check f := ⊥
+        check f :< F (modulo loans and bottoms)
+        check _0 := &'a u32
+        lifetime_start('7)
+        set '7: 'a
+        set 'a: '7
+        set _0 :< (&'a u32)?
+        check _0 :< &'7 u32 (modulo loans and bottoms)
+        check _0 := (&'a u32)?
+        check f := ⊥
+        check _2 := ∅
+        check _3 := ∅
+        check _6 := ∅
+        check _7 := ∅
+        check _8 := ∅
+        storage_dead(f)
+        storage_dead(_8)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check f := ⊥
+    check f :< F (modulo loans and bottoms)
+    check _0 := &'a u32
+    storage_dead(f)
+    return
+}
+
+struct test_crate::inferred_bounds::{closure#2}<'_0, '_1> {
+  _0: &'_1 u32,
+}
+
+// Full name: test_crate::inferred_bounds::{impl Fn<()> for test_crate::inferred_bounds::{closure#2}<'_0, '_1>}::call
+extern "rust-call" fn {impl Fn<()> for test_crate::inferred_bounds::{closure#2}<'_0, '_1>}::call<'_0, '_1, '_2>(_1: &'_2 test_crate::inferred_bounds::{closure#2}<'_0, '_1>, tupled_args: ()) -> &'_0 u32
+where
+    Outlives0: ('_0: '_2),
+    Outlives1: ('_1: '_2),
+    Outlives2: ('_1: '_0),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'_0 u32 (modulo loans and bottoms);
+    let mut _1: &'1 test_crate::inferred_bounds::{closure#2}<'_0, '_1>; // arg #1
+        where _1 :< &'_2 test_crate::inferred_bounds::{closure#2}<'_0, '_1> (modulo loans and bottoms);
+    let mut tupled_args: (); // arg #2
+        where tupled_args :< () (modulo loans and bottoms);
+    let mut _3: &'0 u32; // anonymous local
+
+    check _1 := &'_2 test_crate::inferred_bounds::{closure#2}<'_0, '_1>
+    check tupled_args := ()
+    lifetime_start('2)
+    set '2: '_0
+    storage_live(_0)
+    check _0 :< &'2 u32 (modulo loans and bottoms)
+    storage_live(_3)
+    lifetime_start('1)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '_1: '4
+    _3 = &'4 (*(*_1)._0)
+    check _3 := &'4 u32
+    lifetime_start('0)
+    lifetime_start('5)
+    set '5: '_0
+    set '4: '5
+    _0 = noretag move _3
+    check _3 := ∅
+    check _0 := &'4 u32
+    check _0 :< &'5 u32 (modulo loans and bottoms)
+    storage_dead(_3)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    lifetime_start('6)
+    set '6: '_0
+    set '_0: '6
+    set _0 :< &'_0 u32
+    check _0 :< &'6 u32 (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::inferred_bounds::{impl FnMut<()> for test_crate::inferred_bounds::{closure#2}<'_0, '_1>}::call_mut
+extern "rust-call" fn {impl FnMut<()> for test_crate::inferred_bounds::{closure#2}<'_0, '_1>}::call_mut<'_0, '_1, '_2>(state: &'_2 mut test_crate::inferred_bounds::{closure#2}<'_0, '_1>, args: ()) -> &'_0 u32
+where
+    Outlives0: ('_0: '_2),
+    Outlives1: ('_1: '_2),
+    Outlives2: ('_1: '_0),
+{
+    let mut _0: &'_0 u32; // return
+        where _0 :< &'_0 u32 (modulo loans and bottoms);
+    let mut state: &'_2 mut test_crate::inferred_bounds::{closure#2}<'_0, '_1>; // arg #1
+        where state :< &'_2 mut test_crate::inferred_bounds::{closure#2}<'_0, '_1> (modulo loans and bottoms);
+    let mut args: (); // arg #2
+        where args :< () (modulo loans and bottoms);
+    let mut _3: &'0 test_crate::inferred_bounds::{closure#2}<'_0, '_1>; // anonymous local
+    let mut _4: &'1 test_crate::inferred_bounds::{closure#2}<'_0, '_1>; // anonymous local
+    let mut _5: &'_0 u32; // anonymous local
+    let mut _6: &'2 test_crate::inferred_bounds::{closure#2}<'_0, '_1>; // anonymous local
+    let mut _7: (); // anonymous local
+
+    check state := &'_2 mut test_crate::inferred_bounds::{closure#2}<'_0, '_1>
+    check args := ()
+    storage_live(_0)
+    check _0 :< &'_0 u32 (modulo loans and bottoms)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('3)
+    _4 = &'3 (*state)
+    check state := &'_2 mut (test_crate::inferred_bounds::{closure#2}<'_0, '_1> | shared_loan '3 test_crate::inferred_bounds::{closure#2}<'_0, '_1>)
+    check state :< &'_2 mut test_crate::inferred_bounds::{closure#2}<'_0, '_1> (modulo loans and bottoms)
+    check _4 := &'3 test_crate::inferred_bounds::{closure#2}<'_0, '_1>
+    lifetime_start('1)
+    _3 = noretag move _4
+    check _4 := ∅
+    check _3 := &'3 test_crate::inferred_bounds::{closure#2}<'_0, '_1>
+    storage_dead(_4)
+    storage_live(_5)
+    storage_live(_6)
+    lifetime_start('2)
+    _6 = noretag move _3
+    check _3 := ∅
+    check _6 := &'3 test_crate::inferred_bounds::{closure#2}<'_0, '_1>
+    storage_live(_7)
+    _7 = noretag move args
+    check args := ∅
+    check args :< () (modulo loans and bottoms)
+    check _7 := ()
+    lifetime_start('4)
+    set '_0: '4
+    set '3: '4
+    _5 = {impl Fn<()> for test_crate::inferred_bounds::{closure#2}<'_0, '_1>}::call<'_0, '_1, '4>(move _6, move _7)
+    ↳⚡ check _6 := ∅
+        check _7 := ∅
+        check _0 := ∅
+        check state := &'_2 mut (test_crate::inferred_bounds::{closure#2}<'_0, '_1> | shared_loan '3 test_crate::inferred_bounds::{closure#2}<'_0, '_1>)
+        check args := ∅
+        check _3 := ∅
+        check _5 := ∅
+        storage_dead(_3)
+        storage_dead(args)
+        set '_2: '3
+        storage_dead(state)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_0)
+        unwind_continue
+    check _5 := &'_0 u32
+    check _6 := ∅
+    check _7 := ∅
+    check _0 := ∅
+    check state := &'_2 mut (test_crate::inferred_bounds::{closure#2}<'_0, '_1> | shared_loan '3 test_crate::inferred_bounds::{closure#2}<'_0, '_1>)
+    check args := ∅
+    check _3 := ∅
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := &'_0 u32
+    check _0 :< &'_0 u32 (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_dead(_6)
+    storage_dead(_7)
+    check _0 := &'_0 u32
+    check state := &'_2 mut (test_crate::inferred_bounds::{closure#2}<'_0, '_1> | shared_loan '3 test_crate::inferred_bounds::{closure#2}<'_0, '_1>)
+    check args := ∅
+    check _3 := ∅
+    storage_dead(_3)
+    storage_dead(args)
+    set '_2: '3
+    storage_dead(state)
+    return
+}
+
+// Full name: test_crate::inferred_bounds::{impl FnOnce<()> for test_crate::inferred_bounds::{closure#2}<'_0, '_1>}::call_once
+extern "rust-call" fn {impl FnOnce<()> for test_crate::inferred_bounds::{closure#2}<'_0, '_1>}::call_once<'_0, '_1>(_1: test_crate::inferred_bounds::{closure#2}<'_0, '_1>, _2: ()) -> &'_0 u32
+where
+    Outlives0: ('_1: '_0),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'_0 u32 (modulo loans and bottoms);
+    let mut _1: test_crate::inferred_bounds::{closure#2}<'_0, '_1>; // arg #1
+        where _1 :< test_crate::inferred_bounds::{closure#2}<'_0, '_1> (modulo loans and bottoms);
+    let _2: (); // arg #2
+        where _2 :< () (modulo loans and bottoms);
+    let _3: &'1 mut test_crate::inferred_bounds::{closure#2}<'_0, '_1>; // anonymous local
+    let mut _4: &'1 mut test_crate::inferred_bounds::{closure#2}<'_0, '_1>; // anonymous local
+    let mut _5: &'0 u32; // anonymous local
+    let mut _6: &'1 mut test_crate::inferred_bounds::{closure#2}<'_0, '_1>; // anonymous local
+    let mut _7: (); // anonymous local
+
+    check _1 := test_crate::inferred_bounds::{closure#2}<'_0, '_1>
+    check _2 := ()
+    lifetime_start('2)
+    set '2: '_0
+    storage_live(_0)
+    check _0 :< &'2 u32 (modulo loans and bottoms)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('5)
+    set '3: '_0
+    set '_0: '3
+    set '4: '_1
+    set '_1: '4
+    _4 = &'5 mut _1
+    check _1 := mut_loan '5 test_crate::inferred_bounds::{closure#2}<'3, '4>
+    check _1 :< test_crate::inferred_bounds::{closure#2}<'_0, '_1> (modulo loans and bottoms)
+    check _4 := &'5 mut (test_crate::inferred_bounds::{closure#2}<'3, '4> | test_crate::inferred_bounds::{closure#2}<'_0, '_1>)
+    lifetime_start('1)
+    _3 = noretag move _4
+    check _4 := ∅
+    check _3 := &'5 mut (test_crate::inferred_bounds::{closure#2}<'3, '4> | test_crate::inferred_bounds::{closure#2}<'_0, '_1>)
+    storage_dead(_4)
+    storage_live(_5)
+    storage_live(_6)
+    lifetime_start('1)
+    _6 = noretag move _3
+    check _3 := ∅
+    check _6 := &'5 mut (test_crate::inferred_bounds::{closure#2}<'3, '4> | test_crate::inferred_bounds::{closure#2}<'_0, '_1>)
+    storage_live(_7)
+    _7 = noretag move _2
+    check _2 := ∅
+    check _2 :< () (modulo loans and bottoms)
+    check _7 := ()
+    lifetime_start('6)
+    set '_0: '6
+    set '5: '6
+    _5 = {impl FnMut<()> for test_crate::inferred_bounds::{closure#2}<'_0, '_1>}::call_mut<'_0, '_1, '6>(move _6, move _7)
+    ↳⚡ check _6 := ∅
+        check _7 := ∅
+        check _0 := ∅
+        check _1 := mut_loan '5 test_crate::inferred_bounds::{closure#2}<'3, '4>
+        check _2 := ∅
+        check _3 := ∅
+        check _5 := ∅
+        check '_0: '3
+        check '_1: '4
+        check '3: '_0
+        check '4: '_1
+        storage_dead(_3)
+        storage_dead(_2)
+        lifetime_end('5)
+        set _1 :< test_crate::inferred_bounds::{closure#2}<'3, '4>
+        check _1 :< test_crate::inferred_bounds::{closure#2}<'_0, '_1> (modulo loans and bottoms)
+        storage_dead(_1)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_0)
+        unwind_continue
+    check _5 := &'_0 u32
+    check _6 := ∅
+    check _7 := ∅
+    check _0 := ∅
+    check _1 := mut_loan '5 test_crate::inferred_bounds::{closure#2}<'3, '4>
+    check _2 := ∅
+    check _3 := ∅
+    check '_0: '3
+    check '_1: '4
+    check '3: '_0
+    check '4: '_1
+    lifetime_start('0)
+    lifetime_start('7)
+    set '7: '_0
+    set '_0: '7
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := &'_0 u32
+    check _0 :< &'7 u32 (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_dead(_6)
+    storage_dead(_7)
+    check _0 := &'_0 u32
+    check _1 := mut_loan '5 test_crate::inferred_bounds::{closure#2}<'3, '4>
+    check _2 := ∅
+    check _3 := ∅
+    check '_0: '3
+    check '_1: '4
+    check '3: '_0
+    check '4: '_1
+    storage_dead(_3)
+    storage_dead(_2)
+    lifetime_end('5)
+    set _1 :< test_crate::inferred_bounds::{closure#2}<'3, '4>
+    check _1 :< test_crate::inferred_bounds::{closure#2}<'_0, '_1> (modulo loans and bottoms)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::inferred_bounds::{impl FnOnce<()> for test_crate::inferred_bounds::{closure#2}<'_0, '_1>}
+impl<'_0, '_1> FnOnce<()> for test_crate::inferred_bounds::{closure#2}<'_0, '_1>
+where
+    Outlives0: ('_1: '_0),
+{
+    type Output = &'_0 u32
+    fn call_once = {impl FnOnce<()> for test_crate::inferred_bounds::{closure#2}<'_0, '_1>}::call_once<'_0, '_1>
+    vtable: lazy
+}
+
+// Full name: test_crate::inferred_bounds::{impl FnMut<()> for test_crate::inferred_bounds::{closure#2}<'_0, '_1>}
+impl<'_0, '_1> FnMut<()> for test_crate::inferred_bounds::{closure#2}<'_0, '_1>
+where
+    Outlives0: ('_1: '_0),
+{
+    proof ImpliedClause0: (test_crate::inferred_bounds::{closure#2}<'_0, '_1>: FnOnce<()>) = {impl FnOnce<()> for test_crate::inferred_bounds::{closure#2}<'_0, '_1>}<'_0, '_1>
+    fn call_mut<'_0_1> = {impl FnMut<()> for test_crate::inferred_bounds::{closure#2}<'_0, '_1>}::call_mut<'_0, '_1, '_0_1>
+    vtable: lazy
+}
+
+// Full name: test_crate::inferred_bounds::{impl Fn<()> for test_crate::inferred_bounds::{closure#2}<'_0, '_1>}
+impl<'_0, '_1> Fn<()> for test_crate::inferred_bounds::{closure#2}<'_0, '_1>
+where
+    Outlives0: ('_1: '_0),
+{
+    proof ImpliedClause0: (test_crate::inferred_bounds::{closure#2}<'_0, '_1>: FnMut<()>) = {impl FnMut<()> for test_crate::inferred_bounds::{closure#2}<'_0, '_1>}<'_0, '_1>
+    fn call<'_0_1> = {impl Fn<()> for test_crate::inferred_bounds::{closure#2}<'_0, '_1>}::call<'_0, '_1, '_0_1>
+    vtable: lazy
+}
+
+struct test_crate::inferred_bounds::{closure#1}<'_0, '_1> {
+  _0: &'_1 u32,
+}
+
+// Full name: test_crate::inferred_bounds::{impl FnMut<()> for test_crate::inferred_bounds::{closure#1}<'_0, '_1>}::call_mut
+extern "rust-call" fn {impl FnMut<()> for test_crate::inferred_bounds::{closure#1}<'_0, '_1>}::call_mut<'_0, '_1, '_2>(_1: &'_2 mut test_crate::inferred_bounds::{closure#1}<'_0, '_1>, tupled_args: ()) -> &'_0 u32
+where
+    Outlives0: ('_0: '_2),
+    Outlives1: ('_1: '_2),
+    Outlives2: ('_1: '_0),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'_0 u32 (modulo loans and bottoms);
+    let mut _1: &'1 mut test_crate::inferred_bounds::{closure#1}<'_0, '_1>; // arg #1
+        where _1 :< &'_2 mut test_crate::inferred_bounds::{closure#1}<'_0, '_1> (modulo loans and bottoms);
+    let mut tupled_args: (); // arg #2
+        where tupled_args :< () (modulo loans and bottoms);
+    let mut _3: &'0 u32; // anonymous local
+
+    check _1 := &'_2 mut test_crate::inferred_bounds::{closure#1}<'_0, '_1>
+    check tupled_args := ()
+    lifetime_start('2)
+    set '2: '_0
+    storage_live(_0)
+    check _0 :< &'2 u32 (modulo loans and bottoms)
+    storage_live(_3)
+    lifetime_start('1)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '_1: '4
+    _3 = &'4 (*(*_1)._0)
+    check _3 := &'4 u32
+    lifetime_start('0)
+    lifetime_start('5)
+    set '5: '_0
+    set '4: '5
+    _0 = noretag move _3
+    check _3 := ∅
+    check _0 := &'4 u32
+    check _0 :< &'5 u32 (modulo loans and bottoms)
+    storage_dead(_3)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    lifetime_start('6)
+    set '6: '_0
+    set '_0: '6
+    set _0 :< &'_0 u32
+    check _0 :< &'6 u32 (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::inferred_bounds::{impl FnOnce<()> for test_crate::inferred_bounds::{closure#1}<'_0, '_1>}::call_once
+extern "rust-call" fn {impl FnOnce<()> for test_crate::inferred_bounds::{closure#1}<'_0, '_1>}::call_once<'_0, '_1>(_1: test_crate::inferred_bounds::{closure#1}<'_0, '_1>, _2: ()) -> &'_0 u32
+where
+    Outlives0: ('_1: '_0),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'_0 u32 (modulo loans and bottoms);
+    let mut _1: test_crate::inferred_bounds::{closure#1}<'_0, '_1>; // arg #1
+        where _1 :< test_crate::inferred_bounds::{closure#1}<'_0, '_1> (modulo loans and bottoms);
+    let _2: (); // arg #2
+        where _2 :< () (modulo loans and bottoms);
+    let _3: &'1 mut test_crate::inferred_bounds::{closure#1}<'_0, '_1>; // anonymous local
+    let mut _4: &'1 mut test_crate::inferred_bounds::{closure#1}<'_0, '_1>; // anonymous local
+    let mut _5: &'0 u32; // anonymous local
+    let mut _6: &'1 mut test_crate::inferred_bounds::{closure#1}<'_0, '_1>; // anonymous local
+    let mut _7: (); // anonymous local
+
+    check _1 := test_crate::inferred_bounds::{closure#1}<'_0, '_1>
+    check _2 := ()
+    lifetime_start('2)
+    set '2: '_0
+    storage_live(_0)
+    check _0 :< &'2 u32 (modulo loans and bottoms)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('5)
+    set '3: '_0
+    set '_0: '3
+    set '4: '_1
+    set '_1: '4
+    _4 = &'5 mut _1
+    check _1 := mut_loan '5 test_crate::inferred_bounds::{closure#1}<'3, '4>
+    check _1 :< test_crate::inferred_bounds::{closure#1}<'_0, '_1> (modulo loans and bottoms)
+    check _4 := &'5 mut (test_crate::inferred_bounds::{closure#1}<'3, '4> | test_crate::inferred_bounds::{closure#1}<'_0, '_1>)
+    lifetime_start('1)
+    _3 = noretag move _4
+    check _4 := ∅
+    check _3 := &'5 mut (test_crate::inferred_bounds::{closure#1}<'3, '4> | test_crate::inferred_bounds::{closure#1}<'_0, '_1>)
+    storage_dead(_4)
+    storage_live(_5)
+    storage_live(_6)
+    lifetime_start('1)
+    _6 = noretag move _3
+    check _3 := ∅
+    check _6 := &'5 mut (test_crate::inferred_bounds::{closure#1}<'3, '4> | test_crate::inferred_bounds::{closure#1}<'_0, '_1>)
+    storage_live(_7)
+    _7 = noretag move _2
+    check _2 := ∅
+    check _2 :< () (modulo loans and bottoms)
+    check _7 := ()
+    lifetime_start('6)
+    set '_0: '6
+    set '5: '6
+    _5 = {impl FnMut<()> for test_crate::inferred_bounds::{closure#1}<'_0, '_1>}::call_mut<'_0, '_1, '6>(move _6, move _7)
+    ↳⚡ check _6 := ∅
+        check _7 := ∅
+        check _0 := ∅
+        check _1 := mut_loan '5 test_crate::inferred_bounds::{closure#1}<'3, '4>
+        check _2 := ∅
+        check _3 := ∅
+        check _5 := ∅
+        check '_0: '3
+        check '_1: '4
+        check '3: '_0
+        check '4: '_1
+        storage_dead(_3)
+        storage_dead(_2)
+        lifetime_end('5)
+        set _1 :< test_crate::inferred_bounds::{closure#1}<'3, '4>
+        check _1 :< test_crate::inferred_bounds::{closure#1}<'_0, '_1> (modulo loans and bottoms)
+        storage_dead(_1)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_0)
+        unwind_continue
+    check _5 := &'_0 u32
+    check _6 := ∅
+    check _7 := ∅
+    check _0 := ∅
+    check _1 := mut_loan '5 test_crate::inferred_bounds::{closure#1}<'3, '4>
+    check _2 := ∅
+    check _3 := ∅
+    check '_0: '3
+    check '_1: '4
+    check '3: '_0
+    check '4: '_1
+    lifetime_start('0)
+    lifetime_start('7)
+    set '7: '_0
+    set '_0: '7
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := &'_0 u32
+    check _0 :< &'7 u32 (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_dead(_6)
+    storage_dead(_7)
+    check _0 := &'_0 u32
+    check _1 := mut_loan '5 test_crate::inferred_bounds::{closure#1}<'3, '4>
+    check _2 := ∅
+    check _3 := ∅
+    check '_0: '3
+    check '_1: '4
+    check '3: '_0
+    check '4: '_1
+    storage_dead(_3)
+    storage_dead(_2)
+    lifetime_end('5)
+    set _1 :< test_crate::inferred_bounds::{closure#1}<'3, '4>
+    check _1 :< test_crate::inferred_bounds::{closure#1}<'_0, '_1> (modulo loans and bottoms)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::inferred_bounds::{impl FnOnce<()> for test_crate::inferred_bounds::{closure#1}<'_0, '_1>}
+impl<'_0, '_1> FnOnce<()> for test_crate::inferred_bounds::{closure#1}<'_0, '_1>
+where
+    Outlives0: ('_1: '_0),
+{
+    type Output = &'_0 u32
+    fn call_once = {impl FnOnce<()> for test_crate::inferred_bounds::{closure#1}<'_0, '_1>}::call_once<'_0, '_1>
+    vtable: lazy
+}
+
+// Full name: test_crate::inferred_bounds::{impl FnMut<()> for test_crate::inferred_bounds::{closure#1}<'_0, '_1>}
+impl<'_0, '_1> FnMut<()> for test_crate::inferred_bounds::{closure#1}<'_0, '_1>
+where
+    Outlives0: ('_1: '_0),
+{
+    proof ImpliedClause0: (test_crate::inferred_bounds::{closure#1}<'_0, '_1>: FnOnce<()>) = {impl FnOnce<()> for test_crate::inferred_bounds::{closure#1}<'_0, '_1>}<'_0, '_1>
+    fn call_mut<'_0_1> = {impl FnMut<()> for test_crate::inferred_bounds::{closure#1}<'_0, '_1>}::call_mut<'_0, '_1, '_0_1>
+    vtable: lazy
+}
+
+struct test_crate::inferred_bounds::{closure}<'_0, '_1> {
+  _0: &'_1 u32,
+}
+
+// Full name: test_crate::inferred_bounds::{impl FnOnce<()> for test_crate::inferred_bounds::{closure}<'_0, '_1>}::call_once
+extern "rust-call" fn {impl FnOnce<()> for test_crate::inferred_bounds::{closure}<'_0, '_1>}::call_once<'_0, '_1>(_1: test_crate::inferred_bounds::{closure}<'_0, '_1>, tupled_args: ()) -> &'_0 u32
+where
+    Outlives0: ('_1: '_0),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'_0 u32 (modulo loans and bottoms);
+    let mut _1: test_crate::inferred_bounds::{closure}<'_0, '_1>; // arg #1
+        where _1 :< test_crate::inferred_bounds::{closure}<'_0, '_1> (modulo loans and bottoms);
+    let mut tupled_args: (); // arg #2
+        where tupled_args :< () (modulo loans and bottoms);
+    let mut _3: &'0 u32; // anonymous local
+
+    check _1 := test_crate::inferred_bounds::{closure}<'_0, '_1>
+    check tupled_args := ()
+    lifetime_start('1)
+    set '1: '_0
+    storage_live(_0)
+    check _0 :< &'1 u32 (modulo loans and bottoms)
+    storage_live(_3)
+    lifetime_start('2)
+    lifetime_start('3)
+    set '_1: '3
+    _3 = &'3 (*_1._0)
+    check _3 := &'3 u32
+    lifetime_start('0)
+    lifetime_start('4)
+    set '4: '_0
+    set '3: '4
+    _0 = noretag move _3
+    check _3 := ∅
+    check _0 := &'3 u32
+    check _0 :< &'4 u32 (modulo loans and bottoms)
+    storage_dead(_3)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    lifetime_start('5)
+    set '5: '_0
+    set '_0: '5
+    set _0 :< &'_0 u32
+    check _0 :< &'5 u32 (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::inferred_bounds::{impl FnOnce<()> for test_crate::inferred_bounds::{closure}<'_0, '_1>}
+impl<'_0, '_1> FnOnce<()> for test_crate::inferred_bounds::{closure}<'_0, '_1>
+where
+    Outlives0: ('_1: '_0),
+{
+    type Output = &'_0 u32
+    fn call_once = {impl FnOnce<()> for test_crate::inferred_bounds::{closure}<'_0, '_1>}::call_once<'_0, '_1>
+    vtable: lazy
+}
+
+// Full name: test_crate::inferred_bounds
+fn inferred_bounds<'a>(x: &'a u32) -> (&'a u32, &'a u32, &'a u32)
+{
+    let mut _0: (&'0 u32, &'1 u32, &'2 u32); // return
+        where _0 :< (&'a u32, &'a u32, &'a u32) (modulo loans and bottoms);
+    let x: &'3 u32; // arg #1
+        where x :< &'a u32 (modulo loans and bottoms);
+    let mut _2: &'4 u32; // anonymous local
+    let _3: &'5 u32; // anonymous local
+    let mut _4: test_crate::inferred_bounds::{closure}<'6, '7>; // anonymous local
+    let mut _5: &'8 u32; // anonymous local
+    let mut _6: &'9 u32; // anonymous local
+    let _7: &'10 u32; // anonymous local
+    let mut _8: test_crate::inferred_bounds::{closure#1}<'11, '12>; // anonymous local
+    let mut _9: &'13 u32; // anonymous local
+    let mut _10: &'14 u32; // anonymous local
+    let _11: &'15 u32; // anonymous local
+    let mut _12: test_crate::inferred_bounds::{closure#2}<'16, '17>; // anonymous local
+    let mut _13: &'18 u32; // anonymous local
+    let mut _14: &'8 u32; // anonymous local
+    let mut _15: &'8 u32; // anonymous local
+    let mut _16: test_crate::inferred_bounds::{closure}<'6, '7>; // anonymous local
+    let mut _17: &'4 u32; // anonymous local
+    let mut _18: &'13 u32; // anonymous local
+    let mut _19: &'13 u32; // anonymous local
+    let mut _20: test_crate::inferred_bounds::{closure#1}<'11, '12>; // anonymous local
+    let mut _21: &'9 u32; // anonymous local
+    let mut _22: &'18 u32; // anonymous local
+    let mut _23: &'18 u32; // anonymous local
+    let mut _24: test_crate::inferred_bounds::{closure#2}<'16, '17>; // anonymous local
+    let mut _25: &'14 u32; // anonymous local
+    let mut _26: &'4 u32; // anonymous local
+    let mut _27: &'9 u32; // anonymous local
+    let mut _28: &'14 u32; // anonymous local
+    let mut _29: (&'0 u32, &'1 u32, &'2 u32); // anonymous local
+    let mut _30: &'5 u32; // anonymous local
+    let mut _31: test_crate::inferred_bounds::{closure}<'6, '7>; // anonymous local
+    let mut _32: &'10 u32; // anonymous local
+    let mut _33: test_crate::inferred_bounds::{closure#1}<'11, '12>; // anonymous local
+    let mut _34: &'15 u32; // anonymous local
+    let mut _35: test_crate::inferred_bounds::{closure#2}<'16, '17>; // anonymous local
+
+    check x := &'a u32
+    lifetime_start('19)
+    lifetime_start('20)
+    lifetime_start('21)
+    set '19: 'a
+    set '20: 'a
+    set '21: 'a
+    storage_live(_0)
+    check _0 :< (&'19 u32, &'20 u32, &'21 u32) (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    storage_live(_14)
+    lifetime_start('3)
+    lifetime_start('22)
+    set 'a: '22
+    _14 = &'22 (*x)
+    check _14 := &'22 u32
+    lifetime_start('8)
+    _5 = noretag move _14
+    check _14 := ∅
+    check _5 := &'22 u32
+    storage_dead(_14)
+    storage_live(_15)
+    lifetime_start('8)
+    _15 = noretag move _5
+    check _5 := ∅
+    check _15 := &'22 u32
+    storage_live(_16)
+    lifetime_start('23)
+    lifetime_start('24)
+    lifetime_start('8)
+    set '22: '24
+    _16 = test_crate::inferred_bounds::{closure} { _0: move _15 }
+    check _15 := ∅
+    check _16 := test_crate::inferred_bounds::{closure}<'23, '24> { _0: &'22 u32, .. }
+    storage_dead(_15)
+    lifetime_start('6)
+    lifetime_start('7)
+    _4 = noretag move _16
+    check _16 := ∅
+    check _4 := test_crate::inferred_bounds::{closure}<'23, '24> { _0: &'22 u32, .. }
+    storage_dead(_16)
+    storage_dead(_5)
+    storage_live(_30)
+    storage_live(_31)
+    lifetime_start('6)
+    lifetime_start('7)
+    _31 = noretag move _4
+    check _4 := ∅
+    check _31 := test_crate::inferred_bounds::{closure}<'23, '24> { _0: &'22 u32, .. }
+    lifetime_start('25)
+    lifetime_start('26)
+    lifetime_start('27)
+    lifetime_start('28)
+    lifetime_start('29)
+    lifetime_start('30)
+    lifetime_start('31)
+    set '29: '28
+    set '28: '30
+    set '30: '28
+    set '29: '31
+    set '31: '29
+    set '30: '26
+    set '26: '30
+    set '31: '27
+    set '27: '31
+    set '28: '25
+    set '25: '28
+    set '23: '26
+    set '26: '23
+    set '24: '27
+    set '27: '24
+    _30 = test_crate::call_once<'25, test_crate::inferred_bounds::{closure}<'26, '27>>[{impl FnOnce<()> for test_crate::inferred_bounds::{closure}<'_0, '_1>}<'28, '29>](move _31)
+    ↳⚡ check _31 := ∅
+        check _0 := ∅
+        check x := &'a u32
+        check _2 := ∅
+        check _3 := ∅
+        check _4 := ∅
+        check _30 := ∅
+        storage_dead(x)
+        storage_dead(_31)
+        storage_dead(_30)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check _30 := &'25 u32
+    check _31 := ∅
+    check _0 := ∅
+    check x := &'a u32
+    check _2 := ∅
+    check _3 := ∅
+    check _4 := ∅
+    check 'a: '25
+    lifetime_start('5)
+    _3 = noretag move _30
+    check _30 := ∅
+    check _3 := &'25 u32
+    storage_dead(_30)
+    storage_dead(_31)
+    check _0 := ∅
+    check x := &'a u32
+    check _2 := ∅
+    check _3 := &'25 u32
+    check _4 := ∅
+    check 'a: '25
+    storage_live(_17)
+    lifetime_start('5)
+    lifetime_start('32)
+    set '25: '32
+    _17 = &'32 (*_3)
+    check _17 := &'32 u32
+    lifetime_start('4)
+    _2 = noretag move _17
+    check _17 := ∅
+    check _2 := &'32 u32
+    storage_dead(_17)
+    storage_dead(_4)
+    storage_live(_6)
+    storage_live(_7)
+    storage_live(_8)
+    storage_live(_9)
+    storage_live(_18)
+    lifetime_start('3)
+    lifetime_start('33)
+    set 'a: '33
+    _18 = &'33 (*x)
+    check _18 := &'33 u32
+    lifetime_start('13)
+    _9 = noretag move _18
+    check _18 := ∅
+    check _9 := &'33 u32
+    storage_dead(_18)
+    storage_live(_19)
+    lifetime_start('13)
+    _19 = noretag move _9
+    check _9 := ∅
+    check _19 := &'33 u32
+    storage_live(_20)
+    lifetime_start('34)
+    lifetime_start('35)
+    lifetime_start('13)
+    set '33: '35
+    _20 = test_crate::inferred_bounds::{closure#1} { _0: move _19 }
+    check _19 := ∅
+    check _20 := test_crate::inferred_bounds::{closure#1}<'34, '35> { _0: &'33 u32, .. }
+    storage_dead(_19)
+    lifetime_start('11)
+    lifetime_start('12)
+    _8 = noretag move _20
+    check _20 := ∅
+    check _8 := test_crate::inferred_bounds::{closure#1}<'34, '35> { _0: &'33 u32, .. }
+    storage_dead(_20)
+    storage_dead(_9)
+    storage_live(_32)
+    storage_live(_33)
+    lifetime_start('11)
+    lifetime_start('12)
+    _33 = noretag move _8
+    check _8 := ∅
+    check _33 := test_crate::inferred_bounds::{closure#1}<'34, '35> { _0: &'33 u32, .. }
+    lifetime_start('36)
+    lifetime_start('37)
+    lifetime_start('38)
+    lifetime_start('39)
+    lifetime_start('40)
+    lifetime_start('41)
+    lifetime_start('42)
+    set '40: '39
+    set '39: '41
+    set '41: '39
+    set '40: '42
+    set '42: '40
+    set '41: '37
+    set '37: '41
+    set '42: '38
+    set '38: '42
+    set '39: '36
+    set '36: '39
+    set '34: '37
+    set '37: '34
+    set '35: '38
+    set '38: '35
+    _32 = test_crate::call_mut<'36, test_crate::inferred_bounds::{closure#1}<'37, '38>>[{impl FnMut<()> for test_crate::inferred_bounds::{closure#1}<'_0, '_1>}<'39, '40>](move _33)
+    ↳⚡ check _33 := ∅
+        check _0 := ∅
+        check x := &'a u32
+        check _2 := &'32 u32
+        check _3 := &'25 u32
+        check _6 := ∅
+        check _7 := ∅
+        check _8 := ∅
+        check _32 := ∅
+        check 'a: '25
+        check '25: '32
+        storage_dead(x)
+        storage_dead(_33)
+        storage_dead(_32)
+        storage_dead(_8)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check _32 := &'36 u32
+    check _33 := ∅
+    check _0 := ∅
+    check x := &'a u32
+    check _2 := &'32 u32
+    check _3 := &'25 u32
+    check _6 := ∅
+    check _7 := ∅
+    check _8 := ∅
+    check 'a: '25
+    check 'a: '36
+    check '25: '32
+    lifetime_start('10)
+    _7 = noretag move _32
+    check _32 := ∅
+    check _7 := &'36 u32
+    storage_dead(_32)
+    storage_dead(_33)
+    check _0 := ∅
+    check x := &'a u32
+    check _2 := &'32 u32
+    check _3 := &'25 u32
+    check _6 := ∅
+    check _7 := &'36 u32
+    check _8 := ∅
+    check 'a: '25
+    check 'a: '36
+    check '25: '32
+    storage_live(_21)
+    lifetime_start('10)
+    lifetime_start('43)
+    set '36: '43
+    _21 = &'43 (*_7)
+    check _21 := &'43 u32
+    lifetime_start('9)
+    _6 = noretag move _21
+    check _21 := ∅
+    check _6 := &'43 u32
+    storage_dead(_21)
+    storage_dead(_8)
+    storage_live(_10)
+    storage_live(_11)
+    storage_live(_12)
+    storage_live(_13)
+    storage_live(_22)
+    lifetime_start('3)
+    lifetime_start('44)
+    set 'a: '44
+    _22 = &'44 (*x)
+    check _22 := &'44 u32
+    lifetime_start('18)
+    _13 = noretag move _22
+    check _22 := ∅
+    check _13 := &'44 u32
+    storage_dead(_22)
+    storage_live(_23)
+    lifetime_start('18)
+    _23 = noretag move _13
+    check _13 := ∅
+    check _23 := &'44 u32
+    storage_live(_24)
+    lifetime_start('45)
+    lifetime_start('46)
+    lifetime_start('18)
+    set '44: '46
+    _24 = test_crate::inferred_bounds::{closure#2} { _0: move _23 }
+    check _23 := ∅
+    check _24 := test_crate::inferred_bounds::{closure#2}<'45, '46> { _0: &'44 u32, .. }
+    storage_dead(_23)
+    lifetime_start('16)
+    lifetime_start('17)
+    _12 = noretag move _24
+    check _24 := ∅
+    check _12 := test_crate::inferred_bounds::{closure#2}<'45, '46> { _0: &'44 u32, .. }
+    storage_dead(_24)
+    storage_dead(_13)
+    storage_live(_34)
+    storage_live(_35)
+    lifetime_start('16)
+    lifetime_start('17)
+    _35 = noretag move _12
+    check _12 := ∅
+    check _35 := test_crate::inferred_bounds::{closure#2}<'45, '46> { _0: &'44 u32, .. }
+    lifetime_start('47)
+    lifetime_start('48)
+    lifetime_start('49)
+    lifetime_start('50)
+    lifetime_start('51)
+    lifetime_start('52)
+    lifetime_start('53)
+    set '51: '50
+    set '50: '52
+    set '52: '50
+    set '51: '53
+    set '53: '51
+    set '52: '48
+    set '48: '52
+    set '53: '49
+    set '49: '53
+    set '50: '47
+    set '47: '50
+    set '45: '48
+    set '48: '45
+    set '46: '49
+    set '49: '46
+    _34 = call_shared<'47, test_crate::inferred_bounds::{closure#2}<'48, '49>>[{impl Fn<()> for test_crate::inferred_bounds::{closure#2}<'_0, '_1>}<'50, '51>](move _35)
+    ↳⚡ check _35 := ∅
+        check _0 := ∅
+        check x := &'a u32
+        check _2 := &'32 u32
+        check _3 := &'25 u32
+        check _6 := &'43 u32
+        check _7 := &'36 u32
+        check _10 := ∅
+        check _11 := ∅
+        check _12 := ∅
+        check _34 := ∅
+        check 'a: '25
+        check 'a: '36
+        check '25: '32
+        check '36: '43
+        storage_dead(x)
+        storage_dead(_35)
+        storage_dead(_34)
+        storage_dead(_12)
+        storage_dead(_11)
+        storage_dead(_10)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check _34 := &'47 u32
+    check _35 := ∅
+    check _0 := ∅
+    check x := &'a u32
+    check _2 := &'32 u32
+    check _3 := &'25 u32
+    check _6 := &'43 u32
+    check _7 := &'36 u32
+    check _10 := ∅
+    check _11 := ∅
+    check _12 := ∅
+    check 'a: '25
+    check 'a: '36
+    check 'a: '47
+    check '25: '32
+    check '36: '43
+    lifetime_start('15)
+    _11 = noretag move _34
+    check _34 := ∅
+    check _11 := &'47 u32
+    storage_dead(_34)
+    storage_dead(_35)
+    check _0 := ∅
+    check x := &'a u32
+    check _2 := &'32 u32
+    check _3 := &'25 u32
+    check _6 := &'43 u32
+    check _7 := &'36 u32
+    check _10 := ∅
+    check _11 := &'47 u32
+    check _12 := ∅
+    check 'a: '25
+    check 'a: '36
+    check 'a: '47
+    check '25: '32
+    check '36: '43
+    storage_live(_25)
+    lifetime_start('15)
+    lifetime_start('54)
+    set '47: '54
+    _25 = &'54 (*_11)
+    check _25 := &'54 u32
+    lifetime_start('14)
+    _10 = noretag move _25
+    check _25 := ∅
+    check _10 := &'54 u32
+    storage_dead(_25)
+    storage_dead(_12)
+    storage_live(_26)
+    lifetime_start('4)
+    _26 = noretag move _2
+    check _2 := ∅
+    check _26 := &'32 u32
+    storage_live(_27)
+    lifetime_start('9)
+    _27 = noretag move _6
+    check _6 := ∅
+    check _27 := &'43 u32
+    storage_live(_28)
+    lifetime_start('14)
+    _28 = noretag move _10
+    check _10 := ∅
+    check _28 := &'54 u32
+    storage_live(_29)
+    lifetime_start('55)
+    lifetime_start('56)
+    lifetime_start('57)
+    lifetime_start('4)
+    lifetime_start('9)
+    lifetime_start('14)
+    set '32: '55
+    set '43: '56
+    set '54: '57
+    _29 = (move _26, move _27, move _28)
+    check _26 := ∅
+    check _27 := ∅
+    check _28 := ∅
+    check _29 := (&'32 u32, &'43 u32, &'54 u32)
+    storage_dead(_26)
+    storage_dead(_27)
+    storage_dead(_28)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('2)
+    lifetime_start('58)
+    lifetime_start('59)
+    lifetime_start('60)
+    set '58: 'a
+    set '59: 'a
+    set '60: 'a
+    set '55: '58
+    set '56: '59
+    set '57: '60
+    _0 = noretag move _29
+    check _29 := ∅
+    check _0 := (&'32 u32, &'43 u32, &'54 u32)
+    check _0 :< (&'58 u32, &'59 u32, &'60 u32) (modulo loans and bottoms)
+    storage_dead(_29)
+    storage_dead(_10)
+    storage_dead(_6)
+    storage_dead(_2)
+    storage_dead(_11)
+    storage_dead(_7)
+    storage_dead(_3)
+    storage_dead(x)
+    lifetime_start('61)
+    lifetime_start('62)
+    lifetime_start('63)
+    set '61: 'a
+    set '62: 'a
+    set '63: 'a
+    set 'a: '61
+    set 'a: '62
+    set 'a: '63
+    set _0 :< (&'a u32, &'a u32, &'a u32)
+    check _0 :< (&'61 u32, &'62 u32, &'63 u32) (modulo loans and bottoms)
+    return
+}
+
+struct test_crate::nested_closures::{closure}::{closure}<'_0, '_1> {
+  _0: &'_1 u32,
+}
+
+// Full name: test_crate::nested_closures::{closure}::{impl FnOnce<()> for test_crate::nested_closures::{closure}::{closure}<'_0, '_1>}::call_once
+extern "rust-call" fn {impl FnOnce<()> for test_crate::nested_closures::{closure}::{closure}<'_0, '_1>}::call_once<'_0, '_1>(_1: test_crate::nested_closures::{closure}::{closure}<'_0, '_1>, tupled_args: ()) -> &'_0 u32
+where
+    Outlives0: ('_1: '_0),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'_0 u32 (modulo loans and bottoms);
+    let mut _1: test_crate::nested_closures::{closure}::{closure}<'_0, '_1>; // arg #1
+        where _1 :< test_crate::nested_closures::{closure}::{closure}<'_0, '_1> (modulo loans and bottoms);
+    let mut tupled_args: (); // arg #2
+        where tupled_args :< () (modulo loans and bottoms);
+    let mut _3: &'0 u32; // anonymous local
+
+    check _1 := test_crate::nested_closures::{closure}::{closure}<'_0, '_1>
+    check tupled_args := ()
+    lifetime_start('1)
+    set '1: '_0
+    storage_live(_0)
+    check _0 :< &'1 u32 (modulo loans and bottoms)
+    storage_live(_3)
+    lifetime_start('2)
+    lifetime_start('3)
+    set '_1: '3
+    _3 = &'3 (*_1._0)
+    check _3 := &'3 u32
+    lifetime_start('0)
+    lifetime_start('4)
+    set '4: '_0
+    set '3: '4
+    _0 = noretag move _3
+    check _3 := ∅
+    check _0 := &'3 u32
+    check _0 :< &'4 u32 (modulo loans and bottoms)
+    storage_dead(_3)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    lifetime_start('5)
+    set '5: '_0
+    set '_0: '5
+    set _0 :< &'_0 u32
+    check _0 :< &'5 u32 (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::nested_closures::{closure}::{impl FnOnce<()> for test_crate::nested_closures::{closure}::{closure}<'_0, '_1>}
+impl<'_0, '_1> FnOnce<()> for test_crate::nested_closures::{closure}::{closure}<'_0, '_1>
+where
+    Outlives0: ('_1: '_0),
+{
+    type Output = &'_0 u32
+    fn call_once = {impl FnOnce<()> for test_crate::nested_closures::{closure}::{closure}<'_0, '_1>}::call_once<'_0, '_1>
+    vtable: lazy
+}
+
+struct test_crate::nested_closures::{closure}<'_0, '_1> {
+  _0: &'_1 u32,
+}
+
+// Full name: test_crate::nested_closures::{impl Fn<()> for test_crate::nested_closures::{closure}<'_0, '_1>}::call
+extern "rust-call" fn {impl Fn<()> for test_crate::nested_closures::{closure}<'_0, '_1>}::call<'_0, '_1, '_2>(_1: &'_2 test_crate::nested_closures::{closure}<'_0, '_1>, tupled_args: ()) -> &'_0 u32
+where
+    Outlives0: ('_0: '_2),
+    Outlives1: ('_1: '_2),
+    Outlives2: ('_1: '_0),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'_0 u32 (modulo loans and bottoms);
+    let mut _1: &'1 test_crate::nested_closures::{closure}<'_0, '_1>; // arg #1
+        where _1 :< &'_2 test_crate::nested_closures::{closure}<'_0, '_1> (modulo loans and bottoms);
+    let mut tupled_args: (); // arg #2
+        where tupled_args :< () (modulo loans and bottoms);
+    let mut _3: test_crate::nested_closures::{closure}::{closure}<'2, '3>; // anonymous local
+    let mut _4: &'4 u32; // anonymous local
+    let mut _5: &'4 u32; // anonymous local
+    let mut _6: &'4 u32; // anonymous local
+    let mut _7: test_crate::nested_closures::{closure}::{closure}<'2, '3>; // anonymous local
+    let mut _8: &'0 u32; // anonymous local
+    let mut _9: test_crate::nested_closures::{closure}::{closure}<'2, '3>; // anonymous local
+
+    check _1 := &'_2 test_crate::nested_closures::{closure}<'_0, '_1>
+    check tupled_args := ()
+    lifetime_start('5)
+    set '5: '_0
+    storage_live(_0)
+    check _0 :< &'5 u32 (modulo loans and bottoms)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('1)
+    lifetime_start('6)
+    lifetime_start('7)
+    set '_1: '7
+    _5 = &'7 (*(*_1)._0)
+    check _5 := &'7 u32
+    lifetime_start('4)
+    _4 = noretag move _5
+    check _5 := ∅
+    check _4 := &'7 u32
+    storage_dead(_5)
+    storage_live(_6)
+    lifetime_start('4)
+    _6 = noretag move _4
+    check _4 := ∅
+    check _6 := &'7 u32
+    storage_live(_7)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('4)
+    set '7: '9
+    _7 = test_crate::nested_closures::{closure}::{closure} { _0: move _6 }
+    check _6 := ∅
+    check _7 := test_crate::nested_closures::{closure}::{closure}<'8, '9> { _0: &'7 u32, .. }
+    storage_dead(_6)
+    lifetime_start('2)
+    lifetime_start('3)
+    _3 = noretag move _7
+    check _7 := ∅
+    check _3 := test_crate::nested_closures::{closure}::{closure}<'8, '9> { _0: &'7 u32, .. }
+    storage_dead(_7)
+    storage_dead(_4)
+    storage_live(_8)
+    storage_live(_9)
+    lifetime_start('2)
+    lifetime_start('3)
+    _9 = noretag move _3
+    check _3 := ∅
+    check _9 := test_crate::nested_closures::{closure}::{closure}<'8, '9> { _0: &'7 u32, .. }
+    lifetime_start('10)
+    lifetime_start('11)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('14)
+    lifetime_start('15)
+    lifetime_start('16)
+    set '14: '13
+    set '13: '15
+    set '15: '13
+    set '14: '16
+    set '16: '14
+    set '15: '11
+    set '11: '15
+    set '16: '12
+    set '12: '16
+    set '13: '10
+    set '10: '13
+    set '8: '11
+    set '11: '8
+    set '9: '12
+    set '12: '9
+    _8 = test_crate::call_once<'10, test_crate::nested_closures::{closure}::{closure}<'11, '12>>[{impl FnOnce<()> for test_crate::nested_closures::{closure}::{closure}<'_0, '_1>}<'13, '14>](move _9)
+    ↳⚡ check _9 := ∅
+        check _0 := ∅
+        check _1 := &'_2 test_crate::nested_closures::{closure}<'_0, '_1>
+        check tupled_args := ()
+        check _3 := ∅
+        check _8 := ∅
+        storage_dead(tupled_args)
+        storage_dead(_1)
+        storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(_3)
+        storage_dead(_0)
+        unwind_continue
+    check _8 := &'10 u32
+    check _9 := ∅
+    check _0 := ∅
+    check _1 := &'_2 test_crate::nested_closures::{closure}<'_0, '_1>
+    check tupled_args := ()
+    check _3 := ∅
+    check '_1: '10
+    lifetime_start('0)
+    lifetime_start('17)
+    set '17: '_0
+    set '10: '17
+    _0 = noretag move _8
+    check _8 := ∅
+    check _0 := &'10 u32
+    check _0 :< &'17 u32 (modulo loans and bottoms)
+    storage_dead(_8)
+    storage_dead(_9)
+    check _0 := &'10 u32
+    check _1 := &'_2 test_crate::nested_closures::{closure}<'_0, '_1>
+    check tupled_args := ()
+    check _3 := ∅
+    check '_1: '10
+    check '10: '_0
+    storage_dead(_3)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    lifetime_start('18)
+    set '18: '_0
+    set '_0: '18
+    set _0 :< &'_0 u32
+    check _0 :< &'18 u32 (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::nested_closures
+fn nested_closures<'_0>(x: &'_0 u32) -> &'_0 u32
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'_0 u32 (modulo loans and bottoms);
+    let x: &'1 u32; // arg #1
+        where x :< &'_0 u32 (modulo loans and bottoms);
+    let _2: &'2 u32; // anonymous local
+    let mut _3: &'3 test_crate::nested_closures::{closure}<'4, '5>; // anonymous local
+    let _4: test_crate::nested_closures::{closure}<'6, '7>; // anonymous local
+    let mut _5: &'8 u32; // anonymous local
+    let mut _6: (); // anonymous local
+    let mut _7: &'8 u32; // anonymous local
+    let mut _8: &'8 u32; // anonymous local
+    let mut _9: test_crate::nested_closures::{closure}<'6, '7>; // anonymous local
+    let mut _10: &'3 test_crate::nested_closures::{closure}<'4, '5>; // anonymous local
+    let mut _11: (); // anonymous local
+    let mut _12: &'0 u32; // anonymous local
+    let mut _13: &'2 u32; // anonymous local
+    let mut _14: &'3 test_crate::nested_closures::{closure}<'4, '5>; // anonymous local
+    let mut _15: (); // anonymous local
+
+    check x := &'_0 u32
+    lifetime_start('9)
+    set '9: '_0
+    storage_live(_0)
+    check _0 :< &'9 u32 (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    storage_live(_7)
+    lifetime_start('1)
+    lifetime_start('10)
+    set '_0: '10
+    _7 = &'10 (*x)
+    check _7 := &'10 u32
+    lifetime_start('8)
+    _5 = noretag move _7
+    check _7 := ∅
+    check _5 := &'10 u32
+    storage_dead(_7)
+    storage_live(_8)
+    lifetime_start('8)
+    _8 = noretag move _5
+    check _5 := ∅
+    check _8 := &'10 u32
+    storage_live(_9)
+    lifetime_start('11)
+    lifetime_start('12)
+    lifetime_start('8)
+    set '10: '12
+    _9 = test_crate::nested_closures::{closure} { _0: move _8 }
+    check _8 := ∅
+    check _9 := test_crate::nested_closures::{closure}<'11, '12> { _0: &'10 u32, .. }
+    storage_dead(_8)
+    lifetime_start('6)
+    lifetime_start('7)
+    _4 = noretag move _9
+    check _9 := ∅
+    check _4 := test_crate::nested_closures::{closure}<'11, '12> { _0: &'10 u32, .. }
+    storage_dead(_9)
+    storage_live(_10)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('13)
+    _10 = &'13 _4
+    check _4 := shared_loan '13 test_crate::nested_closures::{closure}<'11, '12> { _0: &'10 u32, .. }
+    check _10 := &'13 test_crate::nested_closures::{closure}<'11, '12> { _0: &'10 u32, .. }
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('5)
+    _3 = noretag move _10
+    check _10 := ∅
+    check _3 := &'13 test_crate::nested_closures::{closure}<'11, '12> { _0: &'10 u32, .. }
+    storage_dead(_10)
+    storage_dead(_5)
+    storage_live(_6)
+    storage_live(_11)
+    _11 = ()
+    check _11 := ()
+    _6 = noretag move _11
+    check _11 := ∅
+    check _6 := ()
+    storage_dead(_11)
+    storage_live(_13)
+    storage_live(_14)
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('5)
+    _14 = noretag move _3
+    check _3 := ∅
+    check _14 := &'13 test_crate::nested_closures::{closure}<'11, '12> { _0: &'10 u32, .. }
+    storage_live(_15)
+    _15 = noretag move _6
+    check _6 := ∅
+    check _15 := ()
+    lifetime_start('14)
+    lifetime_start('15)
+    lifetime_start('16)
+    set '14: '16
+    set '15: '16
+    set '15: '14
+    set '13: '16
+    set '11: '14
+    set '14: '11
+    set '12: '15
+    set '15: '12
+    _13 = {impl Fn<()> for test_crate::nested_closures::{closure}<'_0, '_1>}::call<'14, '15, '16>(move _14, move _15)
+    ↳⚡ check _14 := ∅
+        check _15 := ∅
+        check _0 := ∅
+        check x := &'_0 u32
+        check _2 := ∅
+        check _3 := ∅
+        check _4 := shared_loan '13 test_crate::nested_closures::{closure}<'11, '12> { _0: &'10 u32, .. }
+        check _6 := ∅
+        check _13 := ∅
+        check '_0: '10
+        check '10: '12
+        check '12: '11
+        storage_dead(x)
+        storage_dead(_15)
+        storage_dead(_14)
+        storage_dead(_13)
+        storage_dead(_6)
+        lifetime_end('13)
+        set _4 :< test_crate::nested_closures::{closure}<'11, '12> { _0: &'10 u32, .. }
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check _13 := &'14 u32
+    check _14 := ∅
+    check _15 := ∅
+    check _0 := ∅
+    check x := &'_0 u32
+    check _2 := ∅
+    check _3 := ∅
+    check _4 := shared_loan '13 test_crate::nested_closures::{closure}<'11, '12> { _0: &'10 u32, .. }
+    check _6 := ∅
+    check '_0: '10
+    check '10: '12
+    check '11: '14
+    check '12: '11
+    check '14: '11
+    lifetime_start('2)
+    _2 = noretag move _13
+    check _13 := ∅
+    check _2 := &'14 u32
+    storage_dead(_13)
+    storage_dead(_14)
+    storage_dead(_15)
+    check _0 := ∅
+    check x := &'_0 u32
+    check _2 := &'14 u32
+    check _3 := ∅
+    check _4 := shared_loan '13 test_crate::nested_closures::{closure}<'11, '12> { _0: &'10 u32, .. }
+    check _6 := ∅
+    check '_0: '10
+    check '10: '12
+    check '11: '14
+    check '12: '11
+    check '14: '11
+    storage_live(_12)
+    lifetime_start('2)
+    lifetime_start('17)
+    set '14: '17
+    _12 = &'17 (*_2)
+    check _12 := &'17 u32
+    lifetime_start('0)
+    lifetime_start('18)
+    set '18: '_0
+    set '17: '18
+    _0 = noretag move _12
+    check _12 := ∅
+    check _0 := &'17 u32
+    check _0 :< &'18 u32 (modulo loans and bottoms)
+    storage_dead(_12)
+    storage_dead(_6)
+    storage_dead(_3)
+    lifetime_end('13)
+    set _4 :< test_crate::nested_closures::{closure}<'11, '12> { _0: &'10 u32, .. }
+    storage_dead(_4)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('19)
+    set '19: '_0
+    set '_0: '19
+    set _0 :< &'_0 u32
+    check _0 :< &'19 u32 (modulo loans and bottoms)
+    return
+}
+
+#[charon::borrow_check(should_fail, does_fail)]
+struct test_crate::borrow_owned_capture::{closure}<'_0> {
+  _0: i32,
+}
+
+// Full name: test_crate::borrow_owned_capture
+fn borrow_owned_capture()
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let x: i32; // local
+    let mut _2: test_crate::borrow_owned_capture::{closure}<'0>; // anonymous local
+    let mut _3: (); // anonymous local
+    let mut _4: i32; // anonymous local
+    let mut _5: test_crate::borrow_owned_capture::{closure}<'0>; // anonymous local
+
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_3)
+    _3 = ()
+    check _3 := ()
+    _0 = noretag move _3
+    check _3 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_3)
+    storage_live(x)
+    x = const 0i32
+    check x := i32
+    fake_read(x)
+    storage_live(_2)
+    storage_live(_4)
+    _4 = noretag copy x
+    check _4 := i32
+    storage_live(_5)
+    lifetime_start('1)
+    _5 = test_crate::borrow_owned_capture::{closure} { _0: move _4 }
+    check _4 := ∅
+    check _5 := test_crate::borrow_owned_capture::{closure}<'1>
+    storage_dead(_4)
+    lifetime_start('0)
+    _2 = noretag move _5
+    check _5 := ∅
+    check _2 := test_crate::borrow_owned_capture::{closure}<'1>
+    storage_dead(_5)
+    storage_dead(_2)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::borrow_owned_capture::{impl Fn<()> for test_crate::borrow_owned_capture::{closure}<'_0>}::call
+#[charon::borrow_check(should_fail, does_fail)]
+extern "rust-call" fn {impl Fn<()> for test_crate::borrow_owned_capture::{closure}<'_0>}::call<'_0, '_1>(_1: &'_1 test_crate::borrow_owned_capture::{closure}<'_0>, tupled_args: ()) -> &'_0 i32
+where
+    Outlives0: ('_0: '_1),
+{
+    let mut _0: &'1 i32; // return
+        where _0 :< &'_0 i32 (modulo loans and bottoms);
+    let mut _1: &'7 test_crate::borrow_owned_capture::{closure}<'_0>; // arg #1
+        where _1 :< &'_1 test_crate::borrow_owned_capture::{closure}<'_0> (modulo loans and bottoms);
+    let mut tupled_args: (); // arg #2
+        where tupled_args :< () (modulo loans and bottoms);
+    let mut _3: &'1 i32; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation '_1: '_0")
+    check _1 := &'_1 test_crate::borrow_owned_capture::{closure}<'_0>
+    check tupled_args := ()
+    lifetime_start('13)
+    set '13: '_0
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< &'13 i32 (modulo loans and bottoms)
+    storage_live(_3)
+    lifetime_start('7)
+    lifetime_start('8)
+    set '_1: '8
+    _3 = &'8 (*_1)._0
+    check _3 := &'8 i32
+    lifetime_start('1)
+    lifetime_start('14)
+    set '14: '_0
+    set '8: '14
+    _0 = noretag move _3
+    check _3 := ∅
+    check _0 := &'8 i32
+    check _0 :< &'14 i32 (modulo loans and bottoms)
+    storage_dead(_3)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    lifetime_start('15)
+    set '15: '_0
+    set '_0: '15
+    set _0 :< &'_0 i32
+    check _0 :< &'15 i32 (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation '_1: '_0")
+    return
+}
+
+struct test_crate::escaping_capture::{closure}<'_0, '_1> {
+  _0: &'_1 u32,
+}
+
+// Full name: test_crate::escaping_capture::{impl FnOnce<()> for test_crate::escaping_capture::{closure}<'_0, '_1>}::call_once
+extern "rust-call" fn {impl FnOnce<()> for test_crate::escaping_capture::{closure}<'_0, '_1>}::call_once<'_0, '_1>(_1: test_crate::escaping_capture::{closure}<'_0, '_1>, tupled_args: ()) -> &'_0 u32
+where
+    Outlives0: ('_1: '_0),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'_0 u32 (modulo loans and bottoms);
+    let mut _1: test_crate::escaping_capture::{closure}<'_0, '_1>; // arg #1
+        where _1 :< test_crate::escaping_capture::{closure}<'_0, '_1> (modulo loans and bottoms);
+    let mut tupled_args: (); // arg #2
+        where tupled_args :< () (modulo loans and bottoms);
+    let _3: &'1 u32; // anonymous local
+    let mut _4: &'1 u32; // anonymous local
+    let mut _5: &'0 u32; // anonymous local
+
+    check _1 := test_crate::escaping_capture::{closure}<'_0, '_1>
+    check tupled_args := ()
+    lifetime_start('2)
+    set '2: '_0
+    storage_live(_0)
+    check _0 :< &'2 u32 (modulo loans and bottoms)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '_1: '4
+    _4 = &'4 (*_1._0)
+    check _4 := &'4 u32
+    lifetime_start('1)
+    _3 = noretag move _4
+    check _4 := ∅
+    check _3 := &'4 u32
+    storage_dead(_4)
+    storage_live(_5)
+    lifetime_start('1)
+    lifetime_start('5)
+    set '4: '5
+    _5 = &'5 (*_3)
+    check _5 := &'5 u32
+    lifetime_start('0)
+    lifetime_start('6)
+    set '6: '_0
+    set '5: '6
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := &'5 u32
+    check _0 :< &'6 u32 (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_dead(_3)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    lifetime_start('7)
+    set '7: '_0
+    set '_0: '7
+    set _0 :< &'_0 u32
+    check _0 :< &'7 u32 (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::escaping_capture::{impl FnOnce<()> for test_crate::escaping_capture::{closure}<'_0, '_1>}
+impl<'_0, '_1> FnOnce<()> for test_crate::escaping_capture::{closure}<'_0, '_1>
+where
+    Outlives0: ('_1: '_0),
+{
+    type Output = &'_0 u32
+    fn call_once = {impl FnOnce<()> for test_crate::escaping_capture::{closure}<'_0, '_1>}::call_once<'_0, '_1>
+    vtable: lazy
+}
+
+// Full name: test_crate::escaping_capture
+#[charon::borrow_check(should_fail, does_fail)]
+fn escaping_capture() -> &'static u32
+{
+    let mut _0: &'1 u32; // return
+        where _0 :< &'static u32 (modulo loans and bottoms);
+    let x: u32; // local
+    let _2: &'2 u32; // anonymous local
+    let mut _3: test_crate::escaping_capture::{closure}<'10, '11>; // anonymous local
+    let mut _4: &'12 u32; // anonymous local
+    let mut _5: &'12 u32; // anonymous local
+    let mut _6: &'12 u32; // anonymous local
+    let mut _7: test_crate::escaping_capture::{closure}<'10, '11>; // anonymous local
+    let mut _8: &'1 u32; // anonymous local
+    let mut _9: &'2 u32; // anonymous local
+    let mut _10: test_crate::escaping_capture::{closure}<'10, '11>; // anonymous local
+
+    // error: BorrowCheck("cannot end lifetime 'static")
+    lifetime_start('78)
+    set '78: 'static
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< &'78 u32 (modulo loans and bottoms)
+    storage_live(x)
+    x = const 0u32
+    check x := u32
+    fake_read(x)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('13)
+    _5 = &'13 x
+    check x := shared_loan '13 u32
+    check _5 := &'13 u32
+    lifetime_start('12)
+    _4 = noretag move _5
+    check _5 := ∅
+    check _4 := &'13 u32
+    storage_dead(_5)
+    storage_live(_6)
+    lifetime_start('12)
+    _6 = noretag move _4
+    check _4 := ∅
+    check _6 := &'13 u32
+    storage_live(_7)
+    lifetime_start('16)
+    lifetime_start('17)
+    lifetime_start('12)
+    set '13: '17
+    _7 = test_crate::escaping_capture::{closure} { _0: move _6 }
+    check _6 := ∅
+    check _7 := test_crate::escaping_capture::{closure}<'16, '17> { _0: &'13 u32, .. }
+    storage_dead(_6)
+    lifetime_start('10)
+    lifetime_start('11)
+    _3 = noretag move _7
+    check _7 := ∅
+    check _3 := test_crate::escaping_capture::{closure}<'16, '17> { _0: &'13 u32, .. }
+    storage_dead(_7)
+    storage_dead(_4)
+    storage_live(_9)
+    storage_live(_10)
+    lifetime_start('10)
+    lifetime_start('11)
+    _10 = noretag move _3
+    check _3 := ∅
+    check _10 := test_crate::escaping_capture::{closure}<'16, '17> { _0: &'13 u32, .. }
+    lifetime_start('43)
+    lifetime_start('44)
+    lifetime_start('45)
+    lifetime_start('46)
+    lifetime_start('47)
+    lifetime_start('48)
+    lifetime_start('49)
+    set '47: '46
+    set '46: '48
+    set '48: '46
+    set '47: '49
+    set '49: '47
+    set '48: '44
+    set '44: '48
+    set '49: '45
+    set '45: '49
+    set '46: '43
+    set '43: '46
+    set '16: '44
+    set '44: '16
+    set '17: '45
+    set '45: '17
+    _9 = test_crate::call_once<'43, test_crate::escaping_capture::{closure}<'44, '45>>[{impl FnOnce<()> for test_crate::escaping_capture::{closure}<'_0, '_1>}<'46, '47>](move _10)
+    ↳⚡ unwind_continue
+    check _9 := &'43 u32
+    check _10 := ∅
+    check _0 := ∅
+    check x := shared_loan '13 u32
+    check _2 := ∅
+    check _3 := ∅
+    check _9 := &'43 u32
+    check _10 := ∅
+    check '13: '43
+    lifetime_start('2)
+    _2 = noretag move _9
+    check _9 := ∅
+    check _2 := &'43 u32
+    storage_dead(_9)
+    storage_dead(_10)
+    check _0 := ∅
+    check x := shared_loan '13 u32
+    check _2 := &'43 u32
+    check _3 := ∅
+    check '13: '43
+    storage_live(_8)
+    lifetime_start('2)
+    lifetime_start('75)
+    set '43: '75
+    _8 = &'75 (*_2)
+    check _8 := &'75 u32
+    lifetime_start('1)
+    lifetime_start('79)
+    set '79: 'static
+    set '75: '79
+    _0 = noretag move _8
+    check _8 := ∅
+    check _0 := &'75 u32
+    check _0 :< &'79 u32 (modulo loans and bottoms)
+    storage_dead(_8)
+    storage_dead(_3)
+    storage_dead(x)
+    // error: BorrowCheck("cannot end lifetime 'static")
+    storage_dead(_2)
+    return
+}
+
+struct test_crate::escaping_mut_capture::{closure}<'_0, '_1> {
+  _0: &'_1 u32,
+}
+
+// Full name: test_crate::escaping_mut_capture::{impl FnMut<()> for test_crate::escaping_mut_capture::{closure}<'_0, '_1>}::call_mut
+extern "rust-call" fn {impl FnMut<()> for test_crate::escaping_mut_capture::{closure}<'_0, '_1>}::call_mut<'_0, '_1, '_2>(_1: &'_2 mut test_crate::escaping_mut_capture::{closure}<'_0, '_1>, tupled_args: ()) -> &'_0 u32
+where
+    Outlives0: ('_0: '_2),
+    Outlives1: ('_1: '_2),
+    Outlives2: ('_1: '_0),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'_0 u32 (modulo loans and bottoms);
+    let mut _1: &'1 mut test_crate::escaping_mut_capture::{closure}<'_0, '_1>; // arg #1
+        where _1 :< &'_2 mut test_crate::escaping_mut_capture::{closure}<'_0, '_1> (modulo loans and bottoms);
+    let mut tupled_args: (); // arg #2
+        where tupled_args :< () (modulo loans and bottoms);
+    let _3: &'2 u32; // anonymous local
+    let mut _4: &'2 u32; // anonymous local
+    let mut _5: &'0 u32; // anonymous local
+
+    check _1 := &'_2 mut test_crate::escaping_mut_capture::{closure}<'_0, '_1>
+    check tupled_args := ()
+    lifetime_start('3)
+    set '3: '_0
+    storage_live(_0)
+    check _0 :< &'3 u32 (modulo loans and bottoms)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('1)
+    lifetime_start('4)
+    lifetime_start('5)
+    set '_1: '5
+    _4 = &'5 (*(*_1)._0)
+    check _4 := &'5 u32
+    lifetime_start('2)
+    _3 = noretag move _4
+    check _4 := ∅
+    check _3 := &'5 u32
+    storage_dead(_4)
+    storage_live(_5)
+    lifetime_start('2)
+    lifetime_start('6)
+    set '5: '6
+    _5 = &'6 (*_3)
+    check _5 := &'6 u32
+    lifetime_start('0)
+    lifetime_start('7)
+    set '7: '_0
+    set '6: '7
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := &'6 u32
+    check _0 :< &'7 u32 (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_dead(_3)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    lifetime_start('8)
+    set '8: '_0
+    set '_0: '8
+    set _0 :< &'_0 u32
+    check _0 :< &'8 u32 (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::escaping_mut_capture::{impl FnOnce<()> for test_crate::escaping_mut_capture::{closure}<'_0, '_1>}::call_once
+extern "rust-call" fn {impl FnOnce<()> for test_crate::escaping_mut_capture::{closure}<'_0, '_1>}::call_once<'_0, '_1>(_1: test_crate::escaping_mut_capture::{closure}<'_0, '_1>, _2: ()) -> &'_0 u32
+where
+    Outlives0: ('_1: '_0),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'_0 u32 (modulo loans and bottoms);
+    let mut _1: test_crate::escaping_mut_capture::{closure}<'_0, '_1>; // arg #1
+        where _1 :< test_crate::escaping_mut_capture::{closure}<'_0, '_1> (modulo loans and bottoms);
+    let _2: (); // arg #2
+        where _2 :< () (modulo loans and bottoms);
+    let _3: &'1 mut test_crate::escaping_mut_capture::{closure}<'_0, '_1>; // anonymous local
+    let mut _4: &'1 mut test_crate::escaping_mut_capture::{closure}<'_0, '_1>; // anonymous local
+    let mut _5: &'0 u32; // anonymous local
+    let mut _6: &'1 mut test_crate::escaping_mut_capture::{closure}<'_0, '_1>; // anonymous local
+    let mut _7: (); // anonymous local
+
+    check _1 := test_crate::escaping_mut_capture::{closure}<'_0, '_1>
+    check _2 := ()
+    lifetime_start('2)
+    set '2: '_0
+    storage_live(_0)
+    check _0 :< &'2 u32 (modulo loans and bottoms)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('5)
+    set '3: '_0
+    set '_0: '3
+    set '4: '_1
+    set '_1: '4
+    _4 = &'5 mut _1
+    check _1 := mut_loan '5 test_crate::escaping_mut_capture::{closure}<'3, '4>
+    check _1 :< test_crate::escaping_mut_capture::{closure}<'_0, '_1> (modulo loans and bottoms)
+    check _4 := &'5 mut (test_crate::escaping_mut_capture::{closure}<'3, '4> | test_crate::escaping_mut_capture::{closure}<'_0, '_1>)
+    lifetime_start('1)
+    _3 = noretag move _4
+    check _4 := ∅
+    check _3 := &'5 mut (test_crate::escaping_mut_capture::{closure}<'3, '4> | test_crate::escaping_mut_capture::{closure}<'_0, '_1>)
+    storage_dead(_4)
+    storage_live(_5)
+    storage_live(_6)
+    lifetime_start('1)
+    _6 = noretag move _3
+    check _3 := ∅
+    check _6 := &'5 mut (test_crate::escaping_mut_capture::{closure}<'3, '4> | test_crate::escaping_mut_capture::{closure}<'_0, '_1>)
+    storage_live(_7)
+    _7 = noretag move _2
+    check _2 := ∅
+    check _2 :< () (modulo loans and bottoms)
+    check _7 := ()
+    lifetime_start('6)
+    set '_0: '6
+    set '5: '6
+    _5 = {impl FnMut<()> for test_crate::escaping_mut_capture::{closure}<'_0, '_1>}::call_mut<'_0, '_1, '6>(move _6, move _7)
+    ↳⚡ check _6 := ∅
+        check _7 := ∅
+        check _0 := ∅
+        check _1 := mut_loan '5 test_crate::escaping_mut_capture::{closure}<'3, '4>
+        check _2 := ∅
+        check _3 := ∅
+        check _5 := ∅
+        check '_0: '3
+        check '_1: '4
+        check '3: '_0
+        check '4: '_1
+        storage_dead(_3)
+        storage_dead(_2)
+        lifetime_end('5)
+        set _1 :< test_crate::escaping_mut_capture::{closure}<'3, '4>
+        check _1 :< test_crate::escaping_mut_capture::{closure}<'_0, '_1> (modulo loans and bottoms)
+        storage_dead(_1)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_0)
+        unwind_continue
+    check _5 := &'_0 u32
+    check _6 := ∅
+    check _7 := ∅
+    check _0 := ∅
+    check _1 := mut_loan '5 test_crate::escaping_mut_capture::{closure}<'3, '4>
+    check _2 := ∅
+    check _3 := ∅
+    check '_0: '3
+    check '_1: '4
+    check '3: '_0
+    check '4: '_1
+    lifetime_start('0)
+    lifetime_start('7)
+    set '7: '_0
+    set '_0: '7
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := &'_0 u32
+    check _0 :< &'7 u32 (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_dead(_6)
+    storage_dead(_7)
+    check _0 := &'_0 u32
+    check _1 := mut_loan '5 test_crate::escaping_mut_capture::{closure}<'3, '4>
+    check _2 := ∅
+    check _3 := ∅
+    check '_0: '3
+    check '_1: '4
+    check '3: '_0
+    check '4: '_1
+    storage_dead(_3)
+    storage_dead(_2)
+    lifetime_end('5)
+    set _1 :< test_crate::escaping_mut_capture::{closure}<'3, '4>
+    check _1 :< test_crate::escaping_mut_capture::{closure}<'_0, '_1> (modulo loans and bottoms)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::escaping_mut_capture::{impl FnOnce<()> for test_crate::escaping_mut_capture::{closure}<'_0, '_1>}
+impl<'_0, '_1> FnOnce<()> for test_crate::escaping_mut_capture::{closure}<'_0, '_1>
+where
+    Outlives0: ('_1: '_0),
+{
+    type Output = &'_0 u32
+    fn call_once = {impl FnOnce<()> for test_crate::escaping_mut_capture::{closure}<'_0, '_1>}::call_once<'_0, '_1>
+    vtable: lazy
+}
+
+// Full name: test_crate::escaping_mut_capture::{impl FnMut<()> for test_crate::escaping_mut_capture::{closure}<'_0, '_1>}
+impl<'_0, '_1> FnMut<()> for test_crate::escaping_mut_capture::{closure}<'_0, '_1>
+where
+    Outlives0: ('_1: '_0),
+{
+    proof ImpliedClause0: (test_crate::escaping_mut_capture::{closure}<'_0, '_1>: FnOnce<()>) = {impl FnOnce<()> for test_crate::escaping_mut_capture::{closure}<'_0, '_1>}<'_0, '_1>
+    fn call_mut<'_0_1> = {impl FnMut<()> for test_crate::escaping_mut_capture::{closure}<'_0, '_1>}::call_mut<'_0, '_1, '_0_1>
+    vtable: lazy
+}
+
+// Full name: test_crate::escaping_mut_capture
+#[charon::borrow_check(should_fail, does_fail)]
+fn escaping_mut_capture() -> &'static u32
+{
+    let mut _0: &'1 u32; // return
+        where _0 :< &'static u32 (modulo loans and bottoms);
+    let x: u32; // local
+    let _2: &'2 u32; // anonymous local
+    let mut _3: test_crate::escaping_mut_capture::{closure}<'10, '11>; // anonymous local
+    let mut _4: &'12 u32; // anonymous local
+    let mut _5: &'12 u32; // anonymous local
+    let mut _6: &'12 u32; // anonymous local
+    let mut _7: test_crate::escaping_mut_capture::{closure}<'10, '11>; // anonymous local
+    let mut _8: &'1 u32; // anonymous local
+    let mut _9: &'2 u32; // anonymous local
+    let mut _10: test_crate::escaping_mut_capture::{closure}<'10, '11>; // anonymous local
+
+    // error: BorrowCheck("cannot end lifetime 'static")
+    lifetime_start('78)
+    set '78: 'static
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< &'78 u32 (modulo loans and bottoms)
+    storage_live(x)
+    x = const 0u32
+    check x := u32
+    fake_read(x)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('13)
+    _5 = &'13 x
+    check x := shared_loan '13 u32
+    check _5 := &'13 u32
+    lifetime_start('12)
+    _4 = noretag move _5
+    check _5 := ∅
+    check _4 := &'13 u32
+    storage_dead(_5)
+    storage_live(_6)
+    lifetime_start('12)
+    _6 = noretag move _4
+    check _4 := ∅
+    check _6 := &'13 u32
+    storage_live(_7)
+    lifetime_start('16)
+    lifetime_start('17)
+    lifetime_start('12)
+    set '13: '17
+    _7 = test_crate::escaping_mut_capture::{closure} { _0: move _6 }
+    check _6 := ∅
+    check _7 := test_crate::escaping_mut_capture::{closure}<'16, '17> { _0: &'13 u32, .. }
+    storage_dead(_6)
+    lifetime_start('10)
+    lifetime_start('11)
+    _3 = noretag move _7
+    check _7 := ∅
+    check _3 := test_crate::escaping_mut_capture::{closure}<'16, '17> { _0: &'13 u32, .. }
+    storage_dead(_7)
+    storage_dead(_4)
+    storage_live(_9)
+    storage_live(_10)
+    lifetime_start('10)
+    lifetime_start('11)
+    _10 = noretag move _3
+    check _3 := ∅
+    check _10 := test_crate::escaping_mut_capture::{closure}<'16, '17> { _0: &'13 u32, .. }
+    lifetime_start('43)
+    lifetime_start('44)
+    lifetime_start('45)
+    lifetime_start('46)
+    lifetime_start('47)
+    lifetime_start('48)
+    lifetime_start('49)
+    set '47: '46
+    set '46: '48
+    set '48: '46
+    set '47: '49
+    set '49: '47
+    set '48: '44
+    set '44: '48
+    set '49: '45
+    set '45: '49
+    set '46: '43
+    set '43: '46
+    set '16: '44
+    set '44: '16
+    set '17: '45
+    set '45: '17
+    _9 = test_crate::call_mut<'43, test_crate::escaping_mut_capture::{closure}<'44, '45>>[{impl FnMut<()> for test_crate::escaping_mut_capture::{closure}<'_0, '_1>}<'46, '47>](move _10)
+    ↳⚡ unwind_continue
+    check _9 := &'43 u32
+    check _10 := ∅
+    check _0 := ∅
+    check x := shared_loan '13 u32
+    check _2 := ∅
+    check _3 := ∅
+    check _9 := &'43 u32
+    check _10 := ∅
+    check '13: '43
+    lifetime_start('2)
+    _2 = noretag move _9
+    check _9 := ∅
+    check _2 := &'43 u32
+    storage_dead(_9)
+    storage_dead(_10)
+    check _0 := ∅
+    check x := shared_loan '13 u32
+    check _2 := &'43 u32
+    check _3 := ∅
+    check '13: '43
+    storage_live(_8)
+    lifetime_start('2)
+    lifetime_start('75)
+    set '43: '75
+    _8 = &'75 (*_2)
+    check _8 := &'75 u32
+    lifetime_start('1)
+    lifetime_start('79)
+    set '79: 'static
+    set '75: '79
+    _0 = noretag move _8
+    check _8 := ∅
+    check _0 := &'75 u32
+    check _0 :< &'79 u32 (modulo loans and bottoms)
+    storage_dead(_8)
+    storage_dead(_3)
+    storage_dead(x)
+    // error: BorrowCheck("cannot end lifetime 'static")
+    storage_dead(_2)
+    return
+}
+
+struct test_crate::escaping_shared_capture::{closure}<'_0, '_1> {
+  _0: &'_1 u32,
+}
+
+// Full name: test_crate::escaping_shared_capture::{impl Fn<()> for test_crate::escaping_shared_capture::{closure}<'_0, '_1>}::call
+extern "rust-call" fn {impl Fn<()> for test_crate::escaping_shared_capture::{closure}<'_0, '_1>}::call<'_0, '_1, '_2>(_1: &'_2 test_crate::escaping_shared_capture::{closure}<'_0, '_1>, tupled_args: ()) -> &'_0 u32
+where
+    Outlives0: ('_0: '_2),
+    Outlives1: ('_1: '_2),
+    Outlives2: ('_1: '_0),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'_0 u32 (modulo loans and bottoms);
+    let mut _1: &'1 test_crate::escaping_shared_capture::{closure}<'_0, '_1>; // arg #1
+        where _1 :< &'_2 test_crate::escaping_shared_capture::{closure}<'_0, '_1> (modulo loans and bottoms);
+    let mut tupled_args: (); // arg #2
+        where tupled_args :< () (modulo loans and bottoms);
+    let _3: &'2 u32; // anonymous local
+    let mut _4: &'2 u32; // anonymous local
+    let mut _5: &'0 u32; // anonymous local
+
+    check _1 := &'_2 test_crate::escaping_shared_capture::{closure}<'_0, '_1>
+    check tupled_args := ()
+    lifetime_start('3)
+    set '3: '_0
+    storage_live(_0)
+    check _0 :< &'3 u32 (modulo loans and bottoms)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('1)
+    lifetime_start('4)
+    lifetime_start('5)
+    set '_1: '5
+    _4 = &'5 (*(*_1)._0)
+    check _4 := &'5 u32
+    lifetime_start('2)
+    _3 = noretag move _4
+    check _4 := ∅
+    check _3 := &'5 u32
+    storage_dead(_4)
+    storage_live(_5)
+    lifetime_start('2)
+    lifetime_start('6)
+    set '5: '6
+    _5 = &'6 (*_3)
+    check _5 := &'6 u32
+    lifetime_start('0)
+    lifetime_start('7)
+    set '7: '_0
+    set '6: '7
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := &'6 u32
+    check _0 :< &'7 u32 (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_dead(_3)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    lifetime_start('8)
+    set '8: '_0
+    set '_0: '8
+    set _0 :< &'_0 u32
+    check _0 :< &'8 u32 (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::escaping_shared_capture::{impl FnMut<()> for test_crate::escaping_shared_capture::{closure}<'_0, '_1>}::call_mut
+extern "rust-call" fn {impl FnMut<()> for test_crate::escaping_shared_capture::{closure}<'_0, '_1>}::call_mut<'_0, '_1, '_2>(state: &'_2 mut test_crate::escaping_shared_capture::{closure}<'_0, '_1>, args: ()) -> &'_0 u32
+where
+    Outlives0: ('_0: '_2),
+    Outlives1: ('_1: '_2),
+    Outlives2: ('_1: '_0),
+{
+    let mut _0: &'_0 u32; // return
+        where _0 :< &'_0 u32 (modulo loans and bottoms);
+    let mut state: &'_2 mut test_crate::escaping_shared_capture::{closure}<'_0, '_1>; // arg #1
+        where state :< &'_2 mut test_crate::escaping_shared_capture::{closure}<'_0, '_1> (modulo loans and bottoms);
+    let mut args: (); // arg #2
+        where args :< () (modulo loans and bottoms);
+    let mut _3: &'0 test_crate::escaping_shared_capture::{closure}<'_0, '_1>; // anonymous local
+    let mut _4: &'1 test_crate::escaping_shared_capture::{closure}<'_0, '_1>; // anonymous local
+    let mut _5: &'_0 u32; // anonymous local
+    let mut _6: &'2 test_crate::escaping_shared_capture::{closure}<'_0, '_1>; // anonymous local
+    let mut _7: (); // anonymous local
+
+    check state := &'_2 mut test_crate::escaping_shared_capture::{closure}<'_0, '_1>
+    check args := ()
+    storage_live(_0)
+    check _0 :< &'_0 u32 (modulo loans and bottoms)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('3)
+    _4 = &'3 (*state)
+    check state := &'_2 mut (test_crate::escaping_shared_capture::{closure}<'_0, '_1> | shared_loan '3 test_crate::escaping_shared_capture::{closure}<'_0, '_1>)
+    check state :< &'_2 mut test_crate::escaping_shared_capture::{closure}<'_0, '_1> (modulo loans and bottoms)
+    check _4 := &'3 test_crate::escaping_shared_capture::{closure}<'_0, '_1>
+    lifetime_start('1)
+    _3 = noretag move _4
+    check _4 := ∅
+    check _3 := &'3 test_crate::escaping_shared_capture::{closure}<'_0, '_1>
+    storage_dead(_4)
+    storage_live(_5)
+    storage_live(_6)
+    lifetime_start('2)
+    _6 = noretag move _3
+    check _3 := ∅
+    check _6 := &'3 test_crate::escaping_shared_capture::{closure}<'_0, '_1>
+    storage_live(_7)
+    _7 = noretag move args
+    check args := ∅
+    check args :< () (modulo loans and bottoms)
+    check _7 := ()
+    lifetime_start('4)
+    set '_0: '4
+    set '3: '4
+    _5 = {impl Fn<()> for test_crate::escaping_shared_capture::{closure}<'_0, '_1>}::call<'_0, '_1, '4>(move _6, move _7)
+    ↳⚡ check _6 := ∅
+        check _7 := ∅
+        check _0 := ∅
+        check state := &'_2 mut (test_crate::escaping_shared_capture::{closure}<'_0, '_1> | shared_loan '3 test_crate::escaping_shared_capture::{closure}<'_0, '_1>)
+        check args := ∅
+        check _3 := ∅
+        check _5 := ∅
+        storage_dead(_3)
+        storage_dead(args)
+        set '_2: '3
+        storage_dead(state)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_0)
+        unwind_continue
+    check _5 := &'_0 u32
+    check _6 := ∅
+    check _7 := ∅
+    check _0 := ∅
+    check state := &'_2 mut (test_crate::escaping_shared_capture::{closure}<'_0, '_1> | shared_loan '3 test_crate::escaping_shared_capture::{closure}<'_0, '_1>)
+    check args := ∅
+    check _3 := ∅
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := &'_0 u32
+    check _0 :< &'_0 u32 (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_dead(_6)
+    storage_dead(_7)
+    check _0 := &'_0 u32
+    check state := &'_2 mut (test_crate::escaping_shared_capture::{closure}<'_0, '_1> | shared_loan '3 test_crate::escaping_shared_capture::{closure}<'_0, '_1>)
+    check args := ∅
+    check _3 := ∅
+    storage_dead(_3)
+    storage_dead(args)
+    set '_2: '3
+    storage_dead(state)
+    return
+}
+
+// Full name: test_crate::escaping_shared_capture::{impl FnOnce<()> for test_crate::escaping_shared_capture::{closure}<'_0, '_1>}::call_once
+extern "rust-call" fn {impl FnOnce<()> for test_crate::escaping_shared_capture::{closure}<'_0, '_1>}::call_once<'_0, '_1>(_1: test_crate::escaping_shared_capture::{closure}<'_0, '_1>, _2: ()) -> &'_0 u32
+where
+    Outlives0: ('_1: '_0),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'_0 u32 (modulo loans and bottoms);
+    let mut _1: test_crate::escaping_shared_capture::{closure}<'_0, '_1>; // arg #1
+        where _1 :< test_crate::escaping_shared_capture::{closure}<'_0, '_1> (modulo loans and bottoms);
+    let _2: (); // arg #2
+        where _2 :< () (modulo loans and bottoms);
+    let _3: &'1 mut test_crate::escaping_shared_capture::{closure}<'_0, '_1>; // anonymous local
+    let mut _4: &'1 mut test_crate::escaping_shared_capture::{closure}<'_0, '_1>; // anonymous local
+    let mut _5: &'0 u32; // anonymous local
+    let mut _6: &'1 mut test_crate::escaping_shared_capture::{closure}<'_0, '_1>; // anonymous local
+    let mut _7: (); // anonymous local
+
+    check _1 := test_crate::escaping_shared_capture::{closure}<'_0, '_1>
+    check _2 := ()
+    lifetime_start('2)
+    set '2: '_0
+    storage_live(_0)
+    check _0 :< &'2 u32 (modulo loans and bottoms)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('5)
+    set '3: '_0
+    set '_0: '3
+    set '4: '_1
+    set '_1: '4
+    _4 = &'5 mut _1
+    check _1 := mut_loan '5 test_crate::escaping_shared_capture::{closure}<'3, '4>
+    check _1 :< test_crate::escaping_shared_capture::{closure}<'_0, '_1> (modulo loans and bottoms)
+    check _4 := &'5 mut (test_crate::escaping_shared_capture::{closure}<'3, '4> | test_crate::escaping_shared_capture::{closure}<'_0, '_1>)
+    lifetime_start('1)
+    _3 = noretag move _4
+    check _4 := ∅
+    check _3 := &'5 mut (test_crate::escaping_shared_capture::{closure}<'3, '4> | test_crate::escaping_shared_capture::{closure}<'_0, '_1>)
+    storage_dead(_4)
+    storage_live(_5)
+    storage_live(_6)
+    lifetime_start('1)
+    _6 = noretag move _3
+    check _3 := ∅
+    check _6 := &'5 mut (test_crate::escaping_shared_capture::{closure}<'3, '4> | test_crate::escaping_shared_capture::{closure}<'_0, '_1>)
+    storage_live(_7)
+    _7 = noretag move _2
+    check _2 := ∅
+    check _2 :< () (modulo loans and bottoms)
+    check _7 := ()
+    lifetime_start('6)
+    set '_0: '6
+    set '5: '6
+    _5 = {impl FnMut<()> for test_crate::escaping_shared_capture::{closure}<'_0, '_1>}::call_mut<'_0, '_1, '6>(move _6, move _7)
+    ↳⚡ check _6 := ∅
+        check _7 := ∅
+        check _0 := ∅
+        check _1 := mut_loan '5 test_crate::escaping_shared_capture::{closure}<'3, '4>
+        check _2 := ∅
+        check _3 := ∅
+        check _5 := ∅
+        check '_0: '3
+        check '_1: '4
+        check '3: '_0
+        check '4: '_1
+        storage_dead(_3)
+        storage_dead(_2)
+        lifetime_end('5)
+        set _1 :< test_crate::escaping_shared_capture::{closure}<'3, '4>
+        check _1 :< test_crate::escaping_shared_capture::{closure}<'_0, '_1> (modulo loans and bottoms)
+        storage_dead(_1)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_0)
+        unwind_continue
+    check _5 := &'_0 u32
+    check _6 := ∅
+    check _7 := ∅
+    check _0 := ∅
+    check _1 := mut_loan '5 test_crate::escaping_shared_capture::{closure}<'3, '4>
+    check _2 := ∅
+    check _3 := ∅
+    check '_0: '3
+    check '_1: '4
+    check '3: '_0
+    check '4: '_1
+    lifetime_start('0)
+    lifetime_start('7)
+    set '7: '_0
+    set '_0: '7
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := &'_0 u32
+    check _0 :< &'7 u32 (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_dead(_6)
+    storage_dead(_7)
+    check _0 := &'_0 u32
+    check _1 := mut_loan '5 test_crate::escaping_shared_capture::{closure}<'3, '4>
+    check _2 := ∅
+    check _3 := ∅
+    check '_0: '3
+    check '_1: '4
+    check '3: '_0
+    check '4: '_1
+    storage_dead(_3)
+    storage_dead(_2)
+    lifetime_end('5)
+    set _1 :< test_crate::escaping_shared_capture::{closure}<'3, '4>
+    check _1 :< test_crate::escaping_shared_capture::{closure}<'_0, '_1> (modulo loans and bottoms)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::escaping_shared_capture::{impl FnOnce<()> for test_crate::escaping_shared_capture::{closure}<'_0, '_1>}
+impl<'_0, '_1> FnOnce<()> for test_crate::escaping_shared_capture::{closure}<'_0, '_1>
+where
+    Outlives0: ('_1: '_0),
+{
+    type Output = &'_0 u32
+    fn call_once = {impl FnOnce<()> for test_crate::escaping_shared_capture::{closure}<'_0, '_1>}::call_once<'_0, '_1>
+    vtable: lazy
+}
+
+// Full name: test_crate::escaping_shared_capture::{impl FnMut<()> for test_crate::escaping_shared_capture::{closure}<'_0, '_1>}
+impl<'_0, '_1> FnMut<()> for test_crate::escaping_shared_capture::{closure}<'_0, '_1>
+where
+    Outlives0: ('_1: '_0),
+{
+    proof ImpliedClause0: (test_crate::escaping_shared_capture::{closure}<'_0, '_1>: FnOnce<()>) = {impl FnOnce<()> for test_crate::escaping_shared_capture::{closure}<'_0, '_1>}<'_0, '_1>
+    fn call_mut<'_0_1> = {impl FnMut<()> for test_crate::escaping_shared_capture::{closure}<'_0, '_1>}::call_mut<'_0, '_1, '_0_1>
+    vtable: lazy
+}
+
+// Full name: test_crate::escaping_shared_capture::{impl Fn<()> for test_crate::escaping_shared_capture::{closure}<'_0, '_1>}
+impl<'_0, '_1> Fn<()> for test_crate::escaping_shared_capture::{closure}<'_0, '_1>
+where
+    Outlives0: ('_1: '_0),
+{
+    proof ImpliedClause0: (test_crate::escaping_shared_capture::{closure}<'_0, '_1>: FnMut<()>) = {impl FnMut<()> for test_crate::escaping_shared_capture::{closure}<'_0, '_1>}<'_0, '_1>
+    fn call<'_0_1> = {impl Fn<()> for test_crate::escaping_shared_capture::{closure}<'_0, '_1>}::call<'_0, '_1, '_0_1>
+    vtable: lazy
+}
+
+// Full name: test_crate::escaping_shared_capture
+#[charon::borrow_check(should_fail, does_fail)]
+fn escaping_shared_capture() -> &'static u32
+{
+    let mut _0: &'1 u32; // return
+        where _0 :< &'static u32 (modulo loans and bottoms);
+    let x: u32; // local
+    let _2: &'2 u32; // anonymous local
+    let mut _3: test_crate::escaping_shared_capture::{closure}<'10, '11>; // anonymous local
+    let mut _4: &'12 u32; // anonymous local
+    let mut _5: &'12 u32; // anonymous local
+    let mut _6: &'12 u32; // anonymous local
+    let mut _7: test_crate::escaping_shared_capture::{closure}<'10, '11>; // anonymous local
+    let mut _8: &'1 u32; // anonymous local
+    let mut _9: &'2 u32; // anonymous local
+    let mut _10: test_crate::escaping_shared_capture::{closure}<'10, '11>; // anonymous local
+
+    // error: BorrowCheck("cannot end lifetime 'static")
+    lifetime_start('78)
+    set '78: 'static
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< &'78 u32 (modulo loans and bottoms)
+    storage_live(x)
+    x = const 0u32
+    check x := u32
+    fake_read(x)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('13)
+    _5 = &'13 x
+    check x := shared_loan '13 u32
+    check _5 := &'13 u32
+    lifetime_start('12)
+    _4 = noretag move _5
+    check _5 := ∅
+    check _4 := &'13 u32
+    storage_dead(_5)
+    storage_live(_6)
+    lifetime_start('12)
+    _6 = noretag move _4
+    check _4 := ∅
+    check _6 := &'13 u32
+    storage_live(_7)
+    lifetime_start('16)
+    lifetime_start('17)
+    lifetime_start('12)
+    set '13: '17
+    _7 = test_crate::escaping_shared_capture::{closure} { _0: move _6 }
+    check _6 := ∅
+    check _7 := test_crate::escaping_shared_capture::{closure}<'16, '17> { _0: &'13 u32, .. }
+    storage_dead(_6)
+    lifetime_start('10)
+    lifetime_start('11)
+    _3 = noretag move _7
+    check _7 := ∅
+    check _3 := test_crate::escaping_shared_capture::{closure}<'16, '17> { _0: &'13 u32, .. }
+    storage_dead(_7)
+    storage_dead(_4)
+    storage_live(_9)
+    storage_live(_10)
+    lifetime_start('10)
+    lifetime_start('11)
+    _10 = noretag move _3
+    check _3 := ∅
+    check _10 := test_crate::escaping_shared_capture::{closure}<'16, '17> { _0: &'13 u32, .. }
+    lifetime_start('43)
+    lifetime_start('44)
+    lifetime_start('45)
+    lifetime_start('46)
+    lifetime_start('47)
+    lifetime_start('48)
+    lifetime_start('49)
+    set '47: '46
+    set '46: '48
+    set '48: '46
+    set '47: '49
+    set '49: '47
+    set '48: '44
+    set '44: '48
+    set '49: '45
+    set '45: '49
+    set '46: '43
+    set '43: '46
+    set '16: '44
+    set '44: '16
+    set '17: '45
+    set '45: '17
+    _9 = call_shared<'43, test_crate::escaping_shared_capture::{closure}<'44, '45>>[{impl Fn<()> for test_crate::escaping_shared_capture::{closure}<'_0, '_1>}<'46, '47>](move _10)
+    ↳⚡ unwind_continue
+    check _9 := &'43 u32
+    check _10 := ∅
+    check _0 := ∅
+    check x := shared_loan '13 u32
+    check _2 := ∅
+    check _3 := ∅
+    check _9 := &'43 u32
+    check _10 := ∅
+    check '13: '43
+    lifetime_start('2)
+    _2 = noretag move _9
+    check _9 := ∅
+    check _2 := &'43 u32
+    storage_dead(_9)
+    storage_dead(_10)
+    check _0 := ∅
+    check x := shared_loan '13 u32
+    check _2 := &'43 u32
+    check _3 := ∅
+    check '13: '43
+    storage_live(_8)
+    lifetime_start('2)
+    lifetime_start('75)
+    set '43: '75
+    _8 = &'75 (*_2)
+    check _8 := &'75 u32
+    lifetime_start('1)
+    lifetime_start('79)
+    set '79: 'static
+    set '75: '79
+    _0 = noretag move _8
+    check _8 := ∅
+    check _0 := &'75 u32
+    check _0 :< &'79 u32 (modulo loans and bottoms)
+    storage_dead(_8)
+    storage_dead(_3)
+    storage_dead(x)
+    // error: BorrowCheck("cannot end lifetime 'static")
+    storage_dead(_2)
+    return
+}
+
+struct test_crate::escaping_direct_call::{closure}<'_0, '_1> {
+  _0: &'_1 u32,
+}
+
+// Full name: test_crate::escaping_direct_call::{impl Fn<()> for test_crate::escaping_direct_call::{closure}<'_0, '_1>}::call
+extern "rust-call" fn {impl Fn<()> for test_crate::escaping_direct_call::{closure}<'_0, '_1>}::call<'_0, '_1, '_2>(_1: &'_2 test_crate::escaping_direct_call::{closure}<'_0, '_1>, tupled_args: ()) -> &'_0 u32
+where
+    Outlives0: ('_0: '_2),
+    Outlives1: ('_1: '_2),
+    Outlives2: ('_1: '_0),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'_0 u32 (modulo loans and bottoms);
+    let mut _1: &'1 test_crate::escaping_direct_call::{closure}<'_0, '_1>; // arg #1
+        where _1 :< &'_2 test_crate::escaping_direct_call::{closure}<'_0, '_1> (modulo loans and bottoms);
+    let mut tupled_args: (); // arg #2
+        where tupled_args :< () (modulo loans and bottoms);
+    let mut _3: &'0 u32; // anonymous local
+
+    check _1 := &'_2 test_crate::escaping_direct_call::{closure}<'_0, '_1>
+    check tupled_args := ()
+    lifetime_start('2)
+    set '2: '_0
+    storage_live(_0)
+    check _0 :< &'2 u32 (modulo loans and bottoms)
+    storage_live(_3)
+    lifetime_start('1)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '_1: '4
+    _3 = &'4 (*(*_1)._0)
+    check _3 := &'4 u32
+    lifetime_start('0)
+    lifetime_start('5)
+    set '5: '_0
+    set '4: '5
+    _0 = noretag move _3
+    check _3 := ∅
+    check _0 := &'4 u32
+    check _0 :< &'5 u32 (modulo loans and bottoms)
+    storage_dead(_3)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    lifetime_start('6)
+    set '6: '_0
+    set '_0: '6
+    set _0 :< &'_0 u32
+    check _0 :< &'6 u32 (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::escaping_direct_call
+#[charon::borrow_check(should_fail, does_fail)]
+fn escaping_direct_call() -> &'static u32
+{
+    let mut _0: &'1 u32; // return
+        where _0 :< &'static u32 (modulo loans and bottoms);
+    let x: u32; // local
+    let _2: &'2 u32; // anonymous local
+    let mut _3: &'13 test_crate::escaping_direct_call::{closure}<'14, '15>; // anonymous local
+    let _4: test_crate::escaping_direct_call::{closure}<'16, '17>; // anonymous local
+    let mut _5: &'18 u32; // anonymous local
+    let mut _6: (); // anonymous local
+    let mut _7: &'18 u32; // anonymous local
+    let mut _8: &'18 u32; // anonymous local
+    let mut _9: test_crate::escaping_direct_call::{closure}<'16, '17>; // anonymous local
+    let mut _10: &'13 test_crate::escaping_direct_call::{closure}<'14, '15>; // anonymous local
+    let mut _11: (); // anonymous local
+    let mut _12: &'1 u32; // anonymous local
+    let mut _13: &'2 u32; // anonymous local
+    let mut _14: &'13 test_crate::escaping_direct_call::{closure}<'14, '15>; // anonymous local
+    let mut _15: (); // anonymous local
+
+    // error: BorrowCheck("cannot end lifetime 'static")
+    lifetime_start('62)
+    set '62: 'static
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< &'62 u32 (modulo loans and bottoms)
+    storage_live(x)
+    x = const 0u32
+    check x := u32
+    fake_read(x)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    storage_live(_7)
+    lifetime_start('19)
+    _7 = &'19 x
+    check x := shared_loan '19 u32
+    check _7 := &'19 u32
+    lifetime_start('18)
+    _5 = noretag move _7
+    check _7 := ∅
+    check _5 := &'19 u32
+    storage_dead(_7)
+    storage_live(_8)
+    lifetime_start('18)
+    _8 = noretag move _5
+    check _5 := ∅
+    check _8 := &'19 u32
+    storage_live(_9)
+    lifetime_start('22)
+    lifetime_start('23)
+    lifetime_start('18)
+    set '19: '23
+    _9 = test_crate::escaping_direct_call::{closure} { _0: move _8 }
+    check _8 := ∅
+    check _9 := test_crate::escaping_direct_call::{closure}<'22, '23> { _0: &'19 u32, .. }
+    storage_dead(_8)
+    lifetime_start('16)
+    lifetime_start('17)
+    _4 = noretag move _9
+    check _9 := ∅
+    check _4 := test_crate::escaping_direct_call::{closure}<'22, '23> { _0: &'19 u32, .. }
+    storage_dead(_9)
+    storage_live(_10)
+    lifetime_start('16)
+    lifetime_start('17)
+    lifetime_start('24)
+    _10 = &'24 _4
+    check _4 := shared_loan '24 test_crate::escaping_direct_call::{closure}<'22, '23> { _0: &'19 u32, .. }
+    check _10 := &'24 test_crate::escaping_direct_call::{closure}<'22, '23> { _0: &'19 u32, .. }
+    lifetime_start('13)
+    lifetime_start('14)
+    lifetime_start('15)
+    _3 = noretag move _10
+    check _10 := ∅
+    check _3 := &'24 test_crate::escaping_direct_call::{closure}<'22, '23> { _0: &'19 u32, .. }
+    storage_dead(_10)
+    storage_dead(_5)
+    storage_live(_6)
+    storage_live(_11)
+    _11 = ()
+    check _11 := ()
+    _6 = noretag move _11
+    check _11 := ∅
+    check _6 := ()
+    storage_dead(_11)
+    storage_live(_13)
+    storage_live(_14)
+    lifetime_start('13)
+    lifetime_start('14)
+    lifetime_start('15)
+    _14 = noretag move _3
+    check _3 := ∅
+    check _14 := &'24 test_crate::escaping_direct_call::{closure}<'22, '23> { _0: &'19 u32, .. }
+    storage_live(_15)
+    _15 = noretag move _6
+    check _6 := ∅
+    check _15 := ()
+    lifetime_start('39)
+    lifetime_start('40)
+    lifetime_start('58)
+    set '39: '58
+    set '40: '58
+    set '40: '39
+    set '24: '58
+    set '22: '39
+    set '39: '22
+    set '23: '40
+    set '40: '23
+    _13 = {impl Fn<()> for test_crate::escaping_direct_call::{closure}<'_0, '_1>}::call<'39, '40, '58>(move _14, move _15)
+    ↳⚡ unwind_continue
+    check _13 := &'39 u32
+    check _14 := ∅
+    check _15 := ∅
+    check _0 := ∅
+    check x := shared_loan '19 u32
+    check _2 := ∅
+    check _3 := ∅
+    check _4 := shared_loan '24 test_crate::escaping_direct_call::{closure}<'22, '23> { _0: &'19 u32, .. }
+    check _6 := ∅
+    check _13 := &'39 u32
+    check _14 := ∅
+    check _15 := ∅
+    check '19: '23
+    check '22: '39
+    check '23: '22
+    check '39: '22
+    lifetime_start('2)
+    _2 = noretag move _13
+    check _13 := ∅
+    check _2 := &'39 u32
+    storage_dead(_13)
+    storage_dead(_14)
+    storage_dead(_15)
+    check _0 := ∅
+    check x := shared_loan '19 u32
+    check _2 := &'39 u32
+    check _3 := ∅
+    check _4 := shared_loan '24 test_crate::escaping_direct_call::{closure}<'22, '23> { _0: &'19 u32, .. }
+    check _6 := ∅
+    check '19: '23
+    check '22: '39
+    check '23: '22
+    check '39: '22
+    storage_live(_12)
+    lifetime_start('2)
+    lifetime_start('59)
+    set '39: '59
+    _12 = &'59 (*_2)
+    check _12 := &'59 u32
+    lifetime_start('1)
+    lifetime_start('63)
+    set '63: 'static
+    set '59: '63
+    _0 = noretag move _12
+    check _12 := ∅
+    check _0 := &'59 u32
+    check _0 :< &'63 u32 (modulo loans and bottoms)
+    storage_dead(_12)
+    storage_dead(_6)
+    storage_dead(_3)
+    storage_dead(x)
+    // error: BorrowCheck("cannot end lifetime 'static")
+    storage_dead(_4)
+    storage_dead(_2)
+    return
+}
+
+fn test_crate::call<R, T1>(f: T1) -> R
+where
+    TraitClause0: (T1: FnOnce<()>),
+    TypeConstraint0: TraitClause0::Output = R,
+{
+    let mut _0: R; // return
+        where _0 :< R (modulo loans and bottoms);
+    let f: T1; // arg #1
+        where f :< T1 (modulo loans and bottoms);
+    let mut _2: T1; // anonymous local
+    let mut _3: (); // anonymous local
+    let mut _4: (); // anonymous local
+    let mut _5: R; // anonymous local
+    let mut _6: T1; // anonymous local
+    let mut _7: (); // anonymous local
+
+    check f := T1
+    storage_live(_0)
+    check _0 :< R (modulo loans and bottoms)
+    storage_live(_2)
+    _2 = move f
+    check f := ∅
+    check f :< T1 (modulo loans and bottoms)
+    check _2 := T1
+    storage_live(_3)
+    storage_live(_4)
+    _4 = ()
+    check _4 := ()
+    _3 = noretag move _4
+    check _4 := ∅
+    check _3 := ()
+    storage_dead(_4)
+    storage_live(_5)
+    storage_live(_6)
+    _6 = noretag move _2
+    check _2 := ∅
+    check _6 := T1
+    storage_live(_7)
+    _7 = noretag move _3
+    check _3 := ∅
+    check _7 := ()
+    _5 = TraitClause0::call_once(move _6, move _7)
+    ↳⚡ check _6 := ∅
+        check _7 := ∅
+        check _0 := ∅
+        check f := ∅
+        check _2 := ∅
+        check _3 := ∅
+        check _5 := ∅
+        storage_dead(f)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check _5 := R
+    check _6 := ∅
+    check _7 := ∅
+    check _0 := ∅
+    check f := ∅
+    check _2 := ∅
+    check _3 := ∅
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := R
+    check _0 :< R (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_dead(_6)
+    storage_dead(_7)
+    check _0 := R
+    check f := ∅
+    check _2 := ∅
+    check _3 := ∅
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(f)
+    return
+}
+
+struct test_crate::trait_proof_relates_closure_lifetimes::{closure}<'a, 'b, '_2, '_3, '_4, '_5, '_6>
+where
+    Outlives0: ('a: 'static),
+    Outlives1: ('b: 'static),
+    Outlives2: ('_6: '_5),
+{
+  _0: &'_5 &'_6 u32,
+}
+
+// Full name: test_crate::trait_proof_relates_closure_lifetimes::{impl FnOnce<()> for test_crate::trait_proof_relates_closure_lifetimes::{closure}<'a, 'b, '_2, '_3, '_4, '_5, '_6>}::call_once
+extern "rust-call" fn {impl FnOnce<()> for test_crate::trait_proof_relates_closure_lifetimes::{closure}<'a, 'b, '_2, '_3, '_4, '_5, '_6>}::call_once<'a, 'b, '_2, '_3, '_4, '_5, '_6>(_1: test_crate::trait_proof_relates_closure_lifetimes::{closure}<'a, 'b, '_2, '_3, '_4, '_5, '_6>, tupled_args: ()) -> &'_4 u32
+where
+    Outlives0: ('a: 'static),
+    Outlives1: ('b: 'static),
+    Outlives2: ('_6: '_5),
+    Outlives3: ('_6: '_4),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'_4 u32 (modulo loans and bottoms);
+    let mut _1: test_crate::trait_proof_relates_closure_lifetimes::{closure}<'a, 'b, '_2, '_3, '_4, '_5, '_6>; // arg #1
+        where _1 :< test_crate::trait_proof_relates_closure_lifetimes::{closure}<'a, 'b, '_2, '_3, '_4, '_5, '_6> (modulo loans and bottoms);
+    let mut tupled_args: (); // arg #2
+        where tupled_args :< () (modulo loans and bottoms);
+
+    check _1 := test_crate::trait_proof_relates_closure_lifetimes::{closure}<'a, 'b, '_2, '_3, '_4, '_5, '_6>
+    check tupled_args := ()
+    lifetime_start('1)
+    set '1: '_4
+    storage_live(_0)
+    check _0 :< &'1 u32 (modulo loans and bottoms)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('5)
+    lifetime_start('6)
+    set '5: '6
+    set '6: '5
+    set '_6: '6
+    lifetime_start('7)
+    set '7: '_4
+    set '_6: '7
+    _0 = copy (*_1._0)
+    check _0 := &'_6 u32
+    check _0 :< &'7 u32 (modulo loans and bottoms)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    lifetime_start('8)
+    set '8: '_4
+    set '_4: '8
+    set _0 :< &'_4 u32
+    check _0 :< &'8 u32 (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::trait_proof_relates_closure_lifetimes::{impl FnOnce<()> for test_crate::trait_proof_relates_closure_lifetimes::{closure}<'a, 'b, '_2, '_3, '_4, '_5, '_6>}
+impl<'a, 'b, '_2, '_3, '_4, '_5, '_6> FnOnce<()> for test_crate::trait_proof_relates_closure_lifetimes::{closure}<'a, 'b, '_2, '_3, '_4, '_5, '_6>
+where
+    Outlives0: ('a: 'static),
+    Outlives1: ('b: 'static),
+    Outlives2: ('_6: '_5),
+    Outlives3: ('_6: '_4),
+{
+    type Output = &'_4 u32
+    fn call_once = {impl FnOnce<()> for test_crate::trait_proof_relates_closure_lifetimes::{closure}<'a, 'b, '_2, '_3, '_4, '_5, '_6>}::call_once<'a, 'b, '_2, '_3, '_4, '_5, '_6>
+    vtable: lazy
+}
+
+// Full name: test_crate::trait_proof_relates_closure_lifetimes
+fn trait_proof_relates_closure_lifetimes<'a, 'b>(x: &'a u32) -> &'b u32
+where
+    Outlives0: ('a: 'static),
+    Outlives1: ('b: 'static),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'b u32 (modulo loans and bottoms);
+    let x: &'1 u32; // arg #1
+        where x :< &'a u32 (modulo loans and bottoms);
+    let _2: &'2 u32; // anonymous local
+    let mut _3: test_crate::trait_proof_relates_closure_lifetimes::{closure}<'3, '4, '5, '6, '7, '8, '9>; // anonymous local
+    let mut _4: &'10 &'11 u32; // anonymous local
+    let mut _5: &'10 &'11 u32; // anonymous local
+    let mut _6: &'10 &'11 u32; // anonymous local
+    let mut _7: test_crate::trait_proof_relates_closure_lifetimes::{closure}<'3, '4, '5, '6, '7, '8, '9>; // anonymous local
+    let mut _8: &'0 u32; // anonymous local
+    let mut _9: &'2 u32; // anonymous local
+    let mut _10: test_crate::trait_proof_relates_closure_lifetimes::{closure}<'3, '4, '5, '6, '7, '8, '9>; // anonymous local
+
+    // Make the lifetimes early-bound
+    check x := &'a u32
+    lifetime_start('12)
+    set '12: 'b
+    storage_live(_0)
+    check _0 :< &'12 u32 (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('1)
+    lifetime_start('13)
+    lifetime_start('14)
+    set '14: 'a
+    _5 = &'13 x
+    check x := shared_loan '13 &'a u32
+    check x :< &'14 u32 (modulo loans and bottoms)
+    check _5 := &'13 &'a u32
+    lifetime_start('10)
+    lifetime_start('11)
+    _4 = noretag move _5
+    check _5 := ∅
+    check _4 := &'13 &'a u32
+    storage_dead(_5)
+    storage_live(_6)
+    lifetime_start('10)
+    lifetime_start('11)
+    _6 = noretag move _4
+    check _4 := ∅
+    check _6 := &'13 &'a u32
+    storage_live(_7)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('17)
+    lifetime_start('18)
+    lifetime_start('19)
+    lifetime_start('20)
+    lifetime_start('21)
+    lifetime_start('10)
+    lifetime_start('11)
+    set '15: 'static
+    set '16: 'static
+    set '21: '20
+    set '13: '20
+    _7 = test_crate::trait_proof_relates_closure_lifetimes::{closure} { _0: move _6 }
+    check _6 := ∅
+    check _7 := test_crate::trait_proof_relates_closure_lifetimes::{closure}<'15, '16, '17, '18, '19, '20, '21> { _0: &'13 &'a u32, .. }
+    storage_dead(_6)
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('9)
+    _3 = noretag move _7
+    check _7 := ∅
+    check _3 := test_crate::trait_proof_relates_closure_lifetimes::{closure}<'15, '16, '17, '18, '19, '20, '21> { _0: &'13 &'a u32, .. }
+    storage_dead(_7)
+    storage_dead(_4)
+    storage_live(_9)
+    storage_live(_10)
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('9)
+    _10 = noretag move _3
+    check _3 := ∅
+    check _10 := test_crate::trait_proof_relates_closure_lifetimes::{closure}<'15, '16, '17, '18, '19, '20, '21> { _0: &'13 &'a u32, .. }
+    lifetime_start('22)
+    lifetime_start('23)
+    lifetime_start('24)
+    lifetime_start('25)
+    lifetime_start('26)
+    lifetime_start('27)
+    lifetime_start('28)
+    lifetime_start('29)
+    lifetime_start('30)
+    lifetime_start('31)
+    lifetime_start('32)
+    lifetime_start('33)
+    lifetime_start('34)
+    lifetime_start('35)
+    lifetime_start('36)
+    lifetime_start('37)
+    lifetime_start('38)
+    lifetime_start('39)
+    lifetime_start('40)
+    lifetime_start('41)
+    lifetime_start('42)
+    lifetime_start('43)
+    set '23: 'static
+    set '24: 'static
+    set '29: '28
+    set '30: 'static
+    set '31: 'static
+    set '36: '35
+    set '36: '34
+    set '37: 'static
+    set '38: 'static
+    set '43: '42
+    set '37: '30
+    set '31: '38
+    set '32: '39
+    set '39: '32
+    set '33: '40
+    set '40: '33
+    set '34: '41
+    set '41: '34
+    set '35: '42
+    set '42: '35
+    set '36: '43
+    set '43: '36
+    set '30: '37
+    set '38: '31
+    set '23: '37
+    set '38: '24
+    set '39: '25
+    set '25: '39
+    set '40: '26
+    set '26: '40
+    set '41: '27
+    set '27: '41
+    set '42: '28
+    set '28: '42
+    set '43: '29
+    set '29: '43
+    set '37: '23
+    set '24: '38
+    set '34: '22
+    set '22: '34
+    set '23: '15
+    set '16: '24
+    set '17: '25
+    set '25: '17
+    set '18: '26
+    set '26: '18
+    set '19: '27
+    set '27: '19
+    set '20: '28
+    set '28: '20
+    set '21: '29
+    set '29: '21
+    _9 = test_crate::call<&'22 u32, test_crate::trait_proof_relates_closure_lifetimes::{closure}<'23, '24, '25, '26, '27, '28, '29>>[{impl FnOnce<()> for test_crate::trait_proof_relates_closure_lifetimes::{closure}<'a, 'b, '_2, '_3, '_4, '_5, '_6>}<'30, '31, '32, '33, '34, '35, '36>](move _10)
+    ↳⚡ check _10 := ∅
+        check _0 := ∅
+        check x := shared_loan '13 &'a u32
+        check _2 := ∅
+        check _3 := ∅
+        check _9 := ∅
+        check 'a: 'b
+        lifetime_end('13)
+        lifetime_start('48)
+        set '48: 'a
+        set x :< &'a u32
+        check x :< &'48 u32 (modulo loans and bottoms)
+        storage_dead(x)
+        storage_dead(_10)
+        storage_dead(_9)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check _9 := &'22 u32
+    check _10 := ∅
+    check _0 := ∅
+    check x := shared_loan '13 &'a u32
+    check _2 := ∅
+    check _3 := ∅
+    check 'a: 'b
+    lifetime_start('2)
+    _2 = noretag move _9
+    check _9 := ∅
+    check _2 := &'22 u32
+    storage_dead(_9)
+    storage_dead(_10)
+    check _0 := ∅
+    check x := shared_loan '13 &'a u32
+    check _2 := &'22 u32
+    check _3 := ∅
+    check 'a: 'b
+    storage_live(_8)
+    lifetime_start('2)
+    lifetime_start('44)
+    set '22: '44
+    _8 = &'44 (*_2)
+    check _8 := &'44 u32
+    lifetime_start('0)
+    lifetime_start('45)
+    set '45: 'b
+    set '44: '45
+    _0 = noretag move _8
+    check _8 := ∅
+    check _0 := &'44 u32
+    check _0 :< &'45 u32 (modulo loans and bottoms)
+    storage_dead(_8)
+    storage_dead(_3)
+    storage_dead(_2)
+    lifetime_end('13)
+    lifetime_start('46)
+    set '46: 'a
+    set x :< &'a u32
+    check x :< &'46 u32 (modulo loans and bottoms)
+    storage_dead(x)
+    lifetime_start('47)
+    set '47: 'b
+    set _0 :< &'b u32
+    check _0 :< &'47 u32 (modulo loans and bottoms)
+    return
+}
+
+
+

@@ -84,13 +84,13 @@ fn impl_Feline_for_HouseCat::hunt::{vtable_method}<'_0>(_1: &'_0 (dyn Feline))
 {
     let mut _0: (); // return
     let mut _1: &'_0 (dyn Feline + '0); // arg #1
-    let mut _2: &'_0 HouseCat; // anonymous local
+    let mut _2: &'1 HouseCat; // anonymous local
 
     storage_live(_0)
     _0 = ()
     storage_live(_2)
-    _2 = concretize<&'_0 HouseCat>(move _1)
-    _0 = hunt<'_0>(move _2)
+    _2 = concretize<&'3 HouseCat>(move _1)
+    _0 = hunt<'5>(move _2)
     ↳⚡ storage_dead(_2)
         storage_dead(_1)
         unwind_continue
@@ -143,13 +143,13 @@ fn impl_Pettable_for_HouseCat::pet::{vtable_method}<'_0>(_1: &'_0 (dyn Pettable)
 {
     let mut _0: (); // return
     let mut _1: &'_0 (dyn Pettable + '0); // arg #1
-    let mut _2: &'_0 HouseCat; // anonymous local
+    let mut _2: &'1 HouseCat; // anonymous local
 
     storage_live(_0)
     _0 = ()
     storage_live(_2)
-    _2 = concretize<&'_0 HouseCat>(move _1)
-    _0 = pet<'_0>(move _2)
+    _2 = concretize<&'3 HouseCat>(move _1)
+    _0 = pet<'5>(move _2)
     ↳⚡ storage_dead(_2)
         storage_dead(_1)
         unwind_continue
@@ -202,13 +202,13 @@ fn impl_Cat_for_HouseCat::meow::{vtable_method}<'_0>(_1: &'_0 (dyn Cat))
 {
     let mut _0: (); // return
     let mut _1: &'_0 (dyn Cat + '0); // arg #1
-    let mut _2: &'_0 HouseCat; // anonymous local
+    let mut _2: &'1 HouseCat; // anonymous local
 
     storage_live(_0)
     _0 = ()
     storage_live(_2)
-    _2 = concretize<&'_0 HouseCat>(move _1)
-    _0 = meow<'_0>(move _2)
+    _2 = concretize<&'3 HouseCat>(move _1)
+    _0 = meow<'5>(move _2)
     ↳⚡ storage_dead(_2)
         storage_dead(_1)
         unwind_continue
@@ -268,57 +268,57 @@ fn main()
     let mut _0: (); // return
     let cat: HouseCat; // local
     let dyn_cat: &'15 (dyn Cat + '16); // local
-        where dyn_cat :< &'0 (dyn Cat + '1);
-        where dyn_cat := &'2 (dyn Cat + '3);
+        where dyn_cat :< &'0 (dyn Cat + '1) (modulo loans and bottoms);
+        where dyn_cat := &'2 (dyn Cat + '3) (modulo loans and bottoms);
     let mut _3: &'18 HouseCat; // anonymous local
     let _4: &'19 HouseCat; // anonymous local
     let dyn_feline: &'23 (dyn Feline + '24); // local
-        where dyn_feline :< &'4 (dyn Feline + '5);
-        where dyn_feline := &'6 (dyn Feline + '7);
+        where dyn_feline :< &'4 (dyn Feline + '5) (modulo loans and bottoms);
+        where dyn_feline := &'6 (dyn Feline + '7) (modulo loans and bottoms);
     let mut _6: &'25 (dyn Cat + '26); // anonymous local
     let dyn_pettable: &'30 (dyn Pettable + '31); // local
-        where dyn_pettable :< &'8 (dyn Pettable + '9);
-        where dyn_pettable := &'10 (dyn Pettable + '11);
+        where dyn_pettable :< &'8 (dyn Pettable + '9) (modulo loans and bottoms);
+        where dyn_pettable := &'10 (dyn Pettable + '11) (modulo loans and bottoms);
     let mut _8: &'32 (dyn Cat + '33); // anonymous local
     let _9: (); // anonymous local
     let mut _10: &'34 (dyn Cat + '35); // anonymous local
 
     storage_live(_0)
     _0 = ()
-    set '1: '0
-    set '3: '2
-    set '5: '4
-    set '7: '6
-    set '9: '8
-    set '11: '10
+    check '1: '0
+    check '3: '2
+    check '5: '4
+    check '7: '6
+    check '9: '8
+    check '11: '10
     storage_live(cat)
     cat = HouseCat {  }
     fake_read(cat)
     storage_live(dyn_cat)
     storage_live(_3)
     storage_live(_4)
-    _4 = &cat
-    _3 = &(*_4)
-    dyn_cat = unsize_cast<&'36 (dyn Cat + '37), &impl_Cat_for_HouseCat::{vtable}>(move _3)
+    _4 = &'36 cat
+    _3 = &'37 (*_4)
+    dyn_cat = unsize_cast<&'38 (dyn Cat + '39), &impl_Cat_for_HouseCat::{vtable}>(move _3)
     storage_dead(_3)
     fake_read(dyn_cat)
     storage_dead(_4)
     storage_live(dyn_feline)
     storage_live(_6)
-    _6 = &(*dyn_cat) with_metadata(read dyn_cat.metadata)
-    dyn_feline = unsize_cast<&'39 (dyn Feline + '40),  at [5]>(move _6)
+    _6 = &'41 (*dyn_cat) with_metadata(read dyn_cat.metadata)
+    dyn_feline = unsize_cast<&'42 (dyn Feline + '43),  at [5]>(move _6)
     storage_dead(_6)
     fake_read(dyn_feline)
     storage_live(dyn_pettable)
     storage_live(_8)
-    _8 = &(*dyn_cat) with_metadata(read dyn_cat.metadata)
-    dyn_pettable = unsize_cast<&'42 (dyn Pettable + '43),  at [6]>(move _8)
+    _8 = &'45 (*dyn_cat) with_metadata(read dyn_cat.metadata)
+    dyn_pettable = unsize_cast<&'46 (dyn Pettable + '47),  at [6]>(move _8)
     storage_dead(_8)
     fake_read(dyn_pettable)
     storage_live(_9)
     storage_live(_10)
-    _10 = &(*dyn_cat) with_metadata(read dyn_cat.metadata)
-    _9 = takes_pettable<'69, (dyn Cat + '54)>[{built_in impl MetaSized for (dyn Cat + '56)}, Cat<(dyn Cat + '57)>::ImpliedClause2](move _10)
+    _10 = &'49 (*dyn_cat) with_metadata(read dyn_cat.metadata)
+    _9 = takes_pettable<'74, (dyn Cat + '59)>[{built_in impl MetaSized for (dyn Cat + '61)}, Cat<(dyn Cat + '62)>::ImpliedClause2](move _10)
     ↳⚡ unwind_continue
     storage_dead(_10)
     storage_dead(_9)

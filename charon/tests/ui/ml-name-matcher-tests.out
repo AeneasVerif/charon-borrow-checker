@@ -290,7 +290,7 @@ fn test_crate::foo::{promoted_const}() -> &'_ [bool; 1usize]
     storage_live(_0)
     storage_live(_1)
     _1 = [const false]
-    _0 = &_1
+    _0 = &'1 _1
     return
 }
 
@@ -304,7 +304,7 @@ fn test_crate::foo::{promoted_const#1}() -> &'_ Option<i32>[{built_in impl Sized
     storage_live(_0)
     storage_live(_1)
     _1 = Option::Some { _0: const 0i32 }
-    _0 = &_1
+    _0 = &'1 _1
     return
 }
 
@@ -327,8 +327,8 @@ fn foo()
     let mut _1: bool; // anonymous local
     let mut _2: &'3 Option<i32>[{built_in impl Sized for i32}]; // anonymous local
     let slice: &'5 [bool]; // local
-        where slice :< &'0 [bool];
-        where slice := &'1 [bool];
+        where slice :< &'0 [bool] (modulo loans and bottoms);
+        where slice := &'1 [bool] (modulo loans and bottoms);
     let mut _4: &'7 [bool; 1usize]; // anonymous local
     let _5: &'8 [bool; 1usize]; // anonymous local
     let mut _6: &'9 [bool]; // anonymous local
@@ -345,8 +345,8 @@ fn foo()
     storage_live(_1)
     storage_live(_2)
     _11 = read test_crate::foo::{promoted_const#1}
-    _2 = &(*_11)
-    _1 = is_some<'18, i32>[{built_in impl Sized for i32}](move _2)
+    _2 = &'15 (*_11)
+    _1 = is_some<'19, i32>[{built_in impl Sized for i32}](move _2)
     ↳⚡ unwind_continue
     storage_dead(_2)
     storage_dead(_1)
@@ -354,8 +354,8 @@ fn foo()
     storage_live(_4)
     storage_live(_5)
     _10 = read test_crate::foo::{promoted_const}
-    _5 = &(*_10)
-    _4 = &(*_5)
+    _5 = &'21 (*_10)
+    _4 = &'22 (*_5)
     slice = as_slice<'_, bool, 1usize>[{built_in impl Sized for bool}](move _4)
     ↳⚡ undefined_behavior
     storage_dead(_4)
@@ -364,14 +364,14 @@ fn foo()
     storage_live(_6)
     storage_live(_7)
     storage_live(_8)
-    _8 = &(*slice) with_metadata(read slice.metadata)
+    _8 = &'24 (*slice) with_metadata(read slice.metadata)
     storage_live(_9)
     _9 = RangeFrom { start: const 1usize }
-    _7 = impl_Index_for_slice::index<'24, bool, RangeFrom<usize>[{built_in impl Sized for usize}]>[{built_in impl Sized for bool}, {built_in impl Sized for RangeFrom<usize>[{built_in impl Sized for usize}]}, impl_SliceIndex_slice_for_RangeFrom_usize<bool>[{built_in impl Sized for bool}]](move _8, move _9)
+    _7 = impl_Index_for_slice::index<'28, bool, RangeFrom<usize>[{built_in impl Sized for usize}]>[{built_in impl Sized for bool}, {built_in impl Sized for RangeFrom<usize>[{built_in impl Sized for usize}]}, impl_SliceIndex_slice_for_RangeFrom_usize<bool>[{built_in impl Sized for bool}]](move _8, move _9)
     ↳⚡ unwind_continue
     storage_dead(_9)
     storage_dead(_8)
-    _6 = &(*_7) with_metadata(read _7.metadata)
+    _6 = &'29 (*_7) with_metadata(read _7.metadata)
     storage_dead(_6)
     _0 = ()
     storage_dead(_7)
@@ -414,10 +414,10 @@ fn tuple_closure_call()
     fake_read(closure)
     storage_live(_2)
     storage_live(_3)
-    _3 = &closure
+    _3 = &'2 closure
     storage_live(_4)
     _4 = (const 0usize,)
-    _2 = call<'3>(move _3, move _4)
+    _2 = call<'4>(move _3, move _4)
     ↳⚡ unwind_continue
     storage_dead(_4)
     storage_dead(_3)
@@ -578,8 +578,8 @@ where
 
     storage_live(_0)
     storage_live(_2)
-    _2 = &(*self).item
-    _0 = &(*_2)
+    _2 = &'5 (*self).item
+    _0 = &'6 (*_2)
     storage_dead(_2)
     return
 }

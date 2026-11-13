@@ -193,17 +193,21 @@ where
         size = noretag copy self.metadata;
         storage_live(_4);
         _4 = copy size;
-        switch copy _4 -> 0usize: bb1, otherwise: bb3;
+        switch copy _4 -> 0usize: bb1, otherwise: bb4;
     }
 
     bb1: {
         storage_dead(_4);
         _0 = Result::Err { _0: const 0usize };
         storage_dead(size);
-        drop[TraitClause3::drop_glue<'18>] f -> bb33 (unwind: bb2);
+        drop[TraitClause3::drop_glue<'18>] f -> bb2 (unwind: bb3);
     }
 
-    bb2 (cleanup): {
+    bb2: {
+        goto bb43;
+    }
+
+    bb3 (cleanup): {
         storage_dead(_50);
         storage_dead(_49);
         storage_dead(_48);
@@ -226,21 +230,21 @@ where
         unwind_continue;
     }
 
-    bb3: {
+    bb4: {
         storage_dead(_4);
         base = const 0usize;
-        goto bb4;
+        goto bb5;
     }
 
-    bb4: {
+    bb5: {
         storage_live(_6);
         storage_live(_7);
         _7 = copy size;
         _6 = move _7 > const 1usize;
-        if move _6 -> bb5 else -> bb14;
+        if move _6 -> bb6 else -> bb18;
     }
 
-    bb5: {
+    bb6: {
         storage_dead(_7);
         storage_live(half);
         storage_live(_9);
@@ -254,48 +258,52 @@ where
         storage_dead(_11);
         storage_live(cmp_12);
         storage_live(_13);
-        _13 = &mut f;
+        _13 = &'19 mut f;
         storage_live(_14);
         storage_live(_29);
         storage_live(_43);
         _43 = ub_checks;
-        if move _43 -> bb6 else -> bb9;
-    }
-
-    bb6: {
-        storage_live(_31);
-        _31 = noretag copy self.metadata;
-        _30 = impl_SliceIndex_slice_for_usize::get_unchecked::precondition_check(copy mid, move _31) -> bb7 (unwind: bb8);
+        if move _43 -> bb7 else -> bb10;
     }
 
     bb7: {
-        storage_dead(_31);
-        goto bb9;
+        storage_live(_31);
+        _31 = noretag copy self.metadata;
+        _30 = impl_SliceIndex_slice_for_usize::get_unchecked::precondition_check(copy mid, move _31) -> bb8 (unwind: bb9);
     }
 
-    bb8 (cleanup): {
+    bb8: {
+        storage_dead(_31);
+        goto bb11;
+    }
+
+    bb9 (cleanup): {
         undefined_behavior;
     }
 
-    bb9: {
+    bb10: {
+        goto bb11;
+    }
+
+    bb11: {
         storage_live(_32);
         storage_live(_33);
         _33 = noretag copy self.metadata;
         _32 = copy mid < move _33;
         storage_dead(_33);
-        _45 = assume(move _32) -> bb10 (unwind: bb13);
+        _45 = assume(move _32) -> bb12 (unwind: bb17);
     }
 
-    bb10: {
+    bb12: {
         storage_dead(_32);
         _29 = &raw const (*self)[copy mid];
-        _15 = &(*_29);
+        _15 = &'27 (*_29);
         storage_dead(_29);
         _14 = (copy _15,);
-        cmp_12 = TraitClause2::call_mut<'37>(move _13, move _14) -> bb11 (unwind: bb36);
+        cmp_12 = TraitClause2::call_mut<'40>(move _13, move _14) -> bb13 (unwind: bb16);
     }
 
-    bb11: {
+    bb13: {
         storage_dead(_14);
         storage_dead(_13);
         storage_live(_16);
@@ -304,10 +312,10 @@ where
         _34 = @discriminant(cmp_12);
         _17 = copy _34 == const 1i8;
         storage_dead(_34);
-        _16 = select_unpredictable<usize>[{built_in impl Sized for usize}, {built_in impl Destruct for usize}](move _17, move base, move mid) -> bb12 (unwind: bb36);
+        _16 = select_unpredictable<usize>[{built_in impl Sized for usize}, {built_in impl Destruct for usize}](move _17, move base, move mid) -> bb14 (unwind: bb15);
     }
 
-    bb12: {
+    bb14: {
         storage_dead(_17);
         base = move _16;
         storage_dead(_16);
@@ -316,37 +324,15 @@ where
         storage_dead(mid);
         storage_dead(half);
         storage_dead(_6);
-        goto bb4;
+        goto bb5;
     }
 
-    bb13 (cleanup): {
-        undefined_behavior;
+    bb15 (cleanup): {
+        goto bb47;
     }
 
-    bb14: {
-        storage_dead(_7);
-        storage_dead(_6);
-        storage_live(cmp_18);
-        storage_live(_19);
-        _19 = &mut f;
-        storage_live(_20);
-        storage_live(index);
-        index = copy base;
-        storage_live(_35);
-        storage_live(_44);
-        _44 = ub_checks;
-        if move _44 -> bb15 else -> bb18;
-    }
-
-    bb15: {
-        storage_live(_37);
-        _37 = noretag copy self.metadata;
-        _36 = impl_SliceIndex_slice_for_usize::get_unchecked::precondition_check(copy index, move _37) -> bb16 (unwind: bb17);
-    }
-
-    bb16: {
-        storage_dead(_37);
-        goto bb18;
+    bb16 (cleanup): {
+        goto bb47;
     }
 
     bb17 (cleanup): {
@@ -354,30 +340,64 @@ where
     }
 
     bb18: {
-        storage_live(_38);
-        _39 = noretag copy self.metadata;
-        _38 = copy index < copy _39;
-        _46 = assume(move _38) -> bb19 (unwind: bb39);
+        storage_dead(_7);
+        storage_dead(_6);
+        storage_live(cmp_18);
+        storage_live(_19);
+        _19 = &'20 mut f;
+        storage_live(_20);
+        storage_live(index);
+        index = copy base;
+        storage_live(_35);
+        storage_live(_44);
+        _44 = ub_checks;
+        if move _44 -> bb19 else -> bb22;
     }
 
     bb19: {
-        storage_dead(_38);
-        _35 = &raw const (*self)[copy index];
-        _21 = &(*_35);
-        storage_dead(_35);
-        storage_dead(index);
-        _20 = (copy _21,);
-        cmp_18 = TraitClause2::call_mut<'53>(move _19, move _20) -> bb20 (unwind: bb36);
+        storage_live(_37);
+        _37 = noretag copy self.metadata;
+        _36 = impl_SliceIndex_slice_for_usize::get_unchecked::precondition_check(copy index, move _37) -> bb20 (unwind: bb21);
     }
 
     bb20: {
+        storage_dead(_37);
+        goto bb23;
+    }
+
+    bb21 (cleanup): {
+        undefined_behavior;
+    }
+
+    bb22: {
+        goto bb23;
+    }
+
+    bb23: {
+        storage_live(_38);
+        _39 = noretag copy self.metadata;
+        _38 = copy index < copy _39;
+        _46 = assume(move _38) -> bb24 (unwind: bb50);
+    }
+
+    bb24: {
+        storage_dead(_38);
+        _35 = &raw const (*self)[copy index];
+        _21 = &'47 (*_35);
+        storage_dead(_35);
+        storage_dead(index);
+        _20 = (copy _21,);
+        cmp_18 = TraitClause2::call_mut<'57>(move _19, move _20) -> bb25 (unwind: bb46);
+    }
+
+    bb25: {
         storage_dead(_20);
         storage_dead(_19);
         _40 = @discriminant(cmp_18);
-        switch copy _40 -> 0i8: bb21, otherwise: bb27;
+        switch copy _40 -> 0i8: bb26, otherwise: bb34;
     }
 
-    bb21: {
+    bb26: {
         storage_live(cond_23);
         storage_live(_24);
         _24 = copy base;
@@ -385,32 +405,40 @@ where
         storage_dead(_24);
         storage_live(_47);
         _47 = ub_checks;
-        if move _47 -> bb22 else -> bb24;
-    }
-
-    bb22: {
-        _41 = core::hint::assert_unchecked::precondition_check(copy cond_23) -> bb24 (unwind: bb23);
-    }
-
-    bb23 (cleanup): {
-        undefined_behavior;
-    }
-
-    bb24: {
-        _49 = assume(copy cond_23) -> bb25 (unwind: bb26);
-    }
-
-    bb25: {
-        storage_dead(cond_23);
-        _0 = Result::Ok { _0: move base };
-        goto bb32;
-    }
-
-    bb26 (cleanup): {
-        undefined_behavior;
+        if move _47 -> bb27 else -> bb30;
     }
 
     bb27: {
+        _41 = core::hint::assert_unchecked::precondition_check(copy cond_23) -> bb28 (unwind: bb29);
+    }
+
+    bb28: {
+        goto bb31;
+    }
+
+    bb29 (cleanup): {
+        undefined_behavior;
+    }
+
+    bb30: {
+        goto bb31;
+    }
+
+    bb31: {
+        _49 = assume(copy cond_23) -> bb32 (unwind: bb33);
+    }
+
+    bb32: {
+        storage_dead(cond_23);
+        _0 = Result::Ok { _0: move base };
+        goto bb41;
+    }
+
+    bb33 (cleanup): {
+        undefined_behavior;
+    }
+
+    bb34: {
         storage_live(result);
         storage_live(_26);
         storage_live(_27);
@@ -423,35 +451,47 @@ where
         cond_28 = copy result <= copy _39;
         storage_live(_48);
         _48 = ub_checks;
-        if move _48 -> bb28 else -> bb30;
+        if move _48 -> bb35 else -> bb38;
     }
 
-    bb28: {
-        _42 = core::hint::assert_unchecked::precondition_check(copy cond_28) -> bb30 (unwind: bb29);
+    bb35: {
+        _42 = core::hint::assert_unchecked::precondition_check(copy cond_28) -> bb36 (unwind: bb37);
     }
 
-    bb29 (cleanup): {
+    bb36: {
+        goto bb39;
+    }
+
+    bb37 (cleanup): {
         undefined_behavior;
     }
 
-    bb30: {
-        _50 = assume(copy cond_28) -> bb31 (unwind: bb35);
+    bb38: {
+        goto bb39;
     }
 
-    bb31: {
+    bb39: {
+        _50 = assume(copy cond_28) -> bb40 (unwind: bb45);
+    }
+
+    bb40: {
         storage_dead(cond_28);
         _0 = Result::Err { _0: copy result };
         storage_dead(result);
-        goto bb32;
+        goto bb41;
     }
 
-    bb32: {
+    bb41: {
         storage_dead(cmp_18);
         storage_dead(size);
-        drop[TraitClause3::drop_glue<'55>] f -> bb33 (unwind: bb34);
+        drop[TraitClause3::drop_glue<'59>] f -> bb42 (unwind: bb44);
     }
 
-    bb33: {
+    bb42: {
+        goto bb43;
+    }
+
+    bb43: {
         storage_dead(_50);
         storage_dead(_49);
         storage_dead(_48);
@@ -474,7 +514,7 @@ where
         return;
     }
 
-    bb34 (cleanup): {
+    bb44 (cleanup): {
         storage_dead(_50);
         storage_dead(_49);
         storage_dead(_48);
@@ -497,15 +537,19 @@ where
         unwind_continue;
     }
 
-    bb35 (cleanup): {
+    bb45 (cleanup): {
         undefined_behavior;
     }
 
-    bb36 (cleanup): {
-        drop[TraitClause3::drop_glue<'54>] f -> bb37 (unwind: bb38);
+    bb46 (cleanup): {
+        goto bb47;
     }
 
-    bb37 (cleanup): {
+    bb47 (cleanup): {
+        drop[TraitClause3::drop_glue<'58>] f -> bb48 (unwind: bb49);
+    }
+
+    bb48 (cleanup): {
         storage_dead(_50);
         storage_dead(_49);
         storage_dead(_48);
@@ -528,7 +572,7 @@ where
         unwind_continue;
     }
 
-    bb38 (terminate): {
+    bb49 (terminate): {
         storage_dead(_50);
         storage_dead(_49);
         storage_dead(_48);
@@ -551,7 +595,7 @@ where
         unwind_terminate;
     }
 
-    bb39 (cleanup): {
+    bb50 (cleanup): {
         undefined_behavior;
     }
 }
@@ -572,8 +616,8 @@ where
     let mut _5: &'10 u32; // anonymous local
     let _6: &'11 u32; // anonymous local
     let mut _7: &'12 u32; // anonymous local
-    let mut _8: &'13 u32; // anonymous local
-    let mut _9: &'22 u32; // anonymous local
+    let mut _8: &'14 u32; // anonymous local
+    let mut _9: &'25 u32; // anonymous local
     let mut _10: u32; // anonymous local
 
     bb0: {
@@ -581,20 +625,20 @@ where
         storage_live(_9);
         storage_live(_10);
         _10 = const 3u32;
-        _9 = &_10;
+        _9 = &'26 _10;
         _8 = move _9;
         storage_live(_0);
         storage_live(x);
         storage_live(_7);
         x = noretag move tupled_args._0;
         storage_live(_4);
-        _4 = &(*x);
+        _4 = &'13 (*x);
         storage_live(_5);
         storage_live(_6);
         _7 = move _8;
-        _6 = &(*_7);
-        _5 = &(*_6);
-        _0 = cmp<'20, '21>(move _4, move _5) -> bb1 (unwind: bb2);
+        _6 = &'15 (*_7);
+        _5 = &'16 (*_6);
+        _0 = cmp<'23, '24>(move _4, move _5) -> bb1 (unwind: bb2);
     }
 
     bb1: {
@@ -634,8 +678,8 @@ extern "rust-call" fn call_once<'_0>(_1: {closure}<'_0>, _2: (&'_0 u32,)) -> Ord
     bb0: {
         storage_live(_0);
         storage_live(_3);
-        _3 = &mut _1;
-        _0 = call_mut<'_0, '32>(move _3, move _2) -> bb1 (unwind: bb2);
+        _3 = &'10 mut _1;
+        _0 = call_mut<'_0, '33>(move _3, move _2) -> bb1 (unwind: bb2);
     }
 
     bb1: {
@@ -679,11 +723,11 @@ fn main()
 {
     let mut _0: (); // return
     let a: [u32; 5usize]; // local
-        where a :< [u32; 5usize];
-        where a := [u32; 5usize];
+        where a :< [u32; 5usize] (modulo loans and bottoms);
+        where a := [u32; 5usize] (modulo loans and bottoms);
     let b: &'3 [u32]; // local
-        where b :< &'0 [u32];
-        where b := &'1 [u32];
+        where b :< &'0 [u32] (modulo loans and bottoms);
+        where b := &'1 [u32] (modulo loans and bottoms);
     let mut _3: &'5 [u32; 5usize]; // anonymous local
     let _4: &'6 [u32; 5usize]; // anonymous local
     let res: Result<usize, usize>[{built_in impl Sized for usize}, {built_in impl Sized for usize}]; // local
@@ -700,21 +744,21 @@ fn main()
         storage_live(b);
         storage_live(_3);
         storage_live(_4);
-        _4 = &a;
-        _3 = &(*_4);
-        b = unsize_cast<&'15 [u32], 5usize>(move _3);
+        _4 = &'15 a;
+        _3 = &'16 (*_4);
+        b = unsize_cast<&'17 [u32], 5usize>(move _3);
         storage_dead(_3);
         fake_read(b);
         storage_dead(_4);
         storage_live(res);
         storage_live(_6);
         storage_live(_7);
-        _7 = &a;
-        _6 = unsize_cast<&'16 [u32], 5usize>(move _7);
+        _7 = &'18 a;
+        _6 = unsize_cast<&'19 [u32], 5usize>(move _7);
         storage_dead(_7);
         storage_live(_8);
         _8 = {closure} {  };
-        res = binary_search_by<'61, u32, {closure}<'61>>[{built_in impl Sized for u32}, {built_in impl Sized for {closure}<'61>}, impl_FnMut_tuple_for_closure<'61>, {built_in impl Destruct for {closure}<'61>}](move _6, move _8) -> bb1 (unwind: bb2);
+        res = binary_search_by<'64, u32, {closure}<'64>>[{built_in impl Sized for u32}, {built_in impl Sized for {closure}<'64>}, impl_FnMut_tuple_for_closure<'64>, {built_in impl Destruct for {closure}<'64>}](move _6, move _8) -> bb1 (unwind: bb2);
     }
 
     bb1: {

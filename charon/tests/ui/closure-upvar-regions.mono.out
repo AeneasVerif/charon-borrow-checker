@@ -103,14 +103,14 @@ where
     storage_live(_0)
     storage_live(_3)
     storage_live(_4)
-    _4 = &(*_1)._0
+    _4 = &'18 (*_1)._0
     storage_live(_5)
     _5 = ()
-    _3 = {impl Fn<()> for test_crate::captured_closure::{closure}<'_0, '_1>}::call<'21, '22, '27>(move _4, move _5)
+    _3 = {impl Fn<()> for test_crate::captured_closure::{closure}<'_0, '_1>}::call<'22, '23, '28>(move _4, move _5)
     ↳⚡ storage_dead(tupled_args)
         storage_dead(_1)
         unwind_continue
-    _0 = &(*_3)
+    _0 = &'29 (*_3)
     storage_dead(_5)
     storage_dead(_4)
     storage_dead(_3)
@@ -192,14 +192,14 @@ where
     storage_live(_0)
     storage_live(_3)
     storage_live(_4)
-    _4 = &(*_1)._0
+    _4 = &'9 (*_1)._0
     storage_live(_5)
     _5 = ()
-    _3 = {impl Fn<()> for test_crate::generic_closure::{closure}::<&'_ u8>}::call::<&'_ u8><'12>(move _4, move _5)
+    _3 = {impl Fn<()> for test_crate::generic_closure::{closure}::<&'_ u8>}::call::<&'_ u8><'13>(move _4, move _5)
     ↳⚡ storage_dead(tupled_args)
         storage_dead(_1)
         unwind_continue
-    _0 = &(*_3)
+    _0 = &'14 (*_3)
     storage_dead(_5)
     storage_dead(_4)
     storage_dead(_3)
@@ -242,13 +242,13 @@ extern "rust-call" fn {impl Fn<(&'_ u8,)> for test_crate::captured_fn_ptr::{clos
     storage_live(_5)
     _5 = copy (*_1)._0
     storage_live(_6)
-    _6 = &(*x)
-    _4 = (move _5)<'7>(move _6)
+    _6 = &'7 (*x)
+    _4 = (move _5)<'8>(move _6)
     ↳⚡ storage_dead(x)
         storage_dead(tupled_args)
         storage_dead(_1)
         unwind_continue
-    _0 = &(*_4)
+    _0 = &'9 (*_4)
     storage_dead(_6)
     storage_dead(_5)
     storage_dead(_4)
@@ -295,10 +295,10 @@ where
     storage_live(x)
     x = noretag move tupled_args._0
     storage_live(_4)
-    _4 = copy (*_1)._0
+    _4 = subtype<fn<'b>(&'b u8) -> &'9 u8>(copy (*_1)._0)
     storage_live(_5)
-    _5 = &(*x)
-    _0 = (move _4)<'27>(move _5)
+    _5 = &'27 (*x)
+    _0 = (move _4)<'28>(move _5)
     ↳⚡ storage_dead(x)
         storage_dead(tupled_args)
         storage_dead(_1)
@@ -372,8 +372,8 @@ pub fn captured_assoc_closure<'a>(x: &'a u8) -> test_crate::captured_assoc_closu
     storage_live(_0)
     storage_live(inner)
     storage_live(_3)
-    _3 = &(*x)
-    inner = generic_assoc_closure::<()><'14>(move _3)
+    _3 = &'11 (*x)
+    inner = generic_assoc_closure::<()><'15>(move _3)
     ↳⚡ storage_dead(x)
         unwind_continue
     storage_dead(_3)
@@ -400,14 +400,14 @@ where
     storage_live(_0)
     storage_live(_3)
     storage_live(_4)
-    _4 = &(*_1)._0
+    _4 = &'17 (*_1)._0
     storage_live(_5)
     _5 = ()
-    _3 = {impl Fn<()> for test_crate::generic_assoc_closure::{closure}::<()><'_0, '_1>}::call::<()><'20, '21, '26>(move _4, move _5)
+    _3 = {impl Fn<()> for test_crate::generic_assoc_closure::{closure}::<()><'_0, '_1>}::call::<()><'21, '22, '27>(move _4, move _5)
     ↳⚡ storage_dead(tupled_args)
         storage_dead(_1)
         unwind_continue
-    _0 = &(*_3)
+    _0 = &'28 (*_3)
     storage_dead(_5)
     storage_dead(_4)
     storage_dead(_3)

@@ -14,8 +14,8 @@ fn main()
 {
     let mut _0: (); // return
     let res: Result::<u32, u32>; // local
-        where res :< Result::<u32, u32>;
-        where res := Result::<u32, u32>;
+        where res :< Result::<u32, u32> (modulo loans and bottoms);
+        where res := Result::<u32, u32> (modulo loans and bottoms);
     let n: u32; // local
 
     storage_live(_0)

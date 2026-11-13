@@ -1,0 +1,173 @@
+--- a/compiler/rustc_mir_transform/src/cleanup_post_borrowck.rs
++++ b/compiler/rustc_mir_transform/src/cleanup_post_borrowck.rs
+@@ -21,7 +21,10 @@
+ 
+ use crate::PassPolicy;
+ 
+-pub(super) struct CleanupPostBorrowck;
++pub(super) struct CleanupPostBorrowck {
++    // Preserve type annotations and fake borrows; we discard them after elaborated MIR.
++    pub preserve_borrowck_statements: bool,
++}
+ 
+ impl<'tcx> crate::MirPass<'tcx> for CleanupPostBorrowck {
+     fn run_pass(&self, _tcx: TyCtxt<'tcx>, body: &mut Body<'tcx>) {
+@@ -32,10 +35,12 @@
+                 match statement.kind {
+                     StatementKind::AscribeUserType(..)
+                     | StatementKind::Assign((_, Rvalue::Ref(_, BorrowKind::Fake(_), _)))
+-                    | StatementKind::FakeRead(..)
+-                    | StatementKind::BackwardIncompatibleDropHint { .. } => {
+-                        statement.make_nop(true)
++                    | StatementKind::FakeRead(..) => {
++                        if !self.preserve_borrowck_statements {
++                            statement.make_nop(true);
++                        }
+                     }
++                    StatementKind::BackwardIncompatibleDropHint { .. } => statement.make_nop(true),
+                     StatementKind::Coverage(ref kind) if kind.is_removed_after_analysis() => {
+                         statement.make_nop(true)
+                     }
+@@ -76,10 +81,12 @@
+             body.basic_blocks.invalidate_cfg_cache();
+         }
+ 
+-        body.user_type_annotations.raw.clear();
+-
+-        for decl in &mut body.local_decls {
+-            decl.user_ty = None;
++        if !self.preserve_borrowck_statements {
++            body.user_type_annotations.raw.clear();
++            for decl in &mut body.local_decls {
++                decl.user_ty = None;
++                decl.local_info = ClearCrossCrate::Clear;
++            }
+         }
+     }
+ 
+--- a/compiler/rustc_mir_transform/src/lib.rs
++++ b/compiler/rustc_mir_transform/src/lib.rs
+@@ -20,7 +20,7 @@
+ use rustc_hir::def_id::LocalDefId;
+ use rustc_index::IndexVec;
+ use rustc_middle::mir::{
+-    AnalysisPhase, Body, CallSource, ClearCrossCrate, ConstOperand, ConstQualifs, LocalDecl,
++    AnalysisPhase, Body, CallSource, ConstOperand, ConstQualifs, LocalDecl,
+     MirPhase, Operand, Place, ProjectionElem, Promoted, RuntimePhase, Rvalue, START_BLOCK,
+     SourceInfo, Statement, StatementKind, TerminatorKind, WithRetag,
+ };
+@@ -515,6 +515,12 @@
+     };
+ 
+     let mut body = remap_mir_for_const_eval_select(tcx, body, hir::Constness::Const { always });
++    pm::run_passes(
++        tcx,
++        &mut body,
++        &[&cleanup_post_borrowck::CleanupPostBorrowck { preserve_borrowck_statements: false }],
++        None,
++    );
+     // FIXME(reflection): probably need to look at this for comptime closures
+     let passes: &[&dyn MirPass<'_>] = if matches!(tcx.def_kind(def), DefKind::Fn | DefKind::AssocFn)
+         && matches!(tcx.constness(def), hir::Constness::Const { always: true })
+@@ -631,7 +637,7 @@
+ fn run_analysis_cleanup_passes<'tcx>(tcx: TyCtxt<'tcx>, body: &mut Body<'tcx>) {
+     let passes: &[&dyn MirPass<'tcx>] = &[
+         &impossible_clauses::ImpossibleClauses,
+-        &cleanup_post_borrowck::CleanupPostBorrowck,
++        &cleanup_post_borrowck::CleanupPostBorrowck { preserve_borrowck_statements: true },
+         &remove_noop_landing_pads::RemoveNoopLandingPads,
+         &simplify::SimplifyCfg::PostAnalysis,
+         &deref_separator::Derefer,
+@@ -676,12 +682,6 @@
+     ];
+ 
+     pm::run_passes(tcx, body, passes, Some(MirPhase::Runtime(RuntimePhase::PostCleanup)));
+-
+-    // Clear this by anticipation. Optimizations and runtime MIR have no reason to look
+-    // into this information, which is meant for borrowck diagnostics.
+-    for decl in &mut body.local_decls {
+-        decl.local_info = ClearCrossCrate::Clear;
+-    }
+ }
+ 
+ pub(crate) fn run_optimization_passes<'tcx>(tcx: TyCtxt<'tcx>, body: &mut Body<'tcx>) {
+@@ -694,6 +694,8 @@
+         tcx,
+         body,
+         &[
++            // Preserve type anntoations and fake borrows until elaborated MIR.
++            &cleanup_post_borrowck::CleanupPostBorrowck { preserve_borrowck_statements: false },
+             // Add some UB checks before any UB gets optimized away.
+             &check_alignment::CheckAlignment,
+             &check_null::CheckNull,
+--- a/compiler/rustc_mir_transform/src/validate.rs
++++ b/compiler/rustc_mir_transform/src/validate.rs
+@@ -294,18 +294,18 @@
+     fn visit_statement(&mut self, statement: &Statement<'tcx>, location: Location) {
+         match &statement.kind {
+             StatementKind::AscribeUserType(..) => {
+-                if self.body.phase >= MirPhase::Runtime(RuntimePhase::Initial) {
+-                    self.fail(
+-                        location,
+-                        "`AscribeUserType` should have been removed after drop lowering phase",
++                if self.body.phase >= MirPhase::Runtime(RuntimePhase::Optimized) {
++                    self.fail(
++                        location,
++                        "`AscribeUserType` should have been removed before optimization",
+                     );
+                 }
+             }
+             StatementKind::FakeRead(..) => {
+-                if self.body.phase >= MirPhase::Runtime(RuntimePhase::Initial) {
+-                    self.fail(
+-                        location,
+-                        "`FakeRead` should have been removed after drop lowering phase",
++                if self.body.phase >= MirPhase::Runtime(RuntimePhase::Optimized) {
++                    self.fail(
++                        location,
++                        "`FakeRead` should have been removed before optimization",
+                     );
+                 }
+             }
+@@ -1159,10 +1159,10 @@
+                 }
+             },
+             Rvalue::Ref(_, BorrowKind::Fake(_), _) => {
+-                if self.body.phase >= MirPhase::Runtime(RuntimePhase::Initial) {
+-                    self.fail(
+-                        location,
+-                        "`Assign` statement with a `Fake` borrow should have been removed in runtime MIR",
++                if self.body.phase >= MirPhase::Runtime(RuntimePhase::Optimized) {
++                    self.fail(
++                        location,
++                        "`Assign` statement with a `Fake` borrow should have been removed before optimization",
+                     );
+                 }
+             }
+@@ -1511,18 +1511,18 @@
+                 }
+             }
+             StatementKind::AscribeUserType(..) => {
+-                if self.body.phase >= MirPhase::Runtime(RuntimePhase::Initial) {
+-                    self.fail(
+-                        location,
+-                        "`AscribeUserType` should have been removed after drop lowering phase",
++                if self.body.phase >= MirPhase::Runtime(RuntimePhase::Optimized) {
++                    self.fail(
++                        location,
++                        "`AscribeUserType` should have been removed before optimization",
+                     );
+                 }
+             }
+             StatementKind::FakeRead(..) => {
+-                if self.body.phase >= MirPhase::Runtime(RuntimePhase::Initial) {
+-                    self.fail(
+-                        location,
+-                        "`FakeRead` should have been removed after drop lowering phase",
++                if self.body.phase >= MirPhase::Runtime(RuntimePhase::Optimized) {
++                    self.fail(
++                        location,
++                        "`FakeRead` should have been removed before optimization",
+                     );
+                 }
+             }

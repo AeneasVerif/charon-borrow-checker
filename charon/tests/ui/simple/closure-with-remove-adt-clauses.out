@@ -59,7 +59,7 @@ where
     _0 = ()
     storage_live(_c)
     storage_live(_3)
-    _3 = &(*x)
+    _3 = &'7 (*x)
     _c = test_crate::f::{closure} { _0: move _3 }
     storage_dead(_3)
     fake_read(_c)
@@ -111,7 +111,7 @@ where
     _0 = ()
     storage_live(_c)
     storage_live(_3)
-    _3 = &x
+    _3 = &'6 x
     _c = test_crate::g::{closure} { _0: move _3 }
     storage_dead(_3)
     fake_read(_c)

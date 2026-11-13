@@ -1,0 +1,24 @@
+warning: `--exclude` makes `--charon-borrow-check` unsound: missing declarations cannot participate in typechecking; use `--opaque` instead
+
+error: borrow checking unexpectedly failed: BorrowCheck("cannot project a bottom")
+ --> tests/ui/borrow_check/inline_constant_bodies.rs:5:11
+  |
+5 |     const { let mut x = 1; let r = &x; x = 2; *r }
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: borrow checking unexpectedly failed: BorrowCheck("cannot project a bottom")
+ --> tests/ui/borrow_check/inline_constant_bodies.rs:7:27
+  |
+7 | fn array_length() -> [u8; { let mut x = 1; let r = &x; x = 2; *r }] {
+  |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: borrow checking unexpectedly failed: BorrowCheck("cannot use an uninitialized value")
+  --> tests/ui/borrow_check/inline_constant_bodies.rs:15:9
+   |
+15 | /         fn unused() -> i32 {
+16 | |             let x;
+17 | |             x
+18 | |         }
+   | |_________^
+
+ERROR Charon failed to translate this code (3 errors)

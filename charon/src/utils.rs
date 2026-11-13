@@ -1,5 +1,5 @@
 use itertools::Itertools;
-use std::{cell::Cell, mem::DropGuard};
+use std::{cell::Cell, mem::DropGuard, ops::ControlFlow};
 
 use enum_as_inner::EnumAsInner;
 
@@ -8,7 +8,19 @@ pub mod hash_cons;
 pub use dedup::*;
 pub use hash_cons::*;
 
+#[path = "common/transitive_graph.rs"]
+pub mod transitive_graph;
+#[path = "common/vec_cursor.rs"]
+pub(crate) mod vec_cursor;
+
 pub static TAB_INCR: &str = "    ";
+
+pub fn result_to_flow<T, E>(res: Result<T, E>) -> ControlFlow<E, T> {
+    match res {
+        Ok(val) => ControlFlow::Continue(val),
+        Err(err) => ControlFlow::Break(err),
+    }
+}
 
 /// Custom function to pretty-print elements from an iterator
 /// The output format is:

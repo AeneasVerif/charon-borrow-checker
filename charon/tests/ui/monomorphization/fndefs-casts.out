@@ -73,29 +73,29 @@ fn takes_closure::<for<'a> foo::<u32><'a>>(c: for<'a> foo::<u32><'a>)
     let mut _4: &'3 u32; // anonymous local
     let _5: &'4 u32; // anonymous local
     let mut _6: &'5 u32; // anonymous local
-    let mut _7: &'6 u32; // anonymous local
-    let mut _8: &'18 u32; // anonymous local
+    let mut _7: &'7 u32; // anonymous local
+    let mut _8: &'21 u32; // anonymous local
     let mut _9: u32; // anonymous local
 
     storage_live(_7)
     storage_live(_8)
     storage_live(_9)
     _9 = const 13u32
-    _8 = &_9
+    _8 = &'22 _9
     _7 = move _8
     storage_live(_0)
     storage_live(_6)
     _0 = ()
     storage_live(_2)
-    _2 = &c
+    _2 = &'6 c
     storage_live(_3)
     storage_live(_4)
     storage_live(_5)
     _6 = move _7
-    _5 = &(*_6)
-    _4 = &(*_5)
+    _5 = &'8 (*_6)
+    _4 = &'9 (*_5)
     _3 = (move _4,)
-    _0 = call::<u32><'9, '13>(move _2, move _3)
+    _0 = call::<u32><'12, '16>(move _2, move _3)
     ↳⚡ storage_dead(_6)
         storage_dead(c)
         unwind_continue
@@ -116,14 +116,14 @@ fn main()
 {
     let mut _0: (); // return
     let fooint1: fn<'_0_1>(&'_0_1 u8); // local
-        where fooint1 :< fn<'_0_1>(&'_0_1 u8);
-        where fooint1 := fn<'_0_1>(&'_0_1 u8);
+        where fooint1 :< fn<'_0_1>(&'_0_1 u8) (modulo loans and bottoms);
+        where fooint1 := fn<'_0_1>(&'_0_1 u8) (modulo loans and bottoms);
     let fooint2: fn<'_0_1>(&'_0_1 u8); // local
-        where fooint2 :< fn<'_0_1>(&'_0_1 u8);
-        where fooint2 := fn<'_0_1>(&'_0_1 u8);
+        where fooint2 :< fn<'_0_1>(&'_0_1 u8) (modulo loans and bottoms);
+        where fooint2 := fn<'_0_1>(&'_0_1 u8) (modulo loans and bottoms);
     let foochar: fn<'_0_1>(&'_0_1 char); // local
-        where foochar :< fn<'_0_1>(&'_0_1 char);
-        where foochar := fn<'_0_1>(&'_0_1 char);
+        where foochar :< fn<'_0_1>(&'_0_1 char) (modulo loans and bottoms);
+        where foochar := fn<'_0_1>(&'_0_1 char) (modulo loans and bottoms);
     let a: u8; // local
     let _5: (); // anonymous local
     let mut _6: fn<'_0_1>(&'_0_1 u8); // anonymous local
@@ -148,8 +148,8 @@ fn main()
     let _25: &'11 char; // anonymous local
     let _26: (); // anonymous local
     let mut _27: &'12 char; // anonymous local
-    let mut _28: &'25 char; // anonymous local
-    let mut _29: &'30 char; // anonymous local
+    let mut _28: &'33 char; // anonymous local
+    let mut _29: &'40 char; // anonymous local
     let mut _30: char; // anonymous local
 
     storage_live(_0)
@@ -172,9 +172,9 @@ fn main()
     _6 = copy fooint1
     storage_live(_7)
     storage_live(_8)
-    _8 = &a
-    _7 = &(*_8)
-    _5 = (move _6)<'21>(move _7)
+    _8 = &'21 a
+    _7 = &'22 (*_8)
+    _5 = (move _6)<'23>(move _7)
     ↳⚡ storage_dead(_27)
         unwind_continue
     storage_dead(_7)
@@ -189,9 +189,9 @@ fn main()
     _11 = copy fooint1
     storage_live(_12)
     storage_live(_13)
-    _13 = &a
-    _12 = &(*_13)
-    _10 = (move _11)<'22>(move _12)
+    _13 = &'24 a
+    _12 = &'25 (*_13)
+    _10 = (move _11)<'26>(move _12)
     ↳⚡ storage_dead(_27)
         unwind_continue
     storage_dead(_12)
@@ -203,9 +203,9 @@ fn main()
     _15 = copy fooint1
     storage_live(_16)
     storage_live(_17)
-    _17 = &b
-    _16 = &(*_17)
-    _14 = (move _15)<'23>(move _16)
+    _17 = &'27 b
+    _16 = &'28 (*_17)
+    _14 = (move _15)<'29>(move _16)
     ↳⚡ storage_dead(_27)
         unwind_continue
     storage_dead(_16)
@@ -217,16 +217,16 @@ fn main()
     _19 = copy fooint2
     storage_live(_20)
     storage_live(_21)
-    _21 = &b
-    _20 = &(*_21)
-    _18 = (move _19)<'24>(move _20)
+    _21 = &'30 b
+    _20 = &'31 (*_21)
+    _18 = (move _19)<'32>(move _20)
     ↳⚡ storage_dead(_27)
         unwind_continue
     storage_live(_28)
     storage_live(_29)
     storage_live(_30)
     _30 = const 'x'
-    _29 = &_30
+    _29 = &'41 _30
     _28 = move _29
     storage_dead(_20)
     storage_dead(_19)
@@ -238,9 +238,9 @@ fn main()
     storage_live(_24)
     storage_live(_25)
     _27 = move _28
-    _25 = &(*_27)
-    _24 = &(*_25)
-    _22 = (move _23)<'26>(move _24)
+    _25 = &'34 (*_27)
+    _24 = &'35 (*_25)
+    _22 = (move _23)<'36>(move _24)
     ↳⚡ storage_dead(_27)
         unwind_continue
     storage_dead(_24)
@@ -248,7 +248,7 @@ fn main()
     storage_dead(_25)
     storage_dead(_22)
     storage_live(_26)
-    _26 = takes_closure::<for<'a> foo::<u32><'a>>(const foo::<u32><'29>)
+    _26 = takes_closure::<for<'a> foo::<u32><'a>>(const foo::<u32><'39>)
     ↳⚡ storage_dead(_27)
         unwind_continue
     storage_dead(_26)

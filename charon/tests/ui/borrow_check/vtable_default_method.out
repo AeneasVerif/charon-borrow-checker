@@ -1,0 +1,23 @@
+warning: `--exclude` makes `--charon-borrow-check` unsound: missing declarations cannot participate in typechecking; use `--opaque` instead
+
+error: borrow checking unexpectedly failed: Unsupported("higher-ranked outlives predicates")
+  --> tests/ui/borrow_check/vtable_default_method.rs:12:1
+   |
+12 | impl<'a, T> Trait<'a> for T {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: borrow checking unexpectedly failed: Unsupported("higher-ranked outlives predicates")
+ --> tests/ui/borrow_check/vtable_default_method.rs:5:5
+  |
+5 |     fn default_method(&self) {}
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: borrow checking unexpectedly failed: Unsupported("higher-ranked outlives predicates")
+ --> tests/ui/borrow_check/vtable_default_method.rs:7:5
+  |
+7 | /     fn return_argument(&self, value: &'a ()) -> &'a () {
+8 | |         value
+9 | |     }
+  | |_____^
+
+ERROR Charon failed to translate this code (3 errors)

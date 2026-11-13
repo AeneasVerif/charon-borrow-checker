@@ -49,14 +49,14 @@ fn {vtable_method}<'_0>(_1: &'_0 (dyn Foo))
 {
     let mut _0: (); // return
     let mut _1: &'_0 (dyn Foo + '0); // arg #1
-    let mut _2: &'_0 Bar; // anonymous local
+    let mut _2: &'1 Bar; // anonymous local
 
     bb0: {
         storage_live(_0);
         _0 = ();
         storage_live(_2);
-        _2 = concretize<&'_0 Bar>(move _1);
-        _0 = foo<'_0>(move _2) -> bb1 (unwind: bb2);
+        _2 = concretize<&'3 Bar>(move _1);
+        _0 = foo<'5>(move _2) -> bb1 (unwind: bb2);
     }
 
     bb1: {
@@ -105,8 +105,8 @@ fn main()
     let mut _0: (); // return
     let bar: Bar; // local
     let some_foo: &'7 (dyn Foo + '8); // local
-        where some_foo :< &'0 (dyn Foo + '1);
-        where some_foo := &'2 (dyn Foo + '3);
+        where some_foo :< &'0 (dyn Foo + '1) (modulo loans and bottoms);
+        where some_foo := &'2 (dyn Foo + '3) (modulo loans and bottoms);
     let mut _3: &'10 Bar; // anonymous local
     let _4: &'11 Bar; // anonymous local
     let _5: (); // anonymous local
@@ -116,23 +116,23 @@ fn main()
     bb0: {
         storage_live(_0);
         _0 = ();
-        set '1: '0;
-        set '3: '2;
+        check '1: '0;
+        check '3: '2;
         storage_live(bar);
         bar = Bar {  };
         fake_read(bar);
         storage_live(some_foo);
         storage_live(_3);
         storage_live(_4);
-        _4 = &bar;
-        _3 = &(*_4);
-        some_foo = unsize_cast<&'14 (dyn Foo + '15), &impl_Foo_for_Bar::{vtable}>(move _3);
+        _4 = &'14 bar;
+        _3 = &'15 (*_4);
+        some_foo = unsize_cast<&'16 (dyn Foo + '17), &impl_Foo_for_Bar::{vtable}>(move _3);
         storage_dead(_3);
         fake_read(some_foo);
         storage_dead(_4);
         storage_live(_5);
         storage_live(_6);
-        _6 = &(*some_foo) with_metadata(read some_foo.metadata);
+        _6 = &'19 (*some_foo) with_metadata(read some_foo.metadata);
         storage_live(_7);
         _7 = cast<fn(&'12 (dyn Foo + '13))>(read (*_6.metadata).method_foo);
         _5 = (read _7)(move _6) -> bb1 (unwind: bb2);

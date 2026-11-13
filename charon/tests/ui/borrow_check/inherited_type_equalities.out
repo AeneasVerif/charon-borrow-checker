@@ -1,0 +1,199 @@
+# Final LLBC before serialization:
+
+// Full name: test_crate::Produces
+trait Produces<Self>
+{
+    type Item
+    fn produce;
+    non-dyn-compatible
+}
+
+// Full name: test_crate::Factory
+trait Factory<'a, Self>
+where
+    TypeConstraint0: Self::ImpliedClause0::Item = &'a u32,
+{
+    proof ImpliedClause0: (Self::Maker: Produces)
+    type Maker
+    vtable: test_crate::Factory::{vtable}<'a, Self::Maker>
+}
+
+// Full name: test_crate::inherited
+#[charon::borrow_check(should_pass, does_pass)]
+fn inherited<'a, T>() -> &'a u32
+where
+    TraitClause0: (T: Factory<'a>),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32 (modulo loans and bottoms);
+    let mut _1: &'0 u32; // anonymous local
+
+    lifetime_start('1)
+    set '1: 'a
+    storage_live(_0)
+    check _0 :< &'1 u32 (modulo loans and bottoms)
+    storage_live(_1)
+    lifetime_start('2)
+    set 'a: '2
+    set '2: 'a
+    _1 = TraitClause0::ImpliedClause0::produce()
+    ↳⚡ check _0 := ∅
+        check _1 := ∅
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    check _1 := &'2 u32
+    check _0 := ∅
+    check 'a: '2
+    check '2: 'a
+    lifetime_start('0)
+    lifetime_start('3)
+    set '3: 'a
+    set '2: '3
+    _0 = noretag move _1
+    check _1 := ∅
+    check _0 := &'2 u32
+    check _0 :< &'3 u32 (modulo loans and bottoms)
+    storage_dead(_1)
+    check _0 := &'2 u32
+    check 'a: '2
+    check '2: 'a
+    lifetime_start('4)
+    set '4: 'a
+    set 'a: '4
+    set _0 :< &'a u32
+    check _0 :< &'4 u32 (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::cannot_extend
+#[charon::borrow_check(should_fail, does_fail)]
+fn cannot_extend<'a, T>() -> &'static u32
+where
+    TraitClause0: (T: Factory<'a>),
+{
+    let mut _0: &'3 u32; // return
+        where _0 :< &'static u32 (modulo loans and bottoms);
+    let _1: &'4 u32; // anonymous local
+    let mut _2: &'3 u32; // anonymous local
+    let mut _3: &'4 u32; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    lifetime_start('17)
+    set '17: 'static
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< &'17 u32 (modulo loans and bottoms)
+    storage_live(_1)
+    storage_live(_3)
+    lifetime_start('1)
+    set 'a: '1
+    set '1: 'a
+    _3 = TraitClause0::ImpliedClause0::produce()
+    ↳⚡ unwind_continue
+    check _3 := &'1 u32
+    check _0 := ∅
+    check _1 := ∅
+    check _3 := &'1 u32
+    check 'a: '1
+    check '1: 'a
+    lifetime_start('4)
+    _1 = noretag move _3
+    check _3 := ∅
+    check _1 := &'1 u32
+    storage_dead(_3)
+    check _0 := ∅
+    check _1 := &'1 u32
+    check 'a: '1
+    check '1: 'a
+    storage_live(_2)
+    lifetime_start('4)
+    lifetime_start('13)
+    set '1: '13
+    _2 = &'13 (*_1)
+    check _2 := &'13 u32
+    lifetime_start('3)
+    lifetime_start('18)
+    set '18: 'static
+    set '13: '18
+    _0 = noretag move _2
+    check _2 := ∅
+    check _0 := &'13 u32
+    check _0 :< &'18 u32 (modulo loans and bottoms)
+    storage_dead(_2)
+    storage_dead(_1)
+    lifetime_start('19)
+    set '19: 'static
+    set _0 :< &'static u32
+    check _0 :< &'19 u32 (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    return
+}
+
+// Full name: test_crate::Nested
+trait Nested<'a, Self>
+{
+    proof ImpliedClause0: (Self::Factory: Factory<'a>)
+    type Factory
+    vtable: test_crate::Nested::{vtable}<'a, Self::Factory>
+}
+
+// Full name: test_crate::nested
+#[charon::borrow_check(should_pass, does_pass)]
+fn nested<'a, T>() -> &'a u32
+where
+    TraitClause0: (T: Nested<'a>),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32 (modulo loans and bottoms);
+    let mut _1: &'0 u32; // anonymous local
+
+    lifetime_start('1)
+    set '1: 'a
+    storage_live(_0)
+    check _0 :< &'1 u32 (modulo loans and bottoms)
+    storage_live(_1)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('5)
+    set 'a: '2
+    set '2: 'a
+    set 'a: '4
+    set '4: 'a
+    set '2: '3
+    set '3: '2
+    set 'a: '5
+    set '5: 'a
+    _1 = TraitClause0::ImpliedClause0::ImpliedClause0::produce()
+    ↳⚡ check _0 := ∅
+        check _1 := ∅
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    check _1 := &'3 u32
+    check _0 := ∅
+    check 'a: '3
+    check '3: 'a
+    lifetime_start('0)
+    lifetime_start('6)
+    set '6: 'a
+    set '3: '6
+    _0 = noretag move _1
+    check _1 := ∅
+    check _0 := &'3 u32
+    check _0 :< &'6 u32 (modulo loans and bottoms)
+    storage_dead(_1)
+    check _0 := &'3 u32
+    check 'a: '3
+    check '3: 'a
+    lifetime_start('7)
+    set '7: 'a
+    set 'a: '7
+    set _0 :< &'a u32
+    check _0 :< &'7 u32 (modulo loans and bottoms)
+    return
+}
+
+
+

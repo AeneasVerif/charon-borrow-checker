@@ -1,0 +1,904 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+opaque type core::ops::function::Fn::{vtable}<Args, Ty0>
+
+// Full name: core::ops::function::FnOnce
+#[fundamental]
+#[lang_item(FnOnce)]
+pub trait FnOnce<Self, Args>
+{
+    type Output
+    fn call_once;
+    vtable: core::ops::function::FnOnce::{vtable}<Args, Self::Output>
+}
+
+// Full name: core::ops::function::FnMut
+#[fundamental]
+#[lang_item(FnMut)]
+pub trait FnMut<Self, Args>
+{
+    proof ImpliedClause0: (Self: FnOnce<Args>)
+    fn call_mut<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::ops::function::FnMut::{vtable}<Args, Self::ImpliedClause0::Output>
+}
+
+// Full name: core::ops::function::Fn
+#[fundamental]
+#[lang_item(Fn)]
+pub trait Fn<Self, Args>
+{
+    proof ImpliedClause0: (Self: FnMut<Args>)
+    fn call<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::ops::function::Fn::{vtable}<Args, Self::ImpliedClause0::ImpliedClause0::Output>
+}
+
+// Full name: core::option::Option
+#[lang_item(Option)]
+#[diagnostic_item("Option")]
+pub enum Option<T> {
+  None,
+  Some { _0: T },
+}
+
+struct (_,)<A> {
+  _0: A,
+}
+
+// Full name: core::option::{Option<T>}::map
+pub fn map<T, U, F>(_1: Option<T>, _2: F) -> Option<U>
+where
+    TraitClause0: (F: FnOnce<(T,)>),
+    TraitClause1: (F: Destruct),
+    TypeConstraint0: TraitClause0::Output = U,
+= <opaque>
+
+// Full name: test_crate::map_known_none::{closure}
+struct {closure}<'_0, '_1> {}
+
+// Full name: test_crate::map_known_none::{impl FnOnce<(&'_0 u8,)> for {closure}<'_0, '_1>}::call_once
+extern "rust-call" fn call_once<'_0, '_1>(_1: {closure}<'_0, '_1>, tupled_args: (&'_0 u8,)) -> &'_1 u8
+where
+    Outlives0: ('_0: '_1),
+{
+    let mut _0: &'0 u8; // return
+        where _0 :< &'_1 u8 (modulo loans and bottoms);
+    let mut _1: {closure}<'_0, '_1>; // arg #1
+        where _1 :< {closure}<'_0, '_1> (modulo loans and bottoms);
+    let mut tupled_args: (&'_0 u8,); // arg #2
+        where tupled_args :< (&'_0 u8,) (modulo loans and bottoms);
+    let mut _3: &'1 u8; // anonymous local
+    let v: &'2 u8; // local
+    let mut _5: &'2 u8; // anonymous local
+
+    check _1 := {closure}<'_0, '_1>
+    check tupled_args := (&'_0 u8,)
+    lifetime_start('3)
+    set '3: '_1
+    storage_live(_0)
+    check _0 :< &'3 u8 (modulo loans and bottoms)
+    storage_live(_3)
+    lifetime_start('1)
+    _3 = noretag move tupled_args._0
+    check tupled_args := (∅,)
+    check tupled_args :< (&'_0 u8,) (modulo loans and bottoms)
+    check _3 := &'_0 u8
+    storage_live(v)
+    storage_live(_5)
+    lifetime_start('1)
+    lifetime_start('4)
+    set '_0: '4
+    _5 = &'4 (*_3)
+    check _5 := &'4 u8
+    lifetime_start('2)
+    v = noretag move _5
+    check _5 := ∅
+    check v := &'4 u8
+    storage_dead(_5)
+    lifetime_start('2)
+    lifetime_start('5)
+    lifetime_start('6)
+    set '5: '6
+    set '6: '5
+    set '4: '6
+    lifetime_start('7)
+    set '7: '_1
+    set '4: '7
+    _0 = copy v
+    check _0 := &'4 u8
+    check _0 :< &'7 u8 (modulo loans and bottoms)
+    storage_dead(v)
+    storage_dead(_3)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    lifetime_start('8)
+    set '8: '_1
+    set '_1: '8
+    set _0 :< &'_1 u8
+    check _0 :< &'8 u8 (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::map_known_none::{impl FnOnce<(&'_0 u8,)> for {closure}<'_0, '_1>}
+impl<'_0, '_1> "impl_FnOnce_tuple_for_closure" FnOnce<(&'_0 u8,)> for {closure}<'_0, '_1>
+where
+    Outlives0: ('_0: '_1),
+{
+    type Output = &'_1 u8
+    fn call_once = call_once<'_0, '_1>
+    vtable: lazy
+}
+
+// Full name: test_crate::map_known_none
+#[charon::borrow_check(should_pass, does_pass)]
+pub fn map_known_none<'a>()
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let x: Option<&'0 u8>; // local
+        where x :< Option<&'a u8> (modulo loans and bottoms);
+        where x := Option<&'a u8> (modulo loans and bottoms);
+    let mut _2: Option<&'1 u8>; // anonymous local
+    let mut _3: Option<&'2 u8>; // anonymous local
+    let mut _4: {closure}<'3, '4>; // anonymous local
+    let mut _5: (); // anonymous local
+    let mut _6: Option<&'0 u8>; // anonymous local
+    let mut _7: {closure}<'3, '4>; // anonymous local
+    let mut _8: Option<&'1 u8>; // anonymous local
+    let mut _9: Option<&'2 u8>; // anonymous local
+    let mut _10: {closure}<'3, '4>; // anonymous local
+
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_5)
+    _5 = ()
+    check _5 := ()
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_5)
+    lifetime_start('5)
+    set '5: 'a
+    set 'a: '5
+    storage_live(x)
+    check x :< Option<&'5 u8> (modulo loans and bottoms)
+    storage_live(_6)
+    lifetime_start('6)
+    _6 = Option::None {  }
+    check _6 := Option<&'6 u8>::None { .. }
+    lifetime_start('0)
+    lifetime_start('7)
+    set '7: 'a
+    set 'a: '7
+    set '6: '7
+    x = noretag move _6
+    check _6 := ∅
+    check x := Option<&'6 u8>::None { .. }
+    check x :< Option<&'7 u8> (modulo loans and bottoms)
+    storage_dead(_6)
+    fake_read(x)
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('0)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('11)
+    set '9: '10
+    set '10: '9
+    set '10: '8
+    set '8: '10
+    set '8: '11
+    set '11: '8
+    set '6: '11
+    _3 = copy x
+    check _3 := Option<&'6 u8>::None { .. }
+    storage_live(_4)
+    storage_live(_7)
+    lifetime_start('12)
+    lifetime_start('13)
+    _7 = {closure} {  }
+    check _7 := {closure}<'12, '13>
+    lifetime_start('3)
+    lifetime_start('4)
+    _4 = noretag move _7
+    check _7 := ∅
+    check _4 := {closure}<'12, '13>
+    storage_dead(_7)
+    storage_live(_8)
+    storage_live(_9)
+    lifetime_start('2)
+    _9 = noretag move _3
+    check _3 := ∅
+    check _9 := Option<&'6 u8>::None { .. }
+    storage_live(_10)
+    lifetime_start('3)
+    lifetime_start('4)
+    _10 = noretag move _4
+    check _4 := ∅
+    check _10 := {closure}<'12, '13>
+    lifetime_start('14)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('17)
+    lifetime_start('18)
+    lifetime_start('19)
+    lifetime_start('20)
+    lifetime_start('21)
+    lifetime_start('22)
+    lifetime_start('23)
+    lifetime_start('24)
+    set '18: '19
+    set '18: '20
+    set '20: '18
+    set '19: '21
+    set '21: '19
+    set '18: '22
+    set '22: '18
+    set '20: '16
+    set '16: '20
+    set '21: '17
+    set '17: '21
+    set '22: '14
+    set '14: '22
+    set '23: '16
+    set '16: '23
+    set '24: '17
+    set '17: '24
+    set '19: '15
+    set '15: '19
+    set '6: '14
+    set '12: '16
+    set '16: '12
+    set '13: '17
+    set '17: '13
+    _8 = map<&'14 u8, &'15 u8, {closure}<'16, '17>>[impl_FnOnce_tuple_for_closure<'18, '19>, {built_in impl Destruct for {closure}<'23, '24>}](move _9, move _10)
+    ↳⚡ check _9 := ∅
+        check _10 := ∅
+        check _0 := ()
+        check x := Option<&'6 u8>::None { .. }
+        check _2 := ∅
+        check _3 := ∅
+        check _4 := ∅
+        check _8 := ∅
+        check '6: 'a
+        storage_dead(_10)
+        storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(x)
+        storage_dead(_0)
+        unwind_continue
+    check _8 := Option<&'15 u8>
+    check _9 := ∅
+    check _10 := ∅
+    check _0 := ()
+    check x := Option<&'6 u8>::None { .. }
+    check _2 := ∅
+    check _3 := ∅
+    check _4 := ∅
+    check '6: 'a
+    check '6: '15
+    lifetime_start('1)
+    _2 = noretag move _8
+    check _8 := ∅
+    check _2 := Option<&'15 u8>
+    storage_dead(_8)
+    storage_dead(_9)
+    storage_dead(_10)
+    check _0 := ()
+    check x := Option<&'6 u8>::None { .. }
+    check _2 := Option<&'15 u8>
+    check _3 := ∅
+    check _4 := ∅
+    check '6: 'a
+    check '6: '15
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(_2)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::call_dyn_fn
+#[charon::borrow_check(should_pass, does_pass)]
+pub fn call_dyn_fn<'_0, T>(x: T, f: &'_0 (dyn Fn<(T,), ImpliedClause0::ImpliedClause0::Output = ()> + '_0))
+where
+    Outlives0: (T: '_0),
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let x: T; // arg #1
+        where x :< T (modulo loans and bottoms);
+    let f: &'0 (dyn Fn<(T,), ImpliedClause0::ImpliedClause0::Output = ()> + '1); // arg #2
+        where f :< &'_0 (dyn Fn<(T,), ImpliedClause0::ImpliedClause0::Output = ()> + '_0) (modulo loans and bottoms);
+    let mut _3: &'2 (dyn Fn<(T,), ImpliedClause0::ImpliedClause0::Output = ()> + '3); // anonymous local
+    let mut _4: (T,); // anonymous local
+    let mut _5: T; // anonymous local
+    let mut _6: (); // anonymous local
+    let mut _7: &'static core::ops::function::Fn::{vtable}<(T,), ()>; // anonymous local
+    let mut _8: &'2 (dyn Fn<(T,), ImpliedClause0::ImpliedClause0::Output = ()> + '3); // anonymous local
+    let mut _9: T; // anonymous local
+    let mut _10: (T,); // anonymous local
+    let mut _11: (); // anonymous local
+    let mut _12: &'2 (dyn Fn<(T,), ImpliedClause0::ImpliedClause0::Output = ()> + '3); // anonymous local
+    let mut _13: (T,); // anonymous local
+
+    check x := T
+    check f := &'_0 (dyn Fn<(T,), ImpliedClause0::ImpliedClause0::Output = ()> + '_0)
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_6)
+    _6 = ()
+    check _6 := ()
+    _0 = noretag move _6
+    check _6 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_6)
+    storage_live(_3)
+    storage_live(_7)
+    lifetime_start('0)
+    lifetime_start('1)
+    _7 = noretag read f.metadata
+    check _7 := &'static core::ops::function::Fn::{vtable}<(T,), ()>
+    storage_live(_8)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('4)
+    lifetime_start('5)
+    set '_0: '5
+    _8 = &'5 (*f) with_metadata(move _7)
+    check _7 := ∅
+    check _8 := &'5 (dyn Fn<(T,), ImpliedClause0::ImpliedClause0::Output = ()> + '_0)
+    storage_dead(_7)
+    lifetime_start('2)
+    lifetime_start('3)
+    _3 = noretag move _8
+    check _8 := ∅
+    check _3 := &'5 (dyn Fn<(T,), ImpliedClause0::ImpliedClause0::Output = ()> + '_0)
+    storage_dead(_8)
+    storage_live(_4)
+    storage_live(_5)
+    _5 = move x
+    check x := ∅
+    check x :< T (modulo loans and bottoms)
+    check _5 := T
+    storage_live(_9)
+    _9 = noretag move _5
+    check _5 := ∅
+    check _9 := T
+    storage_live(_10)
+    _10 = (move _9,)
+    check _9 := ∅
+    check _10 := (T,)
+    storage_dead(_9)
+    _4 = noretag move _10
+    check _10 := ∅
+    check _4 := (T,)
+    storage_dead(_10)
+    storage_live(_11)
+    storage_live(_12)
+    lifetime_start('2)
+    lifetime_start('3)
+    _12 = noretag move _3
+    check _3 := ∅
+    check _12 := &'5 (dyn Fn<(T,), ImpliedClause0::ImpliedClause0::Output = ()> + '_0)
+    storage_live(_13)
+    _13 = noretag move _4
+    check _4 := ∅
+    check _13 := (T,)
+    lifetime_start('6)
+    lifetime_start('7)
+    set T: '7
+    set '6: '7
+    set '5: '7
+    set '_0: '6
+    _11 = Fn<(dyn Fn<(T,), ImpliedClause0::ImpliedClause0::Output = ()> + '6), (T,)>::call<'7>(move _12, move _13)
+    ↳⚡ check _12 := ∅
+        check _13 := ∅
+        check _0 := ()
+        check x := ∅
+        check f := &'_0 (dyn Fn<(T,), ImpliedClause0::ImpliedClause0::Output = ()> + '_0)
+        check _3 := ∅
+        check _4 := ∅
+        check _5 := ∅
+        check _11 := ∅
+        storage_dead(f)
+        storage_dead(x)
+        storage_dead(_13)
+        storage_dead(_12)
+        storage_dead(_11)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_0)
+        unwind_continue
+    check _11 := ()
+    check _12 := ∅
+    check _13 := ∅
+    check _0 := ()
+    check x := ∅
+    check f := &'_0 (dyn Fn<(T,), ImpliedClause0::ImpliedClause0::Output = ()> + '_0)
+    check _3 := ∅
+    check _4 := ∅
+    check _5 := ∅
+    _0 = noretag move _11
+    check _11 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_11)
+    storage_dead(_12)
+    storage_dead(_13)
+    check _0 := ()
+    check x := ∅
+    check f := &'_0 (dyn Fn<(T,), ImpliedClause0::ImpliedClause0::Output = ()> + '_0)
+    check _3 := ∅
+    check _4 := ∅
+    check _5 := ∅
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(f)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::promoted_generic_bound::{promoted_const}
+fn {promoted_const}<'a, T>() -> &'static ()
+where
+    Outlives0: (T: 'a),
+{
+    let mut _0: &'0 (); // return
+        where _0 :< &'static () (modulo loans and bottoms);
+    let mut _1: (); // anonymous local
+    let mut _2: (); // anonymous local
+    let mut _3: &'0 (); // anonymous local
+
+    lifetime_start('1)
+    set '1: 'static
+    storage_live(_0)
+    check _0 :< &'1 () (modulo loans and bottoms)
+    storage_live(_1)
+    storage_live(_2)
+    _2 = ()
+    check _2 := ()
+    _1 = noretag move _2
+    check _2 := ∅
+    check _1 := ()
+    storage_dead(_2)
+    storage_live(_3)
+    lifetime_start('2)
+    _3 = &'2 _1
+    check _1 := shared_loan '2 ()
+    check _3 := &'2 ()
+    lifetime_start('0)
+    lifetime_start('3)
+    set '3: 'static
+    set '2: '3
+    _0 = noretag move _3
+    check _3 := ∅
+    check _0 := &'2 ()
+    check _0 :< &'3 () (modulo loans and bottoms)
+    storage_dead(_3)
+    lifetime_start('4)
+    set '4: 'static
+    set _0 :< &'static ()
+    check _0 :< &'4 () (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::promoted_generic_bound::{promoted_const}
+const {promoted_const}<'a, T>: &'static ()
+where
+    Outlives0: (T: 'a),
+ = {promoted_const}<'a, T>()
+
+// Full name: test_crate::promoted_generic_bound
+#[charon::borrow_check(should_pass, does_pass)]
+pub fn promoted_generic_bound<'a, T>() -> &'a ()
+where
+    Outlives0: (T: 'a),
+{
+    let mut _0: &'0 (); // return
+        where _0 :< &'a () (modulo loans and bottoms);
+    let _1: &'1 (); // anonymous local
+    let mut _2: &'2 (); // anonymous local
+    let mut _3: &'1 (); // anonymous local
+    let mut _4: &'0 (); // anonymous local
+
+    lifetime_start('3)
+    set '3: 'a
+    storage_live(_0)
+    check _0 :< &'3 () (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_1)
+    lifetime_start('4)
+    set T: '4
+    _2 = const {promoted_const}<'4, T>
+    check _2 := &'static ()
+    storage_live(_3)
+    lifetime_start('2)
+    lifetime_start('5)
+    _3 = &'5 (*_2)
+    check _3 := &'5 ()
+    lifetime_start('1)
+    _1 = noretag move _3
+    check _3 := ∅
+    check _1 := &'5 ()
+    storage_dead(_3)
+    storage_live(_4)
+    lifetime_start('1)
+    lifetime_start('6)
+    set '5: '6
+    _4 = &'6 (*_1)
+    check _4 := &'6 ()
+    lifetime_start('0)
+    lifetime_start('7)
+    set '7: 'a
+    set '6: '7
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := &'6 ()
+    check _0 :< &'7 () (modulo loans and bottoms)
+    storage_dead(_4)
+    storage_dead(_1)
+    storage_dead(_2)
+    lifetime_start('8)
+    set '8: 'a
+    set 'a: '8
+    set _0 :< &'a ()
+    check _0 :< &'8 () (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::Tree
+pub enum Tree<mut 'a>
+where
+    Outlives0: ('a: 'a),
+{
+  Leaf,
+  Branch { _0: &'a mut Tree<'a>, _1: u32 },
+}
+
+// Full name: test_crate::guarded_reborrow
+#[charon::borrow_check(should_pass, does_fail)]
+pub fn guarded_reborrow<'a, 'b>(tree: &'b mut Tree<'a>, key: u32) -> &'b mut Tree<'a>
+where
+    Outlives0: ('a: 'b),
+{
+    let mut _0: &'3 mut Tree<'4>; // return
+        where _0 :< &'b mut Tree<'a> (modulo loans and bottoms);
+    let tree: &'5 mut Tree<'6>; // arg #1
+        where tree :< &'b mut Tree<'a> (modulo loans and bottoms);
+    let key: u32; // arg #2
+        where key :< u32 (modulo loans and bottoms);
+    let mut _3: &'7 mut Tree<'8>; // anonymous local
+    let mut _4: &'9 mut Tree<'10>; // anonymous local
+    let mut _5: &'14 &'15 mut Tree<'16>; // anonymous local
+    let mut _6: &'19 Tree<'20>; // anonymous local
+    let child_7: &'24 mut &'25 mut Tree<'26>; // local
+    let child_8: &'31 &'32 mut &'33 mut Tree<'34>; // local
+    let value_9: &'36 mut u32; // local
+    let value_10: &'39 &'40 mut u32; // local
+    let mut _11: bool; // anonymous local
+    let mut _12: u32; // anonymous local
+    let mut _13: u32; // anonymous local
+    let mut _14: &'41 mut Tree<'42>; // anonymous local
+    let mut _15: &'43 mut Tree<'44>; // anonymous local
+    let mut _16: u32; // anonymous local
+    let other: &'45 mut Tree<'46>; // local
+    let mut _18: &'24 mut &'25 mut Tree<'26>; // anonymous local
+    let mut _19: &'31 &'32 mut &'33 mut Tree<'34>; // anonymous local
+    let mut _20: &'36 mut u32; // anonymous local
+    let mut _21: &'39 &'40 mut u32; // anonymous local
+    let mut _22: &'14 &'15 mut Tree<'16>; // anonymous local
+    let mut _23: &'19 Tree<'20>; // anonymous local
+    let mut _24: u32; // anonymous local
+    let mut _25: u32; // anonymous local
+    let mut _26: bool; // anonymous local
+    let mut _27: &'9 mut Tree<'10>; // anonymous local
+    let mut _28: &'43 mut Tree<'44>; // anonymous local
+    let mut _29: &'7 mut Tree<'8>; // anonymous local
+    let mut _30: &'3 mut Tree<'4>; // anonymous local
+    let mut _31: &'9 mut Tree<'10>; // anonymous local
+    let mut _32: bool; // anonymous local
+    let mut _33: &'41 mut Tree<'42>; // anonymous local
+    let mut _34: &'43 mut Tree<'44>; // anonymous local
+    let mut _35: u32; // anonymous local
+
+    // error: BorrowCheck("cannot project a bottom")
+    check tree := &'b mut Tree<'a>
+    check key := u32
+    lifetime_start('106)
+    lifetime_start('107)
+    set '106: 'b
+    set '107: 'a
+    set 'a: '107
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< &'106 mut Tree<'107> (modulo loans and bottoms)
+    storage_live(_5)
+    storage_live(_6)
+    storage_live(_3)
+    storage_live(_4)
+    match (*tree) {
+        Tree::Branch => {
+            lifetime_start('108)
+            lifetime_start('109)
+            set '108: 'b
+            set '109: 'a
+            set 'a: '109
+            set 'b: '108
+            check tree := &'b mut (Tree<'a> | Tree<'a>::Branch { .. })
+            check tree :< &'108 mut Tree<'109> (modulo loans and bottoms)
+            check _0 := ∅
+            check tree := &'b mut (Tree<'a> | Tree<'a>::Branch { .. })
+            check key := u32
+            check _3 := ∅
+            check _4 := ∅
+            check _5 := ∅
+            check _6 := ∅
+            storage_live(child_8)
+            storage_live(child_7)
+            storage_live(_18)
+            lifetime_start('112)
+            lifetime_start('113)
+            lifetime_start('5)
+            lifetime_start('6)
+            lifetime_start('51)
+            lifetime_start('53)
+            lifetime_start('54)
+            lifetime_start('55)
+            lifetime_start('114)
+            lifetime_start('115)
+            set '114: 'b
+            set '115: 'a
+            set 'a: '115
+            set 'b: '114
+            set '112: '115
+            set '113: '115
+            set '115: '113
+            _18 = &'55 mut ((*tree) as variant Tree::Branch)._0
+            check tree := &'b mut (Tree<'a> | Tree<'a>::Branch { _0: mut_loan '55 &'112 mut Tree<'113>, .. })
+            check tree :< &'114 mut Tree<'115> (modulo loans and bottoms)
+            check _18 := &'55 mut (&'112 mut Tree<'113> | &'a mut Tree<'a>)
+            set 'a: '112
+            lifetime_start('24)
+            lifetime_start('25)
+            lifetime_start('26)
+            child_7 = noretag move _18
+            check _18 := ∅
+            check child_7 := &'55 mut (&'112 mut Tree<'113> | &'a mut Tree<'a>)
+            storage_dead(_18)
+            storage_live(_19)
+            lifetime_start('24)
+            lifetime_start('25)
+            lifetime_start('26)
+            lifetime_start('56)
+            _19 = &'56 child_7
+            check child_7 := shared_loan '56 &'55 mut (&'112 mut Tree<'113> | &'a mut Tree<'a>)
+            check _19 := &'56 &'55 mut (&'112 mut Tree<'113> | &'a mut Tree<'a>)
+            lifetime_start('31)
+            lifetime_start('32)
+            lifetime_start('33)
+            lifetime_start('34)
+            child_8 = noretag move _19
+            check _19 := ∅
+            check child_8 := &'56 &'55 mut (&'112 mut Tree<'113> | &'a mut Tree<'a>)
+            storage_dead(_19)
+            storage_live(value_10)
+            storage_live(value_9)
+            storage_live(_20)
+            lifetime_start('5)
+            lifetime_start('6)
+            lifetime_start('57)
+            lifetime_start('59)
+            lifetime_start('116)
+            lifetime_start('117)
+            set '116: 'b
+            set '117: 'a
+            set 'a: '117
+            set 'b: '116
+            _20 = &'59 mut ((*tree) as variant Tree::Branch)._1
+            check tree := &'b mut (Tree<'a> | Tree<'a>::Branch { _0: mut_loan '55 &'112 mut Tree<'113>, _1: mut_loan '59 u32, .. })
+            check tree :< &'116 mut Tree<'117> (modulo loans and bottoms)
+            check _20 := &'59 mut u32
+            lifetime_start('36)
+            value_9 = noretag move _20
+            check _20 := ∅
+            check value_9 := &'59 mut u32
+            storage_dead(_20)
+            storage_live(_21)
+            lifetime_start('36)
+            lifetime_start('60)
+            _21 = &'60 value_9
+            check value_9 := shared_loan '60 &'59 mut u32
+            check _21 := &'60 &'59 mut u32
+            lifetime_start('39)
+            lifetime_start('40)
+            value_10 = noretag move _21
+            check _21 := ∅
+            check value_10 := &'60 &'59 mut u32
+            storage_dead(_21)
+            storage_live(_22)
+            lifetime_start('5)
+            lifetime_start('6)
+            lifetime_start('61)
+            lifetime_start('118)
+            lifetime_start('119)
+            set '118: 'b
+            set '119: 'a
+            set 'a: '119
+            set 'b: '118
+            _22 = &'61 shallow tree
+            check tree := shared_loan '61 &'b mut (Tree<'a> | Tree<'a>::Branch { _0: mut_loan '55 &'112 mut Tree<'113>, _1: mut_loan '59 u32, .. })
+            check tree :< &'118 mut Tree<'119> (modulo loans and bottoms)
+            check _22 := &'61 &'b mut (Tree<'a> | Tree<'a>::Branch { _0: mut_loan '55 &'112 mut Tree<'113>, _1: mut_loan '59 u32, .. })
+            lifetime_start('14)
+            lifetime_start('15)
+            lifetime_start('16)
+            _5 = noretag move _22
+            check _22 := ∅
+            check _5 := &'61 &'b mut (Tree<'a> | Tree<'a>::Branch { _0: mut_loan '55 &'112 mut Tree<'113>, _1: mut_loan '59 u32, .. })
+            storage_dead(_22)
+            storage_live(_23)
+            lifetime_end('55)
+            lifetime_start('120)
+            lifetime_start('121)
+            set '120: 'b
+            set '121: 'a
+            set 'a: '121
+            set 'b: '120
+            set tree :< shared_loan '61 &'b mut (Tree<'a> | Tree<'a>::Branch { _0: &'112 mut Tree<'113>, _1: mut_loan '59 u32, .. })
+            check tree :< &'120 mut Tree<'121> (modulo loans and bottoms)
+            set _5 :< &'61 &'b mut (Tree<'a> | Tree<'a>::Branch { _0: &'112 mut Tree<'113>, _1: mut_loan '59 u32, .. })
+            set child_7 :< shared_loan '56 ⊥
+            set child_8 :< &'56 ⊥
+            lifetime_end('59)
+            lifetime_start('122)
+            lifetime_start('123)
+            set '122: 'b
+            set '123: 'a
+            set 'a: '123
+            set 'b: '122
+            set tree :< shared_loan '61 &'b mut (Tree<'a> | Tree<'a>::Branch { _0: &'112 mut Tree<'113>, _1: u32, .. })
+            check tree :< &'122 mut Tree<'123> (modulo loans and bottoms)
+            set _5 :< &'61 &'b mut (Tree<'a> | Tree<'a>::Branch { _0: &'112 mut Tree<'113>, _1: u32, .. })
+            set value_9 :< shared_loan '60 ⊥
+            set value_10 :< &'60 ⊥
+            lifetime_start('5)
+            lifetime_start('6)
+            lifetime_start('62)
+            lifetime_start('63)
+            set '61: '63
+            set 'b: '63
+            _23 = &'63 shallow (*tree)
+            check _23 := &'63 Tree<'a>::Branch { _0: &'112 mut Tree<'113>, _1: u32, .. }
+            lifetime_start('19)
+            lifetime_start('20)
+            _6 = noretag move _23
+            check _23 := ∅
+            check _6 := &'63 Tree<'a>::Branch { _0: &'112 mut Tree<'113>, _1: u32, .. }
+            storage_dead(_23)
+            storage_live(_11)
+            storage_live(_12)
+            _12 = copy (*(*value_10))
+            // error: BorrowCheck("cannot project a bottom")
+            storage_live(_13)
+            _13 = copy key
+            storage_live(_24)
+            _24 = noretag move _12
+            storage_live(_25)
+            _25 = noretag move _13
+            storage_live(_26)
+            _26 = move _24 > move _25
+            storage_dead(_24)
+            storage_dead(_25)
+            _11 = noretag move _26
+            storage_dead(_26)
+            storage_live(_32)
+            _32 = noretag move _11
+            if move _32 {
+                storage_dead(_32)
+                storage_dead(_13)
+                storage_dead(_12)
+                storage_dead(_11)
+                fake_read(_5)
+                fake_read(_6)
+                storage_live(_14)
+                storage_live(_15)
+                storage_live(_28)
+                _28 = &'70 two-phase-mut (*(*child_7))
+                _15 = noretag move _28
+                storage_dead(_28)
+                storage_live(_16)
+                _16 = copy key
+                storage_live(_33)
+                storage_live(_34)
+                _34 = noretag move _15
+                storage_live(_35)
+                _35 = noretag move _16
+                _33 = guarded_reborrow<'78, '79>(move _34, move _35)
+                ↳⚡ storage_dead(_6)
+                    storage_dead(_5)
+                    storage_dead(key)
+                    storage_dead(tree)
+                    unwind_continue
+                _14 = noretag move _33
+                storage_dead(_33)
+                storage_dead(_34)
+                storage_dead(_35)
+                storage_live(_31)
+                _31 = &'85 mut (*_14)
+                _4 = noretag move _31
+                storage_dead(_31)
+                storage_dead(_16)
+                storage_dead(_15)
+                storage_dead(_14)
+                storage_dead(value_9)
+                storage_dead(value_10)
+                storage_dead(child_7)
+                storage_dead(child_8)
+            } else {
+                storage_dead(_32)
+                storage_dead(_13)
+                storage_dead(_12)
+                storage_dead(_11)
+                storage_dead(value_9)
+                storage_dead(value_10)
+                storage_dead(child_7)
+                storage_dead(child_8)
+                storage_live(other)
+                other = move tree
+                storage_live(_27)
+                _27 = &'66 mut (*other)
+                _4 = noretag move _27
+                storage_dead(_27)
+                storage_dead(other)
+            }
+        },
+        _ => {
+            storage_live(other)
+            other = move tree
+            storage_live(_27)
+            _27 = &'66 mut (*other)
+            _4 = noretag move _27
+            storage_dead(_27)
+            storage_dead(other)
+        },
+    }
+    storage_live(_29)
+    _29 = &'81 mut (*_4)
+    _3 = noretag move _29
+    storage_dead(_29)
+    storage_live(_30)
+    _30 = &'83 mut (*_3)
+    _0 = noretag move _30
+    storage_dead(_30)
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(_6)
+    storage_dead(_5)
+    storage_dead(key)
+    storage_dead(tree)
+    return
+}
+
+
+

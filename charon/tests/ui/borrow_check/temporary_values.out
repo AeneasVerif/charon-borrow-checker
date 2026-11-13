@@ -1,0 +1,431 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+struct (_, _)<A, B> {
+  _0: A,
+  _1: B,
+}
+
+// Full name: test_crate::use_unaffected_component
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn use_unaffected_component() -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32 (modulo loans and bottoms);
+    let value: u32; // local
+    let reference: &'1 u32; // local
+    let mut pair: (&'7 u32, &'8 &'9 u32); // local
+    let mut _4: &'10 u32; // anonymous local
+    let mut _5: &'11 &'12 u32; // anonymous local
+    let borrowed: &'13 &'14 u32; // local
+    let mut _7: &'15 u32; // anonymous local
+    let _8: &'16 u32; // anonymous local
+    let mut _9: &'17 &'18 u32; // anonymous local
+    let mut _10: &'1 u32; // anonymous local
+    let mut _11: &'10 u32; // anonymous local
+    let mut _12: &'11 &'12 u32; // anonymous local
+    let mut _13: &'10 u32; // anonymous local
+    let mut _14: &'11 &'12 u32; // anonymous local
+    let mut _15: (&'7 u32, &'8 &'9 u32); // anonymous local
+    let mut _16: &'13 &'14 u32; // anonymous local
+    let mut _17: &'16 u32; // anonymous local
+    let mut _18: &'15 u32; // anonymous local
+    let mut _19: &'17 &'18 u32; // anonymous local
+    let mut _20: &'15 u32; // anonymous local
+    let mut _21: &'17 &'18 u32; // anonymous local
+    let mut _22: (&'7 u32, &'8 &'9 u32); // anonymous local
+
+    // error: BorrowCheck("cannot end lifetime '31 required by the current operation")
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< u32 (modulo loans and bottoms)
+    storage_live(value)
+    value = const 7u32
+    check value := u32
+    fake_read(value)
+    storage_live(reference)
+    storage_live(_10)
+    lifetime_start('20)
+    _10 = &'20 value
+    check value := shared_loan '20 u32
+    check _10 := &'20 u32
+    lifetime_start('1)
+    reference = noretag move _10
+    check _10 := ∅
+    check reference := &'20 u32
+    storage_dead(_10)
+    fake_read(reference)
+    storage_live(pair)
+    storage_live(_4)
+    storage_live(_11)
+    lifetime_start('21)
+    set '20: '21
+    _11 = &'21 value
+    check _11 := &'21 u32
+    lifetime_start('10)
+    _4 = noretag move _11
+    check _11 := ∅
+    check _4 := &'21 u32
+    storage_dead(_11)
+    storage_live(_5)
+    storage_live(_12)
+    lifetime_start('1)
+    lifetime_start('22)
+    _12 = &'22 reference
+    check reference := shared_loan '22 &'20 u32
+    check _12 := &'22 &'20 u32
+    lifetime_start('11)
+    lifetime_start('12)
+    _5 = noretag move _12
+    check _12 := ∅
+    check _5 := &'22 &'20 u32
+    storage_dead(_12)
+    storage_live(_13)
+    lifetime_start('10)
+    _13 = noretag move _4
+    check _4 := ∅
+    check _13 := &'21 u32
+    storage_live(_14)
+    lifetime_start('11)
+    lifetime_start('12)
+    _14 = noretag move _5
+    check _5 := ∅
+    check _14 := &'22 &'20 u32
+    storage_live(_15)
+    lifetime_start('23)
+    lifetime_start('24)
+    lifetime_start('25)
+    lifetime_start('10)
+    lifetime_start('11)
+    lifetime_start('12)
+    set '21: '23
+    set '22: '24
+    set '20: '25
+    _15 = (move _13, move _14)
+    check _13 := ∅
+    check _14 := ∅
+    check _15 := (&'21 u32, &'22 &'20 u32)
+    storage_dead(_13)
+    storage_dead(_14)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('9)
+    pair = noretag move _15
+    check _15 := ∅
+    check pair := (&'21 u32, &'22 &'20 u32)
+    storage_dead(_15)
+    storage_dead(_5)
+    storage_dead(_4)
+    fake_read(pair)
+    storage_live(borrowed)
+    storage_live(_16)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('26)
+    lifetime_start('27)
+    _16 = &'27 pair._0
+    check pair := (shared_loan '27 &'21 u32, &'22 &'20 u32)
+    check _16 := &'27 &'21 u32
+    lifetime_start('13)
+    lifetime_start('14)
+    borrowed = noretag move _16
+    check _16 := ∅
+    check borrowed := &'27 &'21 u32
+    storage_dead(_16)
+    fake_read(borrowed)
+    storage_live(_7)
+    storage_live(_8)
+    storage_live(_17)
+    lifetime_start('28)
+    set '20: '28
+    _17 = &'28 value
+    check _17 := &'28 u32
+    lifetime_start('16)
+    _8 = noretag move _17
+    check _17 := ∅
+    check _8 := &'28 u32
+    storage_dead(_17)
+    storage_live(_18)
+    lifetime_start('16)
+    lifetime_start('29)
+    set '28: '29
+    _18 = &'29 (*_8)
+    check _18 := &'29 u32
+    lifetime_start('15)
+    _7 = noretag move _18
+    check _18 := ∅
+    check _7 := &'29 u32
+    storage_dead(_18)
+    storage_live(_9)
+    storage_live(_19)
+    lifetime_start('13)
+    lifetime_start('14)
+    lifetime_start('30)
+    lifetime_start('31)
+    set '27: '31
+    _19 = &'31 (*borrowed)
+    check _19 := &'31 &'21 u32
+    lifetime_start('17)
+    lifetime_start('18)
+    _9 = noretag move _19
+    check _19 := ∅
+    check _9 := &'31 &'21 u32
+    storage_dead(_19)
+    storage_live(_20)
+    lifetime_start('15)
+    _20 = noretag move _7
+    check _7 := ∅
+    check _20 := &'29 u32
+    storage_live(_21)
+    lifetime_start('17)
+    lifetime_start('18)
+    _21 = noretag move _9
+    check _9 := ∅
+    check _21 := &'31 &'21 u32
+    storage_live(_22)
+    lifetime_start('32)
+    lifetime_start('33)
+    lifetime_start('34)
+    lifetime_start('15)
+    lifetime_start('17)
+    lifetime_start('18)
+    set '29: '32
+    set '31: '33
+    set '21: '34
+    _22 = (move _20, move _21)
+    check _20 := ∅
+    check _21 := ∅
+    check _22 := (&'29 u32, &'31 &'21 u32)
+    storage_dead(_20)
+    storage_dead(_21)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('9)
+    pair = noretag move _22
+    // error: BorrowCheck("cannot end lifetime '31 required by the current operation")
+    storage_dead(_22)
+    storage_dead(_9)
+    storage_dead(_7)
+    storage_dead(_8)
+    _0 = copy (*pair._0)
+    storage_dead(borrowed)
+    storage_dead(pair)
+    storage_dead(reference)
+    storage_dead(value)
+    return
+}
+
+// Full name: test_crate::use_invalidated_component
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn use_invalidated_component() -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32 (modulo loans and bottoms);
+    let value: u32; // local
+    let reference: &'1 u32; // local
+    let mut pair: (&'7 u32, &'8 &'9 u32); // local
+    let mut _4: &'10 u32; // anonymous local
+    let mut _5: &'11 &'12 u32; // anonymous local
+    let borrowed: &'13 &'14 u32; // local
+    let mut _7: &'15 u32; // anonymous local
+    let _8: &'16 u32; // anonymous local
+    let mut _9: &'17 &'18 u32; // anonymous local
+    let mut _10: &'1 u32; // anonymous local
+    let mut _11: &'10 u32; // anonymous local
+    let mut _12: &'11 &'12 u32; // anonymous local
+    let mut _13: &'10 u32; // anonymous local
+    let mut _14: &'11 &'12 u32; // anonymous local
+    let mut _15: (&'7 u32, &'8 &'9 u32); // anonymous local
+    let mut _16: &'13 &'14 u32; // anonymous local
+    let mut _17: &'16 u32; // anonymous local
+    let mut _18: &'15 u32; // anonymous local
+    let mut _19: &'17 &'18 u32; // anonymous local
+    let mut _20: &'15 u32; // anonymous local
+    let mut _21: &'17 &'18 u32; // anonymous local
+    let mut _22: (&'7 u32, &'8 &'9 u32); // anonymous local
+
+    // error: BorrowCheck("cannot end lifetime '33 required by the current operation")
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< u32 (modulo loans and bottoms)
+    storage_live(value)
+    value = const 7u32
+    check value := u32
+    fake_read(value)
+    storage_live(reference)
+    storage_live(_10)
+    lifetime_start('22)
+    _10 = &'22 value
+    check value := shared_loan '22 u32
+    check _10 := &'22 u32
+    lifetime_start('1)
+    reference = noretag move _10
+    check _10 := ∅
+    check reference := &'22 u32
+    storage_dead(_10)
+    fake_read(reference)
+    storage_live(pair)
+    storage_live(_4)
+    storage_live(_11)
+    lifetime_start('23)
+    set '22: '23
+    _11 = &'23 value
+    check _11 := &'23 u32
+    lifetime_start('10)
+    _4 = noretag move _11
+    check _11 := ∅
+    check _4 := &'23 u32
+    storage_dead(_11)
+    storage_live(_5)
+    storage_live(_12)
+    lifetime_start('1)
+    lifetime_start('24)
+    _12 = &'24 reference
+    check reference := shared_loan '24 &'22 u32
+    check _12 := &'24 &'22 u32
+    lifetime_start('11)
+    lifetime_start('12)
+    _5 = noretag move _12
+    check _12 := ∅
+    check _5 := &'24 &'22 u32
+    storage_dead(_12)
+    storage_live(_13)
+    lifetime_start('10)
+    _13 = noretag move _4
+    check _4 := ∅
+    check _13 := &'23 u32
+    storage_live(_14)
+    lifetime_start('11)
+    lifetime_start('12)
+    _14 = noretag move _5
+    check _5 := ∅
+    check _14 := &'24 &'22 u32
+    storage_live(_15)
+    lifetime_start('25)
+    lifetime_start('26)
+    lifetime_start('27)
+    lifetime_start('10)
+    lifetime_start('11)
+    lifetime_start('12)
+    set '23: '25
+    set '24: '26
+    set '22: '27
+    _15 = (move _13, move _14)
+    check _13 := ∅
+    check _14 := ∅
+    check _15 := (&'23 u32, &'24 &'22 u32)
+    storage_dead(_13)
+    storage_dead(_14)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('9)
+    pair = noretag move _15
+    check _15 := ∅
+    check pair := (&'23 u32, &'24 &'22 u32)
+    storage_dead(_15)
+    storage_dead(_5)
+    storage_dead(_4)
+    fake_read(pair)
+    storage_live(borrowed)
+    storage_live(_16)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('28)
+    lifetime_start('29)
+    _16 = &'29 pair._0
+    check pair := (shared_loan '29 &'23 u32, &'24 &'22 u32)
+    check _16 := &'29 &'23 u32
+    lifetime_start('13)
+    lifetime_start('14)
+    borrowed = noretag move _16
+    check _16 := ∅
+    check borrowed := &'29 &'23 u32
+    storage_dead(_16)
+    fake_read(borrowed)
+    storage_live(_7)
+    storage_live(_8)
+    storage_live(_17)
+    lifetime_start('30)
+    set '22: '30
+    _17 = &'30 value
+    check _17 := &'30 u32
+    lifetime_start('16)
+    _8 = noretag move _17
+    check _17 := ∅
+    check _8 := &'30 u32
+    storage_dead(_17)
+    storage_live(_18)
+    lifetime_start('16)
+    lifetime_start('31)
+    set '30: '31
+    _18 = &'31 (*_8)
+    check _18 := &'31 u32
+    lifetime_start('15)
+    _7 = noretag move _18
+    check _18 := ∅
+    check _7 := &'31 u32
+    storage_dead(_18)
+    storage_live(_9)
+    storage_live(_19)
+    lifetime_start('13)
+    lifetime_start('14)
+    lifetime_start('32)
+    lifetime_start('33)
+    set '29: '33
+    _19 = &'33 (*borrowed)
+    check _19 := &'33 &'23 u32
+    lifetime_start('17)
+    lifetime_start('18)
+    _9 = noretag move _19
+    check _19 := ∅
+    check _9 := &'33 &'23 u32
+    storage_dead(_19)
+    storage_live(_20)
+    lifetime_start('15)
+    _20 = noretag move _7
+    check _7 := ∅
+    check _20 := &'31 u32
+    storage_live(_21)
+    lifetime_start('17)
+    lifetime_start('18)
+    _21 = noretag move _9
+    check _9 := ∅
+    check _21 := &'33 &'23 u32
+    storage_live(_22)
+    lifetime_start('34)
+    lifetime_start('35)
+    lifetime_start('36)
+    lifetime_start('15)
+    lifetime_start('17)
+    lifetime_start('18)
+    set '31: '34
+    set '33: '35
+    set '23: '36
+    _22 = (move _20, move _21)
+    check _20 := ∅
+    check _21 := ∅
+    check _22 := (&'31 u32, &'33 &'23 u32)
+    storage_dead(_20)
+    storage_dead(_21)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('9)
+    pair = noretag move _22
+    // error: BorrowCheck("cannot end lifetime '33 required by the current operation")
+    storage_dead(_22)
+    storage_dead(_9)
+    storage_dead(_7)
+    storage_dead(_8)
+    _0 = copy (*(*pair._1))
+    storage_dead(borrowed)
+    storage_dead(pair)
+    storage_dead(reference)
+    storage_dead(value)
+    return
+}
+
+
+

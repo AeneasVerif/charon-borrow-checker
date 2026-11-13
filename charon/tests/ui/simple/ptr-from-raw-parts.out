@@ -228,7 +228,7 @@ fn main()
     let mut _0: (); // return
     let a: [u32; 2usize]; // local
     let mut _2: *const [u32]; // anonymous local
-        where _2 :< *const [u32];
+        where _2 :< *const [u32] (modulo loans and bottoms);
     let mut _3: *const [u32; 2usize]; // anonymous local
 
     storage_live(_0)

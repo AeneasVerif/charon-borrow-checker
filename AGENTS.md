@@ -16,7 +16,7 @@ Guidance for AI agents working on Charon.
   to make commits but otherwise don't touch the git state. If you see surprising git state, assume
   I made that change and leave it as it is.
 - If I ask you to make commits, please prefix their name with "unreviewed: " so that I can then go
-  through them and review.
+  through them and review. Tests must pass after each commit you make.
 - Always try to keep git diffs small to make my job easier. I particularly dislike small helpers
   used only once; I prefer a well-placed comment to make the code easy to follow.
 
@@ -82,7 +82,7 @@ Guidance for AI agents working on Charon.
 - Every fix should have a reproducer whenever feasible. The test suite is quite flexible, use it.
   Note that it supports negative tests, with `//@ known-failure`.
 - Start by adding relevant tests before changing behavior. Make a commit named "Add tests" that
-  includes the generated output, so that we can observe changes to it.
+  passes tests (and includes the generated output), so that we can observe changes to it.
 - Prefer precise flags over using `--preset` as this makes more obvious which pass is at fault.
 - Changes to the generated output are to be double-checked: they can often indicate a bug.
   Well-motivated changes are however totally fine.

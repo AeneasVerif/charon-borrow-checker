@@ -91,6 +91,21 @@ and abort_kind_of_json (ctx : of_json_ctx) (js : json) :
     | `String "UnwindTerminate" -> Ok AbortUnwindTerminate
     | _ -> Error "")
 
+and adt_override_of_json (ctx : of_json_ctx) (js : json) :
+    (adt_override, string) result =
+  combine_error_msgs js __FUNCTION__
+    (match js with
+    | `Assoc [ ("variant", variant); ("field_types", field_types) ] ->
+        let* variant = option_of_json variant_id_of_json ctx variant in
+        let* field_types =
+          (fun ctx json ->
+            Result.map FieldId.map_of_indexed_list
+              (opt_indexed_map_of_json field_id_of_json ty_of_json ctx json))
+            ctx field_types
+        in
+        Ok ({ variant; field_types } : adt_override)
+    | _ -> Error "")
+
 and aggregate_kind_of_json (ctx : of_json_ctx) (js : json) :
     (aggregate_kind, string) result =
   combine_error_msgs js __FUNCTION__
@@ -359,12 +374,69 @@ and borrowck_statement_of_json (ctx : of_json_ctx) (js : json) :
     | `Assoc [ ("FakeRead", _0) ] ->
         let* _0 = place_of_json ctx _0 in
         Ok (FakeRead _0)
-    | `Assoc [ ("SetType", _0) ] ->
+    | `Assoc [ ("SetPlaceSubtype", `List [ _0; _1 ]) ] ->
+        let* _0 = place_of_json ctx _0 in
+        let* _1 = ty_of_json ctx _1 in
+        Ok (SetPlaceSubtype (_0, _1))
+    | `Assoc [ ("CheckType", _0) ] ->
         let* _0 = place_type_constraint_of_json ctx _0 in
-        Ok (SetType _0)
+        Ok (CheckType _0)
     | `Assoc [ ("SetOutlives", _0) ] ->
         let* _0 = outlives_pred_of_json ctx _0 in
         Ok (SetOutlives _0)
+    | `Assoc [ ("CheckOutlives", _0) ] ->
+        let* _0 = outlives_pred_of_json ctx _0 in
+        Ok (CheckOutlives _0)
+    | `Assoc [ ("LifetimeStart", _0) ] ->
+        let* _0 = region_of_json ctx _0 in
+        Ok (LifetimeStart _0)
+    | `Assoc [ ("LifetimeEnd", _0) ] ->
+        let* _0 = region_of_json ctx _0 in
+        Ok (LifetimeEnd _0)
+    | _ -> Error "")
+
+and borrowck_ty_of_json (ctx : of_json_ctx) (js : json) :
+    (borrowck_ty, string) result =
+  combine_error_msgs js __FUNCTION__
+    (match js with
+    | `Assoc [ ("Loan", `List [ _0; _1; _2 ]) ] ->
+        let* _0 = region_of_json ctx _0 in
+        let* _1 = ty_of_json ctx _1 in
+        let* _2 = borrow_kind_of_json ctx _2 in
+        Ok (TLoan (_0, _1, _2))
+    | `Assoc
+        [
+          ( "TwoPhaseLoan",
+            `Assoc
+              [
+                ("shared_for", shared_for);
+                ("current", current);
+                ("promised", promised);
+                ("wrapped", wrapped);
+              ] );
+        ] ->
+        let* shared_for = region_of_json ctx shared_for in
+        let* current = ty_of_json ctx current in
+        let* promised = ty_of_json ctx promised in
+        let* wrapped = ty_of_json ctx wrapped in
+        Ok (TTwoPhaseLoan (shared_for, current, promised, wrapped))
+    | `Assoc [ ("Reserved", `List [ _0; _1 ]) ] ->
+        let* _0 = region_of_json ctx _0 in
+        let* _1 = ty_of_json ctx _1 in
+        Ok (TReserved (_0, _1))
+    | `String "MovedOut" -> Ok TMovedOut
+    | `Assoc [ ("MaybeMovedOut", _0) ] ->
+        let* _0 = ty_of_json ctx _0 in
+        Ok (TMaybeMovedOut _0)
+    | `String "Bottom" -> Ok TBottom
+    | `Assoc [ ("AdtOverride", `List [ _0; _1 ]) ] ->
+        let* _0 = ty_of_json ctx _0 in
+        let* _1 = adt_override_of_json ctx _1 in
+        Ok (TAdtOverride (_0, _1))
+    | `Assoc [ ("SliceOverride", `List [ _0; _1 ]) ] ->
+        let* _0 = ty_of_json ctx _0 in
+        let* _1 = slice_override_of_json ctx _1 in
+        Ok (TSliceOverride (_0, _1))
     | _ -> Error "")
 
 and branch_id_of_json (ctx : of_json_ctx) (js : json) :
@@ -1230,11 +1302,22 @@ and place_type_constraint_of_json (ctx : of_json_ctx) (js : json) :
     (place_type_constraint, string) result =
   combine_error_msgs js __FUNCTION__
     (match js with
-    | `Assoc [ ("place", place); ("ty", ty); ("variance", variance) ] ->
+    | `Assoc
+        [
+          ("place", place);
+          ("ty", ty);
+          ("variance", variance);
+          ("modulo_loans_and_bottoms", modulo_loans_and_bottoms);
+        ] ->
         let* place = place_of_json ctx place in
         let* ty = ty_of_json ctx ty in
         let* variance = variance_of_json ctx variance in
-        Ok ({ place; ty; variance } : place_type_constraint)
+        let* modulo_loans_and_bottoms =
+          bool_of_json ctx modulo_loans_and_bottoms
+        in
+        Ok
+          ({ place; ty; variance; modulo_loans_and_bottoms }
+            : place_type_constraint)
     | _ -> Error "")
 
 and poly_trait_ref_of_json (ctx : of_json_ctx) (js : json) :
@@ -1270,10 +1353,21 @@ and projection_elem_of_json (ctx : of_json_ctx) (js : json) :
         Ok (Field (_0, _1))
     | `String "PtrMetadata" -> Ok PtrMetadata
     | `Assoc
-        [ ("Index", `Assoc [ ("offset", offset); ("from_end", from_end) ]) ] ->
+        [
+          ( "Index",
+            `Assoc
+              [
+                ("offset", offset);
+                ("from_end", from_end);
+                ("symbolic_index", symbolic_index);
+              ] );
+        ] ->
         let* offset = box_of_json operand_of_json ctx offset in
         let* from_end = bool_of_json ctx from_end in
-        Ok (ProjIndex (offset, from_end))
+        let* symbolic_index =
+          option_of_json symbolic_val_of_json ctx symbolic_index
+        in
+        Ok (ProjIndex (offset, from_end, symbolic_index))
     | `Assoc
         [
           ( "Subslice",
@@ -1402,13 +1496,21 @@ and rvalue_of_json (ctx : of_json_ctx) (js : json) : (rvalue, string) result =
           ( "Ref",
             `Assoc
               [
-                ("place", place); ("kind", kind); ("ptr_metadata", ptr_metadata);
+                ("place", place);
+                ("lifetime", lifetime);
+                ("promised", promised);
+                ("shared_for", shared_for);
+                ("kind", kind);
+                ("ptr_metadata", ptr_metadata);
               ] );
         ] ->
         let* place = place_of_json ctx place in
+        let* lifetime = region_of_json ctx lifetime in
+        let* promised = option_of_json ty_of_json ctx promised in
+        let* shared_for = option_of_json region_of_json ctx shared_for in
         let* kind = borrow_kind_of_json ctx kind in
         let* ptr_metadata = operand_of_json ctx ptr_metadata in
-        Ok (RvRef (place, kind, ptr_metadata))
+        Ok (RvRef (place, lifetime, promised, shared_for, kind, ptr_metadata))
     | `Assoc
         [
           ( "RawPtr",
@@ -1421,11 +1523,12 @@ and rvalue_of_json (ctx : of_json_ctx) (js : json) : (rvalue, string) result =
         let* kind = ref_kind_of_json ctx kind in
         let* ptr_metadata = operand_of_json ctx ptr_metadata in
         Ok (RawPtr (place, kind, ptr_metadata))
-    | `Assoc [ ("BinaryOp", `List [ _0; _1; _2 ]) ] ->
+    | `Assoc [ ("BinaryOp", `List [ _0; _1; _2; _3 ]) ] ->
         let* _0 = binop_of_json ctx _0 in
-        let* _1 = operand_of_json ctx _1 in
+        let* _1 = ty_of_json ctx _1 in
         let* _2 = operand_of_json ctx _2 in
-        Ok (BinaryOp (_0, _1, _2))
+        let* _3 = operand_of_json ctx _3 in
+        Ok (BinaryOp (_0, _1, _2, _3))
     | `Assoc [ ("UnaryOp", `List [ _0; _1 ]) ] ->
         let* _0 = unop_of_json ctx _0 in
         let* _1 = operand_of_json ctx _1 in
@@ -1472,6 +1575,16 @@ and scalar_type_of_json (ctx : of_json_ctx) (js : json) :
         Ok (TFloat _0)
     | `String "Bool" -> Ok TBool
     | `String "Char" -> Ok TChar
+    | _ -> Error "")
+
+and slice_override_of_json (ctx : of_json_ctx) (js : json) :
+    (slice_override, string) result =
+  combine_error_msgs js __FUNCTION__
+    (match js with
+    | `Assoc [ ("index", index); ("value", value) ] ->
+        let* index = symbolic_val_of_json ctx index in
+        let* value = ty_of_json ctx value in
+        Ok ({ index; value } : slice_override)
     | _ -> Error "")
 
 and span_of_json (ctx : of_json_ctx) (js : json) : (span, string) result =
@@ -1534,6 +1647,13 @@ and switch_scrutinee_of_json (ctx : of_json_ctx) (js : json) :
     | `Assoc [ ("Discriminant", _0) ] ->
         let* _0 = place_of_json ctx _0 in
         Ok (SwitchDiscriminant _0)
+    | _ -> Error "")
+
+and symbolic_val_of_json (ctx : of_json_ctx) (js : json) :
+    (symbolic_val, string) result =
+  combine_error_msgs js __FUNCTION__
+    (match js with
+    | x -> int_of_json ctx x
     | _ -> Error "")
 
 and trait_assoc_ty_impl_of_json (ctx : of_json_ctx) (js : json) :
@@ -1741,11 +1861,12 @@ and ty_kind_of_json (ctx : of_json_ctx) (js : json) : (ty_kind, string) result =
     | `Assoc [ ("Adt", _0) ] ->
         let* _0 = type_decl_ref_of_json ctx _0 in
         Ok (TAdt _0)
-    | `Assoc [ ("Ref", `List [ _0; _1; _2 ]) ] ->
-        let* _0 = region_of_json ctx _0 in
-        let* _1 = ty_of_json ctx _1 in
-        let* _2 = ref_kind_of_json ctx _2 in
-        Ok (TRef (_0, _1, _2))
+    | `Assoc [ ("Ref", `List [ _0; _1; _2; _3 ]) ] ->
+        let* _0 = ref_kind_of_json ctx _0 in
+        let* _1 = region_of_json ctx _1 in
+        let* _2 = ty_of_json ctx _2 in
+        let* _3 = option_of_json ty_of_json ctx _3 in
+        Ok (TRef (_0, _1, _2, _3))
     | `Assoc [ ("RawPtr", `List [ _0; _1 ]) ] ->
         let* _0 = ty_of_json ctx _0 in
         let* _1 = ref_kind_of_json ctx _1 in
@@ -1764,6 +1885,9 @@ and ty_kind_of_json (ctx : of_json_ctx) (js : json) : (ty_kind, string) result =
         let* _1 = type_pattern_of_json ctx _1 in
         Ok (TPattern (_0, _1))
     | `String "Never" -> Ok TNever
+    | `Assoc [ ("Borrowck", _0) ] ->
+        let* _0 = borrowck_ty_of_json ctx _0 in
+        Ok (TBorrowck _0)
     | `Assoc [ ("TypeVar", _0) ] ->
         let* _0 = de_bruijn_var_of_json type_var_id_of_json ctx _0 in
         Ok (TVar _0)
@@ -2418,6 +2542,14 @@ and attribute_of_json (ctx : of_json_ctx) (js : json) :
     | `Assoc [ ("Unknown", _0) ] ->
         let* _0 = raw_attribute_of_json ctx _0 in
         Ok (AttrUnknown _0)
+    | `Assoc
+        [
+          ( "BorrowCheck",
+            `Assoc [ ("should_pass", should_pass); ("does_pass", does_pass) ] );
+        ] ->
+        let* should_pass = bool_of_json ctx should_pass in
+        let* does_pass = bool_of_json ctx does_pass in
+        Ok (AttrBorrowCheck (should_pass, does_pass))
     | _ -> Error "")
 
 and rustc_attribute_kind_of_json (ctx : of_json_ctx) (js : json) :
@@ -2653,6 +2785,7 @@ and cli_options_of_json (ctx : of_json_ctx) (js : json) :
           ("no_serialize", no_serialize);
           ("skip_borrowck", skip_borrowck);
           ("erase_body_lifetimes", erase_body_lifetimes);
+          ("charon_borrow_check", charon_borrow_check);
           ("no_typecheck", no_typecheck);
           ("no_normalize", no_normalize);
           ("no_reorder_decls", no_reorder_decls);
@@ -2743,6 +2876,7 @@ and cli_options_of_json (ctx : of_json_ctx) (js : json) :
         let* no_serialize = bool_of_json ctx no_serialize in
         let* skip_borrowck = bool_of_json ctx skip_borrowck in
         let* erase_body_lifetimes = bool_of_json ctx erase_body_lifetimes in
+        let* charon_borrow_check = bool_of_json ctx charon_borrow_check in
         let* no_typecheck = bool_of_json ctx no_typecheck in
         let* no_normalize = bool_of_json ctx no_normalize in
         let* no_reorder_decls = bool_of_json ctx no_reorder_decls in
@@ -2812,6 +2946,7 @@ and cli_options_of_json (ctx : of_json_ctx) (js : json) :
              no_serialize;
              skip_borrowck;
              erase_body_lifetimes;
+             charon_borrow_check;
              no_typecheck;
              no_normalize;
              no_reorder_decls;
@@ -3948,6 +4083,7 @@ and preset_of_json (ctx : of_json_ctx) (js : json) : (preset, string) result =
     | `String "OldDefaults" -> Ok OldDefaults
     | `String "RawMir" -> Ok RawMir
     | `String "Fast" -> Ok Fast
+    | `String "BorrowCheck" -> Ok BorrowCheck
     | `String "Aeneas" -> Ok Aeneas
     | `String "Eurydice" -> Ok Eurydice
     | `String "Soteria" -> Ok Soteria

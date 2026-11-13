@@ -43,12 +43,12 @@ fn {vtable_method}::<()><'_0>(_1: &'_0 (dyn Trait)) -> usize
 {
     let mut _0: usize; // return
     let mut _1: &'_0 (dyn Trait + '0); // arg #1
-    let mut _2: &'_0 (); // anonymous local
+    let mut _2: &'1 (); // anonymous local
 
     storage_live(_0)
     storage_live(_2)
-    _2 = concretize<&'_0 ()>(move _1)
-    _0 = method::<()><'_0>(move _2)
+    _2 = concretize<&'3 ()>(move _1)
+    _0 = method::<()><'5>(move _2)
     ↳⚡ storage_dead(_2)
         storage_dead(_1)
         unwind_continue
@@ -95,11 +95,11 @@ pub fn f<'_0>(x: &'_0 ()) -> &'_0 (dyn Trait + '_0)
     storage_live(_2)
     storage_live(_3)
     storage_live(_4)
-    _4 = &(*x)
-    _3 = unsize_cast<&'12 (dyn Trait + '13), &impl_Trait_for_unit::{vtable}::<()>>(move _4)
+    _4 = &'12 (*x)
+    _3 = unsize_cast<&'13 (dyn Trait + '14), &impl_Trait_for_unit::{vtable}::<()>>(move _4)
     storage_dead(_4)
-    _2 = &(*_3) with_metadata(read _3.metadata)
-    _0 = unsize_cast<&'15 (dyn Trait + '16),  at []>(move _2)
+    _2 = &'16 (*_3) with_metadata(read _3.metadata)
+    _0 = unsize_cast<&'17 (dyn Trait + '18),  at []>(move _2)
     storage_dead(_3)
     storage_dead(_2)
     storage_dead(x)

@@ -1,0 +1,910 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+#[diagnostic_item("mem_drop")]
+pub fn core::mem::drop<T>(_1: T)
+where
+    TraitClause0: (T: Destruct),
+= <opaque>
+
+// Full name: core::ops::drop::Drop
+#[lang_item(Drop)]
+pub trait Drop<Self>
+{
+    fn drop<'_0_1, Outlives0: (Self: '_0_1)> = core::ops::drop::Drop::drop<'_0_1, Self>[Self]
+    vtable: core::ops::drop::Drop::{vtable}
+}
+
+pub fn core::ops::drop::Drop::drop<'_0, Self>(_1: &'_0 mut Self)
+where
+    TraitClause0: (Self: Drop),
+    Outlives0: (Self: '_0),
+= <opaque>
+
+fn test_crate::drop_borrowed_mutation::read(_1: u32)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let mut _1: u32; // arg #1
+        where _1 :< u32 (modulo loans and bottoms);
+    let mut _2: (); // anonymous local
+
+    check _1 := u32
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_2)
+    _2 = ()
+    check _2 := ()
+    _0 = noretag move _2
+    check _2 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_2)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_1)
+    return
+}
+
+struct test_crate::drop_borrowed_mutation::D<'a> {
+  _0: &'a u32,
+}
+
+// Full name: test_crate::drop_borrowed_mutation::{impl Drop for test_crate::drop_borrowed_mutation::D<'_0>}::drop
+pub fn {impl Drop for test_crate::drop_borrowed_mutation::D<'_0>}::drop<'_0, '_1>(self: &'_1 mut test_crate::drop_borrowed_mutation::D<'_0>)
+where
+    Outlives0: ('_0: '_1),
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let self: &'0 mut test_crate::drop_borrowed_mutation::D<'1>; // arg #1
+        where self :< &'_1 mut test_crate::drop_borrowed_mutation::D<'_0> (modulo loans and bottoms);
+    let _2: (); // anonymous local
+    let mut _3: u32; // anonymous local
+    let mut _4: (); // anonymous local
+    let mut _5: (); // anonymous local
+    let mut _6: u32; // anonymous local
+
+    check self := &'_1 mut test_crate::drop_borrowed_mutation::D<'_0>
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_4)
+    _4 = ()
+    check _4 := ()
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_4)
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('2)
+    lifetime_start('3)
+    _3 = copy (*(*self)._0)
+    check _3 := u32
+    storage_live(_5)
+    storage_live(_6)
+    _6 = noretag move _3
+    check _3 := ∅
+    check _6 := u32
+    _5 = test_crate::drop_borrowed_mutation::read(move _6)
+    ↳⚡ check _6 := ∅
+        check _0 := ()
+        check self := &'_1 mut test_crate::drop_borrowed_mutation::D<'_0>
+        check _2 := ∅
+        check _3 := ∅
+        check _5 := ∅
+        storage_dead(self)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check _5 := ()
+    check _6 := ∅
+    check _0 := ()
+    check self := &'_1 mut test_crate::drop_borrowed_mutation::D<'_0>
+    check _2 := ∅
+    check _3 := ∅
+    _2 = noretag move _5
+    check _5 := ∅
+    check _2 := ()
+    storage_dead(_5)
+    storage_dead(_6)
+    check _0 := ()
+    check self := &'_1 mut test_crate::drop_borrowed_mutation::D<'_0>
+    check _2 := ()
+    check _3 := ∅
+    storage_dead(_3)
+    storage_dead(_2)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::drop_borrowed_mutation::D::{impl Destruct for test_crate::drop_borrowed_mutation::D<'a>}::drop_glue
+unsafe fn {impl Destruct for test_crate::drop_borrowed_mutation::D<'a>}::drop_glue<'a, '_1>(_1: &'_1 mut (⊥ | test_crate::drop_borrowed_mutation::D<'a>))
+where
+    Outlives0: ('a: '_1),
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let _1: &'0 mut test_crate::drop_borrowed_mutation::D<'a>; // arg #1
+        where _1 :< &'_1 mut (⊥ | test_crate::drop_borrowed_mutation::D<'a>) (modulo loans and bottoms);
+    let mut _2: &'1 mut test_crate::drop_borrowed_mutation::D<'a>; // anonymous local
+    let mut _3: (); // anonymous local
+    let mut _4: (); // anonymous local
+    let mut _5: &'1 mut test_crate::drop_borrowed_mutation::D<'a>; // anonymous local
+    let mut _6: (); // anonymous local
+    let mut _7: &'1 mut test_crate::drop_borrowed_mutation::D<'a>; // anonymous local
+
+    check _1 := &'_1 mut (⊥ | test_crate::drop_borrowed_mutation::D<'a>)
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    _4 = ()
+    check _4 := ()
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_4)
+    storage_live(_5)
+    lifetime_start('2)
+    lifetime_start('0)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '4: '_1
+    set '_1: '4
+    set '2: 'a
+    _5 = &'3 mut (*_1)
+    check _1 := &'_1 mut (⊥ | mut_loan '3 test_crate::drop_borrowed_mutation::D<'2>)
+    check _1 :< &'4 mut test_crate::drop_borrowed_mutation::D<'a> (modulo loans and bottoms)
+    check _5 := &'3 mut (test_crate::drop_borrowed_mutation::D<'2> | test_crate::drop_borrowed_mutation::D<'a>)
+    set 'a: '2
+    lifetime_start('1)
+    _2 = noretag move _5
+    check _5 := ∅
+    check _2 := &'3 mut (test_crate::drop_borrowed_mutation::D<'2> | test_crate::drop_borrowed_mutation::D<'a>)
+    storage_dead(_5)
+    storage_live(_6)
+    storage_live(_7)
+    lifetime_start('1)
+    _7 = noretag move _2
+    check _2 := ∅
+    check _7 := &'3 mut (test_crate::drop_borrowed_mutation::D<'2> | test_crate::drop_borrowed_mutation::D<'a>)
+    lifetime_start('5)
+    lifetime_start('6)
+    set '5: '6
+    set '3: '6
+    set 'a: '5
+    set '5: '2
+    _6 = {impl Drop for test_crate::drop_borrowed_mutation::D<'_0>}::drop<'5, '6>(move _7)
+    ↳⚡ check _7 := ∅
+        check _0 := ()
+        check _1 := &'_1 mut (⊥ | mut_loan '3 test_crate::drop_borrowed_mutation::D<'2>)
+        check _2 := ∅
+        check _3 := ∅
+        check _6 := ∅
+        check 'a: '2
+        check '2: 'a
+        storage_dead(_3)
+        storage_dead(_2)
+        set '_1: '3
+        storage_dead(_1)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_0)
+        unwind_continue
+    check _6 := ()
+    check _7 := ∅
+    check _0 := ()
+    check _1 := &'_1 mut (⊥ | mut_loan '3 test_crate::drop_borrowed_mutation::D<'2>)
+    check _2 := ∅
+    check _3 := ∅
+    check 'a: '2
+    check '2: 'a
+    _3 = noretag move _6
+    check _6 := ∅
+    check _3 := ()
+    storage_dead(_6)
+    storage_dead(_7)
+    check _0 := ()
+    check _1 := &'_1 mut (⊥ | mut_loan '3 test_crate::drop_borrowed_mutation::D<'2>)
+    check _2 := ∅
+    check _3 := ()
+    check 'a: '2
+    check '2: 'a
+    storage_dead(_3)
+    storage_dead(_2)
+    set '_1: '3
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::drop_borrowed_mutation::{impl Drop for test_crate::drop_borrowed_mutation::D<'_0>}
+impl<'_0> Drop for test_crate::drop_borrowed_mutation::D<'_0> {
+    fn drop<'_0_1> = {impl Drop for test_crate::drop_borrowed_mutation::D<'_0>}::drop<'_0, '_0_1>
+    vtable: lazy
+}
+
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn test_crate::drop_borrowed_mutation::bad()
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let mut x: u32; // local
+    let d: test_crate::drop_borrowed_mutation::D<'1>; // local
+    let mut _3: &'3 u32; // anonymous local
+    let _4: &'4 u32; // anonymous local
+    let mut _5: (); // anonymous local
+    let mut _6: &'4 u32; // anonymous local
+    let mut _7: &'3 u32; // anonymous local
+    let mut _8: &'3 u32; // anonymous local
+    let mut _9: test_crate::drop_borrowed_mutation::D<'1>; // anonymous local
+
+    // error: BorrowCheck("⊥ is not a subtype of test_crate::drop_borrowed_mutation::D<'10>")
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_5)
+    _5 = ()
+    check _5 := ()
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_live(x)
+    x = const 1u32
+    check x := u32
+    fake_read(x)
+    storage_live(d)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_6)
+    lifetime_start('5)
+    _6 = &'5 x
+    check x := shared_loan '5 u32
+    check _6 := &'5 u32
+    lifetime_start('4)
+    _4 = noretag move _6
+    check _6 := ∅
+    check _4 := &'5 u32
+    storage_dead(_6)
+    storage_live(_7)
+    lifetime_start('4)
+    lifetime_start('6)
+    set '5: '6
+    _7 = &'6 (*_4)
+    check _7 := &'6 u32
+    lifetime_start('3)
+    _3 = noretag move _7
+    check _7 := ∅
+    check _3 := &'6 u32
+    storage_dead(_7)
+    storage_live(_8)
+    lifetime_start('3)
+    _8 = noretag move _3
+    check _3 := ∅
+    check _8 := &'6 u32
+    storage_live(_9)
+    lifetime_start('7)
+    lifetime_start('3)
+    set '6: '7
+    _9 = test_crate::drop_borrowed_mutation::D { _0: move _8 }
+    check _8 := ∅
+    check _9 := test_crate::drop_borrowed_mutation::D<'7> { _0: &'6 u32, .. }
+    storage_dead(_8)
+    lifetime_start('1)
+    d = noretag move _9
+    check _9 := ∅
+    check d := test_crate::drop_borrowed_mutation::D<'7> { _0: &'6 u32, .. }
+    storage_dead(_9)
+    storage_dead(_3)
+    fake_read(d)
+    storage_dead(_4)
+    lifetime_end('5)
+    lifetime_end('6)
+    lifetime_end('7)
+    set x :< u32
+    set d :< ⊥
+    x = const 2u32
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    lifetime_start('10)
+    lifetime_start('11)
+    set '10: '11
+    // error: BorrowCheck("⊥ is not a subtype of test_crate::drop_borrowed_mutation::D<'10>")
+    drop[{impl Destruct for test_crate::drop_borrowed_mutation::D<'a>}::drop_glue<'10, '11>] d
+    ↳⚡ unwind_continue
+    storage_dead(d)
+    storage_dead(x)
+    return
+}
+
+fn test_crate::dangling_drop::read(_1: u32)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let mut _1: u32; // arg #1
+        where _1 :< u32 (modulo loans and bottoms);
+    let mut _2: (); // anonymous local
+
+    check _1 := u32
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_2)
+    _2 = ()
+    check _2 := ()
+    _0 = noretag move _2
+    check _2 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_2)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_1)
+    return
+}
+
+struct test_crate::dangling_drop::D<'a> {
+  _0: &'a u32,
+}
+
+// Full name: test_crate::dangling_drop::{impl Drop for test_crate::dangling_drop::D<'_0>}::drop
+pub fn {impl Drop for test_crate::dangling_drop::D<'_0>}::drop<'_0, '_1>(self: &'_1 mut test_crate::dangling_drop::D<'_0>)
+where
+    Outlives0: ('_0: '_1),
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let self: &'0 mut test_crate::dangling_drop::D<'1>; // arg #1
+        where self :< &'_1 mut test_crate::dangling_drop::D<'_0> (modulo loans and bottoms);
+    let _2: (); // anonymous local
+    let mut _3: u32; // anonymous local
+    let mut _4: (); // anonymous local
+    let mut _5: (); // anonymous local
+    let mut _6: u32; // anonymous local
+
+    check self := &'_1 mut test_crate::dangling_drop::D<'_0>
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_4)
+    _4 = ()
+    check _4 := ()
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_4)
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('2)
+    lifetime_start('3)
+    _3 = copy (*(*self)._0)
+    check _3 := u32
+    storage_live(_5)
+    storage_live(_6)
+    _6 = noretag move _3
+    check _3 := ∅
+    check _6 := u32
+    _5 = test_crate::dangling_drop::read(move _6)
+    ↳⚡ check _6 := ∅
+        check _0 := ()
+        check self := &'_1 mut test_crate::dangling_drop::D<'_0>
+        check _2 := ∅
+        check _3 := ∅
+        check _5 := ∅
+        storage_dead(self)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check _5 := ()
+    check _6 := ∅
+    check _0 := ()
+    check self := &'_1 mut test_crate::dangling_drop::D<'_0>
+    check _2 := ∅
+    check _3 := ∅
+    _2 = noretag move _5
+    check _5 := ∅
+    check _2 := ()
+    storage_dead(_5)
+    storage_dead(_6)
+    check _0 := ()
+    check self := &'_1 mut test_crate::dangling_drop::D<'_0>
+    check _2 := ()
+    check _3 := ∅
+    storage_dead(_3)
+    storage_dead(_2)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::dangling_drop::D::{impl Destruct for test_crate::dangling_drop::D<'a>}::drop_glue
+unsafe fn {impl Destruct for test_crate::dangling_drop::D<'a>}::drop_glue<'a, '_1>(_1: &'_1 mut (⊥ | test_crate::dangling_drop::D<'a>))
+where
+    Outlives0: ('a: '_1),
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let _1: &'0 mut test_crate::dangling_drop::D<'a>; // arg #1
+        where _1 :< &'_1 mut (⊥ | test_crate::dangling_drop::D<'a>) (modulo loans and bottoms);
+    let mut _2: &'1 mut test_crate::dangling_drop::D<'a>; // anonymous local
+    let mut _3: (); // anonymous local
+    let mut _4: (); // anonymous local
+    let mut _5: &'1 mut test_crate::dangling_drop::D<'a>; // anonymous local
+    let mut _6: (); // anonymous local
+    let mut _7: &'1 mut test_crate::dangling_drop::D<'a>; // anonymous local
+
+    check _1 := &'_1 mut (⊥ | test_crate::dangling_drop::D<'a>)
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    _4 = ()
+    check _4 := ()
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_4)
+    storage_live(_5)
+    lifetime_start('2)
+    lifetime_start('0)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '4: '_1
+    set '_1: '4
+    set '2: 'a
+    _5 = &'3 mut (*_1)
+    check _1 := &'_1 mut (⊥ | mut_loan '3 test_crate::dangling_drop::D<'2>)
+    check _1 :< &'4 mut test_crate::dangling_drop::D<'a> (modulo loans and bottoms)
+    check _5 := &'3 mut (test_crate::dangling_drop::D<'2> | test_crate::dangling_drop::D<'a>)
+    set 'a: '2
+    lifetime_start('1)
+    _2 = noretag move _5
+    check _5 := ∅
+    check _2 := &'3 mut (test_crate::dangling_drop::D<'2> | test_crate::dangling_drop::D<'a>)
+    storage_dead(_5)
+    storage_live(_6)
+    storage_live(_7)
+    lifetime_start('1)
+    _7 = noretag move _2
+    check _2 := ∅
+    check _7 := &'3 mut (test_crate::dangling_drop::D<'2> | test_crate::dangling_drop::D<'a>)
+    lifetime_start('5)
+    lifetime_start('6)
+    set '5: '6
+    set '3: '6
+    set 'a: '5
+    set '5: '2
+    _6 = {impl Drop for test_crate::dangling_drop::D<'_0>}::drop<'5, '6>(move _7)
+    ↳⚡ check _7 := ∅
+        check _0 := ()
+        check _1 := &'_1 mut (⊥ | mut_loan '3 test_crate::dangling_drop::D<'2>)
+        check _2 := ∅
+        check _3 := ∅
+        check _6 := ∅
+        check 'a: '2
+        check '2: 'a
+        storage_dead(_3)
+        storage_dead(_2)
+        set '_1: '3
+        storage_dead(_1)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_0)
+        unwind_continue
+    check _6 := ()
+    check _7 := ∅
+    check _0 := ()
+    check _1 := &'_1 mut (⊥ | mut_loan '3 test_crate::dangling_drop::D<'2>)
+    check _2 := ∅
+    check _3 := ∅
+    check 'a: '2
+    check '2: 'a
+    _3 = noretag move _6
+    check _6 := ∅
+    check _3 := ()
+    storage_dead(_6)
+    storage_dead(_7)
+    check _0 := ()
+    check _1 := &'_1 mut (⊥ | mut_loan '3 test_crate::dangling_drop::D<'2>)
+    check _2 := ∅
+    check _3 := ()
+    check 'a: '2
+    check '2: 'a
+    storage_dead(_3)
+    storage_dead(_2)
+    set '_1: '3
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::dangling_drop::D::{impl Destruct for test_crate::dangling_drop::D<'a>}
+impl<'a> Destruct for test_crate::dangling_drop::D<'a> {
+    fn drop_glue<'_0_1> = {impl Destruct for test_crate::dangling_drop::D<'a>}::drop_glue<'a, '_0_1>
+    non-dyn-compatible
+}
+
+// Full name: test_crate::dangling_drop::{impl Drop for test_crate::dangling_drop::D<'_0>}
+impl<'_0> Drop for test_crate::dangling_drop::D<'_0> {
+    fn drop<'_0_1> = {impl Drop for test_crate::dangling_drop::D<'_0>}::drop<'_0, '_0_1>
+    vtable: lazy
+}
+
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn test_crate::dangling_drop::bad()
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let d: test_crate::dangling_drop::D<'1>; // local
+    let _2: (); // anonymous local
+    let x: u32; // local
+    let mut _4: test_crate::dangling_drop::D<'2>; // anonymous local
+    let mut _5: &'4 u32; // anonymous local
+    let _6: &'5 u32; // anonymous local
+    let _7: (); // anonymous local
+    let mut _8: test_crate::dangling_drop::D<'6>; // anonymous local
+    let mut _9: (); // anonymous local
+    let mut _10: &'5 u32; // anonymous local
+    let mut _11: &'4 u32; // anonymous local
+    let mut _12: &'4 u32; // anonymous local
+    let mut _13: test_crate::dangling_drop::D<'2>; // anonymous local
+    let mut _14: (); // anonymous local
+    let mut _15: test_crate::dangling_drop::D<'6>; // anonymous local
+
+    // error: BorrowCheck("cannot use an uninitialized value")
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_9)
+    _9 = ()
+    check _9 := ()
+    _0 = noretag move _9
+    check _9 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_9)
+    storage_live(d)
+    storage_live(_2)
+    storage_live(x)
+    x = const 1u32
+    check x := u32
+    fake_read(x)
+    storage_live(_4)
+    storage_live(_5)
+    storage_live(_6)
+    storage_live(_10)
+    lifetime_start('7)
+    _10 = &'7 x
+    check x := shared_loan '7 u32
+    check _10 := &'7 u32
+    lifetime_start('5)
+    _6 = noretag move _10
+    check _10 := ∅
+    check _6 := &'7 u32
+    storage_dead(_10)
+    storage_live(_11)
+    lifetime_start('5)
+    lifetime_start('8)
+    set '7: '8
+    _11 = &'8 (*_6)
+    check _11 := &'8 u32
+    lifetime_start('4)
+    _5 = noretag move _11
+    check _11 := ∅
+    check _5 := &'8 u32
+    storage_dead(_11)
+    storage_live(_12)
+    lifetime_start('4)
+    _12 = noretag move _5
+    check _5 := ∅
+    check _12 := &'8 u32
+    storage_live(_13)
+    lifetime_start('9)
+    lifetime_start('4)
+    set '8: '9
+    _13 = test_crate::dangling_drop::D { _0: move _12 }
+    check _12 := ∅
+    check _13 := test_crate::dangling_drop::D<'9> { _0: &'8 u32, .. }
+    storage_dead(_12)
+    lifetime_start('2)
+    _4 = noretag move _13
+    check _13 := ∅
+    check _4 := test_crate::dangling_drop::D<'9> { _0: &'8 u32, .. }
+    storage_dead(_13)
+    storage_dead(_5)
+    lifetime_start('2)
+    d = move _4
+    check _4 := ∅
+    check d := test_crate::dangling_drop::D<'9> { _0: &'8 u32, .. }
+    storage_dead(_4)
+    storage_dead(_6)
+    _2 = const ()
+    check _2 := ()
+    lifetime_end('7)
+    lifetime_end('8)
+    lifetime_end('9)
+    set d :< ⊥
+    set x :< u32
+    storage_dead(x)
+    storage_dead(_2)
+    storage_live(_7)
+    storage_live(_8)
+    _8 = move d
+    // error: BorrowCheck("cannot use an uninitialized value")
+    storage_live(_14)
+    storage_live(_15)
+    _15 = noretag move _8
+    _14 = core::mem::drop<test_crate::dangling_drop::D<'15>>[{impl Destruct for test_crate::dangling_drop::D<'a>}<'16>](move _15)
+    ↳⚡ unwind_continue
+    _7 = noretag move _14
+    storage_dead(_14)
+    storage_dead(_15)
+    storage_dead(_8)
+    storage_dead(_7)
+    _0 = const ()
+    storage_dead(d)
+    return
+}
+
+struct test_crate::move_from_drop::D<T> {
+  _0: T,
+}
+
+// Full name: test_crate::move_from_drop::{impl Drop for test_crate::move_from_drop::D<T>}::drop
+pub fn {impl Drop for test_crate::move_from_drop::D<T>}::drop<'_0, T>(self: &'_0 mut test_crate::move_from_drop::D<T>)
+where
+    Outlives0: (T: '_0),
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let self: &'0 mut test_crate::move_from_drop::D<T>; // arg #1
+        where self :< &'_0 mut test_crate::move_from_drop::D<T> (modulo loans and bottoms);
+    let mut _2: (); // anonymous local
+
+    check self := &'_0 mut test_crate::move_from_drop::D<T>
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_2)
+    _2 = ()
+    check _2 := ()
+    _0 = noretag move _2
+    check _2 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_2)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::move_from_drop::D::{impl Destruct for test_crate::move_from_drop::D<T>}::drop_glue
+unsafe fn {impl Destruct for test_crate::move_from_drop::D<T>}::drop_glue<'_0, T>(_1: &'_0 mut (⊥ | test_crate::move_from_drop::D<T>))
+where
+    Outlives0: (T: '_0),
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let _1: &'0 mut test_crate::move_from_drop::D<T>; // arg #1
+        where _1 :< &'_0 mut (⊥ | test_crate::move_from_drop::D<T>) (modulo loans and bottoms);
+    let mut _2: &'1 mut test_crate::move_from_drop::D<T>; // anonymous local
+    let mut _3: (); // anonymous local
+    let mut _4: (); // anonymous local
+    let mut _5: &'1 mut test_crate::move_from_drop::D<T>; // anonymous local
+    let mut _6: (); // anonymous local
+    let mut _7: &'1 mut test_crate::move_from_drop::D<T>; // anonymous local
+
+    check _1 := &'_0 mut (⊥ | test_crate::move_from_drop::D<T>)
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    _4 = ()
+    check _4 := ()
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_4)
+    storage_live(_5)
+    lifetime_start('0)
+    lifetime_start('2)
+    lifetime_start('3)
+    set '3: '_0
+    set '_0: '3
+    _5 = &'2 mut (*_1)
+    check _1 := &'_0 mut (⊥ | mut_loan '2 test_crate::move_from_drop::D<T>)
+    check _1 :< &'3 mut test_crate::move_from_drop::D<T> (modulo loans and bottoms)
+    check _5 := &'2 mut test_crate::move_from_drop::D<T>
+    lifetime_start('1)
+    _2 = noretag move _5
+    check _5 := ∅
+    check _2 := &'2 mut test_crate::move_from_drop::D<T>
+    storage_dead(_5)
+    storage_live(_6)
+    storage_live(_7)
+    lifetime_start('1)
+    _7 = noretag move _2
+    check _2 := ∅
+    check _7 := &'2 mut test_crate::move_from_drop::D<T>
+    lifetime_start('4)
+    set T: '4
+    set '2: '4
+    _6 = {impl Drop for test_crate::move_from_drop::D<T>}::drop<'4, T>(move _7)
+    ↳⚡ check _7 := ∅
+        check _0 := ()
+        check _1 := &'_0 mut (⊥ | mut_loan '2 test_crate::move_from_drop::D<T>)
+        check _2 := ∅
+        check _3 := ∅
+        check _6 := ∅
+        lifetime_end('2)
+        lifetime_start('8)
+        set '8: '_0
+        set '_0: '8
+        set _1 :< &'_0 mut (⊥ | test_crate::move_from_drop::D<T>)
+        check _1 :< &'8 mut test_crate::move_from_drop::D<T> (modulo loans and bottoms)
+        lifetime_start('9)
+        set T: '9
+        lifetime_start('10)
+        set '10: '_0
+        set '_0: '10
+        drop[{built_in impl Destruct for T}::drop_glue<'9>] (*_1)._0
+        ↳⚡ check _1 := &'_0 mut (⊥ | test_crate::move_from_drop::D<T> { _0: ⊥, .. })
+            check _1 :< &'10 mut test_crate::move_from_drop::D<T> (modulo loans and bottoms)
+            check _0 := ()
+            check _2 := ∅
+            check _3 := ∅
+            check _6 := ∅
+            check _7 := ∅
+            storage_dead(_3)
+            storage_dead(_2)
+            storage_dead(_1)
+            unwind_terminate
+        check _1 := &'_0 mut (⊥ | test_crate::move_from_drop::D<T> { _0: ⊥, .. })
+        check _1 :< &'10 mut test_crate::move_from_drop::D<T> (modulo loans and bottoms)
+        check _0 := ()
+        check _2 := ∅
+        check _3 := ∅
+        check _6 := ∅
+        check _7 := ∅
+        set _3 :< ()?
+        check _0 := ()
+        check _1 := &'_0 mut (⊥ | test_crate::move_from_drop::D<T> { _0: ⊥, .. })
+        check _2 := ∅
+        check _3 := ()?
+        check _6 := ∅
+        check _7 := ∅
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_1)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_0)
+        unwind_continue
+    check _6 := ()
+    check _7 := ∅
+    check _0 := ()
+    check _1 := &'_0 mut (⊥ | mut_loan '2 test_crate::move_from_drop::D<T>)
+    check _2 := ∅
+    check _3 := ∅
+    _3 = noretag move _6
+    check _6 := ∅
+    check _3 := ()
+    storage_dead(_6)
+    storage_dead(_7)
+    check _0 := ()
+    check _1 := &'_0 mut (⊥ | mut_loan '2 test_crate::move_from_drop::D<T>)
+    check _2 := ∅
+    check _3 := ()
+    lifetime_end('2)
+    lifetime_start('5)
+    set '5: '_0
+    set '_0: '5
+    set _1 :< &'_0 mut (⊥ | test_crate::move_from_drop::D<T>)
+    check _1 :< &'5 mut test_crate::move_from_drop::D<T> (modulo loans and bottoms)
+    lifetime_start('6)
+    set T: '6
+    lifetime_start('7)
+    set '7: '_0
+    set '_0: '7
+    drop[{built_in impl Destruct for T}::drop_glue<'6>] (*_1)._0
+    ↳⚡ check _1 := &'_0 mut (⊥ | test_crate::move_from_drop::D<T> { _0: ⊥, .. })
+        check _1 :< &'7 mut test_crate::move_from_drop::D<T> (modulo loans and bottoms)
+        check _0 := ()
+        check _2 := ∅
+        check _3 := ()
+        set _3 :< ()?
+        check _0 := ()
+        check _1 := &'_0 mut (⊥ | test_crate::move_from_drop::D<T> { _0: ⊥, .. })
+        check _2 := ∅
+        check _3 := ()?
+        check _6 := ∅
+        check _7 := ∅
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_1)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_0)
+        unwind_continue
+    check _1 := &'_0 mut (⊥ | test_crate::move_from_drop::D<T> { _0: ⊥, .. })
+    check _1 :< &'7 mut test_crate::move_from_drop::D<T> (modulo loans and bottoms)
+    check _0 := ()
+    check _2 := ∅
+    check _3 := ()
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::move_from_drop::{impl Drop for test_crate::move_from_drop::D<T>}
+impl<T> Drop for test_crate::move_from_drop::D<T> {
+    fn drop<'_0_1> = {impl Drop for test_crate::move_from_drop::D<T>}::drop<'_0_1, T>
+    vtable: lazy
+}
+
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn test_crate::move_from_drop::bad<T>(d: test_crate::move_from_drop::D<T>) -> T
+{
+    let mut _0: T; // return
+        where _0 :< T (modulo loans and bottoms);
+    let d: test_crate::move_from_drop::D<T>; // arg #1
+        where d :< test_crate::move_from_drop::D<T> (modulo loans and bottoms);
+
+    // error: BorrowCheck("∅ is not a subtype of T")
+    check d := test_crate::move_from_drop::D<T>
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< T (modulo loans and bottoms)
+    _0 = move d._0
+    check d := test_crate::move_from_drop::D<T> { _0: ∅, .. }
+    check d :< test_crate::move_from_drop::D<T> (modulo loans and bottoms)
+    check _0 := T
+    check _0 :< T (modulo loans and bottoms)
+    lifetime_start('0)
+    set T: '0
+    // error: BorrowCheck("∅ is not a subtype of T")
+    drop[{impl Destruct for test_crate::move_from_drop::D<T>}::drop_glue<'0, T>] d
+    ↳⚡ storage_dead(d)
+        unwind_continue
+    storage_dead(d)
+    return
+}
+
+
+

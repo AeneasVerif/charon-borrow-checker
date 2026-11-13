@@ -649,6 +649,7 @@ impl<T: mini::Target> TranslateCtx<'_, T> {
                     ProjectionElem::Index {
                         offset,
                         from_end: false,
+                        ..
                     } => mb::index(subplace_expr, self.operand(span, offset)?),
                     ProjectionElem::Offset {
                         bytes, in_bounds, ..
@@ -747,7 +748,7 @@ impl<T: mini::Target> TranslateCtx<'_, T> {
                     meta_kind: self.metadata_kind(span, place.ty())?,
                 },
             },
-            Rvalue::BinaryOp(op, left, right) => self.binop(span, *op, left, right)?,
+            Rvalue::BinaryOp(op, _, left, right) => self.binop(span, *op, left, right)?,
             Rvalue::UnaryOp(op, operand) => self.unop(span, op, operand)?,
             Rvalue::NullaryOp(op) => {
                 let checks = self.krate.runtime_checks;

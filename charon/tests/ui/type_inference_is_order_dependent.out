@@ -111,16 +111,16 @@ where
     storage_live(_5)
     _5 = TraitClause4::default()
     ↳⚡ unwind_continue
-    _4 = &_5
+    _4 = &'41 _5
     args_3 = (move _4,)
     storage_dead(_4)
     fake_read(args_3)
     storage_live(args_6)
     storage_live(_7)
     storage_live(_8)
-    _8 = &(*args_3._0)
-    _7 = new_debug<'1, '50, U>[TraitClause1, TraitClause5](move _8)
-    ↳⚡ conditional_drop[{built_in impl Destruct for U}::drop_glue<'51>] _5
+    _8 = &'44 (*args_3._0)
+    _7 = new_debug<'1, '52, U>[TraitClause1, TraitClause5](move _8)
+    ↳⚡ conditional_drop[{built_in impl Destruct for U}::drop_glue<'53>] _5
         ↳⚡ storage_dead(_13)
             unwind_terminate
         unwind_continue
@@ -133,13 +133,13 @@ where
     storage_live(_13)
     _13 = [const 192u8, const 1u8, const 10u8, const 0u8]
     _10 = &_13
-    _9 = &(*_10)
+    _9 = &'56 (*_10)
     storage_live(_11)
     storage_live(_12)
-    _12 = &args_6
-    _11 = &(*_12)
+    _12 = &'57 args_6
+    _11 = &'62 (*_12)
     _2 = new<'2, 4usize, 1usize>(move _9, move _11)
-    ↳⚡ conditional_drop[{built_in impl Destruct for U}::drop_glue<'51>] _5
+    ↳⚡ conditional_drop[{built_in impl Destruct for U}::drop_glue<'53>] _5
         ↳⚡ storage_dead(_13)
             unwind_terminate
         unwind_continue
@@ -147,14 +147,14 @@ where
     storage_dead(_11)
     storage_dead(_10)
     storage_dead(_9)
-    _1 = _print<'64>(move _2)
-    ↳⚡ conditional_drop[{built_in impl Destruct for U}::drop_glue<'51>] _5
+    _1 = _print<'69>(move _2)
+    ↳⚡ conditional_drop[{built_in impl Destruct for U}::drop_glue<'53>] _5
         ↳⚡ storage_dead(_13)
             unwind_terminate
         unwind_continue
     storage_dead(_2)
     storage_dead(args_6)
-    conditional_drop[{built_in impl Destruct for U}::drop_glue<'65>] _5
+    conditional_drop[{built_in impl Destruct for U}::drop_glue<'70>] _5
     ↳⚡ unwind_continue
     storage_dead(_5)
     storage_dead(args_3)

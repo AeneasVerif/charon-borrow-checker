@@ -1,0 +1,244 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::mem::drop
+#[diagnostic_item("mem_drop")]
+pub fn drop<T>(_1: T)
+where
+    TraitClause0: (T: Destruct),
+= <opaque>
+
+// Full name: alloc::string::String
+#[lang_item(String)]
+pub opaque type String
+
+// Full name: alloc::string::String::{impl Destruct for String}::drop_glue
+unsafe fn drop_glue<'_0>(_1: &'_0 mut (⊥ | String))
+= <opaque>
+
+// Full name: alloc::string::String::{impl Destruct for String}
+impl "impl_Destruct_for_String" Destruct for String {
+    fn drop_glue<'_0_1> = drop_glue<'_0_1>
+    non-dyn-compatible
+}
+
+// Full name: test_crate::Value
+enum Value {
+  Pair { left: String, right: String },
+  Empty,
+}
+
+// Full name: test_crate::drop_remaining_fields
+#[charon::borrow_check(should_pass, does_pass)]
+fn drop_remaining_fields(value: Value)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let value: Value; // arg #1
+        where value :< Value (modulo loans and bottoms);
+    let left: String; // local
+    let _3: (); // anonymous local
+    let mut _4: String; // anonymous local
+    let mut _5: (); // anonymous local
+    let mut _6: (); // anonymous local
+    let mut _7: String; // anonymous local
+
+    check value := Value
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_5)
+    _5 = ()
+    check _5 := ()
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_5)
+    match value {
+        Value::Pair => {
+            check value := Value::Pair { .. }
+            check value :< Value (modulo loans and bottoms)
+            check _0 := ()
+            storage_live(left)
+            left = move (value as variant Value::Pair).left
+            check value := Value::Pair { left: ∅, .. }
+            check value :< Value (modulo loans and bottoms)
+            check left := String
+            storage_live(_3)
+            storage_live(_4)
+            _4 = move left
+            check left := ∅
+            check _4 := String
+            storage_live(_6)
+            storage_live(_7)
+            _7 = noretag move _4
+            check _4 := ∅
+            check _7 := String
+            _6 = drop<String>[impl_Destruct_for_String](move _7)
+            ↳⚡ check _7 := ∅
+                check _0 := ()
+                check value := Value::Pair { left: ∅, .. }
+                check left := ∅
+                check _3 := ∅
+                check _4 := ∅
+                check _6 := ∅
+                match value {
+                    Value::Pair => {
+                        check _0 := ()
+                        check value := Value::Pair { left: ∅, .. }
+                        check left := ∅
+                        check _3 := ∅
+                        check _4 := ∅
+                        check _6 := ∅
+                        check _7 := ∅
+                        lifetime_start('1)
+                        drop[drop_glue<'1>] (value as variant Value::Pair).right
+                        ↳⚡ check value := Value::Pair { left: ∅, right: ⊥, .. }
+                            check value :< Value (modulo loans and bottoms)
+                            check _0 := ()
+                            check left := ∅
+                            check _3 := ∅
+                            check _4 := ∅
+                            check _6 := ∅
+                            check _7 := ∅
+                            storage_dead(value)
+                            unwind_terminate
+                        check value := Value::Pair { left: ∅, right: ⊥, .. }
+                        check value :< Value (modulo loans and bottoms)
+                        check _0 := ()
+                        check left := ∅
+                        check _3 := ∅
+                        check _4 := ∅
+                        check _6 := ∅
+                        check _7 := ∅
+                        set value :< ⊥
+                        check value :< Value (modulo loans and bottoms)
+                    },
+                    _ => {
+                        check value := Value::Empty { .. }
+                        check value :< Value (modulo loans and bottoms)
+                        check _0 := ()
+                        check left := ∅
+                        check _3 := ∅
+                        check _4 := ∅
+                        check _6 := ∅
+                        check _7 := ∅
+                        set value :< ⊥
+                        check value :< Value (modulo loans and bottoms)
+                    },
+                }
+                check _0 := ()
+                check value := ⊥
+                storage_dead(value)
+                storage_dead(_0)
+                unwind_continue
+            check _6 := ()
+            check _7 := ∅
+            check _0 := ()
+            check value := Value::Pair { left: ∅, .. }
+            check left := ∅
+            check _3 := ∅
+            check _4 := ∅
+            _3 = noretag move _6
+            check _6 := ∅
+            check _3 := ()
+            storage_dead(_6)
+            storage_dead(_7)
+            check _0 := ()
+            check value := Value::Pair { left: ∅, .. }
+            check left := ∅
+            check _3 := ()
+            check _4 := ∅
+            storage_dead(_4)
+            storage_dead(_3)
+            _0 = const ()
+            check _0 := ()
+            check _0 :< () (modulo loans and bottoms)
+            storage_dead(left)
+            match value {
+                Value::Pair => {
+                    check _0 := ()
+                    check value := Value::Pair { left: ∅, .. }
+                    lifetime_start('0)
+                    drop[drop_glue<'0>] (value as variant Value::Pair).right
+                    ↳⚡ check value := Value::Pair { left: ∅, right: ⊥, .. }
+                        check value :< Value (modulo loans and bottoms)
+                        check _0 := ()
+                        set value :< ⊥
+                        check value :< Value (modulo loans and bottoms)
+                        check _0 := ()
+                        check value := ⊥
+                        storage_dead(value)
+                        storage_dead(_0)
+                        unwind_continue
+                    check value := Value::Pair { left: ∅, right: ⊥, .. }
+                    check value :< Value (modulo loans and bottoms)
+                    check _0 := ()
+                    set value :< ⊥
+                    check value :< Value (modulo loans and bottoms)
+                },
+                _ => {
+                    check value := Value::Empty { .. }
+                    check value :< Value (modulo loans and bottoms)
+                    check _0 := ()
+                    set value :< ⊥
+                    check value :< Value (modulo loans and bottoms)
+                },
+            }
+        },
+        _ => {
+            check value := Value::Empty { .. }
+            check value :< Value (modulo loans and bottoms)
+            check _0 := ()
+            _0 = const ()
+            check _0 := ()
+            check _0 :< () (modulo loans and bottoms)
+            match value {
+                Value::Pair => {
+                    check value := Value::Pair { .. }
+                    check value :< Value (modulo loans and bottoms)
+                    check _0 := ()
+                    lifetime_start('2)
+                    drop[drop_glue<'2>] (value as variant Value::Pair).right
+                    ↳⚡ check value := Value::Pair { right: ⊥, .. }
+                        check value :< Value (modulo loans and bottoms)
+                        check _0 := ()
+                        set value :< ⊥
+                        check value :< Value (modulo loans and bottoms)
+                        check _0 := ()
+                        check value := ⊥
+                        storage_dead(value)
+                        storage_dead(_0)
+                        unwind_continue
+                    check value := Value::Pair { right: ⊥, .. }
+                    check value :< Value (modulo loans and bottoms)
+                    check _0 := ()
+                    set value :< ⊥
+                    check value :< Value (modulo loans and bottoms)
+                },
+                _ => {
+                    check _0 := ()
+                    check value := Value::Empty { .. }
+                    set value :< ⊥
+                    check value :< Value (modulo loans and bottoms)
+                },
+            }
+        },
+    }
+    check _0 := ()
+    check value := ⊥
+    storage_dead(value)
+    return
+}
+
+
+

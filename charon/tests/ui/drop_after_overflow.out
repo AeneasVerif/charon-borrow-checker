@@ -123,7 +123,7 @@ pub fn impl_Drop_for_Foo::drop<'_0>(self: &'_0 mut Foo)
         storage_live(_3);
         storage_live(_4);
         _4 = &test_crate::impl_Drop_for_Foo::drop::{promoted_const} with_metadata(const 13usize);
-        _3 = from_str<'0>(move _4) -> bb1 (unwind: bb3);
+        _3 = from_str<'0>(move _4) -> bb1 (unwind: bb4);
     }
 
     bb1: {
@@ -138,6 +138,14 @@ pub fn impl_Drop_for_Foo::drop<'_0>(self: &'_0 mut Foo)
     }
 
     bb3 (cleanup): {
+        goto bb5;
+    }
+
+    bb4 (cleanup): {
+        goto bb5;
+    }
+
+    bb5 (cleanup): {
         unwind_continue;
     }
 }
@@ -155,8 +163,8 @@ unsafe fn drop_glue<'_0>(_1: &'_0 mut Foo)
         storage_live(_2);
         storage_live(_3);
         _0 = ();
-        _2 = &mut (*_1);
-        _3 = impl_Drop_for_Foo::drop<'6>(move _2) -> bb1 (unwind: bb2);
+        _2 = &'3 mut (*_1);
+        _3 = impl_Drop_for_Foo::drop<'7>(move _2) -> bb1 (unwind: bb2);
     }
 
     bb1: {
@@ -192,22 +200,22 @@ fn main()
         f = Foo {  };
         fake_read(f);
         storage_live(_2);
-        _3 = add_with_overflow<u8>[{built_in impl Sized for u8}, impl_Copy_for_u8](const 255u8, const 1u8) -> bb1 (unwind: bb7);
+        _3 = add_with_overflow<u8>[{built_in impl Sized for u8}, impl_Copy_for_u8](const 255u8, const 1u8) -> bb1 (unwind: bb9);
     }
 
     bb1: {
-        assert assert(move _3._1 == false) (overflow) -> bb2 (unwind: bb4);
+        assert assert(move _3._1 == false) (overflow) -> bb2 (unwind: bb5);
     }
 
     bb2: {
         _2 = move _3._0;
         storage_dead(_2);
         storage_live(f_ref);
-        f_ref = &f;
+        f_ref = &'3 f;
         fake_read(f_ref);
         _0 = ();
         storage_dead(f_ref);
-        conditional_drop[drop_glue<'3>] f -> bb3 (unwind: bb5);
+        conditional_drop[drop_glue<'4>] f -> bb3 (unwind: bb4);
     }
 
     bb3: {
@@ -216,18 +224,26 @@ fn main()
     }
 
     bb4 (cleanup): {
-        conditional_drop[drop_glue<'2>] f -> bb5 (unwind: bb6);
+        goto bb7;
     }
 
     bb5 (cleanup): {
-        unwind_continue;
+        conditional_drop[drop_glue<'2>] f -> bb6 (unwind: bb8);
     }
 
-    bb6 (terminate): {
-        unwind_terminate;
+    bb6 (cleanup): {
+        goto bb7;
     }
 
     bb7 (cleanup): {
+        unwind_continue;
+    }
+
+    bb8 (terminate): {
+        unwind_terminate;
+    }
+
+    bb9 (cleanup): {
         undefined_behavior;
     }
 }

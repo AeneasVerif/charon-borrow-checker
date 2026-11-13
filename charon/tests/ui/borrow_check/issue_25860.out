@@ -1,0 +1,391 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+fn test_crate::UNIT::{promoted_const}() -> &'static &'static ()
+{
+    let mut _0: &'0 &'1 (); // return
+        where _0 :< &'static &'static () (modulo loans and bottoms);
+    let mut _1: &'2 (); // anonymous local
+    let mut _2: (); // anonymous local
+    let mut _3: (); // anonymous local
+    let mut _4: &'2 (); // anonymous local
+    let mut _5: &'0 &'1 (); // anonymous local
+
+    lifetime_start('3)
+    lifetime_start('4)
+    set '3: 'static
+    set '4: 'static
+    storage_live(_0)
+    check _0 :< &'3 &'4 () (modulo loans and bottoms)
+    storage_live(_1)
+    storage_live(_2)
+    storage_live(_3)
+    _3 = ()
+    check _3 := ()
+    _2 = noretag move _3
+    check _3 := ∅
+    check _2 := ()
+    storage_dead(_3)
+    storage_live(_4)
+    lifetime_start('5)
+    _4 = &'5 _2
+    check _2 := shared_loan '5 ()
+    check _4 := &'5 ()
+    lifetime_start('2)
+    _1 = noretag move _4
+    check _4 := ∅
+    check _1 := &'5 ()
+    storage_dead(_4)
+    storage_live(_5)
+    lifetime_start('2)
+    lifetime_start('6)
+    _5 = &'6 _1
+    check _1 := shared_loan '6 &'5 ()
+    check _5 := &'6 &'5 ()
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('7)
+    lifetime_start('8)
+    set '7: 'static
+    set '8: 'static
+    set '6: '7
+    set '5: '8
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := &'6 &'5 ()
+    check _0 :< &'7 &'8 () (modulo loans and bottoms)
+    storage_dead(_5)
+    lifetime_start('9)
+    lifetime_start('10)
+    set '9: 'static
+    set '10: 'static
+    set _0 :< &'static &'static ()
+    check _0 :< &'9 &'10 () (modulo loans and bottoms)
+    return
+}
+
+const test_crate::UNIT::{promoted_const}: &'static &'static () = test_crate::UNIT::{promoted_const}()
+
+// Full name: test_crate::UNIT
+fn UNIT() -> &'static &'static ()
+{
+    let mut _0: &'0 &'1 (); // return
+        where _0 :< &'static &'static () (modulo loans and bottoms);
+    let _1: &'2 &'3 (); // anonymous local
+    let mut _2: &'4 &'5 (); // anonymous local
+    let mut _3: &'2 &'3 (); // anonymous local
+    let mut _4: &'0 &'1 (); // anonymous local
+
+    lifetime_start('6)
+    lifetime_start('7)
+    set '6: 'static
+    set '7: 'static
+    storage_live(_0)
+    check _0 :< &'6 &'7 () (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_1)
+    _2 = const test_crate::UNIT::{promoted_const}
+    check _2 := &'static &'static ()
+    storage_live(_3)
+    lifetime_start('4)
+    lifetime_start('5)
+    lifetime_start('8)
+    lifetime_start('9)
+    _3 = &'9 (*_2)
+    check _3 := &'9 &'static ()
+    lifetime_start('2)
+    lifetime_start('3)
+    _1 = noretag move _3
+    check _3 := ∅
+    check _1 := &'9 &'static ()
+    storage_dead(_3)
+    storage_live(_4)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('10)
+    lifetime_start('11)
+    set '9: '11
+    _4 = &'11 (*_1)
+    check _4 := &'11 &'static ()
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('12)
+    lifetime_start('13)
+    set '12: 'static
+    set '13: 'static
+    set '11: '12
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := &'11 &'static ()
+    check _0 :< &'12 &'13 () (modulo loans and bottoms)
+    storage_dead(_4)
+    storage_dead(_1)
+    lifetime_start('14)
+    lifetime_start('15)
+    set '14: 'static
+    set '15: 'static
+    set _0 :< &'static &'static ()
+    check _0 :< &'14 &'15 () (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::UNIT
+static UNIT: &'static &'static () = UNIT()
+
+// Full name: test_crate::foo
+fn foo<'a, 'b, '_2, T>(_1: &'a &'b (), v: &'b T, _3: &'_2 ()) -> &'a T
+where
+    Outlives0: ('b: 'a),
+    Outlives1: (T: 'b),
+    Outlives2: (T: 'a),
+{
+    let mut _0: &'0 T; // return
+        where _0 :< &'a T (modulo loans and bottoms);
+    let mut _1: &'1 &'2 (); // arg #1
+        where _1 :< &'a &'b () (modulo loans and bottoms);
+    let v: &'3 T; // arg #2
+        where v :< &'b T (modulo loans and bottoms);
+    let mut _3: &'4 (); // arg #3
+        where _3 :< &'_2 () (modulo loans and bottoms);
+    let mut _4: &'0 T; // anonymous local
+
+    check _1 := &'a &'b ()
+    check v := &'b T
+    check _3 := &'_2 ()
+    lifetime_start('5)
+    set '5: 'a
+    storage_live(_0)
+    check _0 :< &'5 T (modulo loans and bottoms)
+    storage_live(_4)
+    lifetime_start('3)
+    lifetime_start('6)
+    set 'b: '6
+    _4 = &'6 (*v)
+    check _4 := &'6 T
+    lifetime_start('0)
+    lifetime_start('7)
+    set '7: 'a
+    set '6: '7
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := &'6 T
+    check _0 :< &'7 T (modulo loans and bottoms)
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(v)
+    storage_dead(_1)
+    lifetime_start('8)
+    set '8: 'a
+    set 'a: '8
+    set _0 :< &'a T
+    check _0 :< &'8 T (modulo loans and bottoms)
+    return
+}
+
+fn test_crate::bad::{promoted_const}<T>() -> &'static ()
+{
+    let mut _0: &'0 (); // return
+        where _0 :< &'static () (modulo loans and bottoms);
+    let mut _1: (); // anonymous local
+    let mut _2: (); // anonymous local
+    let mut _3: &'0 (); // anonymous local
+
+    lifetime_start('1)
+    set '1: 'static
+    storage_live(_0)
+    check _0 :< &'1 () (modulo loans and bottoms)
+    storage_live(_1)
+    storage_live(_2)
+    _2 = ()
+    check _2 := ()
+    _1 = noretag move _2
+    check _2 := ∅
+    check _1 := ()
+    storage_dead(_2)
+    storage_live(_3)
+    lifetime_start('2)
+    _3 = &'2 _1
+    check _1 := shared_loan '2 ()
+    check _3 := &'2 ()
+    lifetime_start('0)
+    lifetime_start('3)
+    set '3: 'static
+    set '2: '3
+    _0 = noretag move _3
+    check _3 := ∅
+    check _0 := &'2 ()
+    check _0 :< &'3 () (modulo loans and bottoms)
+    storage_dead(_3)
+    lifetime_start('4)
+    set '4: 'static
+    set _0 :< &'static ()
+    check _0 :< &'4 () (modulo loans and bottoms)
+    return
+}
+
+const test_crate::bad::{promoted_const}<T>: &'static () = test_crate::bad::{promoted_const}<T>()
+
+// Full name: test_crate::bad
+#[charon::borrow_check(should_fail, does_fail)]
+fn bad<'a, T>(x: &'a T) -> &'static T
+where
+    Outlives0: (T: 'a),
+    Outlives1: (T: 'static),
+{
+    let mut _0: &'5 T; // return
+        where _0 :< &'static T (modulo loans and bottoms);
+    let x: &'6 T; // arg #1
+        where x :< &'a T (modulo loans and bottoms);
+    let f: fn<'_0_1>(&'15 &'16 (), &'17 T, &'_0_1 ()) -> &'18 T; // local
+        where f :< fn<'_0_1>(&'0 &'1 (), &'a T, &'_0_1 ()) -> &'static T (modulo loans and bottoms);
+        where f := fn<'_0_1>(&'2 &'3 (), &'a T, &'_0_1 ()) -> &'static T (modulo loans and bottoms);
+    let mut _3: fn<'_0_1>(&'19 &'20 (), &'21 T, &'_0_1 ()) -> &'22 T; // anonymous local
+    let mut _4: &'26 &'27 (); // anonymous local
+    let mut _5: &'34 T; // anonymous local
+    let mut _6: &'35 (); // anonymous local
+    let _7: &'36 (); // anonymous local
+    let mut _8: &'37 (); // anonymous local
+    let mut _9: fn<'_0_1>(&'15 &'16 (), &'17 T, &'_0_1 ()) -> &'18 T; // anonymous local
+    let mut _10: fn<'_0_1>(&'15 &'16 (), &'17 T, &'_0_1 ()) -> &'18 T; // anonymous local
+    let mut _11: fn<'_0_1>(&'19 &'20 (), &'21 T, &'_0_1 ()) -> &'22 T; // anonymous local
+    let mut _12: &'26 &'27 (); // anonymous local
+    let mut _13: &'36 (); // anonymous local
+    let mut _14: &'35 (); // anonymous local
+    let mut _15: &'5 T; // anonymous local
+    let mut _16: fn<'_0_1>(&'19 &'20 (), &'21 T, &'_0_1 ()) -> &'22 T; // anonymous local
+    let mut _17: &'26 &'27 (); // anonymous local
+    let mut _18: &'34 T; // anonymous local
+    let mut _19: &'35 (); // anonymous local
+
+    // error: Unsupported("higher-ranked outlives predicates")
+    check x := &'a T
+    lifetime_start('106)
+    set '106: 'static
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< &'106 T (modulo loans and bottoms)
+    storage_live(_8)
+    check T: 'a
+    check T: 'static
+    lifetime_start('0)
+    lifetime_start('1)
+    set '1: '0
+    check '1: '0
+    lifetime_start('2)
+    lifetime_start('3)
+    set '3: '2
+    check '3: '2
+    lifetime_start('107)
+    lifetime_start('108)
+    lifetime_start('109)
+    lifetime_start('110)
+    lifetime_start('0)
+    set '0: '107
+    lifetime_start('1)
+    set '1: '0
+    set '1: '108
+    set 'a: '109
+    set '110: 'static
+    lifetime_start('2)
+    set '2: '107
+    lifetime_start('3)
+    set '3: '2
+    set '3: '108
+    set '107: '2
+    set '108: '3
+    set '109: 'a
+    storage_live(f)
+    check f := ∅
+    check f :< fn<'_0_1>(&'107 &'108 (), &'109 T, &'_0_1 ()) -> &'110 T (modulo loans and bottoms)
+    storage_live(_9)
+    lifetime_start('50)
+    lifetime_start('51)
+    lifetime_start('52)
+    set '51: '50
+    _9 = fn_def_to_fn_ptr(const foo<'50, '51, '52, T>)
+    // error: Unsupported("higher-ranked outlives predicates")
+    f = noretag move _9
+    storage_dead(_9)
+    fake_read(f)
+    storage_live(_3)
+    storage_live(_10)
+    _10 = noretag copy f
+    storage_live(_11)
+    _11 = subtype<fn<'_0_1>(&'19 &'20 (), &'21 T, &'_0_1 ()) -> &'22 T>(move _10)
+    storage_dead(_10)
+    _3 = noretag move _11
+    storage_dead(_11)
+    storage_live(_4)
+    storage_live(_12)
+    _12 = &'92 (*UNIT)
+    _4 = noretag move _12
+    storage_dead(_12)
+    storage_live(_5)
+    _5 = copy x
+    storage_live(_6)
+    storage_live(_7)
+    _8 = const test_crate::bad::{promoted_const}<T>
+    storage_live(_13)
+    _13 = &'97 (*_8)
+    _7 = noretag move _13
+    storage_dead(_13)
+    storage_live(_14)
+    _14 = &'98 (*_7)
+    _6 = noretag move _14
+    storage_dead(_14)
+    storage_live(_15)
+    storage_live(_16)
+    _16 = noretag move _3
+    storage_live(_17)
+    _17 = noretag move _4
+    storage_live(_18)
+    _18 = noretag move _5
+    storage_live(_19)
+    _19 = noretag move _6
+    _15 = (move _16)<'99>(move _17, move _18, move _19)
+    ↳⚡ storage_dead(_8)
+        storage_dead(x)
+        unwind_continue
+    _0 = noretag move _15
+    storage_dead(_15)
+    storage_dead(_16)
+    storage_dead(_17)
+    storage_dead(_18)
+    storage_dead(_19)
+    storage_dead(_6)
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(f)
+    storage_dead(_7)
+    storage_dead(_8)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::main
+fn main()
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let mut _1: (); // anonymous local
+
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_1)
+    _1 = ()
+    check _1 := ()
+    _0 = noretag move _1
+    check _1 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_1)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    return
+}
+
+
+

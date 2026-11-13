@@ -58,8 +58,8 @@ where
     storage_live(_0)
     _0 = ()
     storage_live(_2)
-    _2 = &(*x)
-    _0 = TraitClause1::defaulted<'4>(move _2)
+    _2 = &'3 (*x)
+    _0 = TraitClause1::defaulted<'5>(move _2)
     ↳⚡ storage_dead(x)
         unwind_continue
     storage_dead(_2)
@@ -79,17 +79,17 @@ fn main()
     let mut _6: &'4 (); // anonymous local
     let mut _7: &'5 (); // anonymous local
     let mut _8: &'6 (); // anonymous local
-    let mut _9: &'11 (); // anonymous local
-    let mut _10: &'16 (); // anonymous local
+    let mut _9: &'13 (); // anonymous local
+    let mut _10: &'19 (); // anonymous local
     let mut _11: (); // anonymous local
-    let mut _12: &'17 (); // anonymous local
+    let mut _12: &'21 (); // anonymous local
     let mut _13: (); // anonymous local
 
     storage_live(_8)
     storage_live(_10)
     storage_live(_11)
     _11 = ()
-    _10 = &_11
+    _10 = &'20 _11
     _8 = move _10
     storage_live(_0)
     storage_live(_6)
@@ -99,9 +99,9 @@ fn main()
     storage_live(_2)
     storage_live(_3)
     _7 = move _8
-    _3 = &(*_7)
-    _2 = &(*_3)
-    _1 = takes_trait<'10, ()>[{built_in impl Sized for ()}, impl_Trait_for_unit](move _2)
+    _3 = &'7 (*_7)
+    _2 = &'8 (*_3)
+    _1 = takes_trait<'12, ()>[{built_in impl Sized for ()}, impl_Trait_for_unit](move _2)
     ↳⚡ storage_dead(_7)
         storage_dead(_6)
         unwind_continue
@@ -109,7 +109,7 @@ fn main()
     storage_live(_12)
     storage_live(_13)
     _13 = ()
-    _12 = &_13
+    _12 = &'22 _13
     _9 = move _12
     storage_dead(_2)
     storage_dead(_3)
@@ -117,8 +117,8 @@ fn main()
     storage_live(_4)
     storage_live(_5)
     _6 = move _9
-    _5 = &(*_6)
-    _4 = impl_Trait_for_unit::defaulted<'15>(move _5)
+    _5 = &'14 (*_6)
+    _4 = impl_Trait_for_unit::defaulted<'18>(move _5)
     ↳⚡ storage_dead(_7)
         storage_dead(_6)
         unwind_continue

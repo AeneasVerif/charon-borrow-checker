@@ -739,7 +739,7 @@ impl<'tcx> BodyTransCtx<'tcx, '_, '_> {
 
         // Record the outlives that need to hold throughout the body.
         let outlives = self.user_type_annotations.outlives.drain(..).map(|pred| {
-            let kind = StatementKind::Borrowck(BorrowckStatement::SetOutlives(pred));
+            let kind = StatementKind::Borrowck(BorrowckStatement::CheckOutlives(pred));
             Statement::new(span, kind)
         });
         self.blocks[START_BLOCK_ID]
@@ -825,8 +825,12 @@ impl<'tcx> BlockTransCtx<'tcx, '_, '_, '_> {
                 } else {
                     BorrowKind::Shared
                 };
+                let promised = kind.is_mut().then_some(place.ty().clone());
                 Ok(Rvalue::Ref {
                     place,
+                    lifetime: self.translate_erased_region(),
+                    promised,
+                    shared_for: None,
                     kind,
                     // Will be fixed by the cleanup pass `insert_ptr_metadata`.
                     ptr_metadata: Self::missing_ptr_metadata(),
@@ -981,6 +985,7 @@ impl<'tcx> BlockTransCtx<'tcx, '_, '_, '_> {
                     ProjectionElem::Index {
                         offset: Box::new(offset),
                         from_end: false,
+                        symbolic_index: None,
                     }
                 }
                 &ConstantIndex {
@@ -991,6 +996,7 @@ impl<'tcx> BlockTransCtx<'tcx, '_, '_, '_> {
                     ProjectionElem::Index {
                         offset: Box::new(offset),
                         from_end,
+                        symbolic_index: None,
                     }
                 }
                 &Subslice { from, to, from_end } => {
@@ -1084,12 +1090,20 @@ impl<'tcx> BlockTransCtx<'tcx, '_, '_, '_> {
                         self.insert_assn_stmt(place.clone(), Rvalue::Use(operand, WithRetag::No));
                         self.statements.push(Statement::new(
                             span,
-                            StatementKind::Borrowck(BorrowckStatement::SetType(
+                            StatementKind::Borrowck(BorrowckStatement::CheckType(
                                 PlaceTypeConstraint {
                                     place: place.clone(),
-                                    ty: annotated_ty,
+                                    ty: annotated_ty.clone(),
                                     variance: Variance::Invariant,
+                                    modulo_loans_and_bottoms: false,
                                 },
+                            )),
+                        ));
+                        self.statements.push(Statement::new(
+                            span,
+                            StatementKind::Borrowck(BorrowckStatement::SetPlaceSubtype(
+                                place.clone(),
+                                annotated_ty,
                             )),
                         ));
                         Operand::Move(place)
@@ -1124,7 +1138,20 @@ impl<'tcx> BlockTransCtx<'tcx, '_, '_, '_> {
                     mir::WithRetag::Yes => WithRetag::Yes,
                     mir::WithRetag::No => WithRetag::No,
                 };
-                Ok(Rvalue::Use(self.translate_operand(span, operand)?, retag))
+                let operand = self.translate_operand(span, operand)?;
+                let src_ty = operand.ty();
+                // Rustc sometimes implicitly casts fn ptrs on use. We make the cast explicit.
+                if src_ty != tgt_ty
+                    && matches!(src_ty.kind(), TyKind::FnPtr(_))
+                    && matches!(tgt_ty.kind(), TyKind::FnPtr(_))
+                {
+                    Ok(Rvalue::UnaryOp(
+                        UnOp::Cast(CastKind::Subtype(tgt_ty.clone())),
+                        operand,
+                    ))
+                } else {
+                    Ok(Rvalue::Use(operand, retag))
+                }
             }
             mir::Rvalue::CopyForDeref(place) => {
                 // A read of a pointer, used only for derefing it. The pointer need not be `Copy`.
@@ -1177,8 +1204,16 @@ impl<'tcx> BlockTransCtx<'tcx, '_, '_, '_> {
             mir::Rvalue::Ref(_region, borrow_kind, place) => {
                 let place = self.translate_place(span, place)?;
                 let borrow_kind = self.translate_borrow_kind(span, *borrow_kind)?;
+                let promised = borrow_kind.is_mut().then_some(place.ty().clone());
                 Ok(Rvalue::Ref {
                     place,
+                    lifetime: self.translate_erased_region(),
+                    promised,
+                    shared_for: if matches!(borrow_kind, BorrowKind::TwoPhaseMut) {
+                        Some(self.translate_erased_region())
+                    } else {
+                        None
+                    },
                     kind: borrow_kind,
                     // Will be fixed by the cleanup pass `insert_ptr_metadata`.
                     ptr_metadata: Self::missing_ptr_metadata(),
@@ -1334,11 +1369,19 @@ impl<'tcx> BlockTransCtx<'tcx, '_, '_, '_> {
                     ptr_metadata: Operand::mk_const_unit(),
                 })
             }
-            mir::Rvalue::BinaryOp(binop, (left, right)) => Ok(Rvalue::BinaryOp(
-                self.translate_binaryop_kind(span, *binop)?,
-                self.translate_operand(span, left)?,
-                self.translate_operand(span, right)?,
-            )),
+            mir::Rvalue::BinaryOp(binop, (left, right)) => {
+                // We erase regions to allow for a more general type so we can e.g. compare `*mut
+                // &'a ()` and `*mut &'b ()`.
+                let ty = self
+                    .tcx
+                    .erase_and_anonymize_regions(left.ty(self.local_decls, self.tcx));
+                Ok(Rvalue::BinaryOp(
+                    self.translate_binaryop_kind(span, *binop)?,
+                    self.translate_rustc_ty(span, &ty)?,
+                    self.translate_operand(span, left)?,
+                    self.translate_operand(span, right)?,
+                ))
+            }
             mir::Rvalue::UnaryOp(unop, operand) => {
                 let operand_ty = operand.ty(self.local_decls, self.tcx);
                 let operand = self.translate_operand(span, operand)?;
@@ -1632,6 +1675,7 @@ impl<'tcx> BlockTransCtx<'tcx, '_, '_, '_> {
                         place,
                         ty,
                         variance,
+                        modulo_loans_and_bottoms: true,
                     });
                 None
             }
@@ -1988,6 +2032,22 @@ impl<'tcx> BlockTransCtx<'tcx, '_, '_, '_> {
             // function, so we statically know which function is getting called.
             TyKind::FnDef(fn_ptr) => {
                 let fn_ptr = self.erase_region_binder(fn_ptr.clone());
+                // The direct call below discards the operand. Keep the requirement that its type
+                // matches the function being called, as this might contain extra lifetime
+                // constraints.
+                if let Some(place) = op.place() {
+                    self.statements.push(Statement::new(
+                        span,
+                        StatementKind::Borrowck(BorrowckStatement::CheckType(
+                            PlaceTypeConstraint {
+                                ty: place.ty().clone(),
+                                place: place.clone(),
+                                variance: Variance::Covariant,
+                                modulo_loans_and_bottoms: false,
+                            },
+                        )),
+                    ));
+                }
                 FnOperand::Regular(fn_ptr)
             }
             // Otherwise, we're calling a function pointer.

@@ -82,13 +82,13 @@ where
 {
     let mut _0: (); // return
     let mut _1: &'_0 (dyn Broken<Assoc = ()> + '0); // arg #1
-    let mut _2: &'_0 T; // anonymous local
+    let mut _2: &'1 T; // anonymous local
 
     storage_live(_0)
     _0 = ()
     storage_live(_2)
-    _2 = concretize<&'_0 T>(move _1)
-    _0 = broken<'_0, T>[TraitClause0, TraitClause1](move _2)
+    _2 = concretize<&'3 T>(move _1)
+    _0 = broken<'5, T>[TraitClause0, TraitClause1](move _2)
     ↳⚡ storage_dead(_2)
         storage_dead(_1)
         unwind_continue
@@ -142,33 +142,33 @@ fn main()
 {
     let mut _0: (); // return
     let _m: &'7 (dyn Broken<Assoc = ()> + '8); // local
-        where _m :< &'0 (dyn Broken<Assoc = ()> + '1);
-        where _m := &'2 (dyn Broken<Assoc = ()> + '3);
+        where _m :< &'0 (dyn Broken<Assoc = ()> + '1) (modulo loans and bottoms);
+        where _m := &'2 (dyn Broken<Assoc = ()> + '3) (modulo loans and bottoms);
     let mut _2: &'10 (); // anonymous local
     let _3: &'11 (); // anonymous local
     let mut _4: &'12 (); // anonymous local
     let mut _5: &'13 (); // anonymous local
-    let mut _6: &'16 (); // anonymous local
+    let mut _6: &'18 (); // anonymous local
     let mut _7: (); // anonymous local
 
     storage_live(_5)
     storage_live(_6)
     storage_live(_7)
     _7 = ()
-    _6 = &_7
+    _6 = &'19 _7
     _5 = move _6
     storage_live(_0)
     storage_live(_4)
     _0 = ()
-    set '1: '0
-    set '3: '2
+    check '1: '0
+    check '3: '2
     storage_live(_m)
     storage_live(_2)
     storage_live(_3)
     _4 = move _5
-    _3 = &(*_4)
-    _2 = &(*_3)
-    _m = unsize_cast<&'14 (dyn Broken<Assoc = ()> + '15), &impl_Broken_for_T::{vtable}<()>[{built_in impl Sized for ()}]>(move _2)
+    _3 = &'14 (*_4)
+    _2 = &'15 (*_3)
+    _m = unsize_cast<&'16 (dyn Broken<Assoc = ()> + '17), &impl_Broken_for_T::{vtable}<()>[{built_in impl Sized for ()}]>(move _2)
     storage_dead(_2)
     fake_read(_m)
     storage_dead(_3)

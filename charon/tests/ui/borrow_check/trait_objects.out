@@ -1,0 +1,2819 @@
+# Final LLBC before serialization:
+
+// Full name: core::alloc::layout::Layout
+#[lang_item(AllocLayout)]
+pub opaque type Layout
+
+// Full name: core::alloc::AllocError
+pub struct AllocError {}
+
+struct () {}
+
+// Full name: core::result::Result
+#[diagnostic_item("Result")]
+pub enum Result<T, E> {
+  Ok { _0: T },
+  Err { _0: E },
+}
+
+// Full name: core::ptr::non_null::NonNull
+#[lang_item(NonNull)]
+pub opaque type NonNull<T>
+
+// Full name: core::alloc::Allocator
+pub unsafe trait Allocator<Self>
+{
+    fn allocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    fn deallocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::alloc::Allocator::{vtable}
+}
+
+// Full name: core::clone::Clone
+#[lang_item(Clone)]
+#[diagnostic_item("Clone")]
+pub trait Clone<Self>
+{
+    fn clone<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::clone::impls::{impl Clone for u32}::clone
+pub fn impl_Clone_for_u32::clone<'_0>(_1: &'_0 u32) -> u32
+= <opaque>
+
+// Full name: core::clone::impls::{impl Clone for u32}
+impl "impl_Clone_for_u32" Clone for u32 {
+    fn clone<'_0_1> = impl_Clone_for_u32::clone<'_0_1>
+    non-dyn-compatible
+}
+
+struct (_, _)<A, B> {
+  _0: A,
+  _1: B,
+}
+
+// Full name: core::marker::Copy
+#[lang_item(Copy)]
+#[diagnostic_item("Copy")]
+pub trait Copy<Self>
+{
+    proof ImpliedClause0: (Self: Clone)
+    non-dyn-compatible
+}
+
+// Full name: core::intrinsics::sub_with_overflow
+#[rustc_intrinsic]
+pub fn sub_with_overflow<T>(x_1: T, y_2: T) -> (T, bool)
+where
+    TraitClause0: (T: Copy),
+= <intrinsic:sub_with_overflow>
+
+opaque type core::iter::traits::iterator::Iterator::{vtable}<Ty0>
+
+// Full name: core::option::Option
+#[lang_item(Option)]
+#[diagnostic_item("Option")]
+pub enum Option<T> {
+  None,
+  Some { _0: T },
+}
+
+// Full name: core::iter::traits::iterator::Iterator
+#[lang_item(Iterator)]
+#[diagnostic_item("Iterator")]
+pub trait Iterator<Self>
+{
+    type Item
+    fn next<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::iter::traits::iterator::Iterator::{vtable}<Self::Item>
+}
+
+// Full name: core::marker::{impl Copy for u32}
+impl "impl_Copy_for_u32" Copy for u32 {
+    proof ImpliedClause0: (u32: Clone) = impl_Clone_for_u32
+    non-dyn-compatible
+}
+
+// Full name: alloc::alloc::Global
+#[lang_item(GlobalAlloc)]
+pub struct Global {}
+
+// Full name: alloc::alloc::{impl Allocator for Global}::deallocate
+#[track_caller]
+pub unsafe fn deallocate<'_0>(_1: &'_0 Global, _2: NonNull<u8>, _3: Layout)
+= <opaque>
+
+// Full name: alloc::alloc::{impl Allocator for Global}::allocate
+#[track_caller]
+pub fn allocate<'_0>(_1: &'_0 Global, _2: Layout) -> Result<NonNull<[u8]>, AllocError>
+= <opaque>
+
+// Full name: alloc::alloc::{impl Allocator for Global}
+unsafe impl "impl_Allocator_for_Global" Allocator for Global {
+    fn allocate<'_0_1> = allocate<'_0_1>
+    fn deallocate<'_0_1> = deallocate<'_0_1>
+    vtable: lazy
+}
+
+// Full name: alloc::boxed::Box
+#[fundamental]
+#[lang_item(OwnedBox)]
+pub opaque type Box<T, A>
+where
+    TraitClause0: (A: Allocator),
+
+// Full name: test_crate::identity
+pub fn identity<'_0>(x: &'_0 (dyn Debug + '_0)) -> &'_0 (dyn Debug + '_0)
+{
+    let mut _0: &'0 (dyn Debug + '1); // return
+        where _0 :< &'_0 (dyn Debug + '_0) (modulo loans and bottoms);
+    let x: &'2 (dyn Debug + '3); // arg #1
+        where x :< &'_0 (dyn Debug + '_0) (modulo loans and bottoms);
+    let mut _2: &'4 (dyn Debug + '5); // anonymous local
+    let _3: &'6 (dyn Debug + '7); // anonymous local
+    let mut _4: &'8 (dyn Debug + '9); // anonymous local
+    let mut _5: PtrMetadata<(dyn Debug + '10)>; // anonymous local
+    let mut _6: &'8 (dyn Debug + '9); // anonymous local
+    let mut _7: &'8 (dyn Debug + '9); // anonymous local
+    let mut _8: &'6 (dyn Debug + '7); // anonymous local
+    let mut _9: PtrMetadata<(dyn Debug + '11)>; // anonymous local
+    let mut _10: &'4 (dyn Debug + '5); // anonymous local
+    let mut _11: &'4 (dyn Debug + '5); // anonymous local
+    let mut _12: &'0 (dyn Debug + '1); // anonymous local
+
+    check x := &'_0 (dyn Debug + '_0)
+    lifetime_start('12)
+    lifetime_start('13)
+    set '12: '_0
+    set '13: '_0
+    storage_live(_0)
+    check _0 :< &'12 (dyn Debug + '13) (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('10)
+    _5 = noretag read x.metadata
+    check _5 := PtrMetadata<(dyn Debug + '_0)>
+    storage_live(_6)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('10)
+    lifetime_start('14)
+    set '_0: '14
+    _6 = &'14 (*x) with_metadata(move _5)
+    check _5 := ∅
+    check _6 := &'14 (dyn Debug + '_0)
+    storage_dead(_5)
+    lifetime_start('8)
+    lifetime_start('9)
+    _4 = noretag move _6
+    check _6 := ∅
+    check _4 := &'14 (dyn Debug + '_0)
+    storage_dead(_6)
+    storage_live(_7)
+    lifetime_start('8)
+    lifetime_start('9)
+    _7 = noretag move _4
+    check _4 := ∅
+    check _7 := &'14 (dyn Debug + '_0)
+    storage_live(_8)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('8)
+    lifetime_start('9)
+    set '14: '15
+    set '_0: '16
+    _8 = unsize_cast<&'15 (dyn Debug + '16),  at []>(move _7)
+    check _7 := ∅
+    check _8 := &'15 (dyn Debug + '16)
+    storage_dead(_7)
+    lifetime_start('6)
+    lifetime_start('7)
+    _3 = noretag move _8
+    check _8 := ∅
+    check _3 := &'15 (dyn Debug + '16)
+    storage_dead(_8)
+    storage_dead(_4)
+    storage_live(_9)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('11)
+    _9 = noretag read _3.metadata
+    check _9 := PtrMetadata<(dyn Debug + '16)>
+    storage_live(_10)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('11)
+    lifetime_start('17)
+    set '15: '17
+    _10 = &'17 (*_3) with_metadata(move _9)
+    check _9 := ∅
+    check _10 := &'17 (dyn Debug + '16)
+    storage_dead(_9)
+    lifetime_start('4)
+    lifetime_start('5)
+    _2 = noretag move _10
+    check _10 := ∅
+    check _2 := &'17 (dyn Debug + '16)
+    storage_dead(_10)
+    storage_live(_11)
+    lifetime_start('4)
+    lifetime_start('5)
+    _11 = noretag move _2
+    check _2 := ∅
+    check _11 := &'17 (dyn Debug + '16)
+    storage_live(_12)
+    lifetime_start('18)
+    lifetime_start('19)
+    lifetime_start('4)
+    lifetime_start('5)
+    set '17: '18
+    set '16: '19
+    _12 = unsize_cast<&'18 (dyn Debug + '19),  at []>(move _11)
+    check _11 := ∅
+    check _12 := &'18 (dyn Debug + '19)
+    storage_dead(_11)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('20)
+    lifetime_start('21)
+    set '20: '_0
+    set '21: '_0
+    set '18: '20
+    set '19: '21
+    _0 = noretag move _12
+    check _12 := ∅
+    check _0 := &'18 (dyn Debug + '19)
+    check _0 :< &'20 (dyn Debug + '21) (modulo loans and bottoms)
+    storage_dead(_12)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('22)
+    lifetime_start('23)
+    set '22: '_0
+    set '23: '_0
+    set '_0: '22
+    set '_0: '23
+    set _0 :< &'_0 (dyn Debug + '_0)
+    check _0 :< &'22 (dyn Debug + '23) (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::shorten
+pub fn shorten<'a, 'b>(x: &'a (dyn Debug + 'a)) -> &'b (dyn Debug + 'b)
+where
+    Outlives0: ('a: 'b),
+{
+    let mut _0: &'0 (dyn Debug + '1); // return
+        where _0 :< &'b (dyn Debug + 'b) (modulo loans and bottoms);
+    let x: &'2 (dyn Debug + '3); // arg #1
+        where x :< &'a (dyn Debug + 'a) (modulo loans and bottoms);
+    let mut _2: &'4 (dyn Debug + '5); // anonymous local
+    let _3: &'6 (dyn Debug + '7); // anonymous local
+    let mut _4: &'8 (dyn Debug + '9); // anonymous local
+    let mut _5: PtrMetadata<(dyn Debug + '10)>; // anonymous local
+    let mut _6: &'8 (dyn Debug + '9); // anonymous local
+    let mut _7: &'8 (dyn Debug + '9); // anonymous local
+    let mut _8: &'6 (dyn Debug + '7); // anonymous local
+    let mut _9: PtrMetadata<(dyn Debug + '11)>; // anonymous local
+    let mut _10: &'4 (dyn Debug + '5); // anonymous local
+    let mut _11: &'4 (dyn Debug + '5); // anonymous local
+    let mut _12: &'0 (dyn Debug + '1); // anonymous local
+
+    check x := &'a (dyn Debug + 'a)
+    lifetime_start('12)
+    lifetime_start('13)
+    set '12: 'b
+    set '13: 'b
+    storage_live(_0)
+    check _0 :< &'12 (dyn Debug + '13) (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('10)
+    _5 = noretag read x.metadata
+    check _5 := PtrMetadata<(dyn Debug + 'a)>
+    storage_live(_6)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('10)
+    lifetime_start('14)
+    set 'a: '14
+    _6 = &'14 (*x) with_metadata(move _5)
+    check _5 := ∅
+    check _6 := &'14 (dyn Debug + 'a)
+    storage_dead(_5)
+    lifetime_start('8)
+    lifetime_start('9)
+    _4 = noretag move _6
+    check _6 := ∅
+    check _4 := &'14 (dyn Debug + 'a)
+    storage_dead(_6)
+    storage_live(_7)
+    lifetime_start('8)
+    lifetime_start('9)
+    _7 = noretag move _4
+    check _4 := ∅
+    check _7 := &'14 (dyn Debug + 'a)
+    storage_live(_8)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('8)
+    lifetime_start('9)
+    set '14: '15
+    set 'a: '16
+    _8 = unsize_cast<&'15 (dyn Debug + '16),  at []>(move _7)
+    check _7 := ∅
+    check _8 := &'15 (dyn Debug + '16)
+    storage_dead(_7)
+    lifetime_start('6)
+    lifetime_start('7)
+    _3 = noretag move _8
+    check _8 := ∅
+    check _3 := &'15 (dyn Debug + '16)
+    storage_dead(_8)
+    storage_dead(_4)
+    storage_live(_9)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('11)
+    _9 = noretag read _3.metadata
+    check _9 := PtrMetadata<(dyn Debug + '16)>
+    storage_live(_10)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('11)
+    lifetime_start('17)
+    set '15: '17
+    _10 = &'17 (*_3) with_metadata(move _9)
+    check _9 := ∅
+    check _10 := &'17 (dyn Debug + '16)
+    storage_dead(_9)
+    lifetime_start('4)
+    lifetime_start('5)
+    _2 = noretag move _10
+    check _10 := ∅
+    check _2 := &'17 (dyn Debug + '16)
+    storage_dead(_10)
+    storage_live(_11)
+    lifetime_start('4)
+    lifetime_start('5)
+    _11 = noretag move _2
+    check _2 := ∅
+    check _11 := &'17 (dyn Debug + '16)
+    storage_live(_12)
+    lifetime_start('18)
+    lifetime_start('19)
+    lifetime_start('4)
+    lifetime_start('5)
+    set '17: '18
+    set '16: '19
+    _12 = unsize_cast<&'18 (dyn Debug + '19),  at []>(move _11)
+    check _11 := ∅
+    check _12 := &'18 (dyn Debug + '19)
+    storage_dead(_11)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('20)
+    lifetime_start('21)
+    set '20: 'b
+    set '21: 'b
+    set '18: '20
+    set '19: '21
+    _0 = noretag move _12
+    check _12 := ∅
+    check _0 := &'18 (dyn Debug + '19)
+    check _0 :< &'20 (dyn Debug + '21) (modulo loans and bottoms)
+    storage_dead(_12)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('22)
+    lifetime_start('23)
+    set '22: 'b
+    set '23: 'b
+    set 'b: '22
+    set 'b: '23
+    set _0 :< &'b (dyn Debug + 'b)
+    check _0 :< &'22 (dyn Debug + '23) (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::extend
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn extend<'a>(x: &'a (dyn Debug + 'a)) -> &'a (dyn Debug + 'static)
+{
+    let mut _0: &'3 (dyn Debug + '4); // return
+        where _0 :< &'a (dyn Debug + 'static) (modulo loans and bottoms);
+    let x: &'5 (dyn Debug + '6); // arg #1
+        where x :< &'a (dyn Debug + 'a) (modulo loans and bottoms);
+    let mut _2: &'7 (dyn Debug + '8); // anonymous local
+    let _3: &'9 (dyn Debug + '10); // anonymous local
+    let mut _4: &'11 (dyn Debug + '12); // anonymous local
+    let mut _5: PtrMetadata<(dyn Debug + '13)>; // anonymous local
+    let mut _6: &'11 (dyn Debug + '12); // anonymous local
+    let mut _7: &'11 (dyn Debug + '12); // anonymous local
+    let mut _8: &'9 (dyn Debug + '10); // anonymous local
+    let mut _9: PtrMetadata<(dyn Debug + '17)>; // anonymous local
+    let mut _10: &'7 (dyn Debug + '8); // anonymous local
+    let mut _11: &'7 (dyn Debug + '8); // anonymous local
+    let mut _12: &'3 (dyn Debug + '4); // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    check x := &'a (dyn Debug + 'a)
+    lifetime_start('29)
+    lifetime_start('30)
+    set '29: 'a
+    set '30: 'static
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< &'29 (dyn Debug + '30) (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('13)
+    _5 = noretag read x.metadata
+    check _5 := PtrMetadata<(dyn Debug + 'a)>
+    storage_live(_6)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('13)
+    lifetime_start('14)
+    set 'a: '14
+    _6 = &'14 (*x) with_metadata(move _5)
+    check _5 := ∅
+    check _6 := &'14 (dyn Debug + 'a)
+    storage_dead(_5)
+    lifetime_start('11)
+    lifetime_start('12)
+    _4 = noretag move _6
+    check _6 := ∅
+    check _4 := &'14 (dyn Debug + 'a)
+    storage_dead(_6)
+    storage_live(_7)
+    lifetime_start('11)
+    lifetime_start('12)
+    _7 = noretag move _4
+    check _4 := ∅
+    check _7 := &'14 (dyn Debug + 'a)
+    storage_live(_8)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('11)
+    lifetime_start('12)
+    set '14: '15
+    set 'a: '16
+    _8 = unsize_cast<&'15 (dyn Debug + '16),  at []>(move _7)
+    check _7 := ∅
+    check _8 := &'15 (dyn Debug + '16)
+    storage_dead(_7)
+    lifetime_start('9)
+    lifetime_start('10)
+    _3 = noretag move _8
+    check _8 := ∅
+    check _3 := &'15 (dyn Debug + '16)
+    storage_dead(_8)
+    storage_dead(_4)
+    storage_live(_9)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('17)
+    _9 = noretag read _3.metadata
+    check _9 := PtrMetadata<(dyn Debug + '16)>
+    storage_live(_10)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('17)
+    lifetime_start('18)
+    set '15: '18
+    _10 = &'18 (*_3) with_metadata(move _9)
+    check _9 := ∅
+    check _10 := &'18 (dyn Debug + '16)
+    storage_dead(_9)
+    lifetime_start('7)
+    lifetime_start('8)
+    _2 = noretag move _10
+    check _10 := ∅
+    check _2 := &'18 (dyn Debug + '16)
+    storage_dead(_10)
+    storage_live(_11)
+    lifetime_start('7)
+    lifetime_start('8)
+    _11 = noretag move _2
+    check _2 := ∅
+    check _11 := &'18 (dyn Debug + '16)
+    storage_live(_12)
+    lifetime_start('19)
+    lifetime_start('20)
+    lifetime_start('7)
+    lifetime_start('8)
+    set '18: '19
+    set '16: '20
+    _12 = unsize_cast<&'19 (dyn Debug + '20),  at []>(move _11)
+    check _11 := ∅
+    check _12 := &'19 (dyn Debug + '20)
+    storage_dead(_11)
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('31)
+    lifetime_start('32)
+    set '31: 'a
+    set '32: 'static
+    set '19: '31
+    set '20: '32
+    _0 = noretag move _12
+    check _12 := ∅
+    check _0 := &'19 (dyn Debug + '20)
+    check _0 :< &'31 (dyn Debug + '32) (modulo loans and bottoms)
+    storage_dead(_12)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('33)
+    lifetime_start('34)
+    set '33: 'a
+    set '34: 'static
+    set _0 :< &'a (dyn Debug + 'static)
+    check _0 :< &'33 (dyn Debug + '34) (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    return
+}
+
+// Full name: test_crate::mutable_identity
+pub fn mutable_identity<'_0>(x: &'_0 mut (dyn Debug + '_0)) -> &'_0 mut (dyn Debug + '_0)
+{
+    let mut _0: &'0 mut (dyn Debug + '1); // return
+        where _0 :< &'_0 mut (dyn Debug + '_0) (modulo loans and bottoms);
+    let x: &'2 mut (dyn Debug + '3); // arg #1
+        where x :< &'_0 mut (dyn Debug + '_0) (modulo loans and bottoms);
+    let mut _2: &'4 mut (dyn Debug + '5); // anonymous local
+    let mut _3: &'6 mut (dyn Debug + '7); // anonymous local
+    let mut _4: &'8 mut (dyn Debug + '9); // anonymous local
+    let mut _5: PtrMetadata<(dyn Debug + '10)>; // anonymous local
+    let mut _6: &'8 mut (dyn Debug + '9); // anonymous local
+    let mut _7: &'8 mut (dyn Debug + '9); // anonymous local
+    let mut _8: &'6 mut (dyn Debug + '7); // anonymous local
+    let mut _9: PtrMetadata<(dyn Debug + '11)>; // anonymous local
+    let mut _10: &'4 mut (dyn Debug + '5); // anonymous local
+    let mut _11: &'4 mut (dyn Debug + '5); // anonymous local
+    let mut _12: &'0 mut (dyn Debug + '1); // anonymous local
+
+    check x := &'_0 mut (dyn Debug + '_0)
+    lifetime_start('12)
+    lifetime_start('13)
+    set '12: '_0
+    set '13: '_0
+    set '_0: '13
+    storage_live(_0)
+    check _0 :< &'12 mut (dyn Debug + '13) (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('10)
+    _5 = noretag read x.metadata
+    check _5 := PtrMetadata<(dyn Debug + '_0)>
+    storage_live(_6)
+    lifetime_start('14)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('10)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('17)
+    set '16: '_0
+    set '17: '_0
+    set '_0: '17
+    set '_0: '16
+    set '14: '17
+    _6 = &'15 mut (*x) with_metadata(move _5)
+    check x := &'_0 mut ((dyn Debug + '_0) | mut_loan '15 (dyn Debug + '14))
+    check x :< &'16 mut (dyn Debug + '17) (modulo loans and bottoms)
+    check _5 := ∅
+    check _6 := &'15 mut ((dyn Debug + '14) | (dyn Debug + '_0))
+    storage_dead(_5)
+    set '_0: '14
+    lifetime_start('8)
+    lifetime_start('9)
+    _4 = noretag move _6
+    check _6 := ∅
+    check _4 := &'15 mut ((dyn Debug + '14) | (dyn Debug + '_0))
+    storage_dead(_6)
+    storage_live(_7)
+    lifetime_start('8)
+    lifetime_start('9)
+    _7 = noretag move _4
+    check _4 := ∅
+    check _7 := &'15 mut ((dyn Debug + '14) | (dyn Debug + '_0))
+    storage_live(_8)
+    lifetime_start('18)
+    lifetime_start('19)
+    lifetime_start('8)
+    lifetime_start('9)
+    set '15: '18
+    set '_0: '19
+    set '19: '14
+    _8 = unsize_cast<&'18 mut (dyn Debug + '19),  at []>(move _7)
+    check _7 := ∅
+    check _8 := &'18 mut (dyn Debug + '19)
+    storage_dead(_7)
+    lifetime_start('6)
+    lifetime_start('7)
+    _3 = noretag move _8
+    check _8 := ∅
+    check _3 := &'18 mut (dyn Debug + '19)
+    storage_dead(_8)
+    storage_dead(_4)
+    storage_live(_9)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('11)
+    _9 = noretag read _3.metadata
+    check _9 := PtrMetadata<(dyn Debug + '19)>
+    storage_live(_10)
+    lifetime_start('20)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('11)
+    lifetime_start('21)
+    _10 = &'21 mut (*_3) with_metadata(move _9)
+    check _3 := &'18 mut ((dyn Debug + '19) | mut_loan '21 (dyn Debug + '20))
+    check _9 := ∅
+    check _10 := &'21 mut ((dyn Debug + '20) | (dyn Debug + '19))
+    storage_dead(_9)
+    set '19: '20
+    lifetime_start('4)
+    lifetime_start('5)
+    _2 = noretag move _10
+    check _10 := ∅
+    check _2 := &'21 mut ((dyn Debug + '20) | (dyn Debug + '19))
+    storage_dead(_10)
+    storage_live(_11)
+    lifetime_start('4)
+    lifetime_start('5)
+    _11 = noretag move _2
+    check _2 := ∅
+    check _11 := &'21 mut ((dyn Debug + '20) | (dyn Debug + '19))
+    storage_live(_12)
+    lifetime_start('22)
+    lifetime_start('23)
+    lifetime_start('4)
+    lifetime_start('5)
+    set '21: '22
+    set '19: '23
+    set '23: '20
+    _12 = unsize_cast<&'22 mut (dyn Debug + '23),  at []>(move _11)
+    check _11 := ∅
+    check _12 := &'22 mut (dyn Debug + '23)
+    storage_dead(_11)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('24)
+    lifetime_start('25)
+    set '24: '_0
+    set '25: '_0
+    set '_0: '25
+    set '22: '24
+    set '23: '25
+    _0 = noretag move _12
+    check _12 := ∅
+    check _0 := &'22 mut (dyn Debug + '23)
+    check _0 :< &'24 mut (dyn Debug + '25) (modulo loans and bottoms)
+    storage_dead(_12)
+    set '18: '21
+    set '20: '19
+    storage_dead(_3)
+    storage_dead(_2)
+    set '_0: '15
+    storage_dead(x)
+    lifetime_start('26)
+    lifetime_start('27)
+    set '26: '_0
+    set '27: '_0
+    set '_0: '27
+    set '_0: '26
+    set _0 :< &'_0 mut (dyn Debug + '_0)
+    check _0 :< &'26 mut (dyn Debug + '27) (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::choose
+pub fn choose<'a>(x: &'a (dyn Debug + 'a), y: &'a (dyn Debug + 'a), c: bool) -> &'a (dyn Debug + 'a)
+{
+    let mut _0: &'0 (dyn Debug + '1); // return
+        where _0 :< &'a (dyn Debug + 'a) (modulo loans and bottoms);
+    let x: &'2 (dyn Debug + '3); // arg #1
+        where x :< &'a (dyn Debug + 'a) (modulo loans and bottoms);
+    let y: &'4 (dyn Debug + '5); // arg #2
+        where y :< &'a (dyn Debug + 'a) (modulo loans and bottoms);
+    let c: bool; // arg #3
+        where c :< bool (modulo loans and bottoms);
+    let mut _4: &'6 (dyn Debug + '7); // anonymous local
+    let _5: &'8 (dyn Debug + '9); // anonymous local
+    let chosen: &'10 (dyn Debug + '11); // local
+    let mut _7: bool; // anonymous local
+    let mut _8: &'12 (dyn Debug + '13); // anonymous local
+    let _9: &'14 (dyn Debug + '15); // anonymous local
+    let mut _10: &'16 (dyn Debug + '17); // anonymous local
+    let mut _11: PtrMetadata<(dyn Debug + '18)>; // anonymous local
+    let mut _12: &'12 (dyn Debug + '13); // anonymous local
+    let mut _13: &'12 (dyn Debug + '13); // anonymous local
+    let mut _14: &'10 (dyn Debug + '11); // anonymous local
+    let mut _15: PtrMetadata<(dyn Debug + '19)>; // anonymous local
+    let mut _16: &'16 (dyn Debug + '17); // anonymous local
+    let mut _17: &'16 (dyn Debug + '17); // anonymous local
+    let mut _18: &'8 (dyn Debug + '9); // anonymous local
+    let mut _19: PtrMetadata<(dyn Debug + '20)>; // anonymous local
+    let mut _20: &'6 (dyn Debug + '7); // anonymous local
+    let mut _21: &'6 (dyn Debug + '7); // anonymous local
+    let mut _22: &'0 (dyn Debug + '1); // anonymous local
+    let mut _23: bool; // anonymous local
+
+    check x := &'a (dyn Debug + 'a)
+    check y := &'a (dyn Debug + 'a)
+    check c := bool
+    lifetime_start('21)
+    lifetime_start('22)
+    set '21: 'a
+    set '22: 'a
+    storage_live(_0)
+    check _0 :< &'21 (dyn Debug + '22) (modulo loans and bottoms)
+    storage_live(_4)
+    storage_live(_5)
+    storage_live(chosen)
+    storage_live(_7)
+    _7 = copy c
+    check _7 := bool
+    storage_live(_23)
+    _23 = noretag move _7
+    check _7 := ∅
+    check _23 := bool
+    if move _23 {
+        check _23 := ∅
+        check _0 := ∅
+        check x := &'a (dyn Debug + 'a)
+        check y := &'a (dyn Debug + 'a)
+        check c := bool
+        check _4 := ∅
+        check _5 := ∅
+        check chosen := ∅
+        check _7 := ∅
+        storage_dead(_23)
+        check _0 := ∅
+        check x := &'a (dyn Debug + 'a)
+        check y := &'a (dyn Debug + 'a)
+        check c := bool
+        check _4 := ∅
+        check _5 := ∅
+        check chosen := ∅
+        check _7 := ∅
+        lifetime_start('2)
+        lifetime_start('3)
+        lifetime_start('23)
+        lifetime_start('24)
+        lifetime_start('25)
+        lifetime_start('26)
+        set '24: '23
+        set '23: '25
+        set '24: '26
+        set '25: '23
+        set '26: '24
+        set 'a: '25
+        set 'a: '26
+        chosen = copy x
+        check chosen := &'a (dyn Debug + 'a)
+    } else {
+        check _23 := ∅
+        check _0 := ∅
+        check x := &'a (dyn Debug + 'a)
+        check y := &'a (dyn Debug + 'a)
+        check c := bool
+        check _4 := ∅
+        check _5 := ∅
+        check chosen := ∅
+        check _7 := ∅
+        storage_dead(_23)
+        check _0 := ∅
+        check x := &'a (dyn Debug + 'a)
+        check y := &'a (dyn Debug + 'a)
+        check c := bool
+        check _4 := ∅
+        check _5 := ∅
+        check chosen := ∅
+        check _7 := ∅
+        storage_live(_8)
+        storage_live(_9)
+        lifetime_start('4)
+        lifetime_start('5)
+        lifetime_start('27)
+        lifetime_start('28)
+        lifetime_start('29)
+        lifetime_start('30)
+        set '28: '27
+        set '27: '29
+        set '28: '30
+        set '29: '27
+        set '30: '28
+        set 'a: '29
+        set 'a: '30
+        _9 = copy y
+        check _9 := &'a (dyn Debug + 'a)
+        storage_live(_11)
+        lifetime_start('14)
+        lifetime_start('15)
+        lifetime_start('18)
+        _11 = noretag read _9.metadata
+        check _11 := PtrMetadata<(dyn Debug + 'a)>
+        storage_live(_12)
+        lifetime_start('14)
+        lifetime_start('15)
+        lifetime_start('18)
+        lifetime_start('31)
+        set 'a: '31
+        _12 = &'31 (*_9) with_metadata(move _11)
+        check _11 := ∅
+        check _12 := &'31 (dyn Debug + 'a)
+        storage_dead(_11)
+        lifetime_start('12)
+        lifetime_start('13)
+        _8 = noretag move _12
+        check _12 := ∅
+        check _8 := &'31 (dyn Debug + 'a)
+        storage_dead(_12)
+        storage_live(_13)
+        lifetime_start('12)
+        lifetime_start('13)
+        _13 = noretag move _8
+        check _8 := ∅
+        check _13 := &'31 (dyn Debug + 'a)
+        storage_live(_14)
+        lifetime_start('32)
+        lifetime_start('33)
+        lifetime_start('12)
+        lifetime_start('13)
+        set '31: '32
+        set 'a: '33
+        _14 = unsize_cast<&'32 (dyn Debug + '33),  at []>(move _13)
+        check _13 := ∅
+        check _14 := &'32 (dyn Debug + '33)
+        storage_dead(_13)
+        lifetime_start('10)
+        lifetime_start('11)
+        chosen = noretag move _14
+        check _14 := ∅
+        check chosen := &'32 (dyn Debug + '33)
+        storage_dead(_14)
+        storage_dead(_9)
+        storage_dead(_8)
+        set '32: 'a
+        set '33: 'a
+        set chosen :< &'a (dyn Debug + 'a)
+    }
+    check _0 := ∅
+    check x := &'a (dyn Debug + 'a)
+    check y := &'a (dyn Debug + 'a)
+    check c := bool
+    check _4 := ∅
+    check _5 := ∅
+    check chosen := &'a (dyn Debug + 'a)
+    check _7 := ∅
+    storage_dead(_7)
+    fake_read(chosen)
+    storage_live(_10)
+    storage_live(_15)
+    lifetime_start('10)
+    lifetime_start('11)
+    lifetime_start('19)
+    _15 = noretag read chosen.metadata
+    check _15 := PtrMetadata<(dyn Debug + 'a)>
+    storage_live(_16)
+    lifetime_start('10)
+    lifetime_start('11)
+    lifetime_start('19)
+    lifetime_start('34)
+    set 'a: '34
+    _16 = &'34 (*chosen) with_metadata(move _15)
+    check _15 := ∅
+    check _16 := &'34 (dyn Debug + 'a)
+    storage_dead(_15)
+    lifetime_start('16)
+    lifetime_start('17)
+    _10 = noretag move _16
+    check _16 := ∅
+    check _10 := &'34 (dyn Debug + 'a)
+    storage_dead(_16)
+    storage_live(_17)
+    lifetime_start('16)
+    lifetime_start('17)
+    _17 = noretag move _10
+    check _10 := ∅
+    check _17 := &'34 (dyn Debug + 'a)
+    storage_live(_18)
+    lifetime_start('35)
+    lifetime_start('36)
+    lifetime_start('16)
+    lifetime_start('17)
+    set '34: '35
+    set 'a: '36
+    _18 = unsize_cast<&'35 (dyn Debug + '36),  at []>(move _17)
+    check _17 := ∅
+    check _18 := &'35 (dyn Debug + '36)
+    storage_dead(_17)
+    lifetime_start('8)
+    lifetime_start('9)
+    _5 = noretag move _18
+    check _18 := ∅
+    check _5 := &'35 (dyn Debug + '36)
+    storage_dead(_18)
+    storage_dead(_10)
+    storage_dead(chosen)
+    storage_live(_19)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('20)
+    _19 = noretag read _5.metadata
+    check _19 := PtrMetadata<(dyn Debug + '36)>
+    storage_live(_20)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('20)
+    lifetime_start('37)
+    set '35: '37
+    _20 = &'37 (*_5) with_metadata(move _19)
+    check _19 := ∅
+    check _20 := &'37 (dyn Debug + '36)
+    storage_dead(_19)
+    lifetime_start('6)
+    lifetime_start('7)
+    _4 = noretag move _20
+    check _20 := ∅
+    check _4 := &'37 (dyn Debug + '36)
+    storage_dead(_20)
+    storage_live(_21)
+    lifetime_start('6)
+    lifetime_start('7)
+    _21 = noretag move _4
+    check _4 := ∅
+    check _21 := &'37 (dyn Debug + '36)
+    storage_live(_22)
+    lifetime_start('38)
+    lifetime_start('39)
+    lifetime_start('6)
+    lifetime_start('7)
+    set '37: '38
+    set '36: '39
+    _22 = unsize_cast<&'38 (dyn Debug + '39),  at []>(move _21)
+    check _21 := ∅
+    check _22 := &'38 (dyn Debug + '39)
+    storage_dead(_21)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('40)
+    lifetime_start('41)
+    set '40: 'a
+    set '41: 'a
+    set '38: '40
+    set '39: '41
+    _0 = noretag move _22
+    check _22 := ∅
+    check _0 := &'38 (dyn Debug + '39)
+    check _0 :< &'40 (dyn Debug + '41) (modulo loans and bottoms)
+    storage_dead(_22)
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(c)
+    storage_dead(y)
+    storage_dead(x)
+    lifetime_start('42)
+    lifetime_start('43)
+    set '42: 'a
+    set '43: 'a
+    set 'a: '42
+    set 'a: '43
+    set _0 :< &'a (dyn Debug + 'a)
+    check _0 :< &'42 (dyn Debug + '43) (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::iterator_identity
+pub fn iterator_identity<'a>(x: &'a (dyn Iterator<Item = &'a u32> + 'a)) -> &'a (dyn Iterator<Item = &'a u32> + 'a)
+{
+    let mut _0: &'0 (dyn Iterator<Item = &'2 u32> + '1); // return
+        where _0 :< &'a (dyn Iterator<Item = &'a u32> + 'a) (modulo loans and bottoms);
+    let x: &'3 (dyn Iterator<Item = &'5 u32> + '4); // arg #1
+        where x :< &'a (dyn Iterator<Item = &'a u32> + 'a) (modulo loans and bottoms);
+    let mut _2: &'6 (dyn Iterator<Item = &'8 u32> + '7); // anonymous local
+    let _3: &'9 (dyn Iterator<Item = &'11 u32> + '10); // anonymous local
+    let mut _4: &'12 (dyn Iterator<Item = &'14 u32> + '13); // anonymous local
+    let mut _5: &'static core::iter::traits::iterator::Iterator::{vtable}<&'15 u32>; // anonymous local
+    let mut _6: &'12 (dyn Iterator<Item = &'14 u32> + '13); // anonymous local
+    let mut _7: &'12 (dyn Iterator<Item = &'14 u32> + '13); // anonymous local
+    let mut _8: &'9 (dyn Iterator<Item = &'11 u32> + '10); // anonymous local
+    let mut _9: &'static core::iter::traits::iterator::Iterator::{vtable}<&'16 u32>; // anonymous local
+    let mut _10: &'6 (dyn Iterator<Item = &'8 u32> + '7); // anonymous local
+    let mut _11: &'6 (dyn Iterator<Item = &'8 u32> + '7); // anonymous local
+    let mut _12: &'0 (dyn Iterator<Item = &'2 u32> + '1); // anonymous local
+
+    check x := &'a (dyn Iterator<Item = &'a u32> + 'a)
+    lifetime_start('17)
+    lifetime_start('18)
+    lifetime_start('19)
+    set '17: 'a
+    set '18: 'a
+    set '19: 'a
+    set 'a: '19
+    storage_live(_0)
+    check _0 :< &'17 (dyn Iterator<Item = &'19 u32> + '18) (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('5)
+    lifetime_start('15)
+    _5 = noretag read x.metadata
+    check _5 := &'static core::iter::traits::iterator::Iterator::{vtable}<&'a u32>
+    storage_live(_6)
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('5)
+    lifetime_start('20)
+    lifetime_start('15)
+    lifetime_start('21)
+    set 'a: '21
+    _6 = &'21 (*x) with_metadata(move _5)
+    check _5 := ∅
+    check _6 := &'21 (dyn Iterator<Item = &'a u32> + 'a)
+    storage_dead(_5)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('14)
+    _4 = noretag move _6
+    check _6 := ∅
+    check _4 := &'21 (dyn Iterator<Item = &'a u32> + 'a)
+    storage_dead(_6)
+    storage_live(_7)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('14)
+    _7 = noretag move _4
+    check _4 := ∅
+    check _7 := &'21 (dyn Iterator<Item = &'a u32> + 'a)
+    storage_live(_8)
+    lifetime_start('22)
+    lifetime_start('23)
+    lifetime_start('24)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('14)
+    set '21: '22
+    set 'a: '23
+    set 'a: '24
+    set '24: 'a
+    _8 = unsize_cast<&'22 (dyn Iterator<Item = &'24 u32> + '23),  at []>(move _7)
+    check _7 := ∅
+    check _8 := &'22 (dyn Iterator<Item = &'24 u32> + '23)
+    storage_dead(_7)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('11)
+    _3 = noretag move _8
+    check _8 := ∅
+    check _3 := &'22 (dyn Iterator<Item = &'24 u32> + '23)
+    storage_dead(_8)
+    storage_dead(_4)
+    storage_live(_9)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('11)
+    lifetime_start('16)
+    _9 = noretag read _3.metadata
+    check _9 := &'static core::iter::traits::iterator::Iterator::{vtable}<&'24 u32>
+    storage_live(_10)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('11)
+    lifetime_start('25)
+    lifetime_start('16)
+    lifetime_start('26)
+    set '22: '26
+    _10 = &'26 (*_3) with_metadata(move _9)
+    check _9 := ∅
+    check _10 := &'26 (dyn Iterator<Item = &'24 u32> + '23)
+    storage_dead(_9)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    _2 = noretag move _10
+    check _10 := ∅
+    check _2 := &'26 (dyn Iterator<Item = &'24 u32> + '23)
+    storage_dead(_10)
+    storage_live(_11)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    _11 = noretag move _2
+    check _2 := ∅
+    check _11 := &'26 (dyn Iterator<Item = &'24 u32> + '23)
+    storage_live(_12)
+    lifetime_start('27)
+    lifetime_start('28)
+    lifetime_start('29)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    set '26: '27
+    set '23: '28
+    set '24: '29
+    set '29: '24
+    _12 = unsize_cast<&'27 (dyn Iterator<Item = &'29 u32> + '28),  at []>(move _11)
+    check _11 := ∅
+    check _12 := &'27 (dyn Iterator<Item = &'29 u32> + '28)
+    storage_dead(_11)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('2)
+    lifetime_start('30)
+    lifetime_start('31)
+    lifetime_start('32)
+    set '30: 'a
+    set '31: 'a
+    set '32: 'a
+    set 'a: '32
+    set '27: '30
+    set '28: '31
+    _0 = noretag move _12
+    check _12 := ∅
+    check _0 := &'27 (dyn Iterator<Item = &'29 u32> + '28)
+    check _0 :< &'30 (dyn Iterator<Item = &'32 u32> + '31) (modulo loans and bottoms)
+    storage_dead(_12)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('33)
+    lifetime_start('34)
+    lifetime_start('35)
+    set '33: 'a
+    set '34: 'a
+    set '35: 'a
+    set 'a: '35
+    set 'a: '33
+    set 'a: '34
+    set _0 :< &'a (dyn Iterator<Item = &'a u32> + 'a)
+    check _0 :< &'33 (dyn Iterator<Item = &'35 u32> + '34) (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::invariant_item
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn invariant_item<'a, 'b>(x: &'b (dyn Iterator<Item = &'a u32> + 'b)) -> &'b (dyn Iterator<Item = &'b u32> + 'b)
+where
+    Outlives0: ('a: 'b),
+{
+    let mut _0: &'6 (dyn Iterator<Item = &'8 u32> + '7); // return
+        where _0 :< &'b (dyn Iterator<Item = &'b u32> + 'b) (modulo loans and bottoms);
+    let x: &'9 (dyn Iterator<Item = &'11 u32> + '10); // arg #1
+        where x :< &'b (dyn Iterator<Item = &'a u32> + 'b) (modulo loans and bottoms);
+    let mut _2: &'12 (dyn Iterator<Item = &'14 u32> + '13); // anonymous local
+    let _3: &'15 (dyn Iterator<Item = &'17 u32> + '16); // anonymous local
+    let mut _4: &'18 (dyn Iterator<Item = &'20 u32> + '19); // anonymous local
+    let mut _5: &'static core::iter::traits::iterator::Iterator::{vtable}<&'22 u32>; // anonymous local
+    let mut _6: &'18 (dyn Iterator<Item = &'20 u32> + '19); // anonymous local
+    let mut _7: &'18 (dyn Iterator<Item = &'20 u32> + '19); // anonymous local
+    let mut _8: &'15 (dyn Iterator<Item = &'17 u32> + '16); // anonymous local
+    let mut _9: &'static core::iter::traits::iterator::Iterator::{vtable}<&'30 u32>; // anonymous local
+    let mut _10: &'12 (dyn Iterator<Item = &'14 u32> + '13); // anonymous local
+    let mut _11: &'12 (dyn Iterator<Item = &'14 u32> + '13); // anonymous local
+    let mut _12: &'6 (dyn Iterator<Item = &'8 u32> + '7); // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'b: 'a")
+    check x := &'b (dyn Iterator<Item = &'a u32> + 'b)
+    lifetime_start('49)
+    lifetime_start('50)
+    lifetime_start('51)
+    set '49: 'b
+    set '50: 'b
+    set '51: 'b
+    set 'b: '51
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< &'49 (dyn Iterator<Item = &'51 u32> + '50) (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('11)
+    lifetime_start('22)
+    _5 = noretag read x.metadata
+    check _5 := &'static core::iter::traits::iterator::Iterator::{vtable}<&'a u32>
+    storage_live(_6)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('11)
+    lifetime_start('21)
+    lifetime_start('22)
+    lifetime_start('23)
+    set 'b: '23
+    _6 = &'23 (*x) with_metadata(move _5)
+    check _5 := ∅
+    check _6 := &'23 (dyn Iterator<Item = &'a u32> + 'b)
+    storage_dead(_5)
+    lifetime_start('18)
+    lifetime_start('19)
+    lifetime_start('20)
+    _4 = noretag move _6
+    check _6 := ∅
+    check _4 := &'23 (dyn Iterator<Item = &'a u32> + 'b)
+    storage_dead(_6)
+    storage_live(_7)
+    lifetime_start('18)
+    lifetime_start('19)
+    lifetime_start('20)
+    _7 = noretag move _4
+    check _4 := ∅
+    check _7 := &'23 (dyn Iterator<Item = &'a u32> + 'b)
+    storage_live(_8)
+    lifetime_start('24)
+    lifetime_start('25)
+    lifetime_start('26)
+    lifetime_start('18)
+    lifetime_start('19)
+    lifetime_start('20)
+    set '23: '24
+    set 'b: '25
+    set 'a: '26
+    set '26: 'a
+    _8 = unsize_cast<&'24 (dyn Iterator<Item = &'26 u32> + '25),  at []>(move _7)
+    check _7 := ∅
+    check _8 := &'24 (dyn Iterator<Item = &'26 u32> + '25)
+    storage_dead(_7)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('17)
+    _3 = noretag move _8
+    check _8 := ∅
+    check _3 := &'24 (dyn Iterator<Item = &'26 u32> + '25)
+    storage_dead(_8)
+    storage_dead(_4)
+    storage_live(_9)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('17)
+    lifetime_start('30)
+    _9 = noretag read _3.metadata
+    check _9 := &'static core::iter::traits::iterator::Iterator::{vtable}<&'26 u32>
+    storage_live(_10)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('17)
+    lifetime_start('29)
+    lifetime_start('30)
+    lifetime_start('31)
+    set '24: '31
+    _10 = &'31 (*_3) with_metadata(move _9)
+    check _9 := ∅
+    check _10 := &'31 (dyn Iterator<Item = &'26 u32> + '25)
+    storage_dead(_9)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('14)
+    _2 = noretag move _10
+    check _10 := ∅
+    check _2 := &'31 (dyn Iterator<Item = &'26 u32> + '25)
+    storage_dead(_10)
+    storage_live(_11)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('14)
+    _11 = noretag move _2
+    check _2 := ∅
+    check _11 := &'31 (dyn Iterator<Item = &'26 u32> + '25)
+    storage_live(_12)
+    lifetime_start('32)
+    lifetime_start('33)
+    lifetime_start('34)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('14)
+    set '31: '32
+    set '25: '33
+    set '26: '34
+    set '34: '26
+    _12 = unsize_cast<&'32 (dyn Iterator<Item = &'34 u32> + '33),  at []>(move _11)
+    check _11 := ∅
+    check _12 := &'32 (dyn Iterator<Item = &'34 u32> + '33)
+    storage_dead(_11)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('52)
+    lifetime_start('53)
+    lifetime_start('54)
+    set '52: 'b
+    set '53: 'b
+    set '54: 'b
+    set 'b: '54
+    set '32: '52
+    set '33: '53
+    set '54: '34
+    _0 = noretag move _12
+    check _12 := ∅
+    check _0 := &'32 (dyn Iterator<Item = &'34 u32> + '33)
+    check _0 :< &'52 (dyn Iterator<Item = &'54 u32> + '53) (modulo loans and bottoms)
+    storage_dead(_12)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('55)
+    lifetime_start('56)
+    lifetime_start('57)
+    set '55: 'b
+    set '56: 'b
+    set '57: 'b
+    set 'b: '57
+    set 'b: '55
+    set 'b: '56
+    set _0 :< &'b (dyn Iterator<Item = &'b u32> + 'b)
+    check _0 :< &'55 (dyn Iterator<Item = &'57 u32> + '56) (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'b: 'a")
+    return
+}
+
+struct test_crate::Trait::{vtable}<'a> {
+  size: usize,
+  align: usize,
+  drop: unsafe fn<'_0_1>(&'_0_1 mut (⊥ | (dyn Trait<'a>))),
+}
+
+// Full name: test_crate::Trait
+trait Trait<'a, Self>
+
+// Full name: test_crate::invariant_argument
+#[charon::borrow_check(should_fail, does_fail)]
+fn invariant_argument<'a, 'b>(x: &'b (dyn Trait<'a> + 'b)) -> &'b (dyn Trait<'b> + 'b)
+where
+    Outlives0: ('a: 'b),
+{
+    let mut _0: &'5 (dyn Trait<'6> + '7); // return
+        where _0 :< &'b (dyn Trait<'b> + 'b) (modulo loans and bottoms);
+    let x: &'8 (dyn Trait<'9> + '10); // arg #1
+        where x :< &'b (dyn Trait<'a> + 'b) (modulo loans and bottoms);
+    let mut _2: &'11 (dyn Trait<'12> + '13); // anonymous local
+    let _3: &'14 (dyn Trait<'15> + '16); // anonymous local
+    let mut _4: &'17 (dyn Trait<'18> + '19); // anonymous local
+    let mut _5: &'static test_crate::Trait::{vtable}<'20>; // anonymous local
+    let mut _6: &'17 (dyn Trait<'18> + '19); // anonymous local
+    let mut _7: &'17 (dyn Trait<'18> + '19); // anonymous local
+    let mut _8: &'14 (dyn Trait<'15> + '16); // anonymous local
+    let mut _9: &'static test_crate::Trait::{vtable}<'28>; // anonymous local
+    let mut _10: &'11 (dyn Trait<'12> + '13); // anonymous local
+    let mut _11: &'11 (dyn Trait<'12> + '13); // anonymous local
+    let mut _12: &'5 (dyn Trait<'6> + '7); // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'b: 'a")
+    check x := &'b (dyn Trait<'a> + 'b)
+    lifetime_start('48)
+    lifetime_start('49)
+    lifetime_start('50)
+    set '48: 'b
+    set '50: 'b
+    set '49: 'b
+    set 'b: '49
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< &'48 (dyn Trait<'49> + '50) (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('20)
+    _5 = noretag read x.metadata
+    check _5 := &'static test_crate::Trait::{vtable}<'a>
+    storage_live(_6)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('20)
+    lifetime_start('21)
+    lifetime_start('22)
+    set 'b: '22
+    _6 = &'22 (*x) with_metadata(move _5)
+    check _5 := ∅
+    check _6 := &'22 (dyn Trait<'a> + 'b)
+    storage_dead(_5)
+    lifetime_start('17)
+    lifetime_start('18)
+    lifetime_start('19)
+    _4 = noretag move _6
+    check _6 := ∅
+    check _4 := &'22 (dyn Trait<'a> + 'b)
+    storage_dead(_6)
+    storage_live(_7)
+    lifetime_start('17)
+    lifetime_start('18)
+    lifetime_start('19)
+    _7 = noretag move _4
+    check _4 := ∅
+    check _7 := &'22 (dyn Trait<'a> + 'b)
+    storage_live(_8)
+    lifetime_start('23)
+    lifetime_start('24)
+    lifetime_start('25)
+    lifetime_start('17)
+    lifetime_start('18)
+    lifetime_start('19)
+    set '22: '23
+    set 'b: '25
+    set 'a: '24
+    set '24: 'a
+    _8 = unsize_cast<&'23 (dyn Trait<'24> + '25),  at []>(move _7)
+    check _7 := ∅
+    check _8 := &'23 (dyn Trait<'24> + '25)
+    storage_dead(_7)
+    lifetime_start('14)
+    lifetime_start('15)
+    lifetime_start('16)
+    _3 = noretag move _8
+    check _8 := ∅
+    check _3 := &'23 (dyn Trait<'24> + '25)
+    storage_dead(_8)
+    storage_dead(_4)
+    storage_live(_9)
+    lifetime_start('14)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('28)
+    _9 = noretag read _3.metadata
+    check _9 := &'static test_crate::Trait::{vtable}<'24>
+    storage_live(_10)
+    lifetime_start('14)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('28)
+    lifetime_start('29)
+    lifetime_start('30)
+    set '23: '30
+    _10 = &'30 (*_3) with_metadata(move _9)
+    check _9 := ∅
+    check _10 := &'30 (dyn Trait<'24> + '25)
+    storage_dead(_9)
+    lifetime_start('11)
+    lifetime_start('12)
+    lifetime_start('13)
+    _2 = noretag move _10
+    check _10 := ∅
+    check _2 := &'30 (dyn Trait<'24> + '25)
+    storage_dead(_10)
+    storage_live(_11)
+    lifetime_start('11)
+    lifetime_start('12)
+    lifetime_start('13)
+    _11 = noretag move _2
+    check _2 := ∅
+    check _11 := &'30 (dyn Trait<'24> + '25)
+    storage_live(_12)
+    lifetime_start('31)
+    lifetime_start('32)
+    lifetime_start('33)
+    lifetime_start('11)
+    lifetime_start('12)
+    lifetime_start('13)
+    set '30: '31
+    set '25: '33
+    set '24: '32
+    set '32: '24
+    _12 = unsize_cast<&'31 (dyn Trait<'32> + '33),  at []>(move _11)
+    check _11 := ∅
+    check _12 := &'31 (dyn Trait<'32> + '33)
+    storage_dead(_11)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('51)
+    lifetime_start('52)
+    lifetime_start('53)
+    set '51: 'b
+    set '53: 'b
+    set '52: 'b
+    set 'b: '52
+    set '31: '51
+    set '33: '53
+    set '52: '32
+    _0 = noretag move _12
+    check _12 := ∅
+    check _0 := &'31 (dyn Trait<'32> + '33)
+    check _0 :< &'51 (dyn Trait<'52> + '53) (modulo loans and bottoms)
+    storage_dead(_12)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('54)
+    lifetime_start('55)
+    lifetime_start('56)
+    set '54: 'b
+    set '56: 'b
+    set '55: 'b
+    set 'b: '55
+    set 'b: '54
+    set 'b: '56
+    set _0 :< &'b (dyn Trait<'b> + 'b)
+    check _0 :< &'54 (dyn Trait<'55> + '56) (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'b: 'a")
+    return
+}
+
+// Full name: test_crate::concrete
+pub fn concrete<'_0>(x: &'_0 u32) -> &'_0 (dyn Debug + '_0)
+{
+    let mut _0: &'0 (dyn Debug + '1); // return
+        where _0 :< &'_0 (dyn Debug + '_0) (modulo loans and bottoms);
+    let x: &'2 u32; // arg #1
+        where x :< &'_0 u32 (modulo loans and bottoms);
+    let mut _2: &'3 (dyn Debug + '4); // anonymous local
+    let _3: &'5 (dyn Debug + '6); // anonymous local
+    let mut _4: &'7 u32; // anonymous local
+    let mut _5: &'7 u32; // anonymous local
+    let mut _6: &'7 u32; // anonymous local
+    let mut _7: &'5 (dyn Debug + '6); // anonymous local
+    let mut _8: PtrMetadata<(dyn Debug + '8)>; // anonymous local
+    let mut _9: &'3 (dyn Debug + '4); // anonymous local
+    let mut _10: &'3 (dyn Debug + '4); // anonymous local
+    let mut _11: &'0 (dyn Debug + '1); // anonymous local
+
+    check x := &'_0 u32
+    lifetime_start('9)
+    lifetime_start('10)
+    set '9: '_0
+    set '10: '_0
+    storage_live(_0)
+    check _0 :< &'9 (dyn Debug + '10) (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('2)
+    lifetime_start('11)
+    set '_0: '11
+    _5 = &'11 (*x)
+    check _5 := &'11 u32
+    lifetime_start('7)
+    _4 = noretag move _5
+    check _5 := ∅
+    check _4 := &'11 u32
+    storage_dead(_5)
+    storage_live(_6)
+    lifetime_start('7)
+    _6 = noretag move _4
+    check _4 := ∅
+    check _6 := &'11 u32
+    storage_live(_7)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('7)
+    set '11: '12
+    _7 = unsize_cast<&'12 (dyn Debug + '13), &{impl#2}::{vtable}>(move _6)
+    check _6 := ∅
+    check _7 := &'12 (dyn Debug + '13)
+    storage_dead(_6)
+    lifetime_start('5)
+    lifetime_start('6)
+    _3 = noretag move _7
+    check _7 := ∅
+    check _3 := &'12 (dyn Debug + '13)
+    storage_dead(_7)
+    storage_dead(_4)
+    storage_live(_8)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('8)
+    _8 = noretag read _3.metadata
+    check _8 := PtrMetadata<(dyn Debug + '13)>
+    storage_live(_9)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('8)
+    lifetime_start('14)
+    set '12: '14
+    _9 = &'14 (*_3) with_metadata(move _8)
+    check _8 := ∅
+    check _9 := &'14 (dyn Debug + '13)
+    storage_dead(_8)
+    lifetime_start('3)
+    lifetime_start('4)
+    _2 = noretag move _9
+    check _9 := ∅
+    check _2 := &'14 (dyn Debug + '13)
+    storage_dead(_9)
+    storage_live(_10)
+    lifetime_start('3)
+    lifetime_start('4)
+    _10 = noretag move _2
+    check _2 := ∅
+    check _10 := &'14 (dyn Debug + '13)
+    storage_live(_11)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '14: '15
+    set '13: '16
+    _11 = unsize_cast<&'15 (dyn Debug + '16),  at []>(move _10)
+    check _10 := ∅
+    check _11 := &'15 (dyn Debug + '16)
+    storage_dead(_10)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('17)
+    lifetime_start('18)
+    set '17: '_0
+    set '18: '_0
+    set '15: '17
+    set '16: '18
+    _0 = noretag move _11
+    check _11 := ∅
+    check _0 := &'15 (dyn Debug + '16)
+    check _0 :< &'17 (dyn Debug + '18) (modulo loans and bottoms)
+    storage_dead(_11)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('19)
+    lifetime_start('20)
+    set '19: '_0
+    set '20: '_0
+    set '_0: '19
+    set '_0: '20
+    set _0 :< &'_0 (dyn Debug + '_0)
+    check _0 :< &'19 (dyn Debug + '20) (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::concrete_mut
+pub fn concrete_mut<'_0>(x: &'_0 mut u32) -> &'_0 mut (dyn Debug + '_0)
+{
+    let mut _0: &'0 mut (dyn Debug + '1); // return
+        where _0 :< &'_0 mut (dyn Debug + '_0) (modulo loans and bottoms);
+    let x: &'2 mut u32; // arg #1
+        where x :< &'_0 mut u32 (modulo loans and bottoms);
+    let mut _2: &'3 mut (dyn Debug + '4); // anonymous local
+    let mut _3: &'5 mut (dyn Debug + '6); // anonymous local
+    let mut _4: &'7 mut u32; // anonymous local
+    let mut _5: &'7 mut u32; // anonymous local
+    let mut _6: &'7 mut u32; // anonymous local
+    let mut _7: &'5 mut (dyn Debug + '6); // anonymous local
+    let mut _8: PtrMetadata<(dyn Debug + '8)>; // anonymous local
+    let mut _9: &'3 mut (dyn Debug + '4); // anonymous local
+    let mut _10: &'3 mut (dyn Debug + '4); // anonymous local
+    let mut _11: &'0 mut (dyn Debug + '1); // anonymous local
+
+    check x := &'_0 mut u32
+    lifetime_start('9)
+    lifetime_start('10)
+    set '9: '_0
+    set '10: '_0
+    set '_0: '10
+    storage_live(_0)
+    check _0 :< &'9 mut (dyn Debug + '10) (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('2)
+    lifetime_start('11)
+    lifetime_start('12)
+    set '12: '_0
+    set '_0: '12
+    _5 = &'11 mut (*x)
+    check x := &'_0 mut (u32 | mut_loan '11 u32)
+    check x :< &'12 mut u32 (modulo loans and bottoms)
+    check _5 := &'11 mut u32
+    lifetime_start('7)
+    _4 = noretag move _5
+    check _5 := ∅
+    check _4 := &'11 mut u32
+    storage_dead(_5)
+    storage_live(_6)
+    lifetime_start('7)
+    _6 = noretag move _4
+    check _4 := ∅
+    check _6 := &'11 mut u32
+    storage_live(_7)
+    lifetime_start('13)
+    lifetime_start('14)
+    lifetime_start('7)
+    set '11: '13
+    _7 = unsize_cast<&'13 mut (dyn Debug + '14), &{impl#2}::{vtable}>(move _6)
+    check _6 := ∅
+    check _7 := &'13 mut (dyn Debug + '14)
+    storage_dead(_6)
+    lifetime_start('5)
+    lifetime_start('6)
+    _3 = noretag move _7
+    check _7 := ∅
+    check _3 := &'13 mut (dyn Debug + '14)
+    storage_dead(_7)
+    storage_dead(_4)
+    storage_live(_8)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('8)
+    _8 = noretag read _3.metadata
+    check _8 := PtrMetadata<(dyn Debug + '14)>
+    storage_live(_9)
+    lifetime_start('15)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('8)
+    lifetime_start('16)
+    _9 = &'16 mut (*_3) with_metadata(move _8)
+    check _3 := &'13 mut ((dyn Debug + '14) | mut_loan '16 (dyn Debug + '15))
+    check _8 := ∅
+    check _9 := &'16 mut ((dyn Debug + '15) | (dyn Debug + '14))
+    storage_dead(_8)
+    set '14: '15
+    lifetime_start('3)
+    lifetime_start('4)
+    _2 = noretag move _9
+    check _9 := ∅
+    check _2 := &'16 mut ((dyn Debug + '15) | (dyn Debug + '14))
+    storage_dead(_9)
+    storage_live(_10)
+    lifetime_start('3)
+    lifetime_start('4)
+    _10 = noretag move _2
+    check _2 := ∅
+    check _10 := &'16 mut ((dyn Debug + '15) | (dyn Debug + '14))
+    storage_live(_11)
+    lifetime_start('17)
+    lifetime_start('18)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '16: '17
+    set '14: '18
+    set '18: '15
+    _11 = unsize_cast<&'17 mut (dyn Debug + '18),  at []>(move _10)
+    check _10 := ∅
+    check _11 := &'17 mut (dyn Debug + '18)
+    storage_dead(_10)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('19)
+    lifetime_start('20)
+    set '19: '_0
+    set '20: '_0
+    set '_0: '20
+    set '17: '19
+    set '18: '20
+    set '20: '18
+    _0 = noretag move _11
+    check _11 := ∅
+    check _0 := &'17 mut (dyn Debug + '18)
+    check _0 :< &'19 mut (dyn Debug + '20) (modulo loans and bottoms)
+    storage_dead(_11)
+    set '13: '16
+    set '15: '14
+    storage_dead(_3)
+    storage_dead(_2)
+    set '_0: '11
+    storage_dead(x)
+    lifetime_start('21)
+    lifetime_start('22)
+    set '21: '_0
+    set '22: '_0
+    set '_0: '22
+    set '_0: '21
+    set _0 :< &'_0 mut (dyn Debug + '_0)
+    check _0 :< &'21 mut (dyn Debug + '22) (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::hide_borrow
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn hide_borrow<'a, 'b>(x: &'a &'b u32) -> &'a (dyn Debug + 'static)
+where
+    Outlives0: ('b: 'a),
+{
+    let mut _0: &'3 (dyn Debug + '4); // return
+        where _0 :< &'a (dyn Debug + 'static) (modulo loans and bottoms);
+    let x: &'8 &'9 u32; // arg #1
+        where x :< &'a &'b u32 (modulo loans and bottoms);
+    let mut _2: &'10 (dyn Debug + '11); // anonymous local
+    let _3: &'12 (dyn Debug + '13); // anonymous local
+    let mut _4: &'14 &'15 u32; // anonymous local
+    let mut _5: &'14 &'15 u32; // anonymous local
+    let mut _6: &'14 &'15 u32; // anonymous local
+    let mut _7: &'12 (dyn Debug + '13); // anonymous local
+    let mut _8: PtrMetadata<(dyn Debug + '26)>; // anonymous local
+    let mut _9: &'10 (dyn Debug + '11); // anonymous local
+    let mut _10: &'10 (dyn Debug + '11); // anonymous local
+    let mut _11: &'3 (dyn Debug + '4); // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'b: 'static")
+    check x := &'a &'b u32
+    lifetime_start('38)
+    lifetime_start('39)
+    set '38: 'a
+    set '39: 'static
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< &'38 (dyn Debug + '39) (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('16)
+    lifetime_start('17)
+    set 'a: '17
+    _5 = &'17 (*x)
+    check _5 := &'17 &'b u32
+    lifetime_start('14)
+    lifetime_start('15)
+    _4 = noretag move _5
+    check _5 := ∅
+    check _4 := &'17 &'b u32
+    storage_dead(_5)
+    storage_live(_6)
+    lifetime_start('14)
+    lifetime_start('15)
+    _6 = noretag move _4
+    check _4 := ∅
+    check _6 := &'17 &'b u32
+    storage_live(_7)
+    lifetime_start('18)
+    lifetime_start('19)
+    lifetime_start('22)
+    lifetime_start('21)
+    lifetime_start('25)
+    lifetime_start('14)
+    lifetime_start('15)
+    set '21: 'b
+    set 'b: '21
+    set 'b: '19
+    set '17: '18
+    _7 = unsize_cast<&'18 (dyn Debug + '19), &{impl#3}::{vtable}<'25, u32>[{impl#2}]>(move _6)
+    check _6 := ∅
+    check _7 := &'18 (dyn Debug + '19)
+    storage_dead(_6)
+    lifetime_start('12)
+    lifetime_start('13)
+    _3 = noretag move _7
+    check _7 := ∅
+    check _3 := &'18 (dyn Debug + '19)
+    storage_dead(_7)
+    storage_dead(_4)
+    storage_live(_8)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('26)
+    _8 = noretag read _3.metadata
+    check _8 := PtrMetadata<(dyn Debug + '19)>
+    storage_live(_9)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('26)
+    lifetime_start('27)
+    set '18: '27
+    _9 = &'27 (*_3) with_metadata(move _8)
+    check _8 := ∅
+    check _9 := &'27 (dyn Debug + '19)
+    storage_dead(_8)
+    lifetime_start('10)
+    lifetime_start('11)
+    _2 = noretag move _9
+    check _9 := ∅
+    check _2 := &'27 (dyn Debug + '19)
+    storage_dead(_9)
+    storage_live(_10)
+    lifetime_start('10)
+    lifetime_start('11)
+    _10 = noretag move _2
+    check _2 := ∅
+    check _10 := &'27 (dyn Debug + '19)
+    storage_live(_11)
+    lifetime_start('28)
+    lifetime_start('29)
+    lifetime_start('10)
+    lifetime_start('11)
+    set '27: '28
+    set '19: '29
+    _11 = unsize_cast<&'28 (dyn Debug + '29),  at []>(move _10)
+    check _10 := ∅
+    check _11 := &'28 (dyn Debug + '29)
+    storage_dead(_10)
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('40)
+    lifetime_start('41)
+    set '40: 'a
+    set '41: 'static
+    set '28: '40
+    set '29: '41
+    _0 = noretag move _11
+    check _11 := ∅
+    check _0 := &'28 (dyn Debug + '29)
+    check _0 :< &'40 (dyn Debug + '41) (modulo loans and bottoms)
+    storage_dead(_11)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('42)
+    lifetime_start('43)
+    set '42: 'a
+    set '43: 'static
+    set 'a: '42
+    set _0 :< &'a (dyn Debug + 'static)
+    check _0 :< &'42 (dyn Debug + '43) (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'b: 'static")
+    return
+}
+
+// Full name: test_crate::repeat
+pub fn repeat<'a>(x: &'a (dyn Debug + 'a), y: &'a (dyn Debug + 'a), n: u32) -> &'a (dyn Debug + 'a)
+{
+    let mut _0: &'0 (dyn Debug + '1); // return
+        where _0 :< &'a (dyn Debug + 'a) (modulo loans and bottoms);
+    let mut x: &'2 (dyn Debug + '3); // arg #1
+        where x :< &'a (dyn Debug + 'a) (modulo loans and bottoms);
+    let y: &'4 (dyn Debug + '5); // arg #2
+        where y :< &'a (dyn Debug + 'a) (modulo loans and bottoms);
+    let mut n: u32; // arg #3
+        where n :< u32 (modulo loans and bottoms);
+    let mut _4: &'6 (dyn Debug + '7); // anonymous local
+    let _5: &'8 (dyn Debug + '9); // anonymous local
+    let _6: (); // anonymous local
+    let mut _7: (); // anonymous local
+    let mut _8: bool; // anonymous local
+    let mut _9: u32; // anonymous local
+    let mut _10: &'10 (dyn Debug + '11); // anonymous local
+    let mut _11: (u32, bool); // anonymous local
+    let mut _12: &'12 (dyn Debug + '13); // anonymous local
+    let mut _13: u32; // anonymous local
+    let mut _14: bool; // anonymous local
+    let mut _15: PtrMetadata<(dyn Debug + '14)>; // anonymous local
+    let mut _16: &'10 (dyn Debug + '11); // anonymous local
+    let mut _17: &'10 (dyn Debug + '11); // anonymous local
+    let mut _18: &'2 (dyn Debug + '3); // anonymous local
+    let mut _19: PtrMetadata<(dyn Debug + '15)>; // anonymous local
+    let mut _20: &'12 (dyn Debug + '13); // anonymous local
+    let mut _21: &'12 (dyn Debug + '13); // anonymous local
+    let mut _22: &'8 (dyn Debug + '9); // anonymous local
+    let mut _23: PtrMetadata<(dyn Debug + '16)>; // anonymous local
+    let mut _24: &'6 (dyn Debug + '7); // anonymous local
+    let mut _25: &'6 (dyn Debug + '7); // anonymous local
+    let mut _26: &'0 (dyn Debug + '1); // anonymous local
+    let mut _27: bool; // anonymous local
+    let mut _28: (u32, bool); // anonymous local
+    let mut _29: u32; // anonymous local
+    let mut _30: bool; // anonymous local
+    let mut _31: u32; // anonymous local
+
+    check x := &'a (dyn Debug + 'a)
+    check y := &'a (dyn Debug + 'a)
+    check n := u32
+    lifetime_start('17)
+    lifetime_start('18)
+    set '17: 'a
+    set '18: 'a
+    storage_live(_0)
+    check _0 :< &'17 (dyn Debug + '18) (modulo loans and bottoms)
+    storage_live(_7)
+    storage_live(_11)
+    storage_live(_4)
+    storage_live(_5)
+    storage_live(_6)
+    lifetime_start('19)
+    lifetime_start('20)
+    set 'a: '19
+    set 'a: '20
+    lifetime_start('21)
+    lifetime_start('22)
+    set '21: 'a
+    set '22: 'a
+    set '19: '21
+    set '20: '22
+    set x :< &'19 (dyn Debug + '20)
+    check x :< &'21 (dyn Debug + '22) (modulo loans and bottoms)
+    set _7 :< ()?
+    set _11 :< (∅, ∅)?
+    loop {
+        check _0 := ∅
+        check x := &'19 (dyn Debug + '20)
+        check y := &'a (dyn Debug + 'a)
+        check n := u32
+        check _4 := ∅
+        check _5 := ∅
+        check _6 := ∅
+        check _7 := ()?
+        check _11 := (∅, ∅)?
+        check 'a: '19
+        check '19: '20
+        check '20: 'a
+        storage_live(_8)
+        storage_live(_9)
+        _9 = copy n
+        check _9 := u32
+        storage_live(_13)
+        _13 = noretag move _9
+        check _9 := ∅
+        check _13 := u32
+        storage_live(_14)
+        _14 = move _13 > const 0u32
+        check _13 := ∅
+        check _14 := bool
+        storage_dead(_13)
+        _8 = noretag move _14
+        check _14 := ∅
+        check _8 := bool
+        storage_dead(_14)
+        storage_live(_27)
+        _27 = noretag move _8
+        check _8 := ∅
+        check _27 := bool
+        if move _27 {
+            check _27 := ∅
+            check _0 := ∅
+            check x := &'19 (dyn Debug + '20)
+            check y := &'a (dyn Debug + 'a)
+            check n := u32
+            check _4 := ∅
+            check _5 := ∅
+            check _6 := ∅
+            check _7 := ()?
+            check _8 := ∅
+            check _9 := ∅
+            check _11 := (∅, ∅)?
+            check 'a: '19
+            check '19: '20
+            check '20: 'a
+            storage_dead(_27)
+            check _0 := ∅
+            check x := &'19 (dyn Debug + '20)
+            check y := &'a (dyn Debug + 'a)
+            check n := u32
+            check _4 := ∅
+            check _5 := ∅
+            check _6 := ∅
+            check _7 := ()?
+            check _8 := ∅
+            check _9 := ∅
+            check _11 := (∅, ∅)?
+            check 'a: '19
+            check '19: '20
+            check '20: 'a
+            storage_dead(_9)
+            storage_live(_10)
+            storage_live(_15)
+            lifetime_start('4)
+            lifetime_start('5)
+            lifetime_start('14)
+            _15 = noretag read y.metadata
+            check _15 := PtrMetadata<(dyn Debug + 'a)>
+            storage_live(_16)
+            lifetime_start('4)
+            lifetime_start('5)
+            lifetime_start('14)
+            lifetime_start('23)
+            set 'a: '23
+            set '23: '19
+            _16 = &'23 (*y) with_metadata(move _15)
+            check _15 := ∅
+            check _16 := &'23 (dyn Debug + 'a)
+            storage_dead(_15)
+            lifetime_start('10)
+            lifetime_start('11)
+            _10 = noretag move _16
+            check _16 := ∅
+            check _10 := &'23 (dyn Debug + 'a)
+            storage_dead(_16)
+            storage_live(_17)
+            lifetime_start('10)
+            lifetime_start('11)
+            _17 = noretag move _10
+            check _10 := ∅
+            check _17 := &'23 (dyn Debug + 'a)
+            storage_live(_18)
+            lifetime_start('24)
+            set '23: '24
+            set '24: '19
+            lifetime_start('25)
+            set '24: '25
+            set '25: '19
+            lifetime_start('10)
+            lifetime_start('11)
+            _18 = unsize_cast<&'24 (dyn Debug + '25),  at []>(move _17)
+            check _17 := ∅
+            check _18 := &'24 (dyn Debug + '25)
+            storage_dead(_17)
+            lifetime_start('2)
+            lifetime_start('3)
+            lifetime_start('26)
+            lifetime_start('27)
+            set '26: 'a
+            set '27: 'a
+            set '24: '26
+            set '25: '27
+            x = noretag move _18
+            check _18 := ∅
+            check x := &'24 (dyn Debug + '25)
+            check x :< &'26 (dyn Debug + '27) (modulo loans and bottoms)
+            storage_dead(_18)
+            storage_dead(_10)
+            storage_live(_28)
+            storage_live(_29)
+            _29 = noretag copy n
+            check _29 := u32
+            _28 = sub_with_overflow<u32>[impl_Copy_for_u32](move _29, const 1u32)
+            ↳⚡ check _29 := ∅
+                check _0 := ∅
+                check x := &'24 (dyn Debug + '25)
+                check y := &'a (dyn Debug + 'a)
+                check n := u32
+                check _4 := ∅
+                check _5 := ∅
+                check _6 := ∅
+                check _7 := ()?
+                check _8 := ∅
+                check _11 := (∅, ∅)?
+                check _28 := ∅
+                check 'a: '24
+                check '24: '25
+                check '25: 'a
+                undefined_behavior
+            check _28 := (u32, bool)
+            check _29 := ∅
+            check _0 := ∅
+            check x := &'24 (dyn Debug + '25)
+            check y := &'a (dyn Debug + 'a)
+            check n := u32
+            check _4 := ∅
+            check _5 := ∅
+            check _6 := ∅
+            check _7 := ()?
+            check _8 := ∅
+            check _11 := (∅, ∅)?
+            check 'a: '24
+            check '24: '25
+            check '25: 'a
+            _11 = noretag move _28
+            check _28 := ∅
+            check _11 := (u32, bool)
+            storage_dead(_28)
+            storage_dead(_29)
+            check _0 := ∅
+            check x := &'24 (dyn Debug + '25)
+            check y := &'a (dyn Debug + 'a)
+            check n := u32
+            check _4 := ∅
+            check _5 := ∅
+            check _6 := ∅
+            check _7 := ()?
+            check _8 := ∅
+            check _11 := (u32, bool)
+            check 'a: '24
+            check '24: '25
+            check '25: 'a
+            storage_live(_30)
+            _30 = noretag move _11._1
+            check _11 := (u32, ∅)
+            check _30 := bool
+            storage_live(_31)
+            _31 = noretag copy n
+            check _31 := u32
+            assert(move _30 == false) (overflow) else panic
+            ↳⚡ check _30 := ∅
+                check _31 := ∅
+                check _0 := ∅
+                check x := &'24 (dyn Debug + '25)
+                check y := &'a (dyn Debug + 'a)
+                check n := u32
+                check _4 := ∅
+                check _5 := ∅
+                check _6 := ∅
+                check _7 := ()?
+                check _8 := ∅
+                check _11 := (u32, ∅)
+                check 'a: '24
+                check '24: '25
+                check '25: 'a
+                storage_dead(_11)
+                storage_dead(_7)
+                storage_dead(n)
+                storage_dead(y)
+                storage_dead(x)
+                storage_dead(_31)
+                storage_dead(_30)
+                storage_dead(_8)
+                storage_dead(_6)
+                storage_dead(_5)
+                storage_dead(_4)
+                storage_dead(_0)
+                unwind_continue
+            check _30 := ∅
+            check _31 := ∅
+            check _0 := ∅
+            check x := &'24 (dyn Debug + '25)
+            check y := &'a (dyn Debug + 'a)
+            check n := u32
+            check _4 := ∅
+            check _5 := ∅
+            check _6 := ∅
+            check _7 := ()?
+            check _8 := ∅
+            check _11 := (u32, ∅)
+            check 'a: '24
+            check '24: '25
+            check '25: 'a
+            storage_dead(_30)
+            storage_dead(_31)
+            check _0 := ∅
+            check x := &'24 (dyn Debug + '25)
+            check y := &'a (dyn Debug + 'a)
+            check n := u32
+            check _4 := ∅
+            check _5 := ∅
+            check _6 := ∅
+            check _7 := ()?
+            check _8 := ∅
+            check _11 := (u32, ∅)
+            check 'a: '24
+            check '24: '25
+            check '25: 'a
+            n = move _11._0
+            check _11 := (∅, ∅)
+            check n := u32
+            check n :< u32 (modulo loans and bottoms)
+            _7 = const ()
+            check _7 := ()
+            storage_dead(_8)
+            lifetime_start('19)
+            lifetime_start('20)
+            set '24: '19
+            set '25: '20
+            lifetime_start('28)
+            lifetime_start('29)
+            set '28: 'a
+            set '29: 'a
+            set '19: '28
+            set '20: '29
+            set x :< &'19 (dyn Debug + '20)
+            check x :< &'28 (dyn Debug + '29) (modulo loans and bottoms)
+            set _7 :< ()?
+            set _11 :< (∅, ∅)?
+            continue 0
+        } else {
+            break 0
+        }
+    }
+    check _27 := ∅
+    check _0 := ∅
+    check x := &'19 (dyn Debug + '20)
+    check y := &'a (dyn Debug + 'a)
+    check n := u32
+    check _4 := ∅
+    check _5 := ∅
+    check _6 := ∅
+    check _7 := ()?
+    check _8 := ∅
+    check _9 := ∅
+    check _11 := (∅, ∅)?
+    check 'a: '19
+    check '19: '20
+    check '20: 'a
+    storage_dead(_27)
+    check _0 := ∅
+    check x := &'19 (dyn Debug + '20)
+    check y := &'a (dyn Debug + 'a)
+    check n := u32
+    check _4 := ∅
+    check _5 := ∅
+    check _6 := ∅
+    check _7 := ()?
+    check _8 := ∅
+    check _9 := ∅
+    check _11 := (∅, ∅)?
+    check 'a: '19
+    check '19: '20
+    check '20: 'a
+    storage_dead(_9)
+    _6 = const ()
+    check _6 := ()
+    storage_dead(_8)
+    storage_dead(_6)
+    storage_live(_12)
+    storage_live(_19)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('15)
+    _19 = noretag read x.metadata
+    check _19 := PtrMetadata<(dyn Debug + '20)>
+    storage_live(_20)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('15)
+    lifetime_start('30)
+    set '19: '30
+    _20 = &'30 (*x) with_metadata(move _19)
+    check _19 := ∅
+    check _20 := &'30 (dyn Debug + '20)
+    storage_dead(_19)
+    lifetime_start('12)
+    lifetime_start('13)
+    _12 = noretag move _20
+    check _20 := ∅
+    check _12 := &'30 (dyn Debug + '20)
+    storage_dead(_20)
+    storage_live(_21)
+    lifetime_start('12)
+    lifetime_start('13)
+    _21 = noretag move _12
+    check _12 := ∅
+    check _21 := &'30 (dyn Debug + '20)
+    storage_live(_22)
+    lifetime_start('31)
+    lifetime_start('32)
+    lifetime_start('12)
+    lifetime_start('13)
+    set '30: '31
+    set '20: '32
+    _22 = unsize_cast<&'31 (dyn Debug + '32),  at []>(move _21)
+    check _21 := ∅
+    check _22 := &'31 (dyn Debug + '32)
+    storage_dead(_21)
+    lifetime_start('8)
+    lifetime_start('9)
+    _5 = noretag move _22
+    check _22 := ∅
+    check _5 := &'31 (dyn Debug + '32)
+    storage_dead(_22)
+    storage_dead(_12)
+    storage_live(_23)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('16)
+    _23 = noretag read _5.metadata
+    check _23 := PtrMetadata<(dyn Debug + '32)>
+    storage_live(_24)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('16)
+    lifetime_start('33)
+    set '31: '33
+    _24 = &'33 (*_5) with_metadata(move _23)
+    check _23 := ∅
+    check _24 := &'33 (dyn Debug + '32)
+    storage_dead(_23)
+    lifetime_start('6)
+    lifetime_start('7)
+    _4 = noretag move _24
+    check _24 := ∅
+    check _4 := &'33 (dyn Debug + '32)
+    storage_dead(_24)
+    storage_live(_25)
+    lifetime_start('6)
+    lifetime_start('7)
+    _25 = noretag move _4
+    check _4 := ∅
+    check _25 := &'33 (dyn Debug + '32)
+    storage_live(_26)
+    lifetime_start('34)
+    lifetime_start('35)
+    lifetime_start('6)
+    lifetime_start('7)
+    set '33: '34
+    set '32: '35
+    _26 = unsize_cast<&'34 (dyn Debug + '35),  at []>(move _25)
+    check _25 := ∅
+    check _26 := &'34 (dyn Debug + '35)
+    storage_dead(_25)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('36)
+    lifetime_start('37)
+    set '36: 'a
+    set '37: 'a
+    set '34: '36
+    set '35: '37
+    _0 = noretag move _26
+    check _26 := ∅
+    check _0 := &'34 (dyn Debug + '35)
+    check _0 :< &'36 (dyn Debug + '37) (modulo loans and bottoms)
+    storage_dead(_26)
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_11)
+    storage_dead(_7)
+    storage_dead(n)
+    storage_dead(y)
+    storage_dead(x)
+    lifetime_start('38)
+    lifetime_start('39)
+    set '38: 'a
+    set '39: 'a
+    set 'a: '38
+    set 'a: '39
+    set _0 :< &'a (dyn Debug + 'a)
+    check _0 :< &'38 (dyn Debug + '39) (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::equivalent_item
+pub fn equivalent_item<'a, 'b>(x: &'b (dyn Iterator<Item = &'a u32> + 'b)) -> &'b (dyn Iterator<Item = &'b u32> + 'b)
+where
+    Outlives0: ('a: 'b),
+    Outlives1: ('b: 'a),
+{
+    let mut _0: &'0 (dyn Iterator<Item = &'2 u32> + '1); // return
+        where _0 :< &'b (dyn Iterator<Item = &'b u32> + 'b) (modulo loans and bottoms);
+    let x: &'3 (dyn Iterator<Item = &'5 u32> + '4); // arg #1
+        where x :< &'b (dyn Iterator<Item = &'a u32> + 'b) (modulo loans and bottoms);
+    let mut _2: &'6 (dyn Iterator<Item = &'8 u32> + '7); // anonymous local
+    let _3: &'9 (dyn Iterator<Item = &'11 u32> + '10); // anonymous local
+    let mut _4: &'12 (dyn Iterator<Item = &'14 u32> + '13); // anonymous local
+    let mut _5: &'static core::iter::traits::iterator::Iterator::{vtable}<&'15 u32>; // anonymous local
+    let mut _6: &'12 (dyn Iterator<Item = &'14 u32> + '13); // anonymous local
+    let mut _7: &'12 (dyn Iterator<Item = &'14 u32> + '13); // anonymous local
+    let mut _8: &'9 (dyn Iterator<Item = &'11 u32> + '10); // anonymous local
+    let mut _9: &'static core::iter::traits::iterator::Iterator::{vtable}<&'16 u32>; // anonymous local
+    let mut _10: &'6 (dyn Iterator<Item = &'8 u32> + '7); // anonymous local
+    let mut _11: &'6 (dyn Iterator<Item = &'8 u32> + '7); // anonymous local
+    let mut _12: &'0 (dyn Iterator<Item = &'2 u32> + '1); // anonymous local
+
+    check x := &'b (dyn Iterator<Item = &'a u32> + 'b)
+    lifetime_start('17)
+    lifetime_start('18)
+    lifetime_start('19)
+    set '17: 'b
+    set '18: 'b
+    set '19: 'b
+    set 'b: '19
+    storage_live(_0)
+    check _0 :< &'17 (dyn Iterator<Item = &'19 u32> + '18) (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('5)
+    lifetime_start('15)
+    _5 = noretag read x.metadata
+    check _5 := &'static core::iter::traits::iterator::Iterator::{vtable}<&'a u32>
+    storage_live(_6)
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('5)
+    lifetime_start('20)
+    lifetime_start('15)
+    lifetime_start('21)
+    set 'b: '21
+    _6 = &'21 (*x) with_metadata(move _5)
+    check _5 := ∅
+    check _6 := &'21 (dyn Iterator<Item = &'a u32> + 'b)
+    storage_dead(_5)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('14)
+    _4 = noretag move _6
+    check _6 := ∅
+    check _4 := &'21 (dyn Iterator<Item = &'a u32> + 'b)
+    storage_dead(_6)
+    storage_live(_7)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('14)
+    _7 = noretag move _4
+    check _4 := ∅
+    check _7 := &'21 (dyn Iterator<Item = &'a u32> + 'b)
+    storage_live(_8)
+    lifetime_start('22)
+    lifetime_start('23)
+    lifetime_start('24)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('14)
+    set '21: '22
+    set 'b: '23
+    set 'a: '24
+    set '24: 'a
+    _8 = unsize_cast<&'22 (dyn Iterator<Item = &'24 u32> + '23),  at []>(move _7)
+    check _7 := ∅
+    check _8 := &'22 (dyn Iterator<Item = &'24 u32> + '23)
+    storage_dead(_7)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('11)
+    _3 = noretag move _8
+    check _8 := ∅
+    check _3 := &'22 (dyn Iterator<Item = &'24 u32> + '23)
+    storage_dead(_8)
+    storage_dead(_4)
+    storage_live(_9)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('11)
+    lifetime_start('16)
+    _9 = noretag read _3.metadata
+    check _9 := &'static core::iter::traits::iterator::Iterator::{vtable}<&'24 u32>
+    storage_live(_10)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('11)
+    lifetime_start('25)
+    lifetime_start('16)
+    lifetime_start('26)
+    set '22: '26
+    _10 = &'26 (*_3) with_metadata(move _9)
+    check _9 := ∅
+    check _10 := &'26 (dyn Iterator<Item = &'24 u32> + '23)
+    storage_dead(_9)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    _2 = noretag move _10
+    check _10 := ∅
+    check _2 := &'26 (dyn Iterator<Item = &'24 u32> + '23)
+    storage_dead(_10)
+    storage_live(_11)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    _11 = noretag move _2
+    check _2 := ∅
+    check _11 := &'26 (dyn Iterator<Item = &'24 u32> + '23)
+    storage_live(_12)
+    lifetime_start('27)
+    lifetime_start('28)
+    lifetime_start('29)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    set '26: '27
+    set '23: '28
+    set '24: '29
+    set '29: '24
+    _12 = unsize_cast<&'27 (dyn Iterator<Item = &'29 u32> + '28),  at []>(move _11)
+    check _11 := ∅
+    check _12 := &'27 (dyn Iterator<Item = &'29 u32> + '28)
+    storage_dead(_11)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('2)
+    lifetime_start('30)
+    lifetime_start('31)
+    lifetime_start('32)
+    set '30: 'b
+    set '31: 'b
+    set '32: 'b
+    set 'b: '32
+    set '27: '30
+    set '28: '31
+    _0 = noretag move _12
+    check _12 := ∅
+    check _0 := &'27 (dyn Iterator<Item = &'29 u32> + '28)
+    check _0 :< &'30 (dyn Iterator<Item = &'32 u32> + '31) (modulo loans and bottoms)
+    storage_dead(_12)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('33)
+    lifetime_start('34)
+    lifetime_start('35)
+    set '33: 'b
+    set '34: 'b
+    set '35: 'b
+    set 'b: '35
+    set 'b: '33
+    set 'b: '34
+    set _0 :< &'b (dyn Iterator<Item = &'b u32> + 'b)
+    check _0 :< &'33 (dyn Iterator<Item = &'35 u32> + '34) (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::lengthen_pointer_input
+pub fn lengthen_pointer_input<'a, 'b>(f: fn(Box<(dyn Debug + 'b), Global>[impl_Allocator_for_Global])) -> fn(Box<(dyn Debug + 'a), Global>[impl_Allocator_for_Global])
+where
+    Outlives0: ('a: 'b),
+{
+    let mut _0: fn(Box<(dyn Debug + '0), Global>[impl_Allocator_for_Global]); // return
+        where _0 :< fn(Box<(dyn Debug + 'a), Global>[impl_Allocator_for_Global]) (modulo loans and bottoms);
+    let f: fn(Box<(dyn Debug + '1), Global>[impl_Allocator_for_Global]); // arg #1
+        where f :< fn(Box<(dyn Debug + 'b), Global>[impl_Allocator_for_Global]) (modulo loans and bottoms);
+    let mut _2: fn(Box<(dyn Debug + '1), Global>[impl_Allocator_for_Global]); // anonymous local
+    let mut _3: fn(Box<(dyn Debug + '0), Global>[impl_Allocator_for_Global]); // anonymous local
+
+    check f := fn(Box<(dyn Debug + 'b), Global>[impl_Allocator_for_Global])
+    lifetime_start('2)
+    set 'a: '2
+    storage_live(_0)
+    check _0 :< fn(Box<(dyn Debug + '2), Global>[impl_Allocator_for_Global]) (modulo loans and bottoms)
+    storage_live(_2)
+    lifetime_start('1)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '4: '3
+    set '3: '4
+    set '4: 'b
+    _2 = noretag copy f
+    check _2 := fn(Box<(dyn Debug + 'b), Global>[impl_Allocator_for_Global])
+    storage_live(_3)
+    lifetime_start('0)
+    lifetime_start('1)
+    set '0: 'b
+    _3 = subtype<fn(Box<(dyn Debug + '0), Global>[impl_Allocator_for_Global])>(move _2)
+    check _2 := ∅
+    check _3 := fn(Box<(dyn Debug + '0), Global>[impl_Allocator_for_Global])
+    storage_dead(_2)
+    lifetime_start('5)
+    set 'a: '5
+    set '5: '0
+    _0 = noretag move _3
+    check _3 := ∅
+    check _0 := fn(Box<(dyn Debug + '0), Global>[impl_Allocator_for_Global])
+    check _0 :< fn(Box<(dyn Debug + '5), Global>[impl_Allocator_for_Global]) (modulo loans and bottoms)
+    storage_dead(_3)
+    storage_dead(f)
+    lifetime_start('6)
+    set 'a: '6
+    set '6: 'a
+    set _0 :< fn(Box<(dyn Debug + 'a), Global>[impl_Allocator_for_Global])
+    check _0 :< fn(Box<(dyn Debug + '6), Global>[impl_Allocator_for_Global]) (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::shorten_pointer_output
+pub fn shorten_pointer_output<'a, 'b>(f: fn() -> Box<(dyn Debug + 'a), Global>[impl_Allocator_for_Global]) -> fn() -> Box<(dyn Debug + 'b), Global>[impl_Allocator_for_Global]
+where
+    Outlives0: ('a: 'b),
+{
+    let mut _0: fn() -> Box<(dyn Debug + '0), Global>[impl_Allocator_for_Global]; // return
+        where _0 :< fn() -> Box<(dyn Debug + 'b), Global>[impl_Allocator_for_Global] (modulo loans and bottoms);
+    let f: fn() -> Box<(dyn Debug + '1), Global>[impl_Allocator_for_Global]; // arg #1
+        where f :< fn() -> Box<(dyn Debug + 'a), Global>[impl_Allocator_for_Global] (modulo loans and bottoms);
+    let mut _2: fn() -> Box<(dyn Debug + '1), Global>[impl_Allocator_for_Global]; // anonymous local
+    let mut _3: fn() -> Box<(dyn Debug + '0), Global>[impl_Allocator_for_Global]; // anonymous local
+
+    check f := fn() -> Box<(dyn Debug + 'a), Global>[impl_Allocator_for_Global]
+    lifetime_start('2)
+    set '2: 'b
+    storage_live(_0)
+    check _0 :< fn() -> Box<(dyn Debug + '2), Global>[impl_Allocator_for_Global] (modulo loans and bottoms)
+    storage_live(_2)
+    lifetime_start('1)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '3: '4
+    set '4: '3
+    set 'a: '4
+    _2 = noretag copy f
+    check _2 := fn() -> Box<(dyn Debug + 'a), Global>[impl_Allocator_for_Global]
+    storage_live(_3)
+    lifetime_start('0)
+    lifetime_start('1)
+    set 'a: '0
+    _3 = subtype<fn() -> Box<(dyn Debug + '0), Global>[impl_Allocator_for_Global]>(move _2)
+    check _2 := ∅
+    check _3 := fn() -> Box<(dyn Debug + '0), Global>[impl_Allocator_for_Global]
+    storage_dead(_2)
+    lifetime_start('5)
+    set '5: 'b
+    set '0: '5
+    _0 = noretag move _3
+    check _3 := ∅
+    check _0 := fn() -> Box<(dyn Debug + '0), Global>[impl_Allocator_for_Global]
+    check _0 :< fn() -> Box<(dyn Debug + '5), Global>[impl_Allocator_for_Global] (modulo loans and bottoms)
+    storage_dead(_3)
+    storage_dead(f)
+    lifetime_start('6)
+    set '6: 'b
+    set 'b: '6
+    set _0 :< fn() -> Box<(dyn Debug + 'b), Global>[impl_Allocator_for_Global]
+    check _0 :< fn() -> Box<(dyn Debug + '6), Global>[impl_Allocator_for_Global] (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::cannot_shorten_pointer_input
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn cannot_shorten_pointer_input<'a>(f: fn(Box<(dyn Debug + 'static), Global>[impl_Allocator_for_Global])) -> fn(Box<(dyn Debug + 'a), Global>[impl_Allocator_for_Global])
+{
+    let mut _0: fn(Box<(dyn Debug + '3), Global>[impl_Allocator_for_Global]); // return
+        where _0 :< fn(Box<(dyn Debug + 'a), Global>[impl_Allocator_for_Global]) (modulo loans and bottoms);
+    let f: fn(Box<(dyn Debug + '4), Global>[impl_Allocator_for_Global]); // arg #1
+        where f :< fn(Box<(dyn Debug + 'static), Global>[impl_Allocator_for_Global]) (modulo loans and bottoms);
+    let mut _2: fn(Box<(dyn Debug + '4), Global>[impl_Allocator_for_Global]); // anonymous local
+    let mut _3: fn(Box<(dyn Debug + '3), Global>[impl_Allocator_for_Global]); // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    check f := fn(Box<(dyn Debug + 'static), Global>[impl_Allocator_for_Global])
+    lifetime_start('17)
+    set 'a: '17
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< fn(Box<(dyn Debug + '17), Global>[impl_Allocator_for_Global]) (modulo loans and bottoms)
+    storage_live(_2)
+    lifetime_start('4)
+    lifetime_start('12)
+    lifetime_start('8)
+    set '8: '12
+    set '12: '8
+    set '8: 'static
+    _2 = noretag copy f
+    check _2 := fn(Box<(dyn Debug + 'static), Global>[impl_Allocator_for_Global])
+    storage_live(_3)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '3: 'static
+    _3 = subtype<fn(Box<(dyn Debug + '3), Global>[impl_Allocator_for_Global])>(move _2)
+    check _2 := ∅
+    check _3 := fn(Box<(dyn Debug + '3), Global>[impl_Allocator_for_Global])
+    storage_dead(_2)
+    lifetime_start('18)
+    set 'a: '18
+    set '18: '3
+    _0 = noretag move _3
+    check _3 := ∅
+    check _0 := fn(Box<(dyn Debug + '3), Global>[impl_Allocator_for_Global])
+    check _0 :< fn(Box<(dyn Debug + '18), Global>[impl_Allocator_for_Global]) (modulo loans and bottoms)
+    storage_dead(_3)
+    storage_dead(f)
+    lifetime_start('19)
+    set '19: 'a
+    set _0 :< fn(Box<(dyn Debug + 'a), Global>[impl_Allocator_for_Global])
+    check _0 :< fn(Box<(dyn Debug + '19), Global>[impl_Allocator_for_Global]) (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    return
+}
+
+// Full name: test_crate::cannot_lengthen_pointer_output
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn cannot_lengthen_pointer_output<'a>(f: fn() -> Box<(dyn Debug + 'a), Global>[impl_Allocator_for_Global]) -> fn() -> Box<(dyn Debug + 'static), Global>[impl_Allocator_for_Global]
+{
+    let mut _0: fn() -> Box<(dyn Debug + '3), Global>[impl_Allocator_for_Global]; // return
+        where _0 :< fn() -> Box<(dyn Debug + 'static), Global>[impl_Allocator_for_Global] (modulo loans and bottoms);
+    let f: fn() -> Box<(dyn Debug + '4), Global>[impl_Allocator_for_Global]; // arg #1
+        where f :< fn() -> Box<(dyn Debug + 'a), Global>[impl_Allocator_for_Global] (modulo loans and bottoms);
+    let mut _2: fn() -> Box<(dyn Debug + '4), Global>[impl_Allocator_for_Global]; // anonymous local
+    let mut _3: fn() -> Box<(dyn Debug + '3), Global>[impl_Allocator_for_Global]; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    check f := fn() -> Box<(dyn Debug + 'a), Global>[impl_Allocator_for_Global]
+    lifetime_start('17)
+    set '17: 'static
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< fn() -> Box<(dyn Debug + '17), Global>[impl_Allocator_for_Global] (modulo loans and bottoms)
+    storage_live(_2)
+    lifetime_start('4)
+    lifetime_start('12)
+    lifetime_start('8)
+    set '12: '8
+    set '8: '12
+    set 'a: '8
+    _2 = noretag copy f
+    check _2 := fn() -> Box<(dyn Debug + 'a), Global>[impl_Allocator_for_Global]
+    storage_live(_3)
+    lifetime_start('3)
+    lifetime_start('4)
+    set 'a: '3
+    _3 = subtype<fn() -> Box<(dyn Debug + '3), Global>[impl_Allocator_for_Global]>(move _2)
+    check _2 := ∅
+    check _3 := fn() -> Box<(dyn Debug + '3), Global>[impl_Allocator_for_Global]
+    storage_dead(_2)
+    lifetime_start('18)
+    set '18: 'static
+    set '3: '18
+    _0 = noretag move _3
+    check _3 := ∅
+    check _0 := fn() -> Box<(dyn Debug + '3), Global>[impl_Allocator_for_Global]
+    check _0 :< fn() -> Box<(dyn Debug + '18), Global>[impl_Allocator_for_Global] (modulo loans and bottoms)
+    storage_dead(_3)
+    storage_dead(f)
+    lifetime_start('19)
+    set '19: 'static
+    set _0 :< fn() -> Box<(dyn Debug + 'static), Global>[impl_Allocator_for_Global]
+    check _0 :< fn() -> Box<(dyn Debug + '19), Global>[impl_Allocator_for_Global] (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    return
+}
+
+
+

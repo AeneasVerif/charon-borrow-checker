@@ -55,7 +55,7 @@ where
     storage_live(i)
     i = noretag move tupled_args._0
     storage_live(_4)
-    _4 = &(*(*_1)._0)
+    _4 = &'16 (*(*_1)._0)
     storage_live(_5)
     _5 = copy i
     storage_live(_6)
@@ -89,17 +89,17 @@ fn call_fn<'_0>(a: &'_0 [u8], i: usize) -> u8
     storage_live(_0)
     storage_live(read)
     storage_live(_4)
-    _4 = &a
+    _4 = &'20 a
     read = {closure} { _0: move _4 }
     storage_dead(_4)
     fake_read(read)
     storage_live(_5)
-    _5 = &read
+    _5 = &'25 read
     storage_live(_6)
     storage_live(_7)
     _7 = copy i
     _6 = (move _7,)
-    _0 = call<'39, '40, '59>(move _5, move _6)
+    _0 = call<'41, '42, '61>(move _5, move _6)
     ↳⚡ storage_dead(i)
         storage_dead(a)
         unwind_continue

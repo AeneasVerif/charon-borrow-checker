@@ -205,12 +205,12 @@ impl Generator<'_> {
         match ty.kind() {
             TyKind::Scalar(_) => write!(f, "*({value})"),
             TyKind::Adt(tref) => self.fmt_adt_translation_expr(f, tref, value),
-            TyKind::Array(ty, ..) | TyKind::Slice(ty, _) => {
+            TyKind::Array(ty, ..) | TyKind::Slice(ty, ..) => {
                 write!(f, "({value}).iter().map(|value| ")?;
                 self.fmt_result_translation_expr(f, ty, "value")?;
                 write!(f, ").collect::<Result<Vec<_>, FromRustcError>>()?")
             }
-            TyKind::Ref(_, ty, _) => self.fmt_translation_expr(f, ty, value),
+            TyKind::Ref(_, _, ty, _) => self.fmt_translation_expr(f, ty, value),
             TyKind::Never => write!(f, "()"),
             unsupported => self.unsupported_type(format!("{unsupported:?}")),
         }

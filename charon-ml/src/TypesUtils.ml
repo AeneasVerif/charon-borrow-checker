@@ -111,8 +111,12 @@ let mk_unit_ty : ty =
     monomorphization. *)
 let ty_is_unit (ty : ty) : bool = ty = mk_unit_ty
 
+let ty_skip_overrides = function
+  | TBorrowck (TAdtOverride (base, _) | TSliceOverride (base, _)) -> base
+  | ty -> ty
+
 let ty_as_opt_adt (ty : ty) : type_decl_ref option =
-  match ty with
+  match ty_skip_overrides ty with
   | TAdt tref -> Some tref
   | _ -> None
 
@@ -124,7 +128,7 @@ let ty_as_adt (ty : ty) : type_decl_ref =
   | None -> raise (Failure "Unreachable")
 
 let ty_as_builtin_adt_opt (ty : ty) : (builtin_adt * generic_args) option =
-  match ty with
+  match ty_skip_overrides ty with
   | TAdt { builtin = Some id; generics; _ } -> Some (id, generics)
   | _ -> None
 
@@ -137,7 +141,7 @@ let ty_as_builtin_adt (ty : ty) : builtin_adt * generic_args =
   | None -> raise (Failure "Unreachable")
 
 let ty_as_opt_array (ty : ty) : (ty * constant_expr) option =
-  match ty with
+  match ty_skip_overrides ty with
   | TArray (ty, len, _) -> Some (ty, len)
   | _ -> None
 
@@ -149,7 +153,7 @@ let ty_as_array (ty : ty) : ty * constant_expr =
   | None -> raise (Failure "Unreachable")
 
 let ty_as_opt_slice (ty : ty) : ty option =
-  match ty with
+  match ty_skip_overrides ty with
   | TSlice (ty, _) -> Some ty
   | _ -> None
 
@@ -162,16 +166,16 @@ let ty_as_slice (ty : ty) : ty =
 
 let ty_as_ref (ty : ty) : region * ty * ref_kind =
   match ty with
-  | TRef (r, ref_ty, kind) -> (r, ref_ty, kind)
+  | TRef (kind, r, ref_ty, _) -> (r, ref_ty, kind)
   | _ -> raise (Failure "Unreachable")
 
 let ty_is_custom_adt (ty : ty) : bool =
-  match ty with
+  match ty_skip_overrides ty with
   | TAdt { builtin = None; _ } -> true
   | _ -> false
 
 let ty_as_custom_adt (ty : ty) : TypeDeclId.id * generic_args =
-  match ty with
+  match ty_skip_overrides ty with
   | TAdt { id; generics; builtin = None } -> (id, generics)
   | _ -> raise (Failure "Unreachable")
 
@@ -271,7 +275,7 @@ let generic_args_of_params span (generics : generic_params) : generic_args =
 let mk_usize_ty : ty = TScalar (TInteger (Unsigned Usize))
 
 let ty_as_opt_box (box_ty : ty) : ty option =
-  match box_ty with
+  match ty_skip_overrides box_ty with
   | TAdt { generics = { types = [ boxed_ty ]; _ }; builtin = Some TBox; _ } ->
       Some boxed_ty
   | _ -> None
@@ -288,11 +292,11 @@ let ty_as_box (box_ty : ty) : ty =
     borrow kind, etc.) *)
 let ty_get_ref (ty : ty) : region * ty * ref_kind =
   match ty with
-  | TRef (r, ty, ref_kind) -> (r, ty, ref_kind)
+  | TRef (ref_kind, r, ty, _) -> (r, ty, ref_kind)
   | _ -> raise (Failure "Not a ref type")
 
 let mk_ref_ty (r : region) (ty : ty) (ref_kind : ref_kind) : ty =
-  TRef (r, ty, ref_kind)
+  TRef (ref_kind, r, ty, None)
 
 (** Make a box type. [Box] is declared like any other ADT, so the caller has to
     supply the id of its declaration. *)

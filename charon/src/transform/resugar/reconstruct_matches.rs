@@ -27,7 +27,7 @@ impl Transform {
             && let FnPtrKind::Fun(fun_id) = fn_ptr.kind.as_ref()
             && self.discriminant_intrinsics.contains(fun_id)
             && let [Operand::Move(p)] = call.args.as_slice()
-            && let TyKind::Ref(_, sub_ty, _) = p.ty().kind()
+            && let TyKind::Ref(_, _, sub_ty, _) = p.ty().kind()
         {
             let dest = dest.clone();
             let p = p.clone().project(ProjectionElem::Deref, sub_ty.clone());

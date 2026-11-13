@@ -220,10 +220,15 @@ pub enum CallSafety {
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[derive(SerializeState, DeserializeState, Drive, DriveMut, DriveTwo)]
 pub struct PlaceTypeConstraint {
+    /// The place in question.
     pub place: Place,
+    /// The type to be related to the place type.
     pub ty: Ty,
+    /// How the place type related to the provided type.
     #[serde_state(stateless)]
     pub variance: Variance,
+    /// Ignore loans and bottoms when relating the types, as needed for type annotations.
+    pub modulo_loans_and_bottoms: bool,
 }
 
 /// Statements that only affect borrow-checking. They are no-ops at runtime.
@@ -232,11 +237,22 @@ pub struct PlaceTypeConstraint {
 pub enum BorrowckStatement {
     /// Acts like a read of the place.
     FakeRead(Place),
-    /// Apply a constraint to this place at this point in the function. For example, `x =
-    /// Option::<&'static u32>::None;` emits a `tmp := Option::<&'static u32>` constraint.
-    SetType(PlaceTypeConstraint),
-    /// Require an outlives predicate to hold.
+    /// Change the type of the place to be `ty`, after checking that subtyping allows this change.
+    /// Used in the borrow-checking trace and for some type annotations. For example, `x =
+    /// Option::<&'static u32>::None;` emits a `check tmp := Option::<&'static u32>` followed by a
+    /// `set tmp = Option::<&'static u32>`.
+    SetPlaceSubtype(Place, Ty),
+    /// Requires a constraint on the current type of the place to hold.
+    CheckType(PlaceTypeConstraint),
+    /// Record that this outlives predicate now holds.
     SetOutlives(OutlivesPred),
+    /// Require an outlives predicate to hold.
+    CheckOutlives(OutlivesPred),
+    /// Start a body-local lifetime. If the lifetime was already live, this forgets it then
+    /// re-starts it. In particular, we forget any relationships it may have had with other lifetimes.
+    LifetimeStart(Region),
+    /// End a body-local lifetime. This kills any borrows tied to that lifetime.
+    LifetimeEnd(Region),
 }
 
 /// (U)LLBC is a language with side-effects: a statement may abort in a way that isn't tracked by
@@ -347,6 +363,14 @@ impl Body {
             Body::Unstructured(body) => &body.locals,
             _ => panic!("called `locals` on a missing body"),
         }
+    }
+}
+
+impl<T> GExprBody<T> {
+    pub fn fresh_body_region(&mut self) -> Region {
+        let r = Region::Body(RegionId::new(self.bound_body_regions));
+        self.bound_body_regions += 1;
+        r
     }
 }
 

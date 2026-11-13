@@ -30,7 +30,7 @@ impl<T: mini::Target> TranslateCtx<'_, T> {
                 })
             }
             TyKind::Adt(tref) => self.adt_type(span, tref)?,
-            TyKind::Ref(_, pointee, kind) => mini::Type::Ptr(mini::PtrType::Ref {
+            TyKind::Ref(kind, _, pointee, _) => mini::Type::Ptr(mini::PtrType::Ref {
                 mutbl: match kind {
                     RefKind::Mut => mini::Mutability::Mutable,
                     RefKind::Shared => mini::Mutability::Immutable,
@@ -67,6 +67,12 @@ impl<T: mini::Target> TranslateCtx<'_, T> {
                         .id,
                 ),
             ),
+            TyKind::Borrowck(_) => {
+                raise!(
+                    span,
+                    "borrow-checker types are not representable in MiniRust"
+                )
+            }
             TyKind::TypeVar(_) | TyKind::TraitType(..) => {
                 raise!(
                     span,
@@ -379,6 +385,12 @@ impl<T: mini::Target> TranslateCtx<'_, T> {
                 };
                 (has_bound(LangItem::Freeze), has_bound(LangItem::Unpin))
             }
+            TyKind::Borrowck(_) => {
+                raise!(
+                    span,
+                    "borrow-checker types are not representable in MiniRust"
+                )
+            }
             TyKind::Error(error) => raise!(span, "type error: {error}"),
             TyKind::Scalar(_)
             | TyKind::Ref(..)
@@ -596,6 +608,12 @@ impl<T: mini::Target> TranslateCtx<'_, T> {
                 ty.with_ctx(&self.fmt)
             ),
             TyKind::DynTrait(_) => mini::UnsafeCellStrategy::TraitObject,
+            TyKind::Borrowck(_) => {
+                raise!(
+                    span,
+                    "borrow-checker types are not representable in MiniRust"
+                )
+            }
             TyKind::Error(error) => raise!(span, "type error: {error}"),
             TyKind::Scalar(_)
             | TyKind::Ref(..)

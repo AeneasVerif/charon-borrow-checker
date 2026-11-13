@@ -1,0 +1,181 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+// Full name: test_crate::List
+pub enum List {
+  End { _0: u32 },
+  Next { _0: &'static mut List },
+}
+
+// Full name: test_crate::walk
+pub fn walk<'_0>(p: &'_0 mut List)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let mut p: &'0 mut List; // arg #1
+        where p :< &'_0 mut List (modulo loans and bottoms);
+    let mut _2: (); // anonymous local
+    let n: &'1 mut u32; // local
+    let next: &'2 mut &'3 mut List; // local
+    let mut _5: &'4 mut List; // anonymous local
+    let mut _6: &'5 mut List; // anonymous local
+    let mut _7: (); // anonymous local
+    let mut _8: &'1 mut u32; // anonymous local
+    let mut _9: &'2 mut &'3 mut List; // anonymous local
+    let mut _10: &'5 mut List; // anonymous local
+    let mut _11: &'4 mut List; // anonymous local
+
+    check p := &'_0 mut List
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_7)
+    _7 = ()
+    check _7 := ()
+    _0 = noretag move _7
+    check _7 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_7)
+    lifetime_start('6)
+    lifetime_start('7)
+    set '7: '_0
+    set '_0: '7
+    set p :< &'_0 mut (List | mut_loan '6 List)
+    check p :< &'7 mut List (modulo loans and bottoms)
+    set _2 :< ()?
+    loop {
+        check _0 := ()
+        check p := &'_0 mut (List | mut_loan '6 List)
+        check _2 := ()?
+        lifetime_end('6)
+        lifetime_start('8)
+        set '8: '_0
+        set '_0: '8
+        set p :< &'_0 mut List
+        check p :< &'8 mut List (modulo loans and bottoms)
+        match (*p) {
+            List::End => {
+                lifetime_start('9)
+                set '9: '_0
+                set '_0: '9
+                check p := &'_0 mut (List | List::End { .. })
+                check p :< &'9 mut List (modulo loans and bottoms)
+                check _0 := ()
+                check _2 := ()?
+                storage_live(n)
+                storage_live(_8)
+                lifetime_start('0)
+                lifetime_start('10)
+                lifetime_start('11)
+                set '11: '_0
+                set '_0: '11
+                _8 = &'10 mut ((*p) as variant List::End)._0
+                check p := &'_0 mut (List | List::End { _0: mut_loan '10 u32, .. })
+                check p :< &'11 mut List (modulo loans and bottoms)
+                check _8 := &'10 mut u32
+                lifetime_start('1)
+                n = noretag move _8
+                check _8 := ∅
+                check n := &'10 mut u32
+                storage_dead(_8)
+                _2 = const ()
+                check _2 := ()
+                storage_dead(n)
+                lifetime_start('6)
+                set '6: '10
+                lifetime_start('12)
+                set '12: '_0
+                set '_0: '12
+                set p :< &'_0 mut (List | mut_loan '6 List)
+                check p :< &'12 mut List (modulo loans and bottoms)
+                set _2 :< ()?
+                continue 0
+            },
+            List::Next => {
+                lifetime_start('13)
+                set '13: '_0
+                set '_0: '13
+                check p := &'_0 mut (List | List::Next { .. })
+                check p :< &'13 mut List (modulo loans and bottoms)
+                check _0 := ()
+                check _2 := ()?
+                storage_live(next)
+                storage_live(_9)
+                lifetime_start('0)
+                lifetime_start('14)
+                lifetime_start('15)
+                set '_0: '15
+                set '15: '_0
+                lifetime_start('16)
+                set '16: '_0
+                set '_0: '16
+                _9 = &'15 mut ((*p) as variant List::Next)._0
+                check p := &'_0 mut (List | List::Next { _0: mut_loan '15 &'static mut List, .. })
+                check p :< &'16 mut List (modulo loans and bottoms)
+                check _9 := &'15 mut &'static mut List
+                lifetime_start('2)
+                lifetime_start('3)
+                next = noretag move _9
+                check _9 := ∅
+                check next := &'15 mut &'static mut List
+                storage_dead(_9)
+                storage_live(_5)
+                storage_live(_6)
+                storage_live(_10)
+                lifetime_start('2)
+                lifetime_start('3)
+                lifetime_start('17)
+                lifetime_start('18)
+                set '15: '18
+                set '18: '_0
+                _10 = &'18 mut (*(*next))
+                check next := &'15 mut (&'static mut List | &'static mut (List | mut_loan '18 List))
+                check _10 := &'18 mut List
+                lifetime_start('5)
+                _6 = noretag move _10
+                check _10 := ∅
+                check _6 := &'18 mut List
+                storage_dead(_10)
+                storage_live(_11)
+                lifetime_start('5)
+                lifetime_start('19)
+                set '18: '19
+                set '19: '_0
+                _11 = &'19 mut (*_6)
+                check _6 := &'18 mut (List | mut_loan '19 List)
+                check _11 := &'19 mut List
+                lifetime_start('4)
+                _5 = noretag move _11
+                check _11 := ∅
+                check _5 := &'19 mut List
+                storage_dead(_11)
+                lifetime_start('4)
+                lifetime_start('20)
+                set '20: '_0
+                set '19: '20
+                p = move _5
+                check _5 := ∅
+                check p := &'19 mut List
+                check p :< &'20 mut List (modulo loans and bottoms)
+                _2 = const ()
+                check _2 := ()
+                storage_dead(_5)
+                storage_dead(_6)
+                storage_dead(next)
+                lifetime_start('6)
+                lifetime_start('21)
+                set '21: '_0
+                set '_0: '21
+                set p :< &'_0 mut (List | mut_loan '6 List)
+                check p :< &'21 mut List (modulo loans and bottoms)
+                set _2 :< ()?
+                continue 0
+            },
+        }
+    }
+}
+
+
+

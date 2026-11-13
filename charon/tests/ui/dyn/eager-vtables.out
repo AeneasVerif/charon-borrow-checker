@@ -72,12 +72,12 @@ where
 
     storage_live(_0)
     storage_live(_3)
-    _3 = &two-phase-mut (*f) with_metadata(read f.metadata)
+    _3 = &'16 two-phase-mut (*f) with_metadata(read f.metadata)
     storage_live(_4)
     storage_live(_5)
     _5 = &test_crate::impl_Debug_for_S::fmt::{promoted_const} with_metadata(const 1usize)
-    _4 = &(*_5) with_metadata(read _5.metadata)
-    _0 = write_str<'2, '28, '29>(move _3, move _4)
+    _4 = &'19 (*_5) with_metadata(read _5.metadata)
+    _0 = write_str<'2, '31, '32>(move _3, move _4)
     ↳⚡ storage_dead(f)
         storage_dead(self)
         unwind_continue
@@ -113,13 +113,13 @@ fn {vtable_method}<'_0>(_1: &'_0 (dyn Foo))
 {
     let mut _0: (); // return
     let mut _1: &'_0 (dyn Foo + '0); // arg #1
-    let mut _2: &'_0 (); // anonymous local
+    let mut _2: &'1 (); // anonymous local
 
     storage_live(_0)
     _0 = ()
     storage_live(_2)
-    _2 = concretize<&'_0 ()>(move _1)
-    _0 = bar<'_0>(move _2)
+    _2 = concretize<&'3 ()>(move _1)
+    _0 = bar<'5>(move _2)
     ↳⚡ storage_dead(_2)
         storage_dead(_1)
         unwind_continue
@@ -162,14 +162,14 @@ fn main()
     let mut _2: &'1 (); // anonymous local
     let mut _3: &'2 (); // anonymous local
     let mut _4: &'3 (); // anonymous local
-    let mut _5: &'8 (); // anonymous local
+    let mut _5: &'9 (); // anonymous local
     let mut _6: (); // anonymous local
 
     storage_live(_4)
     storage_live(_5)
     storage_live(_6)
     _6 = ()
-    _5 = &_6
+    _5 = &'10 _6
     _4 = move _5
     storage_live(_0)
     storage_live(_3)
@@ -177,8 +177,8 @@ fn main()
     storage_live(_1)
     storage_live(_2)
     _3 = move _4
-    _2 = &(*_3)
-    _1 = bar<'7>(move _2)
+    _2 = &'4 (*_3)
+    _1 = bar<'8>(move _2)
     ↳⚡ storage_dead(_3)
         unwind_continue
     storage_dead(_2)

@@ -35,8 +35,8 @@ extern "rust-call" fn call_mut<'_0>(state: &'_0 mut {closure}, args: ())
     storage_live(_0)
     _0 = ()
     storage_live(_3)
-    _3 = &(*state)
-    _0 = call<'2>(move _3, move args)
+    _3 = &'2 (*state)
+    _0 = call<'3>(move _3, move args)
     ↳⚡ storage_dead(_3)
         storage_dead(args)
         storage_dead(state)
@@ -58,8 +58,8 @@ extern "rust-call" fn call_once(_1: {closure}, _2: ())
     storage_live(_0)
     storage_live(_3)
     _0 = ()
-    _3 = &mut _1
-    _0 = call_mut<'3>(move _3, move _2)
+    _3 = &'2 mut _1
+    _0 = call_mut<'4>(move _3, move _2)
     ↳⚡ storage_dead(_3)
         storage_dead(_2)
         storage_dead(_1)
@@ -97,8 +97,8 @@ fn main()
 {
     let mut _0: (); // return
     let f: fn(); // local
-        where f :< fn();
-        where f := fn();
+        where f :< fn() (modulo loans and bottoms);
+        where f := fn() (modulo loans and bottoms);
     let mut _2: {closure}; // anonymous local
     let _3: (); // anonymous local
     let mut _4: fn(); // anonymous local

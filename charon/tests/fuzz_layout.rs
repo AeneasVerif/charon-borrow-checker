@@ -87,7 +87,7 @@ impl Evaluator<'_> {
                 u128::from(*self.target_info().primitive_alignments.get(scalar)?),
             ),
             TyKind::Never => (0, 1),
-            TyKind::Ref(_, pointee, _) | TyKind::RawPtr(pointee, _) => {
+            TyKind::Ref(_, _, pointee, _) | TyKind::RawPtr(pointee, _) => {
                 let width = match pointee.get_ptr_metadata(self.krate) {
                     PtrMetadata::None => 1,
                     PtrMetadata::Length | PtrMetadata::VTable(_) => 2,

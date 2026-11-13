@@ -99,7 +99,7 @@ fn make_binop_overflow_panic<T: BodyVisitable>(
     let mut found = false;
     for y in x.iter_mut() {
         y.dyn_visit_in_body_mut(|rv: &mut Rvalue| {
-            if let Rvalue::BinaryOp(binop, op_l, op_r) = rv
+            if let Rvalue::BinaryOp(binop, _, op_l, op_r) = rv
                 && matches(binop, op_l, op_r)
             {
                 *binop = binop.with_overflow(OverflowMode::Panic);
@@ -185,7 +185,7 @@ fn remove_dynamic_checks(
                 kind:
                     StatementKind::Assign(
                         is_in_bounds,
-                        Rvalue::BinaryOp(BinOp::Lt, _, Operand::Copy(lt_op2, _)),
+                        Rvalue::BinaryOp(BinOp::Lt, _, _, Operand::Copy(lt_op2, _)),
                     ),
                 ..
             },
@@ -234,7 +234,7 @@ fn remove_dynamic_checks(
                 kind:
                     StatementKind::Assign(
                         is_in_bounds,
-                        Rvalue::BinaryOp(BinOp::Lt, _, Operand::Copy(lt_op2, _)),
+                        Rvalue::BinaryOp(BinOp::Lt, _, _, Operand::Copy(lt_op2, _)),
                     ),
                 ..
             },
@@ -281,7 +281,7 @@ fn remove_dynamic_checks(
                 kind:
                     StatementKind::Assign(
                         is_zero,
-                        Rvalue::BinaryOp(BinOp::Eq, y_op, Operand::Const(_zero)),
+                        Rvalue::BinaryOp(BinOp::Eq, _, y_op, Operand::Const(_zero)),
                     ),
                 ..
             },
@@ -326,11 +326,12 @@ fn remove_dynamic_checks(
         // by the previous pass for division by zero.
         [
             Statement {
-                kind: StatementKind::Assign(is_neg_1, Rvalue::BinaryOp(BinOp::Eq, _y_op, _minus_1)),
+                kind:
+                    StatementKind::Assign(is_neg_1, Rvalue::BinaryOp(BinOp::Eq, _, _y_op, _minus_1)),
                 ..
             },
             Statement {
-                kind: StatementKind::Assign(is_min, Rvalue::BinaryOp(BinOp::Eq, _x_op, _int_min)),
+                kind: StatementKind::Assign(is_min, Rvalue::BinaryOp(BinOp::Eq, _, _x_op, _int_min)),
                 ..
             },
             Statement {
@@ -339,6 +340,7 @@ fn remove_dynamic_checks(
                         has_overflow,
                         Rvalue::BinaryOp(
                             BinOp::BitAnd,
+                            _,
                             Operand::Move(and_op1),
                             Operand::Move(and_op2),
                         ),
@@ -376,7 +378,7 @@ fn remove_dynamic_checks(
                 kind:
                     StatementKind::Assign(
                         has_overflow,
-                        Rvalue::BinaryOp(BinOp::Lt, Operand::Move(lhs), Operand::Const(..)),
+                        Rvalue::BinaryOp(BinOp::Lt, _, Operand::Move(lhs), Operand::Const(..)),
                     ),
                 ..
             },
@@ -435,7 +437,7 @@ fn remove_dynamic_checks(
                 kind:
                     StatementKind::Assign(
                         has_overflow,
-                        Rvalue::BinaryOp(BinOp::Lt, y_op, Operand::Const(..)),
+                        Rvalue::BinaryOp(BinOp::Lt, _, y_op, Operand::Const(..)),
                     ),
                 ..
             },
@@ -558,7 +560,7 @@ fn resolve_pending_shift_check(body: &mut ExprBody, check: PendingShiftCheck) {
                 .iter()
                 .enumerate()
                 .find_map(|(i, stmt)| {
-                    if let StatementKind::Assign(dest, Rvalue::BinaryOp(binop, lhs, rhs)) =
+                    if let StatementKind::Assign(dest, Rvalue::BinaryOp(binop, ty, lhs, rhs)) =
                         &stmt.kind
                         && matches!(
                             binop,
@@ -572,7 +574,7 @@ fn resolve_pending_shift_check(body: &mut ExprBody, check: PendingShiftCheck) {
                             lhs.clone(),
                             rhs.clone(),
                             binop.with_overflow(OverflowMode::Panic),
-                            dest.ty.clone(),
+                            ty.clone(),
                         ))
                     } else {
                         None
@@ -585,7 +587,7 @@ fn resolve_pending_shift_check(body: &mut ExprBody, check: PendingShiftCheck) {
     };
 
     // Every mutation below now happens together, so the fresh local is always assigned and used.
-    let fresh = body.locals.new_var(None, ty);
+    let fresh = body.locals.new_var(None, ty.clone());
 
     // Drop the check's comparison and optional cast; they are dead once the assert is gone.
     body.body[block].statements.iter_mut().for_each(|stmt| {
@@ -602,7 +604,7 @@ fn resolve_pending_shift_check(body: &mut ExprBody, check: PendingShiftCheck) {
 
     // Compute the shift early, promoted to panic-on-overflow, where the check used to be.
     body[StmtLoc::new(block, assert_pos)].kind =
-        StatementKind::Assign(fresh.clone(), Rvalue::BinaryOp(panic_binop, lhs, rhs));
+        StatementKind::Assign(fresh.clone(), Rvalue::BinaryOp(panic_binop, ty, lhs, rhs));
 
     // Forward the result at the original shift site.
     body[shift_loc].kind =
@@ -717,7 +719,7 @@ fn reconstruct_overflow_calls(ctx: &TransformCtx, body: &mut ExprBody) {
         } else {
             binop
         };
-        let rvalue = Rvalue::BinaryOp(binop, left.clone(), right.clone());
+        let rvalue = Rvalue::BinaryOp(binop, left.ty().clone(), left.clone(), right.clone());
 
         // All uses of the tuple are accounted for, so we can give its local the scalar type.
         body.locals.locals[local].ty = left.ty().clone();

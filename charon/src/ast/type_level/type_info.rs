@@ -7,7 +7,7 @@ use crate::ast::*;
 
 bitflags::bitflags! {
     #[derive(Debug, Default, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
-    pub struct TypeFlags: u8 {
+    pub struct TypeFlags: u16 {
         const HAS_ERASED_OR_BODY_REGIONS = 1 << 0;
         const MENTIONS_SELF_CLAUSE = 1 << 1;
         const USES_SIZE_METADATA = 1 << 2;
@@ -16,6 +16,11 @@ bitflags::bitflags! {
         const HAS_STATIC_REGION = 1 << 5;
         const HAS_REGION_VAR = 1 << 6;
         const HAS_REGIONS = 1 << 7;
+        const HAS_BOTTOM = 1 << 8;
+        const HAS_BORROWCK_OVERRIDE = 1 << 9;
+        const HAS_PROJECTION = 1 << 10;
+        const HAS_MOVED_OUT = 1 << 11;
+        const HAS_SLICE_OVERRIDE = 1 << 12;
     }
 }
 
@@ -86,14 +91,41 @@ impl TypeInfo {
                         .insert(TypeFlags::HAS_ERASED_OR_BODY_REGIONS),
                     Region::Static => self.info.flags.insert(TypeFlags::HAS_STATIC_REGION),
                     Region::Var(..) => self.info.flags.insert(TypeFlags::HAS_REGION_VAR),
-                    Region::Lub(..) => {}
+                    // `'lub<&'a T>: 'b` can be normalized to `'a: 'b, T: 'b`
+                    Region::Lub(..) => self.info.flags.insert(TypeFlags::POTENTIALLY_NORMALIZABLE),
                 }
             }
 
-            fn enter_ty_kind(&mut self, kind: &TyKind) {
+            fn exit_ty_kind(&mut self, kind: &TyKind) {
                 match kind {
-                    TyKind::TraitType(..) | TyKind::PtrMetadata(..) => {
+                    TyKind::TraitType(..) => {
                         self.info.flags.insert(TypeFlags::POTENTIALLY_NORMALIZABLE);
+                        self.info.flags.insert(TypeFlags::HAS_PROJECTION);
+                    }
+                    TyKind::PtrMetadata(..) => {
+                        self.info.flags.insert(TypeFlags::POTENTIALLY_NORMALIZABLE);
+                    }
+                    TyKind::Borrowck(BorrowckTy::MovedOut)
+                    | TyKind::Borrowck(BorrowckTy::MaybeMovedOut(_)) => {
+                        self.info.flags.insert(TypeFlags::HAS_MOVED_OUT);
+                        self.info.flags.insert(TypeFlags::HAS_BORROWCK_OVERRIDE);
+                    }
+                    TyKind::Borrowck(BorrowckTy::Bottom) => {
+                        self.info.flags.insert(TypeFlags::HAS_BOTTOM);
+                        self.info.flags.insert(TypeFlags::HAS_BORROWCK_OVERRIDE);
+                    }
+                    TyKind::Borrowck(BorrowckTy::Loan(..))
+                    | TyKind::Borrowck(BorrowckTy::Reserved(..))
+                    | TyKind::Borrowck(BorrowckTy::TwoPhaseLoan { .. })
+                    | TyKind::Ref(.., Some(_)) => {
+                        self.info.flags.insert(TypeFlags::HAS_BORROWCK_OVERRIDE);
+                    }
+                    TyKind::Borrowck(BorrowckTy::AdtOverride(..)) => {
+                        self.info.flags.insert(TypeFlags::HAS_BORROWCK_OVERRIDE);
+                    }
+                    TyKind::Borrowck(BorrowckTy::SliceOverride(..)) => {
+                        self.info.flags.insert(TypeFlags::HAS_SLICE_OVERRIDE);
+                        self.info.flags.insert(TypeFlags::HAS_BORROWCK_OVERRIDE);
                     }
                     TyKind::TypeVar(..)
                     | TyKind::Scalar(..)
@@ -202,6 +234,30 @@ impl TypeInfo {
 
     pub fn has_region(&self) -> bool {
         self.flags.contains(TypeFlags::HAS_REGIONS)
+    }
+
+    /// Whether this type contains a definitely or possibly moved-out value.
+    pub fn has_moved_out(&self) -> bool {
+        self.flags.contains(TypeFlags::HAS_MOVED_OUT)
+    }
+
+    pub fn has_bottom(&self) -> bool {
+        self.flags.contains(TypeFlags::HAS_BOTTOM)
+    }
+
+    /// Whether this value has any borrow-check-only types like loans and bottom values.
+    pub fn has_borrowck_override(&self) -> bool {
+        self.flags.contains(TypeFlags::HAS_BORROWCK_OVERRIDE)
+    }
+
+    /// Whether this value contains an array or slice index override.
+    pub fn has_slice_override(&self) -> bool {
+        self.flags.contains(TypeFlags::HAS_SLICE_OVERRIDE)
+    }
+
+    /// Whether this value contains an associated type projection.
+    pub fn has_projection(&self) -> bool {
+        self.flags.contains(TypeFlags::HAS_PROJECTION)
     }
 
     /// The largest `DeBruijnId` mentioned by this item, if any.

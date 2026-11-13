@@ -143,7 +143,7 @@ where
         storage_dead(tupled_args)
         storage_dead(_1)
         unwind_continue
-    _5 = &(*_6)
+    _5 = &'37 (*_6)
     _0 = (move _4, move _5)
     storage_dead(_6)
     storage_dead(_5)
@@ -171,8 +171,8 @@ where
 
     storage_live(_0)
     storage_live(_3)
-    _3 = &(*state)
-    _0 = impl_Fn_tuple_for_closure::call<'a, '_1, '_2, '_3, '2, T>[TraitClause0, TraitClause1](move _3, move args)
+    _3 = &'2 (*state)
+    _0 = impl_Fn_tuple_for_closure::call<'a, '_1, '_2, '_3, '3, T>[TraitClause0, TraitClause1](move _3, move args)
     ↳⚡ storage_dead(_3)
         storage_dead(args)
         storage_dead(state)
@@ -196,8 +196,8 @@ where
 
     storage_live(_0)
     storage_live(_3)
-    _3 = &mut _1
-    _0 = call_mut<'a, '_1, '_2, '_3, '74, T>[TraitClause0, TraitClause1](move _3, move _2)
+    _3 = &'30 mut _1
+    _0 = call_mut<'a, '_1, '_2, '_3, '75, T>[TraitClause0, TraitClause1](move _3, move _2)
     ↳⚡ storage_dead(_3)
         storage_dead(_2)
         storage_dead(_1)
@@ -267,13 +267,13 @@ where
 
     storage_live(_0)
     storage_live(_3)
-    _3 = &f
+    _3 = &'20 f
     storage_live(_4)
     storage_live(_5)
-    _5 = &(*x)
+    _5 = &'21 (*x)
     _4 = (move _5,)
-    _0 = TraitClause1<'25>::call<'32>(move _3, move _4)
-    ↳⚡ conditional_drop[{built_in impl Destruct for F}::drop_glue<'33>] f
+    _0 = TraitClause1<'27>::call<'34>(move _3, move _4)
+    ↳⚡ conditional_drop[{built_in impl Destruct for F}::drop_glue<'35>] f
         ↳⚡ storage_dead(x)
             storage_dead(f)
             unwind_terminate
@@ -283,7 +283,7 @@ where
     storage_dead(_5)
     storage_dead(_4)
     storage_dead(_3)
-    conditional_drop[{built_in impl Destruct for F}::drop_glue<'34>] f
+    conditional_drop[{built_in impl Destruct for F}::drop_glue<'36>] f
     ↳⚡ storage_dead(x)
         storage_dead(f)
         unwind_continue
@@ -308,8 +308,8 @@ where
     ↳⚡ storage_dead(x)
         unwind_continue
     storage_live(_3)
-    _3 = &(*x)
-    _0 = apply<'109, '210, {closure}<'113, '113, '112, T>[TraitClause0, TraitClause1]>[{built_in impl Sized for {closure}<'113, '113, '112, T>[TraitClause0, TraitClause1]}, for<'c> impl_Fn_tuple_for_closure<'113, '113, '112, '129, T>[TraitClause0, TraitClause1]](move _2, move _3)
+    _3 = &'35 (*x)
+    _0 = apply<'110, '211, {closure}<'114, '114, '113, T>[TraitClause0, TraitClause1]>[{built_in impl Sized for {closure}<'114, '114, '113, T>[TraitClause0, TraitClause1]}, for<'c> impl_Fn_tuple_for_closure<'114, '114, '113, '130, T>[TraitClause0, TraitClause1]](move _2, move _3)
     ↳⚡ storage_dead(x)
         unwind_continue
     storage_dead(_3)

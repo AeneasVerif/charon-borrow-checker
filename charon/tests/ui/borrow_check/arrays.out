@@ -1,0 +1,3363 @@
+# Final LLBC before serialization:
+
+// Full name: core::clone::Clone
+#[lang_item(Clone)]
+#[diagnostic_item("Clone")]
+pub trait Clone<Self>
+{
+    fn clone<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::clone::impls::{impl Clone for usize}::clone
+pub fn impl_Clone_for_usize::clone<'_0>(_1: &'_0 usize) -> usize
+= <opaque>
+
+// Full name: core::clone::impls::{impl Clone for usize}
+impl "impl_Clone_for_usize" Clone for usize {
+    fn clone<'_0_1> = impl_Clone_for_usize::clone<'_0_1>
+    non-dyn-compatible
+}
+
+// Full name: core::clone::impls::{impl Clone for u32}::clone
+pub fn impl_Clone_for_u32::clone<'_0>(_1: &'_0 u32) -> u32
+= <opaque>
+
+// Full name: core::clone::impls::{impl Clone for u32}
+impl "impl_Clone_for_u32" Clone for u32 {
+    fn clone<'_0_1> = impl_Clone_for_u32::clone<'_0_1>
+    non-dyn-compatible
+}
+
+struct (_, _)<A, B> {
+  _0: A,
+  _1: B,
+}
+
+// Full name: core::marker::Copy
+#[lang_item(Copy)]
+#[diagnostic_item("Copy")]
+pub trait Copy<Self>
+{
+    proof ImpliedClause0: (Self: Clone)
+    non-dyn-compatible
+}
+
+// Full name: core::intrinsics::add_with_overflow
+#[rustc_intrinsic]
+pub fn add_with_overflow<T>(x_1: T, y_2: T) -> (T, bool)
+where
+    TraitClause0: (T: Copy),
+= <intrinsic:add_with_overflow>
+
+// Full name: core::intrinsics::sub_with_overflow
+#[rustc_intrinsic]
+pub fn sub_with_overflow<T>(x_1: T, y_2: T) -> (T, bool)
+where
+    TraitClause0: (T: Copy),
+= <intrinsic:sub_with_overflow>
+
+// Full name: core::marker::{impl Copy for usize}
+impl "impl_Copy_for_usize" Copy for usize {
+    proof ImpliedClause0: (usize: Clone) = impl_Clone_for_usize
+    non-dyn-compatible
+}
+
+// Full name: core::marker::{impl Copy for u32}
+impl "impl_Copy_for_u32" Copy for u32 {
+    proof ImpliedClause0: (u32: Clone) = impl_Clone_for_u32
+    non-dyn-compatible
+}
+
+struct () {}
+
+// Full name: core::ops::drop::Drop
+#[lang_item(Drop)]
+pub trait Drop<Self>
+{
+    fn drop<'_0_1, Outlives0: (Self: '_0_1)> = core::ops::drop::Drop::drop<'_0_1, Self>[Self]
+    vtable: core::ops::drop::Drop::{vtable}
+}
+
+pub fn core::ops::drop::Drop::drop<'_0, Self>(_1: &'_0 mut Self)
+where
+    TraitClause0: (Self: Drop),
+    Outlives0: (Self: '_0),
+= <opaque>
+
+// Full name: test_crate::HasDrop
+struct HasDrop {}
+
+// Full name: test_crate::{impl Drop for HasDrop}::drop
+pub fn impl_Drop_for_HasDrop::drop<'_0>(self: &'_0 mut HasDrop)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let self: &'0 mut HasDrop; // arg #1
+        where self :< &'_0 mut HasDrop (modulo loans and bottoms);
+    let mut _2: (); // anonymous local
+
+    check self := &'_0 mut HasDrop
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_2)
+    _2 = ()
+    check _2 := ()
+    _0 = noretag move _2
+    check _2 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_2)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::HasDrop::{impl Destruct for HasDrop}::drop_glue
+unsafe fn drop_glue<'_0>(_1: &'_0 mut (⊥ | HasDrop))
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let _1: &'0 mut HasDrop; // arg #1
+        where _1 :< &'_0 mut (⊥ | HasDrop) (modulo loans and bottoms);
+    let mut _2: &'1 mut HasDrop; // anonymous local
+    let mut _3: (); // anonymous local
+    let mut _4: (); // anonymous local
+    let mut _5: &'1 mut HasDrop; // anonymous local
+    let mut _6: (); // anonymous local
+    let mut _7: &'1 mut HasDrop; // anonymous local
+
+    check _1 := &'_0 mut (⊥ | HasDrop)
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    _4 = ()
+    check _4 := ()
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_4)
+    storage_live(_5)
+    lifetime_start('0)
+    lifetime_start('2)
+    lifetime_start('3)
+    set '3: '_0
+    set '_0: '3
+    _5 = &'2 mut (*_1)
+    check _1 := &'_0 mut (⊥ | mut_loan '2 HasDrop)
+    check _1 :< &'3 mut HasDrop (modulo loans and bottoms)
+    check _5 := &'2 mut HasDrop
+    lifetime_start('1)
+    _2 = noretag move _5
+    check _5 := ∅
+    check _2 := &'2 mut HasDrop
+    storage_dead(_5)
+    storage_live(_6)
+    storage_live(_7)
+    lifetime_start('1)
+    _7 = noretag move _2
+    check _2 := ∅
+    check _7 := &'2 mut HasDrop
+    lifetime_start('4)
+    set '2: '4
+    _6 = impl_Drop_for_HasDrop::drop<'4>(move _7)
+    ↳⚡ check _7 := ∅
+        check _0 := ()
+        check _1 := &'_0 mut (⊥ | mut_loan '2 HasDrop)
+        check _2 := ∅
+        check _3 := ∅
+        check _6 := ∅
+        storage_dead(_3)
+        storage_dead(_2)
+        set '_0: '2
+        storage_dead(_1)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_0)
+        unwind_continue
+    check _6 := ()
+    check _7 := ∅
+    check _0 := ()
+    check _1 := &'_0 mut (⊥ | mut_loan '2 HasDrop)
+    check _2 := ∅
+    check _3 := ∅
+    _3 = noretag move _6
+    check _6 := ∅
+    check _3 := ()
+    storage_dead(_6)
+    storage_dead(_7)
+    check _0 := ()
+    check _1 := &'_0 mut (⊥ | mut_loan '2 HasDrop)
+    check _2 := ∅
+    check _3 := ()
+    storage_dead(_3)
+    storage_dead(_2)
+    set '_0: '2
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::{impl Drop for HasDrop}
+impl "impl_Drop_for_HasDrop" Drop for HasDrop {
+    fn drop<'_0_1> = impl_Drop_for_HasDrop::drop<'_0_1>
+    vtable: lazy
+}
+
+// Full name: test_crate::assign_to_array
+fn assign_to_array<'_0>(array: &'_0 mut [HasDrop; 2usize])
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let array: &'0 mut [HasDrop; 2usize]; // arg #1
+        where array :< &'_0 mut [HasDrop; 2usize] (modulo loans and bottoms);
+    let mut _2: HasDrop; // anonymous local
+    let _3: usize; // anonymous local
+    let mut _4: bool; // anonymous local
+    let mut _5: HasDrop; // anonymous local
+    let _6: usize; // anonymous local
+    let mut _7: bool; // anonymous local
+    let mut _8: bool; // anonymous local; drop flag for _5
+    let mut _9: bool; // anonymous local; drop flag for _2
+    let mut _10: &'1 mut HasDrop; // anonymous local
+    let mut _11: &'2 mut HasDrop; // anonymous local
+    let mut _12: (); // anonymous local
+    let mut _13: HasDrop; // anonymous local
+    let mut _14: usize; // anonymous local
+    let mut _15: bool; // anonymous local
+    let mut _16: usize; // anonymous local
+    let mut _17: &'1 mut HasDrop; // anonymous local
+    let mut _18: HasDrop; // anonymous local
+    let mut _19: usize; // anonymous local
+    let mut _20: bool; // anonymous local
+    let mut _21: usize; // anonymous local
+    let mut _22: &'2 mut HasDrop; // anonymous local
+    let mut _23: bool; // anonymous local
+    let mut _24: usize; // anonymous local
+    let mut _25: bool; // anonymous local
+    let mut _26: usize; // anonymous local
+
+    check array := &'_0 mut [HasDrop; 2usize]
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_4)
+    storage_live(_7)
+    storage_live(_8)
+    storage_live(_9)
+    storage_live(_12)
+    _12 = ()
+    check _12 := ()
+    _0 = noretag move _12
+    check _12 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_12)
+    _9 = const false
+    check _9 := bool
+    _8 = const false
+    check _8 := bool
+    storage_live(_2)
+    _9 = const true
+    storage_live(_13)
+    _13 = HasDrop {  }
+    check _13 := HasDrop
+    _2 = noretag move _13
+    check _13 := ∅
+    check _2 := HasDrop
+    storage_dead(_13)
+    storage_live(_3)
+    _3 = const 0usize
+    check _3 := usize
+    fake_read((*array))
+    storage_live(_14)
+    _14 = noretag copy _3
+    check _14 := usize
+    storage_live(_15)
+    _15 = move _14 < const 2usize
+    check _14 := ∅
+    check _15 := bool
+    storage_dead(_14)
+    _4 = noretag move _15
+    check _15 := ∅
+    check _4 := bool
+    storage_dead(_15)
+    storage_live(_23)
+    _23 = noretag move _4
+    check _4 := ∅
+    check _23 := bool
+    storage_live(_24)
+    _24 = noretag copy _3
+    check _24 := usize
+    assert(move _23 == true) (bounds_check) else panic
+    ↳⚡ check _23 := ∅
+        check _24 := ∅
+        check _0 := ()
+        check array := &'_0 mut [HasDrop; 2usize]
+        check _2 := HasDrop
+        check _3 := usize
+        check _4 := ∅
+        check _7 := ∅
+        check _8 := bool
+        check _9 := bool
+        lifetime_start('1)
+        lifetime_start('16)
+        set '16: '_0
+        set '_0: '16
+        set array :< &'_0 mut ([HasDrop; 2usize] | [mut_loan '1 HasDrop; 2usize])
+        check array :< &'16 mut [HasDrop; 2usize] (modulo loans and bottoms)
+        set _2 :< HasDrop?
+        set _10 :< (&'1 mut HasDrop)?
+        check _0 := ()
+        check array := &'_0 mut ([HasDrop; 2usize] | [mut_loan '1 HasDrop; 2usize])
+        check _2 := HasDrop?
+        check _3 := usize
+        check _4 := ∅
+        check _7 := ∅
+        check _8 := bool
+        check _9 := bool
+        check _10 := (&'1 mut HasDrop)?
+        check _23 := ∅
+        check _24 := ∅
+        if copy _9 {
+            check _2 := HasDrop
+            check _0 := ()
+            check array := &'_0 mut ([HasDrop; 2usize] | [mut_loan '1 HasDrop; 2usize])
+            check _3 := usize
+            check _4 := ∅
+            check _7 := ∅
+            check _8 := bool
+            check _9 := bool
+            check _10 := (&'1 mut HasDrop)?
+            check _23 := ∅
+            check _24 := ∅
+            lifetime_start('17)
+            drop[drop_glue<'17>] _2
+            ↳⚡ check _2 := ⊥
+                check _0 := ()
+                check array := &'_0 mut ([HasDrop; 2usize] | [mut_loan '1 HasDrop; 2usize])
+                check _3 := usize
+                check _4 := ∅
+                check _7 := ∅
+                check _8 := bool
+                check _9 := bool
+                check _10 := (&'1 mut HasDrop)?
+                check _23 := ∅
+                check _24 := ∅
+                storage_dead(_9)
+                storage_dead(_8)
+                storage_dead(_7)
+                storage_dead(_4)
+                set '_0: '1
+                storage_dead(array)
+                storage_dead(_11)
+                storage_dead(_10)
+                unwind_terminate
+            check _2 := ⊥
+            check _0 := ()
+            check array := &'_0 mut ([HasDrop; 2usize] | [mut_loan '1 HasDrop; 2usize])
+            check _3 := usize
+            check _4 := ∅
+            check _7 := ∅
+            check _8 := bool
+            check _9 := bool
+            check _10 := (&'1 mut HasDrop)?
+            check _23 := ∅
+            check _24 := ∅
+            lifetime_start('2)
+            lifetime_start('12)
+            set '12: '1
+            lifetime_start('18)
+            set '18: '_0
+            set '_0: '18
+            set array :< &'_0 mut ([HasDrop; 2usize] | [mut_loan '12 HasDrop; 2usize])
+            check array :< &'18 mut [HasDrop; 2usize] (modulo loans and bottoms)
+            set _3 :< usize?
+            set _10 :< ⊥?
+            set _5 :< ⊥
+            set _6 :< usize?
+            set _11 :< (&'2 mut HasDrop)?
+            set '12: '2
+            check _0 := ()
+            check array := &'_0 mut ([HasDrop; 2usize] | [mut_loan '12 HasDrop; 2usize])
+            check _2 := ⊥
+            check _3 := usize?
+            check _4 := ∅
+            check _5 := ⊥
+            check _6 := usize?
+            check _7 := ∅
+            check _8 := bool
+            check _9 := bool
+            check _10 := ⊥?
+            check _11 := (&'2 mut HasDrop)?
+            check _23 := ∅
+            check _24 := ∅
+            check '12: '2
+            storage_dead(_9)
+            storage_dead(_8)
+            storage_dead(_7)
+            storage_dead(_4)
+            set '_0: '12
+            storage_dead(array)
+            storage_dead(_11)
+            storage_dead(_10)
+            storage_dead(_24)
+            storage_dead(_23)
+            storage_dead(_6)
+            storage_dead(_5)
+            storage_dead(_3)
+            storage_dead(_2)
+            storage_dead(_0)
+            unwind_continue
+        } else {
+            check _2 := ∅
+            check _0 := ()
+            check array := &'_0 mut ([HasDrop; 2usize] | [mut_loan '1 HasDrop; 2usize])
+            check _3 := usize
+            check _4 := ∅
+            check _7 := ∅
+            check _8 := bool
+            check _9 := bool
+            check _10 := (&'1 mut HasDrop)?
+            check _23 := ∅
+            check _24 := ∅
+            lifetime_start('2)
+            lifetime_start('12)
+            set '12: '1
+            lifetime_start('19)
+            set '19: '_0
+            set '_0: '19
+            set array :< &'_0 mut ([HasDrop; 2usize] | [mut_loan '12 HasDrop; 2usize])
+            check array :< &'19 mut [HasDrop; 2usize] (modulo loans and bottoms)
+            set _2 :< ⊥
+            set _3 :< usize?
+            set _10 :< ⊥?
+            set _5 :< ⊥
+            set _6 :< usize?
+            set _11 :< (&'2 mut HasDrop)?
+            set '12: '2
+            check _0 := ()
+            check array := &'_0 mut ([HasDrop; 2usize] | [mut_loan '12 HasDrop; 2usize])
+            check _2 := ⊥
+            check _3 := usize?
+            check _4 := ∅
+            check _5 := ⊥
+            check _6 := usize?
+            check _7 := ∅
+            check _8 := bool
+            check _9 := bool
+            check _10 := ⊥?
+            check _11 := (&'2 mut HasDrop)?
+            check _23 := ∅
+            check _24 := ∅
+            check '12: '2
+            storage_dead(_9)
+            storage_dead(_8)
+            storage_dead(_7)
+            storage_dead(_4)
+            set '_0: '12
+            storage_dead(array)
+            storage_dead(_11)
+            storage_dead(_10)
+            storage_dead(_24)
+            storage_dead(_23)
+            storage_dead(_6)
+            storage_dead(_5)
+            storage_dead(_3)
+            storage_dead(_2)
+            storage_dead(_0)
+            unwind_continue
+        }
+    check _23 := ∅
+    check _24 := ∅
+    check _0 := ()
+    check array := &'_0 mut [HasDrop; 2usize]
+    check _2 := HasDrop
+    check _3 := usize
+    check _4 := ∅
+    check _7 := ∅
+    check _8 := bool
+    check _9 := bool
+    storage_dead(_23)
+    storage_dead(_24)
+    check _0 := ()
+    check array := &'_0 mut [HasDrop; 2usize]
+    check _2 := HasDrop
+    check _3 := usize
+    check _4 := ∅
+    check _7 := ∅
+    check _8 := bool
+    check _9 := bool
+    storage_live(_10)
+    storage_live(_16)
+    _16 = noretag copy _3
+    check _16 := usize
+    storage_live(_17)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('3)
+    set '3: '_0
+    set '_0: '3
+    _17 = &'1 mut (*array)[move _16 @ s0]
+    check array := &'_0 mut ([HasDrop; 2usize] | [HasDrop; 2usize] { [s0]: mut_loan '1 HasDrop })
+    check array :< &'3 mut [HasDrop; 2usize] (modulo loans and bottoms)
+    check _16 := ∅
+    check _17 := &'1 mut HasDrop
+    storage_dead(_16)
+    _10 = noretag move _17
+    check _17 := ∅
+    check _10 := &'1 mut HasDrop
+    storage_dead(_17)
+    lifetime_start('4)
+    drop[drop_glue<'4>] (*_10)
+    ↳⚡ check _10 := &'1 mut (HasDrop | ⊥)
+        check _0 := ()
+        check array := &'_0 mut ([HasDrop; 2usize] | [HasDrop; 2usize] { [s0]: mut_loan '1 HasDrop })
+        check _2 := HasDrop
+        check _3 := usize
+        check _4 := ∅
+        check _7 := ∅
+        check _8 := bool
+        check _9 := bool
+        _9 = const false
+        (*_10) = move _2
+        check _2 := ∅
+        check _10 := &'1 mut HasDrop
+        lifetime_start('15)
+        set '15: '_0
+        set '_0: '15
+        set array :< &'_0 mut ([HasDrop; 2usize] | [mut_loan '1 HasDrop; 2usize])
+        check array :< &'15 mut [HasDrop; 2usize] (modulo loans and bottoms)
+        set _2 :< HasDrop?
+        set _10 :< (&'1 mut HasDrop)?
+        check _0 := ()
+        check array := &'_0 mut ([HasDrop; 2usize] | [mut_loan '1 HasDrop; 2usize])
+        check _2 := HasDrop?
+        check _3 := usize
+        check _4 := ∅
+        check _7 := ∅
+        check _8 := bool
+        check _9 := bool
+        check _10 := (&'1 mut HasDrop)?
+        check _23 := ∅
+        check _24 := ∅
+        if copy _9 {
+            check _2 := HasDrop
+            check _0 := ()
+            check array := &'_0 mut ([HasDrop; 2usize] | [mut_loan '1 HasDrop; 2usize])
+            check _3 := usize
+            check _4 := ∅
+            check _7 := ∅
+            check _8 := bool
+            check _9 := bool
+            check _10 := (&'1 mut HasDrop)?
+            check _23 := ∅
+            check _24 := ∅
+            lifetime_start('17)
+            drop[drop_glue<'17>] _2
+            ↳⚡ check _2 := ⊥
+                check _0 := ()
+                check array := &'_0 mut ([HasDrop; 2usize] | [mut_loan '1 HasDrop; 2usize])
+                check _3 := usize
+                check _4 := ∅
+                check _7 := ∅
+                check _8 := bool
+                check _9 := bool
+                check _10 := (&'1 mut HasDrop)?
+                check _23 := ∅
+                check _24 := ∅
+                storage_dead(_9)
+                storage_dead(_8)
+                storage_dead(_7)
+                storage_dead(_4)
+                set '_0: '1
+                storage_dead(array)
+                storage_dead(_11)
+                storage_dead(_10)
+                unwind_terminate
+            check _2 := ⊥
+            check _0 := ()
+            check array := &'_0 mut ([HasDrop; 2usize] | [mut_loan '1 HasDrop; 2usize])
+            check _3 := usize
+            check _4 := ∅
+            check _7 := ∅
+            check _8 := bool
+            check _9 := bool
+            check _10 := (&'1 mut HasDrop)?
+            check _23 := ∅
+            check _24 := ∅
+            lifetime_start('2)
+            lifetime_start('12)
+            set '12: '1
+            lifetime_start('18)
+            set '18: '_0
+            set '_0: '18
+            set array :< &'_0 mut ([HasDrop; 2usize] | [mut_loan '12 HasDrop; 2usize])
+            check array :< &'18 mut [HasDrop; 2usize] (modulo loans and bottoms)
+            set _3 :< usize?
+            set _10 :< ⊥?
+            set _5 :< ⊥
+            set _6 :< usize?
+            set _11 :< (&'2 mut HasDrop)?
+            set '12: '2
+            check _0 := ()
+            check array := &'_0 mut ([HasDrop; 2usize] | [mut_loan '12 HasDrop; 2usize])
+            check _2 := ⊥
+            check _3 := usize?
+            check _4 := ∅
+            check _5 := ⊥
+            check _6 := usize?
+            check _7 := ∅
+            check _8 := bool
+            check _9 := bool
+            check _10 := ⊥?
+            check _11 := (&'2 mut HasDrop)?
+            check _23 := ∅
+            check _24 := ∅
+            check '12: '2
+            storage_dead(_9)
+            storage_dead(_8)
+            storage_dead(_7)
+            storage_dead(_4)
+            set '_0: '12
+            storage_dead(array)
+            storage_dead(_11)
+            storage_dead(_10)
+            storage_dead(_24)
+            storage_dead(_23)
+            storage_dead(_6)
+            storage_dead(_5)
+            storage_dead(_3)
+            storage_dead(_2)
+            storage_dead(_0)
+            unwind_continue
+        } else {
+            check _2 := ∅
+            check _0 := ()
+            check array := &'_0 mut ([HasDrop; 2usize] | [mut_loan '1 HasDrop; 2usize])
+            check _3 := usize
+            check _4 := ∅
+            check _7 := ∅
+            check _8 := bool
+            check _9 := bool
+            check _10 := (&'1 mut HasDrop)?
+            check _23 := ∅
+            check _24 := ∅
+            lifetime_start('2)
+            lifetime_start('12)
+            set '12: '1
+            lifetime_start('19)
+            set '19: '_0
+            set '_0: '19
+            set array :< &'_0 mut ([HasDrop; 2usize] | [mut_loan '12 HasDrop; 2usize])
+            check array :< &'19 mut [HasDrop; 2usize] (modulo loans and bottoms)
+            set _2 :< ⊥
+            set _3 :< usize?
+            set _10 :< ⊥?
+            set _5 :< ⊥
+            set _6 :< usize?
+            set _11 :< (&'2 mut HasDrop)?
+            set '12: '2
+            check _0 := ()
+            check array := &'_0 mut ([HasDrop; 2usize] | [mut_loan '12 HasDrop; 2usize])
+            check _2 := ⊥
+            check _3 := usize?
+            check _4 := ∅
+            check _5 := ⊥
+            check _6 := usize?
+            check _7 := ∅
+            check _8 := bool
+            check _9 := bool
+            check _10 := ⊥?
+            check _11 := (&'2 mut HasDrop)?
+            check _23 := ∅
+            check _24 := ∅
+            check '12: '2
+            storage_dead(_9)
+            storage_dead(_8)
+            storage_dead(_7)
+            storage_dead(_4)
+            set '_0: '12
+            storage_dead(array)
+            storage_dead(_11)
+            storage_dead(_10)
+            storage_dead(_24)
+            storage_dead(_23)
+            storage_dead(_6)
+            storage_dead(_5)
+            storage_dead(_3)
+            storage_dead(_2)
+            storage_dead(_0)
+            unwind_continue
+        }
+    check _10 := &'1 mut (HasDrop | ⊥)
+    check _0 := ()
+    check array := &'_0 mut ([HasDrop; 2usize] | [HasDrop; 2usize] { [s0]: mut_loan '1 HasDrop })
+    check _2 := HasDrop
+    check _3 := usize
+    check _4 := ∅
+    check _7 := ∅
+    check _8 := bool
+    check _9 := bool
+    _9 = const false
+    (*_10) = move _2
+    check _2 := ∅
+    check _10 := &'1 mut HasDrop
+    _9 = const false
+    storage_dead(_2)
+    storage_dead(_3)
+    storage_live(_5)
+    _8 = const true
+    storage_live(_18)
+    _18 = HasDrop {  }
+    check _18 := HasDrop
+    _5 = noretag move _18
+    check _18 := ∅
+    check _5 := HasDrop
+    storage_dead(_18)
+    storage_live(_6)
+    _6 = const 1usize
+    check _6 := usize
+    lifetime_end('1)
+    lifetime_start('5)
+    set '5: '_0
+    set '_0: '5
+    set array :< &'_0 mut ([HasDrop; 2usize] | [HasDrop; 2usize] { [s0]: HasDrop })
+    check array :< &'5 mut [HasDrop; 2usize] (modulo loans and bottoms)
+    set _10 :< ⊥
+    fake_read((*array))
+    storage_live(_19)
+    _19 = noretag copy _6
+    check _19 := usize
+    storage_live(_20)
+    _20 = move _19 < const 2usize
+    check _19 := ∅
+    check _20 := bool
+    storage_dead(_19)
+    _7 = noretag move _20
+    check _20 := ∅
+    check _7 := bool
+    storage_dead(_20)
+    storage_live(_25)
+    _25 = noretag move _7
+    check _7 := ∅
+    check _25 := bool
+    storage_live(_26)
+    _26 = noretag copy _6
+    check _26 := usize
+    assert(move _25 == true) (bounds_check) else panic
+    ↳⚡ check _25 := ∅
+        check _26 := ∅
+        check _0 := ()
+        check array := &'_0 mut ([HasDrop; 2usize] | [HasDrop; 2usize] { [s0]: HasDrop })
+        check _4 := ∅
+        check _5 := HasDrop
+        check _6 := usize
+        check _7 := ∅
+        check _8 := bool
+        check _9 := bool
+        check _10 := ⊥
+        lifetime_start('2)
+        lifetime_start('10)
+        set '10: '_0
+        set '_0: '10
+        set array :< &'_0 mut ([HasDrop; 2usize] | [mut_loan '2 HasDrop; 2usize])
+        check array :< &'10 mut [HasDrop; 2usize] (modulo loans and bottoms)
+        set _5 :< HasDrop?
+        set _11 :< (&'2 mut HasDrop)?
+        check _0 := ()
+        check array := &'_0 mut ([HasDrop; 2usize] | [mut_loan '2 HasDrop; 2usize])
+        check _4 := ∅
+        check _5 := HasDrop?
+        check _6 := usize
+        check _7 := ∅
+        check _8 := bool
+        check _9 := bool
+        check _10 := ⊥
+        check _11 := (&'2 mut HasDrop)?
+        check _25 := ∅
+        check _26 := ∅
+        if copy _8 {
+            check _5 := HasDrop
+            check _0 := ()
+            check array := &'_0 mut ([HasDrop; 2usize] | [mut_loan '2 HasDrop; 2usize])
+            check _4 := ∅
+            check _6 := usize
+            check _7 := ∅
+            check _8 := bool
+            check _9 := bool
+            check _10 := ⊥
+            check _11 := (&'2 mut HasDrop)?
+            check _25 := ∅
+            check _26 := ∅
+            lifetime_start('11)
+            drop[drop_glue<'11>] _5
+            ↳⚡ check _5 := ⊥
+                check _0 := ()
+                check array := &'_0 mut ([HasDrop; 2usize] | [mut_loan '2 HasDrop; 2usize])
+                check _4 := ∅
+                check _6 := usize
+                check _7 := ∅
+                check _8 := bool
+                check _9 := bool
+                check _10 := ⊥
+                check _11 := (&'2 mut HasDrop)?
+                check _25 := ∅
+                check _26 := ∅
+                storage_dead(_9)
+                storage_dead(_8)
+                storage_dead(_7)
+                storage_dead(_4)
+                set '_0: '2
+                storage_dead(array)
+                storage_dead(_11)
+                storage_dead(_10)
+                unwind_terminate
+            check _5 := ⊥
+            check _0 := ()
+            check array := &'_0 mut ([HasDrop; 2usize] | [mut_loan '2 HasDrop; 2usize])
+            check _4 := ∅
+            check _6 := usize
+            check _7 := ∅
+            check _8 := bool
+            check _9 := bool
+            check _10 := ⊥
+            check _11 := (&'2 mut HasDrop)?
+            check _25 := ∅
+            check _26 := ∅
+            lifetime_start('12)
+            set '12: '2
+            lifetime_start('13)
+            set '13: '_0
+            set '_0: '13
+            set array :< &'_0 mut ([HasDrop; 2usize] | [mut_loan '12 HasDrop; 2usize])
+            check array :< &'13 mut [HasDrop; 2usize] (modulo loans and bottoms)
+            set _6 :< usize?
+            set _10 :< ⊥?
+            set _2 :< ⊥
+            set _3 :< usize?
+        } else {
+            check _5 := ∅
+            check _0 := ()
+            check array := &'_0 mut ([HasDrop; 2usize] | [mut_loan '2 HasDrop; 2usize])
+            check _4 := ∅
+            check _6 := usize
+            check _7 := ∅
+            check _8 := bool
+            check _9 := bool
+            check _10 := ⊥
+            check _11 := (&'2 mut HasDrop)?
+            check _25 := ∅
+            check _26 := ∅
+            lifetime_start('12)
+            set '12: '2
+            lifetime_start('14)
+            set '14: '_0
+            set '_0: '14
+            set array :< &'_0 mut ([HasDrop; 2usize] | [mut_loan '12 HasDrop; 2usize])
+            check array :< &'14 mut [HasDrop; 2usize] (modulo loans and bottoms)
+            set _5 :< ⊥
+            set _6 :< usize?
+            set _10 :< ⊥?
+            set _2 :< ⊥
+            set _3 :< usize?
+        }
+        check _0 := ()
+        check array := &'_0 mut ([HasDrop; 2usize] | [mut_loan '12 HasDrop; 2usize])
+        check _2 := ⊥
+        check _3 := usize?
+        check _4 := ∅
+        check _5 := ⊥
+        check _6 := usize?
+        check _7 := ∅
+        check _8 := bool
+        check _9 := bool
+        check _10 := ⊥?
+        check _11 := (&'2 mut HasDrop)?
+        check _23 := ∅
+        check _24 := ∅
+        check '12: '2
+        storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(_7)
+        storage_dead(_4)
+        set '_0: '12
+        storage_dead(array)
+        storage_dead(_11)
+        storage_dead(_10)
+        storage_dead(_24)
+        storage_dead(_23)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check _25 := ∅
+    check _26 := ∅
+    check _0 := ()
+    check array := &'_0 mut ([HasDrop; 2usize] | [HasDrop; 2usize] { [s0]: HasDrop })
+    check _4 := ∅
+    check _5 := HasDrop
+    check _6 := usize
+    check _7 := ∅
+    check _8 := bool
+    check _9 := bool
+    check _10 := ⊥
+    storage_dead(_25)
+    storage_dead(_26)
+    check _0 := ()
+    check array := &'_0 mut ([HasDrop; 2usize] | [HasDrop; 2usize] { [s0]: HasDrop })
+    check _4 := ∅
+    check _5 := HasDrop
+    check _6 := usize
+    check _7 := ∅
+    check _8 := bool
+    check _9 := bool
+    check _10 := ⊥
+    storage_live(_11)
+    storage_live(_21)
+    _21 = noretag copy _6
+    check _21 := usize
+    storage_live(_22)
+    lifetime_start('6)
+    set '6: '_0
+    set '_0: '6
+    set array :< &'_0 mut [HasDrop; 2usize]
+    check array :< &'6 mut [HasDrop; 2usize] (modulo loans and bottoms)
+    lifetime_start('0)
+    lifetime_start('2)
+    lifetime_start('7)
+    set '7: '_0
+    set '_0: '7
+    _22 = &'2 mut (*array)[move _21 @ s1]
+    check array := &'_0 mut ([HasDrop; 2usize] | [HasDrop; 2usize] { [s1]: mut_loan '2 HasDrop })
+    check array :< &'7 mut [HasDrop; 2usize] (modulo loans and bottoms)
+    check _21 := ∅
+    check _22 := &'2 mut HasDrop
+    storage_dead(_21)
+    _11 = noretag move _22
+    check _22 := ∅
+    check _11 := &'2 mut HasDrop
+    storage_dead(_22)
+    lifetime_start('8)
+    drop[drop_glue<'8>] (*_11)
+    ↳⚡ check _11 := &'2 mut (HasDrop | ⊥)
+        check _0 := ()
+        check array := &'_0 mut ([HasDrop; 2usize] | [HasDrop; 2usize] { [s1]: mut_loan '2 HasDrop })
+        check _4 := ∅
+        check _5 := HasDrop
+        check _6 := usize
+        check _7 := ∅
+        check _8 := bool
+        check _9 := bool
+        check _10 := ⊥
+        _8 = const false
+        (*_11) = move _5
+        check _5 := ∅
+        check _11 := &'2 mut HasDrop
+        lifetime_start('9)
+        set '9: '_0
+        set '_0: '9
+        set array :< &'_0 mut ([HasDrop; 2usize] | [mut_loan '2 HasDrop; 2usize])
+        check array :< &'9 mut [HasDrop; 2usize] (modulo loans and bottoms)
+        set _5 :< HasDrop?
+        set _11 :< (&'2 mut HasDrop)?
+        check _0 := ()
+        check array := &'_0 mut ([HasDrop; 2usize] | [mut_loan '2 HasDrop; 2usize])
+        check _4 := ∅
+        check _5 := HasDrop?
+        check _6 := usize
+        check _7 := ∅
+        check _8 := bool
+        check _9 := bool
+        check _10 := ⊥
+        check _11 := (&'2 mut HasDrop)?
+        check _25 := ∅
+        check _26 := ∅
+        if copy _8 {
+            check _5 := HasDrop
+            check _0 := ()
+            check array := &'_0 mut ([HasDrop; 2usize] | [mut_loan '2 HasDrop; 2usize])
+            check _4 := ∅
+            check _6 := usize
+            check _7 := ∅
+            check _8 := bool
+            check _9 := bool
+            check _10 := ⊥
+            check _11 := (&'2 mut HasDrop)?
+            check _25 := ∅
+            check _26 := ∅
+            lifetime_start('11)
+            drop[drop_glue<'11>] _5
+            ↳⚡ check _5 := ⊥
+                check _0 := ()
+                check array := &'_0 mut ([HasDrop; 2usize] | [mut_loan '2 HasDrop; 2usize])
+                check _4 := ∅
+                check _6 := usize
+                check _7 := ∅
+                check _8 := bool
+                check _9 := bool
+                check _10 := ⊥
+                check _11 := (&'2 mut HasDrop)?
+                check _25 := ∅
+                check _26 := ∅
+                storage_dead(_9)
+                storage_dead(_8)
+                storage_dead(_7)
+                storage_dead(_4)
+                set '_0: '2
+                storage_dead(array)
+                storage_dead(_11)
+                storage_dead(_10)
+                unwind_terminate
+            check _5 := ⊥
+            check _0 := ()
+            check array := &'_0 mut ([HasDrop; 2usize] | [mut_loan '2 HasDrop; 2usize])
+            check _4 := ∅
+            check _6 := usize
+            check _7 := ∅
+            check _8 := bool
+            check _9 := bool
+            check _10 := ⊥
+            check _11 := (&'2 mut HasDrop)?
+            check _25 := ∅
+            check _26 := ∅
+            lifetime_start('12)
+            set '12: '2
+            lifetime_start('13)
+            set '13: '_0
+            set '_0: '13
+            set array :< &'_0 mut ([HasDrop; 2usize] | [mut_loan '12 HasDrop; 2usize])
+            check array :< &'13 mut [HasDrop; 2usize] (modulo loans and bottoms)
+            set _6 :< usize?
+            set _10 :< ⊥?
+            set _2 :< ⊥
+            set _3 :< usize?
+        } else {
+            check _5 := ∅
+            check _0 := ()
+            check array := &'_0 mut ([HasDrop; 2usize] | [mut_loan '2 HasDrop; 2usize])
+            check _4 := ∅
+            check _6 := usize
+            check _7 := ∅
+            check _8 := bool
+            check _9 := bool
+            check _10 := ⊥
+            check _11 := (&'2 mut HasDrop)?
+            check _25 := ∅
+            check _26 := ∅
+            lifetime_start('12)
+            set '12: '2
+            lifetime_start('14)
+            set '14: '_0
+            set '_0: '14
+            set array :< &'_0 mut ([HasDrop; 2usize] | [mut_loan '12 HasDrop; 2usize])
+            check array :< &'14 mut [HasDrop; 2usize] (modulo loans and bottoms)
+            set _5 :< ⊥
+            set _6 :< usize?
+            set _10 :< ⊥?
+            set _2 :< ⊥
+            set _3 :< usize?
+        }
+        check _0 := ()
+        check array := &'_0 mut ([HasDrop; 2usize] | [mut_loan '12 HasDrop; 2usize])
+        check _2 := ⊥
+        check _3 := usize?
+        check _4 := ∅
+        check _5 := ⊥
+        check _6 := usize?
+        check _7 := ∅
+        check _8 := bool
+        check _9 := bool
+        check _10 := ⊥?
+        check _11 := (&'2 mut HasDrop)?
+        check _23 := ∅
+        check _24 := ∅
+        check '12: '2
+        storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(_7)
+        storage_dead(_4)
+        set '_0: '12
+        storage_dead(array)
+        storage_dead(_11)
+        storage_dead(_10)
+        storage_dead(_24)
+        storage_dead(_23)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check _11 := &'2 mut (HasDrop | ⊥)
+    check _0 := ()
+    check array := &'_0 mut ([HasDrop; 2usize] | [HasDrop; 2usize] { [s1]: mut_loan '2 HasDrop })
+    check _4 := ∅
+    check _5 := HasDrop
+    check _6 := usize
+    check _7 := ∅
+    check _8 := bool
+    check _9 := bool
+    check _10 := ⊥
+    _8 = const false
+    (*_11) = move _5
+    check _5 := ∅
+    check _11 := &'2 mut HasDrop
+    _8 = const false
+    storage_dead(_5)
+    storage_dead(_6)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_9)
+    storage_dead(_8)
+    storage_dead(_7)
+    storage_dead(_4)
+    set '_0: '2
+    storage_dead(array)
+    storage_dead(_11)
+    storage_dead(_10)
+    return
+}
+
+fn test_crate::assign_to_array::{const}() -> usize
+{
+    let mut _0: usize; // return
+        where _0 :< usize (modulo loans and bottoms);
+
+    storage_live(_0)
+    check _0 :< usize (modulo loans and bottoms)
+    _0 = const 2usize
+    check _0 := usize
+    check _0 :< usize (modulo loans and bottoms)
+    return
+}
+
+const test_crate::assign_to_array::{const}: usize = test_crate::assign_to_array::{const}()
+
+// Full name: test_crate::assign_to_slice
+fn assign_to_slice<'_0>(slice: &'_0 mut [HasDrop])
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let slice: &'0 mut [HasDrop]; // arg #1
+        where slice :< &'_0 mut [HasDrop] (modulo loans and bottoms);
+    let mut _2: HasDrop; // anonymous local
+    let _3: usize; // anonymous local
+    let mut _4: *const [HasDrop]; // anonymous local
+    let mut _5: usize; // anonymous local
+    let mut _6: bool; // anonymous local
+    let mut _7: bool; // anonymous local; drop flag for _2
+    let mut _8: &'1 mut HasDrop; // anonymous local
+    let mut _9: (); // anonymous local
+    let mut _10: HasDrop; // anonymous local
+    let mut _11: usize; // anonymous local
+    let mut _12: *const [HasDrop]; // anonymous local
+    let mut _13: usize; // anonymous local
+    let mut _14: usize; // anonymous local
+    let mut _15: bool; // anonymous local
+    let mut _16: usize; // anonymous local
+    let mut _17: &'1 mut HasDrop; // anonymous local
+    let mut _18: bool; // anonymous local
+    let mut _19: usize; // anonymous local
+    let mut _20: usize; // anonymous local
+
+    check slice := &'_0 mut [HasDrop]
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_4)
+    storage_live(_5)
+    storage_live(_6)
+    storage_live(_7)
+    storage_live(_9)
+    _9 = ()
+    check _9 := ()
+    _0 = noretag move _9
+    check _9 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_9)
+    _7 = const false
+    check _7 := bool
+    storage_live(_2)
+    _7 = const true
+    storage_live(_10)
+    _10 = HasDrop {  }
+    check _10 := HasDrop
+    _2 = noretag move _10
+    check _10 := ∅
+    check _2 := HasDrop
+    storage_dead(_10)
+    storage_live(_3)
+    _3 = const 0usize
+    check _3 := usize
+    storage_live(_11)
+    lifetime_start('0)
+    _11 = noretag read slice.metadata
+    check _11 := usize
+    storage_live(_12)
+    lifetime_start('0)
+    _12 = &raw const (*slice) with_metadata(move _11)
+    check _11 := ∅
+    check _12 := *const [HasDrop]
+    storage_dead(_11)
+    _4 = noretag move _12
+    check _12 := ∅
+    check _4 := *const [HasDrop]
+    storage_dead(_12)
+    _5 = noretag copy _4.metadata
+    check _5 := usize
+    storage_live(_13)
+    _13 = noretag copy _3
+    check _13 := usize
+    storage_live(_14)
+    _14 = noretag copy _5
+    check _14 := usize
+    storage_live(_15)
+    _15 = move _13 < move _14
+    check _13 := ∅
+    check _14 := ∅
+    check _15 := bool
+    storage_dead(_13)
+    storage_dead(_14)
+    _6 = noretag move _15
+    check _15 := ∅
+    check _6 := bool
+    storage_dead(_15)
+    storage_live(_18)
+    _18 = noretag move _6
+    check _6 := ∅
+    check _18 := bool
+    storage_live(_19)
+    _19 = noretag move _5
+    check _5 := ∅
+    check _19 := usize
+    storage_live(_20)
+    _20 = noretag copy _3
+    check _20 := usize
+    assert(move _18 == true) (bounds_check) else panic
+    ↳⚡ check _18 := ∅
+        check _19 := ∅
+        check _20 := ∅
+        check _0 := ()
+        check slice := &'_0 mut [HasDrop]
+        check _2 := HasDrop
+        check _3 := usize
+        check _4 := *const [HasDrop]
+        check _5 := ∅
+        check _6 := ∅
+        check _7 := bool
+        lifetime_start('1)
+        lifetime_start('5)
+        set '5: '_0
+        set '_0: '5
+        set slice :< &'_0 mut ([HasDrop] | [mut_loan '1 HasDrop])
+        check slice :< &'5 mut [HasDrop] (modulo loans and bottoms)
+        set _2 :< HasDrop?
+        set _8 :< (&'1 mut HasDrop)?
+        check _0 := ()
+        check slice := &'_0 mut ([HasDrop] | [mut_loan '1 HasDrop])
+        check _2 := HasDrop?
+        check _3 := usize
+        check _4 := *const [HasDrop]
+        check _5 := ∅
+        check _6 := ∅
+        check _7 := bool
+        check _8 := (&'1 mut HasDrop)?
+        check _18 := ∅
+        check _19 := ∅
+        check _20 := ∅
+        if copy _7 {
+            check _2 := HasDrop
+            check _0 := ()
+            check slice := &'_0 mut ([HasDrop] | [mut_loan '1 HasDrop])
+            check _3 := usize
+            check _4 := *const [HasDrop]
+            check _5 := ∅
+            check _6 := ∅
+            check _7 := bool
+            check _8 := (&'1 mut HasDrop)?
+            check _18 := ∅
+            check _19 := ∅
+            check _20 := ∅
+            lifetime_start('6)
+            drop[drop_glue<'6>] _2
+            ↳⚡ check _2 := ⊥
+                check _0 := ()
+                check slice := &'_0 mut ([HasDrop] | [mut_loan '1 HasDrop])
+                check _3 := usize
+                check _4 := *const [HasDrop]
+                check _5 := ∅
+                check _6 := ∅
+                check _7 := bool
+                check _8 := (&'1 mut HasDrop)?
+                check _18 := ∅
+                check _19 := ∅
+                check _20 := ∅
+                storage_dead(_7)
+                storage_dead(_6)
+                storage_dead(_5)
+                storage_dead(_4)
+                set '_0: '1
+                storage_dead(slice)
+                storage_dead(_8)
+                unwind_terminate
+            check _2 := ⊥
+            check _0 := ()
+            check slice := &'_0 mut ([HasDrop] | [mut_loan '1 HasDrop])
+            check _3 := usize
+            check _4 := *const [HasDrop]
+            check _5 := ∅
+            check _6 := ∅
+            check _7 := bool
+            check _8 := (&'1 mut HasDrop)?
+            check _18 := ∅
+            check _19 := ∅
+            check _20 := ∅
+        } else {
+            check _2 := ∅
+            check _0 := ()
+            check slice := &'_0 mut ([HasDrop] | [mut_loan '1 HasDrop])
+            check _3 := usize
+            check _4 := *const [HasDrop]
+            check _5 := ∅
+            check _6 := ∅
+            check _7 := bool
+            check _8 := (&'1 mut HasDrop)?
+            check _18 := ∅
+            check _19 := ∅
+            check _20 := ∅
+            set _2 :< ⊥
+        }
+        check _0 := ()
+        check slice := &'_0 mut ([HasDrop] | [mut_loan '1 HasDrop])
+        check _2 := ⊥
+        check _3 := usize
+        check _4 := *const [HasDrop]
+        check _5 := ∅
+        check _6 := ∅
+        check _7 := bool
+        check _8 := (&'1 mut HasDrop)?
+        check _18 := ∅
+        check _19 := ∅
+        check _20 := ∅
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_4)
+        set '_0: '1
+        storage_dead(slice)
+        storage_dead(_8)
+        storage_dead(_20)
+        storage_dead(_19)
+        storage_dead(_18)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check _18 := ∅
+    check _19 := ∅
+    check _20 := ∅
+    check _0 := ()
+    check slice := &'_0 mut [HasDrop]
+    check _2 := HasDrop
+    check _3 := usize
+    check _4 := *const [HasDrop]
+    check _5 := ∅
+    check _6 := ∅
+    check _7 := bool
+    storage_dead(_18)
+    storage_dead(_19)
+    storage_dead(_20)
+    check _0 := ()
+    check slice := &'_0 mut [HasDrop]
+    check _2 := HasDrop
+    check _3 := usize
+    check _4 := *const [HasDrop]
+    check _5 := ∅
+    check _6 := ∅
+    check _7 := bool
+    storage_live(_8)
+    storage_live(_16)
+    _16 = noretag copy _3
+    check _16 := usize
+    storage_live(_17)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('2)
+    set '2: '_0
+    set '_0: '2
+    _17 = &'1 mut (*slice)[move _16 @ s2]
+    check slice := &'_0 mut ([HasDrop] | [HasDrop] { [s2]: mut_loan '1 HasDrop })
+    check slice :< &'2 mut [HasDrop] (modulo loans and bottoms)
+    check _16 := ∅
+    check _17 := &'1 mut HasDrop
+    storage_dead(_16)
+    _8 = noretag move _17
+    check _17 := ∅
+    check _8 := &'1 mut HasDrop
+    storage_dead(_17)
+    lifetime_start('3)
+    drop[drop_glue<'3>] (*_8)
+    ↳⚡ check _8 := &'1 mut (HasDrop | ⊥)
+        check _0 := ()
+        check slice := &'_0 mut ([HasDrop] | [HasDrop] { [s2]: mut_loan '1 HasDrop })
+        check _2 := HasDrop
+        check _3 := usize
+        check _4 := *const [HasDrop]
+        check _5 := ∅
+        check _6 := ∅
+        check _7 := bool
+        _7 = const false
+        (*_8) = move _2
+        check _2 := ∅
+        check _8 := &'1 mut HasDrop
+        lifetime_start('4)
+        set '4: '_0
+        set '_0: '4
+        set slice :< &'_0 mut ([HasDrop] | [mut_loan '1 HasDrop])
+        check slice :< &'4 mut [HasDrop] (modulo loans and bottoms)
+        set _2 :< HasDrop?
+        set _8 :< (&'1 mut HasDrop)?
+        check _0 := ()
+        check slice := &'_0 mut ([HasDrop] | [mut_loan '1 HasDrop])
+        check _2 := HasDrop?
+        check _3 := usize
+        check _4 := *const [HasDrop]
+        check _5 := ∅
+        check _6 := ∅
+        check _7 := bool
+        check _8 := (&'1 mut HasDrop)?
+        check _18 := ∅
+        check _19 := ∅
+        check _20 := ∅
+        if copy _7 {
+            check _2 := HasDrop
+            check _0 := ()
+            check slice := &'_0 mut ([HasDrop] | [mut_loan '1 HasDrop])
+            check _3 := usize
+            check _4 := *const [HasDrop]
+            check _5 := ∅
+            check _6 := ∅
+            check _7 := bool
+            check _8 := (&'1 mut HasDrop)?
+            check _18 := ∅
+            check _19 := ∅
+            check _20 := ∅
+            lifetime_start('6)
+            drop[drop_glue<'6>] _2
+            ↳⚡ check _2 := ⊥
+                check _0 := ()
+                check slice := &'_0 mut ([HasDrop] | [mut_loan '1 HasDrop])
+                check _3 := usize
+                check _4 := *const [HasDrop]
+                check _5 := ∅
+                check _6 := ∅
+                check _7 := bool
+                check _8 := (&'1 mut HasDrop)?
+                check _18 := ∅
+                check _19 := ∅
+                check _20 := ∅
+                storage_dead(_7)
+                storage_dead(_6)
+                storage_dead(_5)
+                storage_dead(_4)
+                set '_0: '1
+                storage_dead(slice)
+                storage_dead(_8)
+                unwind_terminate
+            check _2 := ⊥
+            check _0 := ()
+            check slice := &'_0 mut ([HasDrop] | [mut_loan '1 HasDrop])
+            check _3 := usize
+            check _4 := *const [HasDrop]
+            check _5 := ∅
+            check _6 := ∅
+            check _7 := bool
+            check _8 := (&'1 mut HasDrop)?
+            check _18 := ∅
+            check _19 := ∅
+            check _20 := ∅
+        } else {
+            check _2 := ∅
+            check _0 := ()
+            check slice := &'_0 mut ([HasDrop] | [mut_loan '1 HasDrop])
+            check _3 := usize
+            check _4 := *const [HasDrop]
+            check _5 := ∅
+            check _6 := ∅
+            check _7 := bool
+            check _8 := (&'1 mut HasDrop)?
+            check _18 := ∅
+            check _19 := ∅
+            check _20 := ∅
+            set _2 :< ⊥
+        }
+        check _0 := ()
+        check slice := &'_0 mut ([HasDrop] | [mut_loan '1 HasDrop])
+        check _2 := ⊥
+        check _3 := usize
+        check _4 := *const [HasDrop]
+        check _5 := ∅
+        check _6 := ∅
+        check _7 := bool
+        check _8 := (&'1 mut HasDrop)?
+        check _18 := ∅
+        check _19 := ∅
+        check _20 := ∅
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_4)
+        set '_0: '1
+        storage_dead(slice)
+        storage_dead(_8)
+        storage_dead(_20)
+        storage_dead(_19)
+        storage_dead(_18)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check _8 := &'1 mut (HasDrop | ⊥)
+    check _0 := ()
+    check slice := &'_0 mut ([HasDrop] | [HasDrop] { [s2]: mut_loan '1 HasDrop })
+    check _2 := HasDrop
+    check _3 := usize
+    check _4 := *const [HasDrop]
+    check _5 := ∅
+    check _6 := ∅
+    check _7 := bool
+    _7 = const false
+    (*_8) = move _2
+    check _2 := ∅
+    check _8 := &'1 mut HasDrop
+    _7 = const false
+    storage_dead(_2)
+    storage_dead(_3)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_7)
+    storage_dead(_6)
+    storage_dead(_5)
+    storage_dead(_4)
+    set '_0: '1
+    storage_dead(slice)
+    storage_dead(_8)
+    return
+}
+
+// Full name: test_crate::nested_index
+fn nested_index<'_0>(array: &'_0 mut [[u32; 2usize]; 2usize], i: usize, j: usize)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let array: &'0 mut [[u32; 2usize]; 2usize]; // arg #1
+        where array :< &'_0 mut [[u32; 2usize]; 2usize] (modulo loans and bottoms);
+    let i: usize; // arg #2
+        where i :< usize (modulo loans and bottoms);
+    let j: usize; // arg #3
+        where j :< usize (modulo loans and bottoms);
+    let _4: usize; // anonymous local
+    let mut _5: bool; // anonymous local
+    let _6: usize; // anonymous local
+    let mut _7: bool; // anonymous local
+    let mut _8: (); // anonymous local
+    let mut _9: usize; // anonymous local
+    let mut _10: bool; // anonymous local
+    let mut _11: usize; // anonymous local
+    let mut _12: usize; // anonymous local
+    let mut _13: bool; // anonymous local
+    let mut _14: bool; // anonymous local
+    let mut _15: usize; // anonymous local
+    let mut _16: bool; // anonymous local
+    let mut _17: usize; // anonymous local
+
+    check array := &'_0 mut [[u32; 2usize]; 2usize]
+    check i := usize
+    check j := usize
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_5)
+    storage_live(_7)
+    storage_live(_8)
+    _8 = ()
+    check _8 := ()
+    _0 = noretag move _8
+    check _8 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_8)
+    storage_live(_4)
+    _4 = copy i
+    check _4 := usize
+    fake_read((*array))
+    storage_live(_9)
+    _9 = noretag copy _4
+    check _9 := usize
+    storage_live(_10)
+    _10 = move _9 < const 2usize
+    check _9 := ∅
+    check _10 := bool
+    storage_dead(_9)
+    _5 = noretag move _10
+    check _10 := ∅
+    check _5 := bool
+    storage_dead(_10)
+    storage_live(_14)
+    _14 = noretag move _5
+    check _5 := ∅
+    check _14 := bool
+    storage_live(_15)
+    _15 = noretag copy _4
+    check _15 := usize
+    assert(move _14 == true) (bounds_check) else panic
+    ↳⚡ check _14 := ∅
+        check _15 := ∅
+        check _0 := ()
+        check array := &'_0 mut [[u32; 2usize]; 2usize]
+        check i := usize
+        check j := usize
+        check _4 := usize
+        check _5 := ∅
+        check _7 := ∅
+        storage_dead(_7)
+        storage_dead(_5)
+        storage_dead(j)
+        storage_dead(i)
+        storage_dead(array)
+        storage_dead(_15)
+        storage_dead(_14)
+        storage_dead(_4)
+        storage_dead(_0)
+        unwind_continue
+    check _14 := ∅
+    check _15 := ∅
+    check _0 := ()
+    check array := &'_0 mut [[u32; 2usize]; 2usize]
+    check i := usize
+    check j := usize
+    check _4 := usize
+    check _5 := ∅
+    check _7 := ∅
+    storage_dead(_14)
+    storage_dead(_15)
+    check _0 := ()
+    check array := &'_0 mut [[u32; 2usize]; 2usize]
+    check i := usize
+    check j := usize
+    check _4 := usize
+    check _5 := ∅
+    check _7 := ∅
+    storage_live(_6)
+    _6 = copy j
+    check _6 := usize
+    storage_live(_11)
+    _11 = noretag copy _4
+    check _11 := usize
+    fake_read((*array)[move _11 @ s3])
+    check _11 := ∅
+    storage_dead(_11)
+    storage_live(_12)
+    _12 = noretag copy _6
+    check _12 := usize
+    storage_live(_13)
+    _13 = move _12 < const 2usize
+    check _12 := ∅
+    check _13 := bool
+    storage_dead(_12)
+    _7 = noretag move _13
+    check _13 := ∅
+    check _7 := bool
+    storage_dead(_13)
+    storage_live(_16)
+    _16 = noretag move _7
+    check _7 := ∅
+    check _16 := bool
+    storage_live(_17)
+    _17 = noretag copy _6
+    check _17 := usize
+    assert(move _16 == true) (bounds_check) else panic
+    ↳⚡ check _16 := ∅
+        check _17 := ∅
+        check _0 := ()
+        check array := &'_0 mut [[u32; 2usize]; 2usize]
+        check i := usize
+        check j := usize
+        check _4 := usize
+        check _5 := ∅
+        check _6 := usize
+        check _7 := ∅
+        storage_dead(_7)
+        storage_dead(_5)
+        storage_dead(j)
+        storage_dead(i)
+        storage_dead(array)
+        storage_dead(_17)
+        storage_dead(_16)
+        storage_dead(_6)
+        storage_dead(_4)
+        storage_dead(_0)
+        unwind_continue
+    check _16 := ∅
+    check _17 := ∅
+    check _0 := ()
+    check array := &'_0 mut [[u32; 2usize]; 2usize]
+    check i := usize
+    check j := usize
+    check _4 := usize
+    check _5 := ∅
+    check _6 := usize
+    check _7 := ∅
+    storage_dead(_16)
+    storage_dead(_17)
+    check _0 := ()
+    check array := &'_0 mut [[u32; 2usize]; 2usize]
+    check i := usize
+    check j := usize
+    check _4 := usize
+    check _5 := ∅
+    check _6 := usize
+    check _7 := ∅
+    lifetime_start('1)
+    set '1: '_0
+    set '_0: '1
+    (*array)[copy _4 @ s4][copy _6 @ s5] = const 1u32
+    check array := &'_0 mut ([[u32; 2usize]; 2usize] | [[u32; 2usize]; 2usize] { [s4]: [u32; 2usize] { [s5]: u32 } })
+    check array :< &'1 mut [[u32; 2usize]; 2usize] (modulo loans and bottoms)
+    storage_dead(_6)
+    storage_dead(_4)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_7)
+    storage_dead(_5)
+    storage_dead(j)
+    storage_dead(i)
+    storage_dead(array)
+    return
+}
+
+fn test_crate::nested_index::{const}() -> usize
+{
+    let mut _0: usize; // return
+        where _0 :< usize (modulo loans and bottoms);
+
+    storage_live(_0)
+    check _0 :< usize (modulo loans and bottoms)
+    _0 = const 2usize
+    check _0 := usize
+    check _0 :< usize (modulo loans and bottoms)
+    return
+}
+
+const test_crate::nested_index::{const}: usize = test_crate::nested_index::{const}()
+
+fn test_crate::nested_index::{const#1}() -> usize
+{
+    let mut _0: usize; // return
+        where _0 :< usize (modulo loans and bottoms);
+
+    storage_live(_0)
+    check _0 :< usize (modulo loans and bottoms)
+    _0 = const 2usize
+    check _0 := usize
+    check _0 :< usize (modulo loans and bottoms)
+    return
+}
+
+const test_crate::nested_index::{const#1}: usize = test_crate::nested_index::{const#1}()
+
+// Full name: test_crate::repeated_index
+fn repeated_index<'_0>(slice: &'_0 mut [u32], i: usize, n: usize)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let slice: &'0 mut [u32]; // arg #1
+        where slice :< &'_0 mut [u32] (modulo loans and bottoms);
+    let i: usize; // arg #2
+        where i :< usize (modulo loans and bottoms);
+    let mut n: usize; // arg #3
+        where n :< usize (modulo loans and bottoms);
+    let mut _4: (); // anonymous local
+    let mut _5: bool; // anonymous local
+    let mut _6: usize; // anonymous local
+    let element: &'1 mut u32; // local
+    let _8: usize; // anonymous local
+    let mut _9: *const [u32]; // anonymous local
+    let mut _10: usize; // anonymous local
+    let mut _11: bool; // anonymous local
+    let mut _12: (u32, bool); // anonymous local
+    let mut _13: (usize, bool); // anonymous local
+    let mut _14: (); // anonymous local
+    let mut _15: usize; // anonymous local
+    let mut _16: bool; // anonymous local
+    let mut _17: usize; // anonymous local
+    let mut _18: *const [u32]; // anonymous local
+    let mut _19: usize; // anonymous local
+    let mut _20: usize; // anonymous local
+    let mut _21: bool; // anonymous local
+    let mut _22: usize; // anonymous local
+    let mut _23: &'1 mut u32; // anonymous local
+    let mut _24: bool; // anonymous local
+    let mut _25: bool; // anonymous local
+    let mut _26: usize; // anonymous local
+    let mut _27: usize; // anonymous local
+    let mut _28: (u32, bool); // anonymous local
+    let mut _29: u32; // anonymous local
+    let mut _30: bool; // anonymous local
+    let mut _31: u32; // anonymous local
+    let mut _32: (usize, bool); // anonymous local
+    let mut _33: usize; // anonymous local
+    let mut _34: bool; // anonymous local
+    let mut _35: usize; // anonymous local
+
+    check slice := &'_0 mut [u32]
+    check i := usize
+    check n := usize
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_4)
+    storage_live(_9)
+    storage_live(_10)
+    storage_live(_11)
+    storage_live(_12)
+    storage_live(_13)
+    storage_live(_14)
+    _14 = ()
+    check _14 := ()
+    _0 = noretag move _14
+    check _14 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_14)
+    lifetime_start('2)
+    lifetime_start('3)
+    set '3: '_0
+    set '_0: '3
+    set slice :< &'_0 mut ([u32] | [mut_loan '2 u32])
+    check slice :< &'3 mut [u32] (modulo loans and bottoms)
+    set _4 :< ()?
+    set _9 :< (*const [u32])?
+    set _12 :< (∅, ∅)?
+    set _13 :< (∅, ∅)?
+    loop {
+        check _0 := ()
+        check slice := &'_0 mut ([u32] | [mut_loan '2 u32])
+        check i := usize
+        check n := usize
+        check _4 := ()?
+        check _9 := (*const [u32])?
+        check _10 := ∅
+        check _11 := ∅
+        check _12 := (∅, ∅)?
+        check _13 := (∅, ∅)?
+        storage_live(_5)
+        storage_live(_6)
+        _6 = copy n
+        check _6 := usize
+        storage_live(_15)
+        _15 = noretag move _6
+        check _6 := ∅
+        check _15 := usize
+        storage_live(_16)
+        _16 = move _15 > const 0usize
+        check _15 := ∅
+        check _16 := bool
+        storage_dead(_15)
+        _5 = noretag move _16
+        check _16 := ∅
+        check _5 := bool
+        storage_dead(_16)
+        storage_live(_24)
+        _24 = noretag move _5
+        check _5 := ∅
+        check _24 := bool
+        if move _24 {
+            check _24 := ∅
+            check _0 := ()
+            check slice := &'_0 mut ([u32] | [mut_loan '2 u32])
+            check i := usize
+            check n := usize
+            check _4 := ()?
+            check _5 := ∅
+            check _6 := ∅
+            check _9 := (*const [u32])?
+            check _10 := ∅
+            check _11 := ∅
+            check _12 := (∅, ∅)?
+            check _13 := (∅, ∅)?
+            storage_dead(_24)
+            check _0 := ()
+            check slice := &'_0 mut ([u32] | [mut_loan '2 u32])
+            check i := usize
+            check n := usize
+            check _4 := ()?
+            check _5 := ∅
+            check _6 := ∅
+            check _9 := (*const [u32])?
+            check _10 := ∅
+            check _11 := ∅
+            check _12 := (∅, ∅)?
+            check _13 := (∅, ∅)?
+            storage_dead(_6)
+            storage_live(element)
+            storage_live(_8)
+            _8 = copy i
+            check _8 := usize
+            storage_live(_17)
+            lifetime_start('0)
+            _17 = noretag read slice.metadata
+            check _17 := usize
+            storage_live(_18)
+            lifetime_end('2)
+            lifetime_start('4)
+            set '4: '_0
+            set '_0: '4
+            set slice :< &'_0 mut [u32]
+            check slice :< &'4 mut [u32] (modulo loans and bottoms)
+            lifetime_start('0)
+            _18 = &raw const (*slice) with_metadata(move _17)
+            check _17 := ∅
+            check _18 := *const [u32]
+            storage_dead(_17)
+            _9 = noretag move _18
+            check _18 := ∅
+            check _9 := *const [u32]
+            storage_dead(_18)
+            _10 = noretag copy _9.metadata
+            check _10 := usize
+            storage_live(_19)
+            _19 = noretag copy _8
+            check _19 := usize
+            storage_live(_20)
+            _20 = noretag copy _10
+            check _20 := usize
+            storage_live(_21)
+            _21 = move _19 < move _20
+            check _19 := ∅
+            check _20 := ∅
+            check _21 := bool
+            storage_dead(_19)
+            storage_dead(_20)
+            _11 = noretag move _21
+            check _21 := ∅
+            check _11 := bool
+            storage_dead(_21)
+            storage_live(_25)
+            _25 = noretag move _11
+            check _11 := ∅
+            check _25 := bool
+            storage_live(_26)
+            _26 = noretag move _10
+            check _10 := ∅
+            check _26 := usize
+            storage_live(_27)
+            _27 = noretag copy _8
+            check _27 := usize
+            assert(move _25 == true) (bounds_check) else panic
+            ↳⚡ check _25 := ∅
+                check _26 := ∅
+                check _27 := ∅
+                check _0 := ()
+                check slice := &'_0 mut [u32]
+                check i := usize
+                check n := usize
+                check _4 := ()?
+                check _5 := ∅
+                check element := ∅
+                check _8 := usize
+                check _9 := *const [u32]
+                check _10 := ∅
+                check _11 := ∅
+                check _12 := (∅, ∅)?
+                check _13 := (∅, ∅)?
+                storage_dead(_13)
+                storage_dead(_12)
+                storage_dead(_11)
+                storage_dead(_10)
+                storage_dead(_9)
+                storage_dead(_4)
+                storage_dead(n)
+                storage_dead(i)
+                storage_dead(slice)
+                storage_dead(_27)
+                storage_dead(_26)
+                storage_dead(_25)
+                storage_dead(_8)
+                storage_dead(element)
+                storage_dead(_5)
+                storage_dead(_0)
+                unwind_continue
+            check _25 := ∅
+            check _26 := ∅
+            check _27 := ∅
+            check _0 := ()
+            check slice := &'_0 mut [u32]
+            check i := usize
+            check n := usize
+            check _4 := ()?
+            check _5 := ∅
+            check element := ∅
+            check _8 := usize
+            check _9 := *const [u32]
+            check _10 := ∅
+            check _11 := ∅
+            check _12 := (∅, ∅)?
+            check _13 := (∅, ∅)?
+            storage_dead(_25)
+            storage_dead(_26)
+            storage_dead(_27)
+            check _0 := ()
+            check slice := &'_0 mut [u32]
+            check i := usize
+            check n := usize
+            check _4 := ()?
+            check _5 := ∅
+            check element := ∅
+            check _8 := usize
+            check _9 := *const [u32]
+            check _10 := ∅
+            check _11 := ∅
+            check _12 := (∅, ∅)?
+            check _13 := (∅, ∅)?
+            storage_live(_22)
+            _22 = noretag copy _8
+            check _22 := usize
+            storage_live(_23)
+            lifetime_start('0)
+            lifetime_start('2)
+            lifetime_start('5)
+            set '5: '_0
+            set '_0: '5
+            _23 = &'2 mut (*slice)[move _22 @ s6]
+            check slice := &'_0 mut ([u32] | [u32] { [s6]: mut_loan '2 u32 })
+            check slice :< &'5 mut [u32] (modulo loans and bottoms)
+            check _22 := ∅
+            check _23 := &'2 mut u32
+            storage_dead(_22)
+            lifetime_start('1)
+            element = noretag move _23
+            check _23 := ∅
+            check element := &'2 mut u32
+            storage_dead(_23)
+            fake_read(element)
+            storage_dead(_8)
+            storage_live(_28)
+            storage_live(_29)
+            lifetime_start('1)
+            _29 = noretag copy (*element)
+            check _29 := u32
+            _28 = add_with_overflow<u32>[impl_Copy_for_u32](move _29, const 1u32)
+            ↳⚡ check _29 := ∅
+                check _0 := ()
+                check slice := &'_0 mut ([u32] | [u32] { [s6]: mut_loan '2 u32 })
+                check i := usize
+                check n := usize
+                check _4 := ()?
+                check _5 := ∅
+                check element := &'2 mut u32
+                check _9 := *const [u32]
+                check _10 := ∅
+                check _11 := ∅
+                check _12 := (∅, ∅)?
+                check _13 := (∅, ∅)?
+                check _28 := ∅
+                undefined_behavior
+            check _28 := (u32, bool)
+            check _29 := ∅
+            check _0 := ()
+            check slice := &'_0 mut ([u32] | [u32] { [s6]: mut_loan '2 u32 })
+            check i := usize
+            check n := usize
+            check _4 := ()?
+            check _5 := ∅
+            check element := &'2 mut u32
+            check _9 := *const [u32]
+            check _10 := ∅
+            check _11 := ∅
+            check _12 := (∅, ∅)?
+            check _13 := (∅, ∅)?
+            _12 = noretag move _28
+            check _28 := ∅
+            check _12 := (u32, bool)
+            storage_dead(_28)
+            storage_dead(_29)
+            check _0 := ()
+            check slice := &'_0 mut ([u32] | [u32] { [s6]: mut_loan '2 u32 })
+            check i := usize
+            check n := usize
+            check _4 := ()?
+            check _5 := ∅
+            check element := &'2 mut u32
+            check _9 := *const [u32]
+            check _10 := ∅
+            check _11 := ∅
+            check _12 := (u32, bool)
+            check _13 := (∅, ∅)?
+            storage_live(_30)
+            _30 = noretag move _12._1
+            check _12 := (u32, ∅)
+            check _30 := bool
+            storage_live(_31)
+            lifetime_start('1)
+            _31 = noretag copy (*element)
+            check _31 := u32
+            assert(move _30 == false) (overflow) else panic
+            ↳⚡ check _30 := ∅
+                check _31 := ∅
+                check _0 := ()
+                check slice := &'_0 mut ([u32] | [u32] { [s6]: mut_loan '2 u32 })
+                check i := usize
+                check n := usize
+                check _4 := ()?
+                check _5 := ∅
+                check element := &'2 mut u32
+                check _9 := *const [u32]
+                check _10 := ∅
+                check _11 := ∅
+                check _12 := (u32, ∅)
+                check _13 := (∅, ∅)?
+                storage_dead(_13)
+                storage_dead(_12)
+                storage_dead(_11)
+                storage_dead(_10)
+                storage_dead(_9)
+                storage_dead(_4)
+                storage_dead(n)
+                storage_dead(i)
+                set '_0: '2
+                storage_dead(slice)
+                storage_dead(_31)
+                storage_dead(_30)
+                storage_dead(element)
+                storage_dead(_5)
+                storage_dead(_0)
+                unwind_continue
+            check _30 := ∅
+            check _31 := ∅
+            check _0 := ()
+            check slice := &'_0 mut ([u32] | [u32] { [s6]: mut_loan '2 u32 })
+            check i := usize
+            check n := usize
+            check _4 := ()?
+            check _5 := ∅
+            check element := &'2 mut u32
+            check _9 := *const [u32]
+            check _10 := ∅
+            check _11 := ∅
+            check _12 := (u32, ∅)
+            check _13 := (∅, ∅)?
+            storage_dead(_30)
+            storage_dead(_31)
+            check _0 := ()
+            check slice := &'_0 mut ([u32] | [u32] { [s6]: mut_loan '2 u32 })
+            check i := usize
+            check n := usize
+            check _4 := ()?
+            check _5 := ∅
+            check element := &'2 mut u32
+            check _9 := *const [u32]
+            check _10 := ∅
+            check _11 := ∅
+            check _12 := (u32, ∅)
+            check _13 := (∅, ∅)?
+            (*element) = move _12._0
+            check _12 := (∅, ∅)
+            storage_live(_32)
+            storage_live(_33)
+            _33 = noretag copy n
+            check _33 := usize
+            _32 = sub_with_overflow<usize>[impl_Copy_for_usize](move _33, const 1usize)
+            ↳⚡ check _33 := ∅
+                check _0 := ()
+                check slice := &'_0 mut ([u32] | [u32] { [s6]: mut_loan '2 u32 })
+                check i := usize
+                check n := usize
+                check _4 := ()?
+                check _5 := ∅
+                check element := &'2 mut u32
+                check _9 := *const [u32]
+                check _10 := ∅
+                check _11 := ∅
+                check _12 := (∅, ∅)
+                check _13 := (∅, ∅)?
+                check _32 := ∅
+                undefined_behavior
+            check _32 := (usize, bool)
+            check _33 := ∅
+            check _0 := ()
+            check slice := &'_0 mut ([u32] | [u32] { [s6]: mut_loan '2 u32 })
+            check i := usize
+            check n := usize
+            check _4 := ()?
+            check _5 := ∅
+            check element := &'2 mut u32
+            check _9 := *const [u32]
+            check _10 := ∅
+            check _11 := ∅
+            check _12 := (∅, ∅)
+            check _13 := (∅, ∅)?
+            _13 = noretag move _32
+            check _32 := ∅
+            check _13 := (usize, bool)
+            storage_dead(_32)
+            storage_dead(_33)
+            check _0 := ()
+            check slice := &'_0 mut ([u32] | [u32] { [s6]: mut_loan '2 u32 })
+            check i := usize
+            check n := usize
+            check _4 := ()?
+            check _5 := ∅
+            check element := &'2 mut u32
+            check _9 := *const [u32]
+            check _10 := ∅
+            check _11 := ∅
+            check _12 := (∅, ∅)
+            check _13 := (usize, bool)
+            storage_live(_34)
+            _34 = noretag move _13._1
+            check _13 := (usize, ∅)
+            check _34 := bool
+            storage_live(_35)
+            _35 = noretag copy n
+            check _35 := usize
+            assert(move _34 == false) (overflow) else panic
+            ↳⚡ check _34 := ∅
+                check _35 := ∅
+                check _0 := ()
+                check slice := &'_0 mut ([u32] | [u32] { [s6]: mut_loan '2 u32 })
+                check i := usize
+                check n := usize
+                check _4 := ()?
+                check _5 := ∅
+                check element := &'2 mut u32
+                check _9 := *const [u32]
+                check _10 := ∅
+                check _11 := ∅
+                check _12 := (∅, ∅)
+                check _13 := (usize, ∅)
+                storage_dead(_13)
+                storage_dead(_12)
+                storage_dead(_11)
+                storage_dead(_10)
+                storage_dead(_9)
+                storage_dead(_4)
+                storage_dead(n)
+                storage_dead(i)
+                set '_0: '2
+                storage_dead(slice)
+                storage_dead(_35)
+                storage_dead(_34)
+                storage_dead(element)
+                storage_dead(_5)
+                storage_dead(_0)
+                unwind_continue
+            check _34 := ∅
+            check _35 := ∅
+            check _0 := ()
+            check slice := &'_0 mut ([u32] | [u32] { [s6]: mut_loan '2 u32 })
+            check i := usize
+            check n := usize
+            check _4 := ()?
+            check _5 := ∅
+            check element := &'2 mut u32
+            check _9 := *const [u32]
+            check _10 := ∅
+            check _11 := ∅
+            check _12 := (∅, ∅)
+            check _13 := (usize, ∅)
+            storage_dead(_34)
+            storage_dead(_35)
+            check _0 := ()
+            check slice := &'_0 mut ([u32] | [u32] { [s6]: mut_loan '2 u32 })
+            check i := usize
+            check n := usize
+            check _4 := ()?
+            check _5 := ∅
+            check element := &'2 mut u32
+            check _9 := *const [u32]
+            check _10 := ∅
+            check _11 := ∅
+            check _12 := (∅, ∅)
+            check _13 := (usize, ∅)
+            n = move _13._0
+            check _13 := (∅, ∅)
+            check n := usize
+            check n :< usize (modulo loans and bottoms)
+            _4 = const ()
+            check _4 := ()
+            storage_dead(element)
+            storage_dead(_5)
+            lifetime_start('6)
+            set '6: '_0
+            set '_0: '6
+            set slice :< &'_0 mut ([u32] | [mut_loan '2 u32])
+            check slice :< &'6 mut [u32] (modulo loans and bottoms)
+            set _4 :< ()?
+            set _9 :< (*const [u32])?
+            set _12 :< (∅, ∅)?
+            set _13 :< (∅, ∅)?
+            continue 0
+        } else {
+            break 0
+        }
+    }
+    check _24 := ∅
+    check _0 := ()
+    check slice := &'_0 mut ([u32] | [mut_loan '2 u32])
+    check i := usize
+    check n := usize
+    check _4 := ()?
+    check _5 := ∅
+    check _6 := ∅
+    check _9 := (*const [u32])?
+    check _10 := ∅
+    check _11 := ∅
+    check _12 := (∅, ∅)?
+    check _13 := (∅, ∅)?
+    storage_dead(_24)
+    check _0 := ()
+    check slice := &'_0 mut ([u32] | [mut_loan '2 u32])
+    check i := usize
+    check n := usize
+    check _4 := ()?
+    check _5 := ∅
+    check _6 := ∅
+    check _9 := (*const [u32])?
+    check _10 := ∅
+    check _11 := ∅
+    check _12 := (∅, ∅)?
+    check _13 := (∅, ∅)?
+    storage_dead(_6)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_dead(_13)
+    storage_dead(_12)
+    storage_dead(_11)
+    storage_dead(_10)
+    storage_dead(_9)
+    storage_dead(_4)
+    storage_dead(n)
+    storage_dead(i)
+    set '_0: '2
+    storage_dead(slice)
+    return
+}
+
+// Full name: test_crate::NotCopy
+struct NotCopy {}
+
+// Full name: test_crate::move_array_element
+#[charon::borrow_check(should_fail, does_fail)]
+fn move_array_element(array: [NotCopy; 2usize], index: usize) -> NotCopy
+{
+    let mut _0: NotCopy; // return
+        where _0 :< NotCopy (modulo loans and bottoms);
+    let array: [NotCopy; 2usize]; // arg #1
+        where array :< [NotCopy; 2usize] (modulo loans and bottoms);
+    let index: usize; // arg #2
+        where index :< usize (modulo loans and bottoms);
+    let _3: usize; // anonymous local
+    let mut _4: bool; // anonymous local
+    let mut _5: usize; // anonymous local
+    let mut _6: bool; // anonymous local
+    let mut _7: bool; // anonymous local
+    let mut _8: usize; // anonymous local
+
+    // error: BorrowCheck("cannot move out of an array or slice")
+    check array := [NotCopy; 2usize]
+    check index := usize
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< NotCopy (modulo loans and bottoms)
+    storage_live(_4)
+    storage_live(_3)
+    _3 = copy index
+    check _3 := usize
+    fake_read(array)
+    storage_live(_5)
+    _5 = noretag copy _3
+    check _5 := usize
+    storage_live(_6)
+    _6 = move _5 < const 2usize
+    check _5 := ∅
+    check _6 := bool
+    storage_dead(_5)
+    _4 = noretag move _6
+    check _6 := ∅
+    check _4 := bool
+    storage_dead(_6)
+    storage_live(_7)
+    _7 = noretag move _4
+    check _4 := ∅
+    check _7 := bool
+    storage_live(_8)
+    _8 = noretag copy _3
+    check _8 := usize
+    assert(move _7 == true) (bounds_check) else panic
+    ↳⚡ storage_dead(_4)
+        storage_dead(index)
+        storage_dead(array)
+        unwind_continue
+    check _7 := ∅
+    check _8 := ∅
+    check _0 := ∅
+    check array := [NotCopy; 2usize]
+    check index := usize
+    check _3 := usize
+    check _4 := ∅
+    check _7 := ∅
+    check _8 := ∅
+    storage_dead(_7)
+    storage_dead(_8)
+    check _0 := ∅
+    check array := [NotCopy; 2usize]
+    check index := usize
+    check _3 := usize
+    check _4 := ∅
+    _0 = move array[copy _3 @ s7]
+    // error: BorrowCheck("cannot move out of an array or slice")
+    storage_dead(_3)
+    storage_dead(_4)
+    storage_dead(index)
+    storage_dead(array)
+    return
+}
+
+fn test_crate::move_array_element::{const}() -> usize
+{
+    let mut _0: usize; // return
+        where _0 :< usize (modulo loans and bottoms);
+
+    storage_live(_0)
+    check _0 :< usize (modulo loans and bottoms)
+    _0 = const 2usize
+    check _0 := usize
+    check _0 :< usize (modulo loans and bottoms)
+    return
+}
+
+const test_crate::move_array_element::{const}: usize = test_crate::move_array_element::{const}()
+
+// Full name: test_crate::borrow_disjoint_array_elements
+#[charon::borrow_check(should_fail, does_fail)]
+fn borrow_disjoint_array_elements<'_0>(array: &'_0 mut [u32; 2usize])
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let array: &'1 mut [u32; 2usize]; // arg #1
+        where array :< &'_0 mut [u32; 2usize] (modulo loans and bottoms);
+    let x: &'3 mut u32; // local
+    let _3: usize; // anonymous local
+    let mut _4: bool; // anonymous local
+    let y: &'4 mut u32; // local
+    let _6: usize; // anonymous local
+    let mut _7: bool; // anonymous local
+    let mut _8: u32; // anonymous local
+    let mut _9: (u32, bool); // anonymous local
+    let mut _10: (); // anonymous local
+    let mut _11: usize; // anonymous local
+    let mut _12: bool; // anonymous local
+    let mut _13: usize; // anonymous local
+    let mut _14: &'3 mut u32; // anonymous local
+    let mut _15: usize; // anonymous local
+    let mut _16: bool; // anonymous local
+    let mut _17: usize; // anonymous local
+    let mut _18: &'4 mut u32; // anonymous local
+    let mut _19: bool; // anonymous local
+    let mut _20: usize; // anonymous local
+    let mut _21: bool; // anonymous local
+    let mut _22: usize; // anonymous local
+    let mut _23: (u32, bool); // anonymous local
+    let mut _24: u32; // anonymous local
+    let mut _25: u32; // anonymous local
+    let mut _26: bool; // anonymous local
+    let mut _27: u32; // anonymous local
+    let mut _28: u32; // anonymous local
+
+    // error: BorrowCheck("cannot project a bottom")
+    check array := &'_0 mut [u32; 2usize]
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_4)
+    storage_live(_7)
+    storage_live(_9)
+    storage_live(_10)
+    _10 = ()
+    check _10 := ()
+    _0 = noretag move _10
+    check _10 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_10)
+    storage_live(x)
+    storage_live(_3)
+    _3 = const 0usize
+    check _3 := usize
+    fake_read((*array))
+    storage_live(_11)
+    _11 = noretag copy _3
+    check _11 := usize
+    storage_live(_12)
+    _12 = move _11 < const 2usize
+    check _11 := ∅
+    check _12 := bool
+    storage_dead(_11)
+    _4 = noretag move _12
+    check _12 := ∅
+    check _4 := bool
+    storage_dead(_12)
+    storage_live(_19)
+    _19 = noretag move _4
+    check _4 := ∅
+    check _19 := bool
+    storage_live(_20)
+    _20 = noretag copy _3
+    check _20 := usize
+    assert(move _19 == true) (bounds_check) else panic
+    ↳⚡ storage_dead(_9)
+        storage_dead(_7)
+        storage_dead(_4)
+        storage_dead(array)
+        unwind_continue
+    check _19 := ∅
+    check _20 := ∅
+    check _0 := ()
+    check array := &'_0 mut [u32; 2usize]
+    check x := ∅
+    check _3 := usize
+    check _4 := ∅
+    check _7 := ∅
+    check _9 := ∅
+    check _19 := ∅
+    check _20 := ∅
+    storage_dead(_19)
+    storage_dead(_20)
+    check _0 := ()
+    check array := &'_0 mut [u32; 2usize]
+    check x := ∅
+    check _3 := usize
+    check _4 := ∅
+    check _7 := ∅
+    check _9 := ∅
+    storage_live(_13)
+    _13 = noretag copy _3
+    check _13 := usize
+    storage_live(_14)
+    lifetime_start('1)
+    lifetime_start('5)
+    lifetime_start('12)
+    set '12: '_0
+    set '_0: '12
+    _14 = &'5 mut (*array)[move _13 @ s8]
+    check array := &'_0 mut ([u32; 2usize] | [u32; 2usize] { [s8]: mut_loan '5 u32 })
+    check array :< &'12 mut [u32; 2usize] (modulo loans and bottoms)
+    check _13 := ∅
+    check _14 := &'5 mut u32
+    storage_dead(_13)
+    lifetime_start('3)
+    x = noretag move _14
+    check _14 := ∅
+    check x := &'5 mut u32
+    storage_dead(_14)
+    fake_read(x)
+    storage_dead(_3)
+    storage_live(y)
+    storage_live(_6)
+    _6 = const 1usize
+    check _6 := usize
+    lifetime_end('5)
+    lifetime_start('13)
+    set '13: '_0
+    set '_0: '13
+    set array :< &'_0 mut ([u32; 2usize] | [u32; 2usize] { [s8]: u32 })
+    check array :< &'13 mut [u32; 2usize] (modulo loans and bottoms)
+    set x :< ⊥
+    fake_read((*array))
+    storage_live(_15)
+    _15 = noretag copy _6
+    check _15 := usize
+    storage_live(_16)
+    _16 = move _15 < const 2usize
+    check _15 := ∅
+    check _16 := bool
+    storage_dead(_15)
+    _7 = noretag move _16
+    check _16 := ∅
+    check _7 := bool
+    storage_dead(_16)
+    storage_live(_21)
+    _21 = noretag move _7
+    check _7 := ∅
+    check _21 := bool
+    storage_live(_22)
+    _22 = noretag copy _6
+    check _22 := usize
+    assert(move _21 == true) (bounds_check) else panic
+    ↳⚡ storage_dead(_9)
+        storage_dead(_7)
+        storage_dead(_4)
+        storage_dead(array)
+        unwind_continue
+    check _21 := ∅
+    check _22 := ∅
+    check _0 := ()
+    check array := &'_0 mut ([u32; 2usize] | [u32; 2usize] { [s8]: u32 })
+    check x := ⊥
+    check _4 := ∅
+    check y := ∅
+    check _6 := usize
+    check _7 := ∅
+    check _9 := ∅
+    check _21 := ∅
+    check _22 := ∅
+    storage_dead(_21)
+    storage_dead(_22)
+    check _0 := ()
+    check array := &'_0 mut ([u32; 2usize] | [u32; 2usize] { [s8]: u32 })
+    check x := ⊥
+    check _4 := ∅
+    check y := ∅
+    check _6 := usize
+    check _7 := ∅
+    check _9 := ∅
+    storage_live(_17)
+    _17 = noretag copy _6
+    check _17 := usize
+    storage_live(_18)
+    lifetime_start('14)
+    set '14: '_0
+    set '_0: '14
+    set array :< &'_0 mut [u32; 2usize]
+    check array :< &'14 mut [u32; 2usize] (modulo loans and bottoms)
+    lifetime_start('1)
+    lifetime_start('6)
+    lifetime_start('15)
+    set '15: '_0
+    set '_0: '15
+    _18 = &'6 mut (*array)[move _17 @ s9]
+    check array := &'_0 mut ([u32; 2usize] | [u32; 2usize] { [s9]: mut_loan '6 u32 })
+    check array :< &'15 mut [u32; 2usize] (modulo loans and bottoms)
+    check _17 := ∅
+    check _18 := &'6 mut u32
+    storage_dead(_17)
+    lifetime_start('4)
+    y = noretag move _18
+    check _18 := ∅
+    check y := &'6 mut u32
+    storage_dead(_18)
+    fake_read(y)
+    storage_dead(_6)
+    storage_live(_8)
+    lifetime_start('4)
+    _8 = copy (*y)
+    check _8 := u32
+    storage_live(_23)
+    storage_live(_24)
+    _24 = noretag copy (*x)
+    // error: BorrowCheck("cannot project a bottom")
+    storage_live(_25)
+    _25 = noretag copy _8
+    _23 = add_with_overflow<u32>[impl_Copy_for_u32](move _24, move _25)
+    ↳⚡ undefined_behavior
+    _9 = noretag move _23
+    storage_dead(_23)
+    storage_dead(_24)
+    storage_dead(_25)
+    storage_live(_26)
+    _26 = noretag move _9._1
+    storage_live(_27)
+    _27 = noretag copy (*x)
+    storage_live(_28)
+    _28 = noretag move _8
+    assert(move _26 == false) (overflow) else panic
+    ↳⚡ storage_dead(_9)
+        storage_dead(_7)
+        storage_dead(_4)
+        storage_dead(array)
+        unwind_continue
+    storage_dead(_26)
+    storage_dead(_27)
+    storage_dead(_28)
+    (*x) = move _9._0
+    storage_dead(_8)
+    _0 = const ()
+    storage_dead(y)
+    storage_dead(x)
+    storage_dead(_9)
+    storage_dead(_7)
+    storage_dead(_4)
+    storage_dead(array)
+    return
+}
+
+fn test_crate::borrow_disjoint_array_elements::{const}() -> usize
+{
+    let mut _0: usize; // return
+        where _0 :< usize (modulo loans and bottoms);
+
+    storage_live(_0)
+    check _0 :< usize (modulo loans and bottoms)
+    _0 = const 2usize
+    check _0 := usize
+    check _0 :< usize (modulo loans and bottoms)
+    return
+}
+
+const test_crate::borrow_disjoint_array_elements::{const}: usize = test_crate::borrow_disjoint_array_elements::{const}()
+
+// Full name: test_crate::borrow_possibly_overlapping_array_elements
+#[charon::borrow_check(should_fail, does_fail)]
+fn borrow_possibly_overlapping_array_elements<'_0>(array: &'_0 mut [u32; 2usize], i: usize, j: usize)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let array: &'1 mut [u32; 2usize]; // arg #1
+        where array :< &'_0 mut [u32; 2usize] (modulo loans and bottoms);
+    let i: usize; // arg #2
+        where i :< usize (modulo loans and bottoms);
+    let j: usize; // arg #3
+        where j :< usize (modulo loans and bottoms);
+    let x: &'3 mut u32; // local
+    let _5: usize; // anonymous local
+    let mut _6: bool; // anonymous local
+    let y: &'4 mut u32; // local
+    let _8: usize; // anonymous local
+    let mut _9: bool; // anonymous local
+    let mut _10: u32; // anonymous local
+    let mut _11: (u32, bool); // anonymous local
+    let mut _12: (); // anonymous local
+    let mut _13: usize; // anonymous local
+    let mut _14: bool; // anonymous local
+    let mut _15: usize; // anonymous local
+    let mut _16: &'3 mut u32; // anonymous local
+    let mut _17: usize; // anonymous local
+    let mut _18: bool; // anonymous local
+    let mut _19: usize; // anonymous local
+    let mut _20: &'4 mut u32; // anonymous local
+    let mut _21: bool; // anonymous local
+    let mut _22: usize; // anonymous local
+    let mut _23: bool; // anonymous local
+    let mut _24: usize; // anonymous local
+    let mut _25: (u32, bool); // anonymous local
+    let mut _26: u32; // anonymous local
+    let mut _27: u32; // anonymous local
+    let mut _28: bool; // anonymous local
+    let mut _29: u32; // anonymous local
+    let mut _30: u32; // anonymous local
+
+    // error: BorrowCheck("cannot project a bottom")
+    check array := &'_0 mut [u32; 2usize]
+    check i := usize
+    check j := usize
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_6)
+    storage_live(_9)
+    storage_live(_11)
+    storage_live(_12)
+    _12 = ()
+    check _12 := ()
+    _0 = noretag move _12
+    check _12 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_12)
+    storage_live(x)
+    storage_live(_5)
+    _5 = copy i
+    check _5 := usize
+    fake_read((*array))
+    storage_live(_13)
+    _13 = noretag copy _5
+    check _13 := usize
+    storage_live(_14)
+    _14 = move _13 < const 2usize
+    check _13 := ∅
+    check _14 := bool
+    storage_dead(_13)
+    _6 = noretag move _14
+    check _14 := ∅
+    check _6 := bool
+    storage_dead(_14)
+    storage_live(_21)
+    _21 = noretag move _6
+    check _6 := ∅
+    check _21 := bool
+    storage_live(_22)
+    _22 = noretag copy _5
+    check _22 := usize
+    assert(move _21 == true) (bounds_check) else panic
+    ↳⚡ storage_dead(_11)
+        storage_dead(_9)
+        storage_dead(_6)
+        storage_dead(j)
+        storage_dead(i)
+        storage_dead(array)
+        unwind_continue
+    check _21 := ∅
+    check _22 := ∅
+    check _0 := ()
+    check array := &'_0 mut [u32; 2usize]
+    check i := usize
+    check j := usize
+    check x := ∅
+    check _5 := usize
+    check _6 := ∅
+    check _9 := ∅
+    check _11 := ∅
+    check _21 := ∅
+    check _22 := ∅
+    storage_dead(_21)
+    storage_dead(_22)
+    check _0 := ()
+    check array := &'_0 mut [u32; 2usize]
+    check i := usize
+    check j := usize
+    check x := ∅
+    check _5 := usize
+    check _6 := ∅
+    check _9 := ∅
+    check _11 := ∅
+    storage_live(_15)
+    _15 = noretag copy _5
+    check _15 := usize
+    storage_live(_16)
+    lifetime_start('1)
+    lifetime_start('5)
+    lifetime_start('12)
+    set '12: '_0
+    set '_0: '12
+    _16 = &'5 mut (*array)[move _15 @ s10]
+    check array := &'_0 mut ([u32; 2usize] | [u32; 2usize] { [s10]: mut_loan '5 u32 })
+    check array :< &'12 mut [u32; 2usize] (modulo loans and bottoms)
+    check _15 := ∅
+    check _16 := &'5 mut u32
+    storage_dead(_15)
+    lifetime_start('3)
+    x = noretag move _16
+    check _16 := ∅
+    check x := &'5 mut u32
+    storage_dead(_16)
+    fake_read(x)
+    storage_dead(_5)
+    storage_live(y)
+    storage_live(_8)
+    _8 = copy j
+    check _8 := usize
+    lifetime_end('5)
+    lifetime_start('13)
+    set '13: '_0
+    set '_0: '13
+    set array :< &'_0 mut ([u32; 2usize] | [u32; 2usize] { [s10]: u32 })
+    check array :< &'13 mut [u32; 2usize] (modulo loans and bottoms)
+    set x :< ⊥
+    fake_read((*array))
+    storage_live(_17)
+    _17 = noretag copy _8
+    check _17 := usize
+    storage_live(_18)
+    _18 = move _17 < const 2usize
+    check _17 := ∅
+    check _18 := bool
+    storage_dead(_17)
+    _9 = noretag move _18
+    check _18 := ∅
+    check _9 := bool
+    storage_dead(_18)
+    storage_live(_23)
+    _23 = noretag move _9
+    check _9 := ∅
+    check _23 := bool
+    storage_live(_24)
+    _24 = noretag copy _8
+    check _24 := usize
+    assert(move _23 == true) (bounds_check) else panic
+    ↳⚡ storage_dead(_11)
+        storage_dead(_9)
+        storage_dead(_6)
+        storage_dead(j)
+        storage_dead(i)
+        storage_dead(array)
+        unwind_continue
+    check _23 := ∅
+    check _24 := ∅
+    check _0 := ()
+    check array := &'_0 mut ([u32; 2usize] | [u32; 2usize] { [s10]: u32 })
+    check i := usize
+    check j := usize
+    check x := ⊥
+    check _6 := ∅
+    check y := ∅
+    check _8 := usize
+    check _9 := ∅
+    check _11 := ∅
+    check _23 := ∅
+    check _24 := ∅
+    storage_dead(_23)
+    storage_dead(_24)
+    check _0 := ()
+    check array := &'_0 mut ([u32; 2usize] | [u32; 2usize] { [s10]: u32 })
+    check i := usize
+    check j := usize
+    check x := ⊥
+    check _6 := ∅
+    check y := ∅
+    check _8 := usize
+    check _9 := ∅
+    check _11 := ∅
+    storage_live(_19)
+    _19 = noretag copy _8
+    check _19 := usize
+    storage_live(_20)
+    lifetime_start('14)
+    set '14: '_0
+    set '_0: '14
+    set array :< &'_0 mut [u32; 2usize]
+    check array :< &'14 mut [u32; 2usize] (modulo loans and bottoms)
+    lifetime_start('1)
+    lifetime_start('6)
+    lifetime_start('15)
+    set '15: '_0
+    set '_0: '15
+    _20 = &'6 mut (*array)[move _19 @ s11]
+    check array := &'_0 mut ([u32; 2usize] | [u32; 2usize] { [s11]: mut_loan '6 u32 })
+    check array :< &'15 mut [u32; 2usize] (modulo loans and bottoms)
+    check _19 := ∅
+    check _20 := &'6 mut u32
+    storage_dead(_19)
+    lifetime_start('4)
+    y = noretag move _20
+    check _20 := ∅
+    check y := &'6 mut u32
+    storage_dead(_20)
+    fake_read(y)
+    storage_dead(_8)
+    storage_live(_10)
+    lifetime_start('4)
+    _10 = copy (*y)
+    check _10 := u32
+    storage_live(_25)
+    storage_live(_26)
+    _26 = noretag copy (*x)
+    // error: BorrowCheck("cannot project a bottom")
+    storage_live(_27)
+    _27 = noretag copy _10
+    _25 = add_with_overflow<u32>[impl_Copy_for_u32](move _26, move _27)
+    ↳⚡ undefined_behavior
+    _11 = noretag move _25
+    storage_dead(_25)
+    storage_dead(_26)
+    storage_dead(_27)
+    storage_live(_28)
+    _28 = noretag move _11._1
+    storage_live(_29)
+    _29 = noretag copy (*x)
+    storage_live(_30)
+    _30 = noretag move _10
+    assert(move _28 == false) (overflow) else panic
+    ↳⚡ storage_dead(_11)
+        storage_dead(_9)
+        storage_dead(_6)
+        storage_dead(j)
+        storage_dead(i)
+        storage_dead(array)
+        unwind_continue
+    storage_dead(_28)
+    storage_dead(_29)
+    storage_dead(_30)
+    (*x) = move _11._0
+    storage_dead(_10)
+    _0 = const ()
+    storage_dead(y)
+    storage_dead(x)
+    storage_dead(_11)
+    storage_dead(_9)
+    storage_dead(_6)
+    storage_dead(j)
+    storage_dead(i)
+    storage_dead(array)
+    return
+}
+
+fn test_crate::borrow_possibly_overlapping_array_elements::{const}() -> usize
+{
+    let mut _0: usize; // return
+        where _0 :< usize (modulo loans and bottoms);
+
+    storage_live(_0)
+    check _0 :< usize (modulo loans and bottoms)
+    _0 = const 2usize
+    check _0 := usize
+    check _0 :< usize (modulo loans and bottoms)
+    return
+}
+
+const test_crate::borrow_possibly_overlapping_array_elements::{const}: usize = test_crate::borrow_possibly_overlapping_array_elements::{const}()
+
+// Full name: test_crate::slice_pattern
+#[charon::borrow_check(should_pass, does_fail)]
+fn slice_pattern<'_0>(slice: &'_0 mut [u32])
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let slice: &'1 mut [u32]; // arg #1
+        where slice :< &'_0 mut [u32] (modulo loans and bottoms);
+    let mut _2: usize; // anonymous local
+    let mut _3: *const [u32]; // anonymous local
+    let mut _4: usize; // anonymous local
+    let mut _5: usize; // anonymous local
+    let mut _6: bool; // anonymous local
+    let x: &'3 mut u32; // local
+    let y: &'4 mut u32; // local
+    let rest: &'5 mut [u32]; // local
+    let z: &'6 mut u32; // local
+    let mut _11: u32; // anonymous local
+    let mut _12: (u32, bool); // anonymous local
+    let mut _13: usize; // anonymous local
+    let mut _14: usize; // anonymous local
+    let mut _15: (); // anonymous local
+    let mut _16: usize; // anonymous local
+    let mut _17: *const [u32]; // anonymous local
+    let mut _18: usize; // anonymous local
+    let mut _19: usize; // anonymous local
+    let mut _20: bool; // anonymous local
+    let mut _21: &'3 mut u32; // anonymous local
+    let mut _22: &'4 mut u32; // anonymous local
+    let mut _23: usize; // anonymous local
+    let mut _24: usize; // anonymous local
+    let mut _25: usize; // anonymous local
+    let mut _26: usize; // anonymous local
+    let mut _27: usize; // anonymous local
+    let mut _28: &'5 mut [u32]; // anonymous local
+    let mut _29: &'6 mut u32; // anonymous local
+    let mut _30: bool; // anonymous local
+    let mut _31: (u32, bool); // anonymous local
+    let mut _32: u32; // anonymous local
+    let mut _33: u32; // anonymous local
+    let mut _34: bool; // anonymous local
+    let mut _35: u32; // anonymous local
+    let mut _36: u32; // anonymous local
+
+    // error: Unsupported("slice patterns")
+    check slice := &'_0 mut [u32]
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    storage_live(_6)
+    storage_live(_12)
+    storage_live(_15)
+    _15 = ()
+    check _15 := ()
+    _0 = noretag move _15
+    check _15 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_15)
+    storage_live(_16)
+    lifetime_start('1)
+    _16 = noretag read slice.metadata
+    check _16 := usize
+    storage_live(_17)
+    lifetime_start('1)
+    _17 = &raw const (*slice) with_metadata(move _16)
+    check _16 := ∅
+    check _17 := *const [u32]
+    storage_dead(_16)
+    _3 = noretag move _17
+    check _17 := ∅
+    check _3 := *const [u32]
+    storage_dead(_17)
+    _4 = noretag copy _3.metadata
+    check _4 := usize
+    _2 = move _4
+    check _4 := ∅
+    check _2 := usize
+    _5 = const 3usize
+    check _5 := usize
+    storage_live(_18)
+    _18 = noretag move _2
+    check _2 := ∅
+    check _18 := usize
+    storage_live(_19)
+    _19 = noretag move _5
+    check _5 := ∅
+    check _19 := usize
+    storage_live(_20)
+    _20 = move _18 >= move _19
+    check _18 := ∅
+    check _19 := ∅
+    check _20 := bool
+    storage_dead(_18)
+    storage_dead(_19)
+    _6 = noretag move _20
+    check _20 := ∅
+    check _6 := bool
+    storage_dead(_20)
+    storage_live(_30)
+    _30 = noretag move _6
+    check _6 := ∅
+    check _30 := bool
+    if move _30 {
+    } else {
+        storage_dead(_30)
+        _0 = const ()
+        storage_dead(_14)
+        storage_dead(_13)
+        storage_dead(_12)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(slice)
+        return
+    }
+    check _30 := ∅
+    check _0 := ()
+    check slice := &'_0 mut [u32]
+    check _2 := ∅
+    check _3 := *const [u32]
+    check _4 := ∅
+    check _5 := ∅
+    check _6 := ∅
+    check _12 := ∅
+    check _30 := ∅
+    storage_dead(_30)
+    check _0 := ()
+    check slice := &'_0 mut [u32]
+    check _2 := ∅
+    check _3 := *const [u32]
+    check _4 := ∅
+    check _5 := ∅
+    check _6 := ∅
+    check _12 := ∅
+    storage_live(x)
+    storage_live(_21)
+    _21 = &'7 mut (*slice)[const 0usize @ s12]
+    // error: Unsupported("slice patterns")
+    x = noretag move _21
+    storage_dead(_21)
+    storage_live(y)
+    storage_live(_22)
+    _22 = &'8 mut (*slice)[const 1usize @ s13]
+    y = noretag move _22
+    storage_dead(_22)
+    storage_live(rest)
+    storage_live(_13)
+    storage_live(_23)
+    _23 = noretag read slice.metadata
+    storage_live(_24)
+    _24 = move _23 ub.- const 1usize
+    storage_dead(_23)
+    _13 = noretag move _24
+    storage_dead(_24)
+    storage_live(_14)
+    storage_live(_25)
+    _25 = noretag read _13
+    storage_live(_26)
+    _26 = move _25 ub.- const 2usize
+    storage_dead(_25)
+    _14 = noretag move _26
+    storage_dead(_26)
+    storage_live(_27)
+    _27 = noretag read _14
+    storage_live(_28)
+    _28 = &'9 mut (*slice)[const 2usize..-const 1usize] with_metadata(move _27)
+    storage_dead(_27)
+    rest = noretag move _28
+    storage_dead(_28)
+    storage_live(z)
+    storage_live(_29)
+    _29 = &'10 mut (*slice)[-const 1usize @ s14]
+    z = noretag move _29
+    storage_dead(_29)
+    storage_live(_11)
+    _11 = copy (*y)
+    storage_live(_31)
+    storage_live(_32)
+    _32 = noretag copy (*x)
+    storage_live(_33)
+    _33 = noretag copy _11
+    _31 = add_with_overflow<u32>[impl_Copy_for_u32](move _32, move _33)
+    ↳⚡ undefined_behavior
+    _12 = noretag move _31
+    storage_dead(_31)
+    storage_dead(_32)
+    storage_dead(_33)
+    storage_live(_34)
+    _34 = noretag move _12._1
+    storage_live(_35)
+    _35 = noretag copy (*x)
+    storage_live(_36)
+    _36 = noretag move _11
+    assert(move _34 == false) (overflow) else panic
+    ↳⚡ storage_dead(_14)
+        storage_dead(_13)
+        storage_dead(_12)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(slice)
+        unwind_continue
+    storage_dead(_34)
+    storage_dead(_35)
+    storage_dead(_36)
+    (*x) = move _12._0
+    storage_dead(_11)
+    _0 = const ()
+    storage_dead(z)
+    storage_dead(rest)
+    storage_dead(y)
+    storage_dead(x)
+    storage_dead(_14)
+    storage_dead(_13)
+    storage_dead(_12)
+    storage_dead(_6)
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(slice)
+    return
+}
+
+// Full name: test_crate::fixed_array_pattern
+#[charon::borrow_check(should_pass, does_fail)]
+fn fixed_array_pattern<'_0>(array: &'_0 [u32; 2usize]) -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32 (modulo loans and bottoms);
+    let array: &'1 [u32; 2usize]; // arg #1
+        where array :< &'_0 [u32; 2usize] (modulo loans and bottoms);
+    let x: &'3 u32; // local
+    let mut _3: &'3 u32; // anonymous local
+
+    // error: Unsupported("slice patterns")
+    check array := &'_0 [u32; 2usize]
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< u32 (modulo loans and bottoms)
+    storage_live(x)
+    storage_live(_3)
+    _3 = &'4 (*array)[const 0usize @ s15]
+    // error: Unsupported("slice patterns")
+    x = noretag move _3
+    storage_dead(_3)
+    _0 = copy (*x)
+    storage_dead(x)
+    storage_dead(array)
+    return
+}
+
+fn test_crate::fixed_array_pattern::{const}() -> usize
+{
+    let mut _0: usize; // return
+        where _0 :< usize (modulo loans and bottoms);
+
+    storage_live(_0)
+    check _0 :< usize (modulo loans and bottoms)
+    _0 = const 2usize
+    check _0 := usize
+    check _0 :< usize (modulo loans and bottoms)
+    return
+}
+
+const test_crate::fixed_array_pattern::{const}: usize = test_crate::fixed_array_pattern::{const}()
+
+// Full name: test_crate::subslice_pattern
+#[charon::borrow_check(should_pass, does_fail)]
+fn subslice_pattern<'_0>(slice: &'_0 mut [u32])
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let slice: &'1 mut [u32]; // arg #1
+        where slice :< &'_0 mut [u32] (modulo loans and bottoms);
+    let rest: &'2 mut [u32]; // local
+    let mut _3: usize; // anonymous local
+    let mut _4: usize; // anonymous local
+    let mut _5: (); // anonymous local
+    let mut _6: usize; // anonymous local
+    let mut _7: usize; // anonymous local
+    let mut _8: usize; // anonymous local
+    let mut _9: usize; // anonymous local
+    let mut _10: usize; // anonymous local
+    let mut _11: &'2 mut [u32]; // anonymous local
+
+    // error: Unsupported("slice patterns")
+    check slice := &'_0 mut [u32]
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_5)
+    _5 = ()
+    check _5 := ()
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_live(rest)
+    storage_live(_3)
+    storage_live(_6)
+    lifetime_start('1)
+    _6 = noretag read slice.metadata
+    check _6 := usize
+    storage_live(_7)
+    _7 = move _6 ub.- const 0usize
+    check _6 := ∅
+    check _7 := usize
+    storage_dead(_6)
+    _3 = noretag move _7
+    check _7 := ∅
+    check _3 := usize
+    storage_dead(_7)
+    storage_live(_4)
+    storage_live(_8)
+    _8 = noretag read _3
+    check _8 := usize
+    storage_live(_9)
+    _9 = move _8 ub.- const 0usize
+    check _8 := ∅
+    check _9 := usize
+    storage_dead(_8)
+    _4 = noretag move _9
+    check _9 := ∅
+    check _4 := usize
+    storage_dead(_9)
+    storage_live(_10)
+    _10 = noretag read _4
+    check _10 := usize
+    storage_live(_11)
+    _11 = &'3 mut (*slice)[const 0usize..-const 0usize] with_metadata(move _10)
+    // error: Unsupported("slice patterns")
+    storage_dead(_10)
+    rest = noretag move _11
+    storage_dead(_11)
+    _0 = const ()
+    storage_dead(rest)
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(slice)
+    return
+}
+
+
+
