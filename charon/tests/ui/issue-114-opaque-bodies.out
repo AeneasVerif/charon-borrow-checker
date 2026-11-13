@@ -96,10 +96,10 @@ where
     storage_live(_0)
     storage_live(_3)
     storage_live(_4)
-    _4 = &(*self) with_metadata(read self.metadata)
+    _4 = &'6 (*self) with_metadata(read self.metadata)
     storage_live(_5)
-    _5 = &(*other) with_metadata(read other.metadata)
-    _3 = TraitClause0::eq<'8, '9>(move _4, move _5)
+    _5 = &'7 (*other) with_metadata(read other.metadata)
+    _3 = TraitClause0::eq<'10, '11>(move _4, move _5)
     ↳⚡ storage_dead(other)
         storage_dead(self)
         unwind_continue

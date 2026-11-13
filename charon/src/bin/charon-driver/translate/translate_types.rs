@@ -195,11 +195,11 @@ impl<'tcx, 'ctx> ItemTransCtx<'tcx, 'ctx> {
 
             hax::TyKind::Adt(adt) => {
                 let tref = self.translate_type_decl_ref(span, &adt.item)?;
-                TyKind::Adt(tref)
+                TyKind::Adt(tref, None)
             }
             hax::TyKind::Str(str_ty) => {
                 let tref = self.translate_type_decl_ref(span, &str_ty.item)?;
-                TyKind::Adt(tref)
+                TyKind::Adt(tref, None)
             }
             hax::TyKind::Array(array) => {
                 let item_ref = &array.item;
@@ -214,6 +214,7 @@ impl<'tcx, 'ctx> ItemTransCtx<'tcx, 'ctx> {
                     args.types.pop().unwrap(),
                     args.const_generics.pop().unwrap(),
                     item_ty_is_sized,
+                    None,
                 )
             }
             hax::TyKind::Pat(pattern) => {
@@ -230,11 +231,11 @@ impl<'tcx, 'ctx> ItemTransCtx<'tcx, 'ctx> {
                 };
                 let mut args = self.translate_generic_args_without_trait_refs(span, item_ref)?;
                 assert!(args.types.len() == 1);
-                TyKind::Slice(args.types.pop().unwrap(), item_ty_is_sized)
+                TyKind::Slice(args.types.pop().unwrap(), item_ty_is_sized, None)
             }
             hax::TyKind::Tuple(tuple) => {
                 let tref = self.translate_type_decl_ref(span, &tuple.item)?;
-                TyKind::Adt(tref)
+                TyKind::Adt(tref, None)
             }
             hax::TyKind::Ref(reference) => {
                 trace!("Ref");
@@ -246,7 +247,7 @@ impl<'tcx, 'ctx> ItemTransCtx<'tcx, 'ctx> {
                 } else {
                     RefKind::Shared
                 };
-                TyKind::Ref(region, ty, kind)
+                TyKind::Ref(kind, region, ty, None)
             }
             hax::TyKind::RawPtr(ptr) => {
                 trace!("RawPtr: {:?}", (&ptr.ty, &ptr.mutbl));
@@ -269,7 +270,7 @@ impl<'tcx, 'ctx> ItemTransCtx<'tcx, 'ctx> {
 
             hax::TyKind::Foreign(foreign) => {
                 let tref = self.translate_type_decl_ref(span, &foreign.item)?;
-                TyKind::Adt(tref)
+                TyKind::Adt(tref, None)
             }
 
             hax::TyKind::FnPtr(fn_ptr) => {
@@ -285,7 +286,7 @@ impl<'tcx, 'ctx> ItemTransCtx<'tcx, 'ctx> {
             }
             hax::TyKind::Closure(args) => {
                 let tref = self.translate_closure_type_ref(span, &args.item)?;
-                TyKind::Adt(tref)
+                TyKind::Adt(tref, None)
             }
 
             hax::TyKind::DynTrait(dyn_trait) => {

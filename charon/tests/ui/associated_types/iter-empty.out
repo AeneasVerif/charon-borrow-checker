@@ -139,11 +139,11 @@ fn g()
     storage_live(_4)
     _4 = []
     _3 = Empty { _0: move _4 }
-    _2 = &two-phase-mut _3
+    _2 = &'2 two-phase-mut _3
     storage_dead(_4)
     storage_live(_5)
     _5 = F {  }
-    _1 = impl_Iter_for_Empty::map<'5, (), (), F>[{built_in impl Sized for ()}, {built_in impl Sized for ()}, {built_in impl Sized for F}, impl_Apply_unit_for_F](move _2, move _5)
+    _1 = impl_Iter_for_Empty::map<'6, (), (), F>[{built_in impl Sized for ()}, {built_in impl Sized for ()}, {built_in impl Sized for F}, impl_Apply_unit_for_F](move _2, move _5)
     ↳⚡ unwind_continue
     storage_dead(_5)
     storage_dead(_2)

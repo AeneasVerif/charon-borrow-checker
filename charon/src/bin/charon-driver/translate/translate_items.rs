@@ -570,7 +570,7 @@ impl<'tcx> ItemTransCtx<'tcx, '_> {
 
         // Translate the function signature
         trace!("Translating function signature");
-        let signature = match &def.kind {
+        let mut signature = match &def.kind {
             hax::FullDefKind::Fn(f) => self.translate_fun_sig(span, &f.sig().value)?,
             hax::FullDefKind::AssocFn(f) => self.translate_fun_sig(span, &f.sig().value)?,
             hax::FullDefKind::Const(_)
@@ -638,6 +638,11 @@ impl<'tcx> ItemTransCtx<'tcx, '_> {
             // here.
             self.build_box_assume_init_into_vec_unsafe(span, def)?
         } else if item_meta.lang_item.as_ref() == Some(&from_rustc::LangItem::DropGlue) {
+            // Like Destruct::drop_glue, this wrapper leaves its pointee uninitialized.
+            let TyKind::Ref(RefKind::Mut, region, ty, _) = signature.inputs[0].kind() else {
+                unreachable!("drop_glue must take a mutable reference")
+            };
+            signature = self.drop_glue_method_sig(ty.clone(), region.clone());
             self.build_drop_glue_body(span, def, &signature)?
         } else if item_meta.opacity.with_private_contents().is_opaque() {
             Body::Opaque

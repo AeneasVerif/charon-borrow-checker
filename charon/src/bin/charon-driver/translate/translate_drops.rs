@@ -139,9 +139,11 @@ impl<'tcx> ItemTransCtx<'tcx, '_> {
         params
     }
 
-    // Small helper to deduplicate. Generates the signature `&'a mut self_ty -> ()`.
+    /// Generate the signature `&'a mut self_ty -> ()`. When borrow-checking, use `&'a mut (bottom
+    /// | self_ty)` instead.
     pub fn drop_glue_method_sig(&self, self_ty: Ty, region: Region) -> FunSig {
-        let self_ref = TyKind::Ref(region, self_ty, RefKind::Mut).into_ty();
+        let promised = self.options.charon_borrow_check.then(Ty::bottom);
+        let self_ref = TyKind::Ref(RefKind::Mut, region, self_ty, promised).into_ty();
         FunSig {
             is_unsafe: true,
             abi: Abi::rust(),

@@ -1,0 +1,213 @@
+# Final LLBC before serialization:
+
+// Full name: alloc::string::String
+#[lang_item(String)]
+pub opaque type String
+
+struct str {
+  _0: [u8],
+}
+
+// Full name: alloc::string::{impl Deref for String}::deref
+pub fn deref<'_0>(_1: &'_0 String) -> &'_0 str
+= <opaque>
+
+struct () {}
+
+// Full name: test_crate::S
+struct S {
+  field: String,
+}
+
+// Full name: test_crate::{S}::f
+fn f<'_0>(self: &'_0 mut S) -> &'_0 str
+{
+    let mut _0: &'0 str; // return
+        where _0 :< &'_0 str;
+    let self: &'1 mut S; // arg #1
+        where self :< &'_0 mut S;
+    let a: &'2 mut String; // local
+    let _3: (); // anonymous local
+    let mut _4: bool; // anonymous local
+    let _5: &'3 str; // anonymous local
+    let mut _6: &'4 String; // anonymous local
+    let _7: &'5 str; // anonymous local
+    let mut _8: &'6 String; // anonymous local
+    let _9: &'7 String; // anonymous local
+
+    set self := &'_0 mut S
+    storage_live(_0)
+    storage_live(a)
+    lifetime_start('1)
+    lifetime_start('8)
+    lifetime_start('9)
+    set '_0 <= '9
+    set '9 <= '_0
+    a = &'8 mut (*self).field
+    set self := &'_0 mut (S | S { field: mut_loan '8 String, .. })
+    set a := &'8 mut String
+    fake_read(a)
+    storage_live(_3)
+    storage_live(_4)
+    _4 = const false
+    set _4 := bool
+    if move _4 {
+        set _4 := ∅
+        set _0 := ∅
+        set self := &'_0 mut (S | S { field: mut_loan '8 String, .. })
+        set a := &'8 mut String
+        set _3 := ∅
+        storage_live(_5)
+        storage_live(_6)
+        lifetime_start('2)
+        lifetime_start('10)
+        _6 = &'10 (*a)
+        set a := &'8 mut (String | shared_loan '10 String)
+        set _6 := &'10 String
+        lifetime_start('11)
+        set '11 <= '10
+        _5 = deref<'11>(move _6)
+        ↳⚡ set _6 := ∅
+            set _0 := ∅
+            set self := &'_0 mut (S | S { field: mut_loan '8 String, .. })
+            set a := &'8 mut (String | shared_loan '10 String)
+            set _3 := ∅
+            set _4 := ∅
+            set _5 := ∅
+            set '8 <= '_0
+            storage_dead(self)
+            storage_dead(_6)
+            storage_dead(_5)
+            storage_dead(_4)
+            storage_dead(_3)
+            set '10 <= '8
+            storage_dead(a)
+            storage_dead(_0)
+            unwind_continue
+        set _5 := &'11 str
+        set _6 := ∅
+        set _0 := ∅
+        set self := &'_0 mut (S | S { field: mut_loan '8 String, .. })
+        set a := &'8 mut (String | shared_loan '10 String)
+        set _3 := ∅
+        set _4 := ∅
+        lifetime_start('3)
+        lifetime_start('12)
+        set '12 <= '11
+        lifetime_start('13)
+        set '_0 <= '13
+        set '13 <= '12
+        _0 = &'12 (*_5) with_metadata(read _5.metadata)
+        set _0 := &'12 str
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        lifetime_start('14)
+        lifetime_start('15)
+        set '14 <= '12
+        lifetime_start('16)
+        set '_0 <= '16
+        set '16 <= '14
+        set _0 :< &'14 str
+        set '8 <= '15
+        lifetime_start('17)
+        set '_0 <= '17
+        set '17 <= '_0
+        set self :< &'_0 mut (S | S { field: mut_loan '15 String, .. })
+        set '10 <= '8
+        set a :< ⊥
+    } else {
+        set _4 := ∅
+        set _0 := ∅
+        set self := &'_0 mut (S | S { field: mut_loan '8 String, .. })
+        set a := &'8 mut String
+        set _3 := ∅
+        _3 = const ()
+        set _3 := ()
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_live(_7)
+        storage_live(_8)
+        storage_live(_9)
+        lifetime_start('18)
+        set '_0 <= '18
+        set '18 <= '_0
+        set self :< &'_0 mut (S | S { field: String, .. })
+        set a :< ⊥
+        lifetime_end('8)
+        lifetime_start('1)
+        lifetime_start('19)
+        lifetime_start('20)
+        set '_0 <= '20
+        set '20 <= '_0
+        _9 = &'19 (*self).field
+        set self := &'_0 mut (S | S { field: shared_loan '19 String, .. })
+        set _9 := &'19 String
+        lifetime_start('7)
+        lifetime_start('21)
+        set '21 <= '19
+        _8 = &'21 (*_9)
+        set _8 := &'21 String
+        lifetime_start('22)
+        set '22 <= '21
+        _7 = deref<'22>(move _8)
+        ↳⚡ set _8 := ∅
+            set _0 := ∅
+            set self := &'_0 mut (S | S { field: shared_loan '19 String, .. })
+            set a := ⊥
+            set _7 := ∅
+            set _9 := &'19 String
+            set '19 <= '_0
+            storage_dead(self)
+            storage_dead(_9)
+            storage_dead(_8)
+            storage_dead(_7)
+            storage_dead(a)
+            storage_dead(_0)
+            unwind_continue
+        set _7 := &'22 str
+        set _8 := ∅
+        set _0 := ∅
+        set self := &'_0 mut (S | S { field: shared_loan '19 String, .. })
+        set a := ⊥
+        set _9 := &'19 String
+        lifetime_start('5)
+        lifetime_start('23)
+        set '23 <= '22
+        lifetime_start('24)
+        set '_0 <= '24
+        set '24 <= '23
+        _0 = &'23 (*_7) with_metadata(read _7.metadata)
+        set _0 := &'23 str
+        storage_dead(_8)
+        storage_dead(_9)
+        storage_dead(_7)
+        lifetime_start('14)
+        lifetime_start('15)
+        set '14 <= '23
+        lifetime_start('25)
+        set '_0 <= '25
+        set '25 <= '14
+        set _0 :< &'14 str
+        set '19 <= '15
+        lifetime_start('26)
+        set '_0 <= '26
+        set '26 <= '_0
+        set self :< &'_0 mut (S | S { field: mut_loan '15 String, .. })
+    }
+    set _0 := &'14 str
+    set self := &'_0 mut (S | S { field: mut_loan '15 String, .. })
+    set a := ⊥
+    storage_dead(a)
+    set '15 <= '_0
+    storage_dead(self)
+    lifetime_start('27)
+    set '_0 <= '27
+    set '27 <= '_0
+    set _0 :< &'_0 str
+    return
+}
+
+
+

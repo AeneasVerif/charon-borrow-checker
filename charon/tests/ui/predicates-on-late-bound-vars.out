@@ -96,7 +96,7 @@ fn wrap<'a>(x: &'a u32) -> Option<&'a u32>[{built_in impl Sized for &'a u32}]
 
     storage_live(_0)
     storage_live(_2)
-    _2 = &(*x)
+    _2 = &'14 (*x)
     _0 = Option::Some { _0: move _2 }
     storage_dead(_2)
     storage_dead(x)
@@ -114,7 +114,7 @@ where
 
     storage_live(_0)
     storage_live(_2)
-    _2 = &(*x)
+    _2 = &'14 (*x)
     _0 = Option::Some { _0: move _2 }
     storage_dead(_2)
     storage_dead(x)
@@ -138,11 +138,11 @@ fn foo()
     storage_live(_2)
     storage_live(_3)
     // `try_borrow` has a type that includes predicates on late bound regions.
-    _3 = &ref_b
-    _2 = try_borrow<'17, bool>[{built_in impl MetaSized for bool}](move _3)
+    _3 = &'14 ref_b
+    _2 = try_borrow<'18, bool>[{built_in impl MetaSized for bool}](move _3)
     ↳⚡ unwind_continue
     storage_dead(_3)
-    conditional_drop[drop_glue<'37, Ref<'30, bool>[{built_in impl MetaSized for bool}], BorrowError>[{built_in impl Sized for Ref<'30, bool>[{built_in impl MetaSized for bool}]}, {built_in impl Sized for BorrowError}]] _2
+    conditional_drop[drop_glue<'38, Ref<'31, bool>[{built_in impl MetaSized for bool}], BorrowError>[{built_in impl Sized for Ref<'31, bool>[{built_in impl MetaSized for bool}]}, {built_in impl Sized for BorrowError}]] _2
     ↳⚡ unwind_continue
     storage_dead(_2)
     _0 = ()

@@ -47,14 +47,14 @@ pub fn SLICE_HOLDER() -> Option::<&'_ [u64]>
     let _3: &'4 [u64; 1usize]; // anonymous local
     let mut _4: &'5 [u64; 1usize]; // anonymous local
     let mut _5: &'6 [u64; 1usize]; // anonymous local
-    let mut _6: &'8 [u64; 1usize]; // anonymous local
+    let mut _6: &'10 [u64; 1usize]; // anonymous local
     let mut _7: [u64; 1usize]; // anonymous local
 
     storage_live(_5)
     storage_live(_6)
     storage_live(_7)
     _7 = read ARR
-    _6 = &_7
+    _6 = &'11 _7
     _5 = move _6
     storage_live(_0)
     storage_live(_4)
@@ -62,9 +62,9 @@ pub fn SLICE_HOLDER() -> Option::<&'_ [u64]>
     storage_live(_2)
     storage_live(_3)
     _4 = move _5
-    _3 = &(*_4)
-    _2 = &(*_3)
-    _1 = unsize_cast<&'7 [u64], 1usize>(move _2)
+    _3 = &'7 (*_4)
+    _2 = &'8 (*_3)
+    _1 = unsize_cast<&'9 [u64], 1usize>(move _2)
     storage_dead(_2)
     _0 = Option::<&'_ [u64]>::Some { _0: move _1 }
     storage_dead(_1)

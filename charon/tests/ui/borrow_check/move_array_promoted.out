@@ -1,0 +1,9 @@
+warning: `--exclude` makes `--charon-borrow-check` unsound: missing declarations cannot participate in typechecking; use `--opaque` instead
+
+error: borrow checking unexpectedly failed: BorrowCheck("cannot move out of an array or slice")
+  --> tests/ui/borrow_check/move_array_promoted.rs:11:5
+   |
+11 |     &([Empty][0],);
+   |     ^^^^^^^^^^^^^^
+
+ERROR Charon failed to translate this code (1 errors)

@@ -73,8 +73,11 @@ fn main()
 {
     let mut _0: (); // return
     let mut _1: u8; // anonymous local
+        where _1 :< u8;
     let mut _2: u8; // anonymous local
+        where _2 :< u8;
     let mut _3: u8; // anonymous local
+        where _3 :< u8;
     let _4: u8; // anonymous local
     let _5: u8; // anonymous local
     let _6: u8; // anonymous local

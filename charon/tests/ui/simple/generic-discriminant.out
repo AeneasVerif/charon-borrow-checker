@@ -123,7 +123,7 @@ where
     storage_live(_0)
     storage_live(_2)
     storage_live(_3)
-    _3 = &(*v)
+    _3 = &'3 (*v)
     _2 = @discriminant((*_3))
     storage_dead(_3)
     _0 = Discriminant { 0: move _2 }
@@ -144,8 +144,8 @@ where
 
     storage_live(_0)
     storage_live(_2)
-    _2 = &(*x)
-    _0 = discriminant<'6, T>[TraitClause0](move _2)
+    _2 = &'3 (*x)
+    _0 = discriminant<'7, T>[TraitClause0](move _2)
     ↳⚡ storage_dead(x)
         unwind_continue
     storage_dead(_2)

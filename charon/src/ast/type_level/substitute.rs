@@ -251,9 +251,7 @@ pub trait TyVisitable: Sized + AstVisitable {
     /// Note: if `self` is an item that comes from a `TraitDecl`, you must use
     /// `substitute_with_self` or `substitute_inner_binder`, otherwise you'll get panics.
     fn substitute(self, generics: &GenericArgs) -> Self {
-        SubstVisitor::new(generics, None, false)
-            .visit(self)
-            .unwrap()
+        self.try_substitute(generics).unwrap()
     }
     /// Substitute the generic variables inside `self` by replacing them with the provided values.
     /// This is appropriate when substituting an inner binder.

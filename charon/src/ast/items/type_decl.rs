@@ -286,9 +286,10 @@ impl PtrMetadata {
             PtrMetadata::None => Ty::mk_unit(),
             PtrMetadata::Length => Ty::mk_usize(),
             PtrMetadata::VTable(type_decl_ref) => Ty::new(TyKind::Ref(
-                Region::Static,
-                Ty::new(TyKind::Adt(type_decl_ref)),
                 RefKind::Shared,
+                Region::Static,
+                Ty::new(TyKind::Adt(type_decl_ref, None)),
+                None,
             )),
             PtrMetadata::InheritFrom(ty) => Ty::new(TyKind::PtrMetadata(ty)),
         }

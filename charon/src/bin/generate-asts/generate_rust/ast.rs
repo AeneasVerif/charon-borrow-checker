@@ -146,11 +146,11 @@ impl Generator<'_> {
     pub(super) fn fmt_generated_type(&self, f: &mut fmt::Formatter<'_>, ty: &Ty) -> fmt::Result {
         match ty.kind() {
             TyKind::Scalar(scalar) => write!(f, "{scalar}"),
-            TyKind::Adt(tref) => self.fmt_generated_adt_type(f, tref),
-            TyKind::Array(ty, ..) | TyKind::Slice(ty, _) => {
+            TyKind::Adt(tref, _) => self.fmt_generated_adt_type(f, tref),
+            TyKind::Array(ty, ..) | TyKind::Slice(ty, ..) => {
                 write!(f, "Vec<{}>", self.generated_type(ty))
             }
-            TyKind::Ref(_, ty, _) => self.fmt_generated_type(f, ty),
+            TyKind::Ref(_, _, ty, _) => self.fmt_generated_type(f, ty),
             TyKind::Never => write!(f, "()"),
             unsupported => self.unsupported_type(format!("{unsupported:?}")),
         }

@@ -287,9 +287,9 @@ where
     _3 = TraitClause1::use_item_provided<Clause2_Item>[TraitClause2](move _4)
     ↳⚡ storage_dead(x)
         unwind_continue
-    _2 = &_3
+    _2 = &'22 _3
     storage_dead(_4)
-    _0 = TraitClause2::ImpliedClause1::ImpliedClause1::clone<'33>(move _2)
+    _0 = TraitClause2::ImpliedClause1::ImpliedClause1::clone<'34>(move _2)
     ↳⚡ storage_dead(x)
         unwind_continue
     storage_dead(_2)

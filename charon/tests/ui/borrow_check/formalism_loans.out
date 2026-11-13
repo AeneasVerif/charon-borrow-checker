@@ -1,0 +1,1470 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::mem::drop
+#[diagnostic_item("mem_drop")]
+pub fn drop<T>(_1: T)
+where
+    TraitClause0: (T: Destruct),
+= <opaque>
+
+// Full name: alloc::string::String
+#[lang_item(String)]
+pub opaque type String
+
+// Full name: alloc::string::String::{impl Destruct for String}::drop_glue
+unsafe fn impl_Destruct_for_String::drop_glue<'_0>(_1: &'_0 mut (⊥ | String))
+= <opaque>
+
+// Full name: alloc::string::String::{impl Destruct for String}
+impl "impl_Destruct_for_String" Destruct for String {
+    fn drop_glue<'_0_1> = impl_Destruct_for_String::drop_glue<'_0_1>
+    non-dyn-compatible
+}
+
+// Full name: alloc::string::{String}::new
+#[diagnostic_item("string_new")]
+pub fn new() -> String
+= <opaque>
+
+// Full name: alloc::string::{String}::as_bytes
+pub fn as_bytes<'_0>(_1: &'_0 String) -> &'_0 [u8]
+= <opaque>
+
+struct str {
+  _0: [u8],
+}
+
+// Full name: alloc::string::{impl From<&'_0 str> for String}::from
+pub fn from<'_0>(_1: &'_0 str) -> String
+= <opaque>
+
+struct (_, _)<A, B> {
+  _0: A,
+  _1: B,
+}
+
+// Full name: (_, _)::{impl Destruct for (A, B)}::drop_glue
+unsafe fn impl_Destruct_for_tuple::drop_glue<'_0, A, B>(_1: &'_0 mut (⊥ | (A, B)))
+where
+    Outlives0: (A: '_0),
+    Outlives1: (B: '_0),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let _1: &'0 mut (A, B); // arg #1
+        where _1 :< &'_0 mut (⊥ | (A, B));
+
+    set _1 := &'_0 mut (⊥ | (A, B))
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    lifetime_start('1)
+    set '1 <= 'lub<A>
+    lifetime_start('2)
+    set '_0 <= '2
+    set '2 <= '_0
+    drop[{built_in impl Destruct for A}::drop_glue<'1>] (*_1)._0
+    ↳⚡ set _1 := &'_0 mut (⊥ | (⊥, B))
+        set _0 := ()
+        lifetime_start('6)
+        set '6 <= 'lub<B>
+        lifetime_start('7)
+        set '_0 <= '7
+        set '7 <= '_0
+        drop[{built_in impl Destruct for B}::drop_glue<'6>] (*_1)._1
+        ↳⚡ set _1 := &'_0 mut (⊥ | (⊥, ⊥))
+            set _0 := ()
+            storage_dead(_1)
+            unwind_terminate
+        set _1 := &'_0 mut (⊥ | (⊥, ⊥))
+        set _0 := ()
+        lifetime_start('8)
+        set '_0 <= '8
+        set '8 <= '_0
+        set _0 := ()
+        set _1 := &'_0 mut (⊥ | (⊥, ⊥))
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    set _1 := &'_0 mut (⊥ | (⊥, B))
+    set _0 := ()
+    lifetime_start('3)
+    set '3 <= 'lub<B>
+    lifetime_start('4)
+    set '_0 <= '4
+    set '4 <= '_0
+    drop[{built_in impl Destruct for B}::drop_glue<'3>] (*_1)._1
+    ↳⚡ set _1 := &'_0 mut (⊥ | (⊥, ⊥))
+        set _0 := ()
+        lifetime_start('5)
+        set '_0 <= '5
+        set '5 <= '_0
+        set _0 := ()
+        set _1 := &'_0 mut (⊥ | (⊥, ⊥))
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    set _1 := &'_0 mut (⊥ | (⊥, ⊥))
+    set _0 := ()
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::reborrow_through_shared
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn reborrow_through_shared() -> u8
+{
+    let mut _0: u8; // return
+        where _0 :< u8;
+    let mut x: String; // local
+    let m: &'4 mut String; // local
+    let r: &'7 &'8 mut String; // local
+    let s: &'10 String; // local
+    let _5: (); // anonymous local
+    let mut _6: String; // anonymous local
+    let mut _7: &'12 [u8]; // anonymous local
+    let mut _8: &'13 String; // anonymous local
+    let _9: usize; // anonymous local
+    let mut _10: usize; // anonymous local
+    let mut _11: bool; // anonymous local
+
+    // error: BorrowCheck("cannot project a bottom")
+    storage_live(_0)
+    storage_live(_10)
+    storage_live(_11)
+    storage_live(x)
+    lifetime_start('1)
+    x = from<'1>(const &"hi" with_metadata(2usize))
+    ↳⚡ storage_dead(_11)
+        storage_dead(_10)
+        unwind_continue
+    set x := String
+    set _0 := ∅
+    set x := String
+    set _10 := ∅
+    set _11 := ∅
+    fake_read(x)
+    storage_live(m)
+    lifetime_start('20)
+    m = &'20 mut x
+    set x := mut_loan '20 String
+    set m := &'20 mut String
+    fake_read(m)
+    storage_live(r)
+    lifetime_start('4)
+    lifetime_start('21)
+    r = &'21 m
+    set m := shared_loan '21 &'20 mut String
+    set r := &'21 &'20 mut String
+    fake_read(r)
+    storage_live(s)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('22)
+    lifetime_start('23)
+    set '23 <= '21
+    set '23 <= '20
+    s = &'23 (*(*r))
+    set s := &'23 String
+    fake_read(s)
+    storage_live(_5)
+    storage_live(_6)
+    set x :< String
+    set m :< shared_loan '21 ⊥
+    set r :< &'21 ⊥
+    set s :< ⊥
+    lifetime_end('20)
+    lifetime_end('23)
+    _6 = move x
+    set x := ∅
+    set _6 := String
+    _5 = drop<String>[impl_Destruct_for_String](move _6)
+    ↳⚡ storage_dead(_11)
+        storage_dead(_10)
+        unwind_continue
+    set _5 := ()
+    set _6 := ∅
+    set _0 := ∅
+    set x := ∅
+    set m := shared_loan '21 ⊥
+    set r := &'21 ⊥
+    set s := ⊥
+    set _5 := ()
+    set _6 := ∅
+    set _10 := ∅
+    set _11 := ∅
+    storage_dead(_6)
+    storage_dead(_5)
+    storage_live(_7)
+    storage_live(_8)
+    _8 = &'24 (*s)
+    // error: BorrowCheck("cannot project a bottom")
+    _7 = as_bytes<'28>(move _8)
+    ↳⚡ storage_dead(_11)
+        storage_dead(_10)
+        unwind_continue
+    storage_dead(_8)
+    storage_live(_9)
+    _9 = const 0usize
+    _10 = noretag copy _7.metadata
+    _11 = copy _9 < copy _10
+    assert(move _11 == true) (bounds_check) else panic
+    ↳⚡ storage_dead(_11)
+        storage_dead(_10)
+        unwind_continue
+    _0 = copy (*_7)[copy _9]
+    storage_dead(s)
+    storage_dead(r)
+    storage_dead(m)
+    storage_dead(x)
+    storage_dead(_9)
+    storage_dead(_7)
+    storage_dead(_11)
+    storage_dead(_10)
+    return
+}
+
+// Full name: test_crate::reborrow_from_shared_loan
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn reborrow_from_shared_loan() -> u8
+{
+    let mut _0: u8; // return
+        where _0 :< u8;
+    let mut x: String; // local
+    let m: &'4 mut String; // local
+    let r: &'7 &'8 mut String; // local
+    let s: &'10 String; // local
+    let _5: (); // anonymous local
+    let mut _6: String; // anonymous local
+    let mut _7: &'12 [u8]; // anonymous local
+    let mut _8: &'13 String; // anonymous local
+    let _9: usize; // anonymous local
+    let mut _10: usize; // anonymous local
+    let mut _11: bool; // anonymous local
+
+    // error: BorrowCheck("cannot project a bottom")
+    storage_live(_0)
+    storage_live(_10)
+    storage_live(_11)
+    storage_live(x)
+    lifetime_start('1)
+    x = from<'1>(const &"hi" with_metadata(2usize))
+    ↳⚡ storage_dead(_11)
+        storage_dead(_10)
+        unwind_continue
+    set x := String
+    set _0 := ∅
+    set x := String
+    set _10 := ∅
+    set _11 := ∅
+    fake_read(x)
+    storage_live(m)
+    lifetime_start('19)
+    m = &'19 mut x
+    set x := mut_loan '19 String
+    set m := &'19 mut String
+    fake_read(m)
+    storage_live(r)
+    lifetime_start('4)
+    lifetime_start('20)
+    r = &'20 m
+    set m := shared_loan '20 &'19 mut String
+    set r := &'20 &'19 mut String
+    fake_read(r)
+    storage_live(s)
+    lifetime_start('4)
+    lifetime_start('21)
+    set '21 <= '20
+    set '21 <= '19
+    s = &'21 (*m)
+    set s := &'21 String
+    fake_read(s)
+    storage_live(_5)
+    storage_live(_6)
+    set x :< String
+    set m :< shared_loan '20 ⊥
+    set r :< &'20 ⊥
+    set s :< ⊥
+    lifetime_end('19)
+    lifetime_end('21)
+    _6 = move x
+    set x := ∅
+    set _6 := String
+    _5 = drop<String>[impl_Destruct_for_String](move _6)
+    ↳⚡ storage_dead(_11)
+        storage_dead(_10)
+        unwind_continue
+    set _5 := ()
+    set _6 := ∅
+    set _0 := ∅
+    set x := ∅
+    set m := shared_loan '20 ⊥
+    set r := &'20 ⊥
+    set s := ⊥
+    set _5 := ()
+    set _6 := ∅
+    set _10 := ∅
+    set _11 := ∅
+    storage_dead(_6)
+    storage_dead(_5)
+    storage_live(_7)
+    storage_live(_8)
+    _8 = &'22 (*s)
+    // error: BorrowCheck("cannot project a bottom")
+    _7 = as_bytes<'26>(move _8)
+    ↳⚡ storage_dead(_11)
+        storage_dead(_10)
+        unwind_continue
+    storage_dead(_8)
+    storage_live(_9)
+    _9 = const 0usize
+    _10 = noretag copy _7.metadata
+    _11 = copy _9 < copy _10
+    assert(move _11 == true) (bounds_check) else panic
+    ↳⚡ storage_dead(_11)
+        storage_dead(_10)
+        unwind_continue
+    _0 = copy (*_7)[copy _9]
+    storage_dead(s)
+    storage_dead(r)
+    storage_dead(m)
+    storage_dead(x)
+    storage_dead(_9)
+    storage_dead(_7)
+    storage_dead(_11)
+    storage_dead(_10)
+    return
+}
+
+// Full name: test_crate::reborrow_through_two_mutable_borrows
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn reborrow_through_two_mutable_borrows() -> u8
+{
+    let mut _0: u8; // return
+        where _0 :< u8;
+    let mut x: String; // local
+    let mut m: &'4 mut String; // local
+    let n: &'7 mut &'8 mut String; // local
+    let r: &'12 &'13 mut &'14 mut String; // local
+    let s: &'16 String; // local
+    let _6: (); // anonymous local
+    let mut _7: String; // anonymous local
+    let mut _8: &'18 [u8]; // anonymous local
+    let mut _9: &'19 String; // anonymous local
+    let _10: usize; // anonymous local
+    let mut _11: usize; // anonymous local
+    let mut _12: bool; // anonymous local
+
+    // error: BorrowCheck("cannot project a bottom")
+    storage_live(_0)
+    storage_live(_11)
+    storage_live(_12)
+    storage_live(x)
+    lifetime_start('1)
+    x = from<'1>(const &"hi" with_metadata(2usize))
+    ↳⚡ storage_dead(_12)
+        storage_dead(_11)
+        unwind_continue
+    set x := String
+    set _0 := ∅
+    set x := String
+    set _11 := ∅
+    set _12 := ∅
+    fake_read(x)
+    storage_live(m)
+    lifetime_start('28)
+    m = &'28 mut x
+    set x := mut_loan '28 String
+    set m := &'28 mut String
+    fake_read(m)
+    storage_live(n)
+    lifetime_start('4)
+    lifetime_start('29)
+    lifetime_start('44)
+    n = &'29 mut m
+    set m := mut_loan '29 &'44 mut String
+    set n := &'29 mut (&'44 mut String | &'28 mut String)
+    fake_read(n)
+    storage_live(r)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('30)
+    r = &'30 n
+    set n := shared_loan '30 &'29 mut (&'44 mut String | &'28 mut String)
+    set r := &'30 &'29 mut (&'44 mut String | &'28 mut String)
+    fake_read(r)
+    storage_live(s)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('14)
+    lifetime_start('31)
+    lifetime_start('32)
+    lifetime_start('33)
+    lifetime_start('34)
+    set '34 <= '30
+    set '34 <= '29
+    set '34 <= '28
+    s = &'34 (*(*(*r)))
+    set s := &'34 String
+    fake_read(s)
+    storage_live(_6)
+    storage_live(_7)
+    set x :< String
+    set n :< shared_loan '30 &'29 mut (&'44 mut String | ⊥)
+    set r :< &'30 &'29 mut (&'44 mut String | ⊥)
+    set s :< ⊥
+    lifetime_end('28)
+    lifetime_end('34)
+    _7 = move x
+    set x := ∅
+    set _7 := String
+    _6 = drop<String>[impl_Destruct_for_String](move _7)
+    ↳⚡ storage_dead(_12)
+        storage_dead(_11)
+        unwind_continue
+    set _6 := ()
+    set _7 := ∅
+    set _0 := ∅
+    set x := ∅
+    set m := mut_loan '29 &'44 mut String
+    set n := shared_loan '30 &'29 mut (&'44 mut String | ⊥)
+    set r := &'30 &'29 mut (&'44 mut String | ⊥)
+    set s := ⊥
+    set _6 := ()
+    set _7 := ∅
+    set _11 := ∅
+    set _12 := ∅
+    storage_dead(_7)
+    storage_dead(_6)
+    storage_live(_8)
+    storage_live(_9)
+    _9 = &'35 (*s)
+    // error: BorrowCheck("cannot project a bottom")
+    _8 = as_bytes<'39>(move _9)
+    ↳⚡ storage_dead(_12)
+        storage_dead(_11)
+        unwind_continue
+    storage_dead(_9)
+    storage_live(_10)
+    _10 = const 0usize
+    _11 = noretag copy _8.metadata
+    _12 = copy _10 < copy _11
+    assert(move _12 == true) (bounds_check) else panic
+    ↳⚡ storage_dead(_12)
+        storage_dead(_11)
+        unwind_continue
+    _0 = copy (*_8)[copy _10]
+    storage_dead(s)
+    storage_dead(r)
+    storage_dead(n)
+    storage_dead(m)
+    storage_dead(x)
+    storage_dead(_10)
+    storage_dead(_8)
+    storage_dead(_12)
+    storage_dead(_11)
+    return
+}
+
+// Full name: test_crate::reborrow_through_two_mutable_borrows_end_middle
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn reborrow_through_two_mutable_borrows_end_middle() -> u8
+{
+    let mut _0: u8; // return
+        where _0 :< u8;
+    let mut x: String; // local
+    let mut m: &'4 mut String; // local
+    let n: &'7 mut &'8 mut String; // local
+    let r: &'12 &'13 mut &'14 mut String; // local
+    let s: &'16 String; // local
+    let _6: (); // anonymous local
+    let mut _7: &'17 mut String; // anonymous local
+    let mut _8: &'19 [u8]; // anonymous local
+    let mut _9: &'20 String; // anonymous local
+    let _10: usize; // anonymous local
+    let mut _11: usize; // anonymous local
+    let mut _12: bool; // anonymous local
+
+    // error: BorrowCheck("cannot project a bottom")
+    storage_live(_0)
+    storage_live(_11)
+    storage_live(_12)
+    storage_live(x)
+    lifetime_start('1)
+    x = from<'1>(const &"hi" with_metadata(2usize))
+    ↳⚡ storage_dead(_12)
+        storage_dead(_11)
+        unwind_continue
+    set x := String
+    set _0 := ∅
+    set x := String
+    set _11 := ∅
+    set _12 := ∅
+    fake_read(x)
+    storage_live(m)
+    lifetime_start('29)
+    m = &'29 mut x
+    set x := mut_loan '29 String
+    set m := &'29 mut String
+    fake_read(m)
+    storage_live(n)
+    lifetime_start('4)
+    lifetime_start('30)
+    lifetime_start('57)
+    n = &'30 mut m
+    set m := mut_loan '30 &'57 mut String
+    set n := &'30 mut (&'57 mut String | &'29 mut String)
+    fake_read(n)
+    storage_live(r)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('31)
+    r = &'31 n
+    set n := shared_loan '31 &'30 mut (&'57 mut String | &'29 mut String)
+    set r := &'31 &'30 mut (&'57 mut String | &'29 mut String)
+    fake_read(r)
+    storage_live(s)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('14)
+    lifetime_start('32)
+    lifetime_start('33)
+    lifetime_start('34)
+    lifetime_start('35)
+    set '35 <= '31
+    set '35 <= '30
+    set '35 <= '29
+    s = &'35 (*(*(*r)))
+    set s := &'35 String
+    fake_read(s)
+    storage_live(_6)
+    storage_live(_7)
+    set m :< &'57 mut String
+    set '57 <= '29
+    set n :< shared_loan '31 ⊥
+    set r :< &'31 ⊥
+    set s :< ⊥
+    lifetime_end('30)
+    lifetime_end('35)
+    lifetime_start('4)
+    _7 = move m
+    set m := ∅
+    set _7 := &'57 mut String
+    lifetime_start('40)
+    lifetime_start('41)
+    set '40 <= '41
+    set '41 <= '40
+    set '40 <= '57
+    _6 = drop<&'40 mut String>[{built_in impl Destruct for &'41 mut String}](move _7)
+    ↳⚡ drop[impl_Destruct_for_String::drop_glue<'46>] x
+        ↳⚡ storage_dead(_12)
+            storage_dead(_11)
+            unwind_terminate
+        storage_dead(_12)
+        storage_dead(_11)
+        unwind_continue
+    set _6 := ()
+    set _7 := ∅
+    set _0 := ∅
+    set x := mut_loan '29 String
+    set m := ∅
+    set n := shared_loan '31 ⊥
+    set r := &'31 ⊥
+    set s := ⊥
+    set _6 := ()
+    set _7 := ∅
+    set _11 := ∅
+    set _12 := ∅
+    storage_dead(_7)
+    storage_dead(_6)
+    storage_live(_8)
+    storage_live(_9)
+    _9 = &'47 (*s)
+    // error: BorrowCheck("cannot project a bottom")
+    _8 = as_bytes<'51>(move _9)
+    ↳⚡ drop[impl_Destruct_for_String::drop_glue<'46>] x
+        ↳⚡ storage_dead(_12)
+            storage_dead(_11)
+            unwind_terminate
+        storage_dead(_12)
+        storage_dead(_11)
+        unwind_continue
+    storage_dead(_9)
+    storage_live(_10)
+    _10 = const 0usize
+    _11 = noretag copy _8.metadata
+    _12 = copy _10 < copy _11
+    assert(move _12 == true) (bounds_check) else panic
+    ↳⚡ drop[impl_Destruct_for_String::drop_glue<'46>] x
+        ↳⚡ storage_dead(_12)
+            storage_dead(_11)
+            unwind_terminate
+        storage_dead(_12)
+        storage_dead(_11)
+        unwind_continue
+    _0 = copy (*_8)[copy _10]
+    storage_dead(s)
+    storage_dead(r)
+    storage_dead(n)
+    storage_dead(m)
+    drop[impl_Destruct_for_String::drop_glue<'55>] x
+    ↳⚡ storage_dead(_12)
+        storage_dead(_11)
+        unwind_continue
+    storage_dead(x)
+    storage_dead(_10)
+    storage_dead(_8)
+    storage_dead(_12)
+    storage_dead(_11)
+    return
+}
+
+// Full name: test_crate::nested_reborrow
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn nested_reborrow<'c, 'd, 'a, 'b>(x: &'a &'b mut &'c mut u32) -> &'d u32
+where
+    Outlives0: ('c: 'd),
+    Outlives1: ('b: 'a),
+    Outlives2: ('c: 'b),
+{
+    let mut _0: &'1 u32; // return
+        where _0 :< &'d u32;
+    let x: &'8 &'9 mut &'10 mut u32; // arg #1
+        where x :< &'a &'b mut &'c mut u32;
+    let _2: &'11 u32; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'd")
+    set x := &'a &'b mut &'c mut u32
+    storage_live(_0)
+    storage_live(_2)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('17)
+    lifetime_start('18)
+    set '18 <= 'a
+    _2 = &'18 (*(*(*x)))
+    set _2 := &'18 u32
+    lifetime_start('11)
+    lifetime_start('19)
+    set '19 <= '18
+    lifetime_start('25)
+    set 'd <= '25
+    set '25 <= '19
+    _0 = &'19 (*_2)
+    set _0 := &'19 u32
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('26)
+    set 'd <= '26
+    set '26 <= 'd
+    set _0 :< &'d u32
+    // error: BorrowCheck("undeclared outlives relation 'a: 'd")
+    return
+}
+
+// Full name: test_crate::reborrow_inner_shared
+pub fn reborrow_inner_shared<'a, 'b, 'c>(x: &'a &'b mut &'c u32) -> &'c u32
+where
+    Outlives0: ('b: 'a),
+    Outlives1: ('c: 'b),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'c u32;
+    let x: &'1 &'2 mut &'3 u32; // arg #1
+        where x :< &'a &'b mut &'c u32;
+    let _2: &'4 u32; // anonymous local
+
+    set x := &'a &'b mut &'c u32
+    storage_live(_0)
+    storage_live(_2)
+    lifetime_start('1)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    set '8 <= 'c
+    _2 = &'8 (*(*(*x)))
+    set _2 := &'8 u32
+    lifetime_start('4)
+    lifetime_start('9)
+    set '9 <= '8
+    lifetime_start('10)
+    set 'c <= '10
+    set '10 <= '9
+    _0 = &'9 (*_2)
+    set _0 := &'9 u32
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('11)
+    set 'c <= '11
+    set '11 <= 'c
+    set _0 :< &'c u32
+    return
+}
+
+// Full name: test_crate::write_through_mutable_after_reborrow
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn write_through_mutable_after_reborrow<'_0>(m: &'_0 mut u32) -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let m: &'1 mut u32; // arg #1
+        where m :< &'_0 mut u32;
+    let s: &'3 u32; // local
+
+    // error: BorrowCheck("cannot project a bottom")
+    set m := &'_0 mut u32
+    storage_live(_0)
+    storage_live(s)
+    lifetime_start('1)
+    lifetime_start('4)
+    lifetime_start('9)
+    set '_0 <= '9
+    set '9 <= '_0
+    s = &'4 (*m)
+    set m := &'_0 mut (u32 | shared_loan '4 u32)
+    set s := &'4 u32
+    fake_read(s)
+    lifetime_start('10)
+    set '_0 <= '10
+    set '10 <= '_0
+    set m :< &'_0 mut u32
+    set s :< ⊥
+    lifetime_end('4)
+    lifetime_start('11)
+    set '_0 <= '11
+    set '11 <= '_0
+    (*m) = const 42u32
+    _0 = copy (*s)
+    // error: BorrowCheck("cannot project a bottom")
+    storage_dead(s)
+    storage_dead(m)
+    return
+}
+
+// Full name: test_crate::write_through_mutable_after_last_use
+pub fn write_through_mutable_after_last_use<'_0>(m: &'_0 mut u32) -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let m: &'0 mut u32; // arg #1
+        where m :< &'_0 mut u32;
+    let s: &'1 u32; // local
+    let value: u32; // local
+
+    set m := &'_0 mut u32
+    storage_live(_0)
+    storage_live(s)
+    lifetime_start('0)
+    lifetime_start('2)
+    lifetime_start('3)
+    set '_0 <= '3
+    set '3 <= '_0
+    s = &'2 (*m)
+    set m := &'_0 mut (u32 | shared_loan '2 u32)
+    set s := &'2 u32
+    fake_read(s)
+    storage_live(value)
+    lifetime_start('1)
+    value = copy (*s)
+    set value := u32
+    fake_read(value)
+    lifetime_start('4)
+    set '_0 <= '4
+    set '4 <= '_0
+    set m :< &'_0 mut u32
+    set s :< ⊥
+    lifetime_end('2)
+    lifetime_start('5)
+    set '_0 <= '5
+    set '5 <= '_0
+    (*m) = const 42u32
+    _0 = copy value
+    set _0 := u32
+    storage_dead(value)
+    storage_dead(s)
+    storage_dead(m)
+    return
+}
+
+// Full name: test_crate::borrow_outer_tuple
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn borrow_outer_tuple() -> u8
+{
+    let mut _0: u8; // return
+        where _0 :< u8;
+    let mut x: (String, u32); // local
+    let mut _2: String; // anonymous local
+    let a: &'4 String; // local
+    let bytes: &'6 [u8]; // local
+    let mut _5: &'7 String; // anonymous local
+    let b: &'9 (String, u32); // local
+    let mut _7: String; // anonymous local
+    let _8: usize; // anonymous local
+    let mut _9: usize; // anonymous local
+    let mut _10: bool; // anonymous local
+
+    // error: BorrowCheck("cannot project a bottom")
+    storage_live(_0)
+    storage_live(_9)
+    storage_live(_10)
+    storage_live(x)
+    storage_live(_2)
+    lifetime_start('1)
+    _2 = from<'1>(const &"a" with_metadata(1usize))
+    ↳⚡ storage_dead(_10)
+        storage_dead(_9)
+        unwind_continue
+    set _2 := String
+    set _0 := ∅
+    set x := ∅
+    set _2 := String
+    set _9 := ∅
+    set _10 := ∅
+    x = (move _2, const 0u32)
+    set _2 := ∅
+    set x := (String, u32)
+    storage_dead(_2)
+    fake_read(x)
+    storage_live(a)
+    lifetime_start('15)
+    a = &'15 x._0
+    set x := (shared_loan '15 String, u32)
+    set a := &'15 String
+    fake_read(a)
+    storage_live(bytes)
+    storage_live(_5)
+    lifetime_start('4)
+    lifetime_start('16)
+    set '16 <= '15
+    _5 = &'16 (*a)
+    set _5 := &'16 String
+    lifetime_start('20)
+    set '20 <= '16
+    bytes = as_bytes<'20>(move _5)
+    ↳⚡ drop[impl_Destruct_for_tuple::drop_glue<'21, String, u32>] x
+        ↳⚡ storage_dead(_10)
+            storage_dead(_9)
+            unwind_terminate
+        storage_dead(_10)
+        storage_dead(_9)
+        unwind_continue
+    set bytes := &'20 [u8]
+    set _5 := ∅
+    set _0 := ∅
+    set x := (shared_loan '15 String, u32)
+    set a := &'15 String
+    set bytes := &'20 [u8]
+    set _5 := ∅
+    set _9 := ∅
+    set _10 := ∅
+    storage_dead(_5)
+    fake_read(bytes)
+    storage_live(b)
+    lifetime_start('22)
+    b = &'22 x
+    set x := shared_loan '22 (shared_loan '15 String, u32)
+    set b := &'22 (String, u32)
+    fake_read(b)
+    storage_live(_7)
+    _7 = new()
+    ↳⚡ drop[impl_Destruct_for_tuple::drop_glue<'21, String, u32>] x
+        ↳⚡ storage_dead(_10)
+            storage_dead(_9)
+            unwind_terminate
+        storage_dead(_10)
+        storage_dead(_9)
+        unwind_continue
+    set _7 := String
+    set _0 := ∅
+    set x := shared_loan '22 (shared_loan '15 String, u32)
+    set a := &'15 String
+    set bytes := &'20 [u8]
+    set b := &'22 (String, u32)
+    set _7 := String
+    set _9 := ∅
+    set _10 := ∅
+    set x :< (shared_loan '15 String, u32)
+    set b :< ⊥
+    lifetime_end('22)
+    set x :< (String, u32)
+    set a :< ⊥
+    set bytes :< ⊥
+    lifetime_end('15)
+    lifetime_end('20)
+    lifetime_start('23)
+    drop[impl_Destruct_for_String::drop_glue<'23>] x._0
+    ↳⚡ x._0 = move _7
+        drop[impl_Destruct_for_tuple::drop_glue<'21, String, u32>] x
+        ↳⚡ storage_dead(_10)
+            storage_dead(_9)
+            unwind_terminate
+        storage_dead(_10)
+        storage_dead(_9)
+        unwind_continue
+    set x := (⊥, u32)
+    set _0 := ∅
+    set x := (⊥, u32)
+    set a := ⊥
+    set bytes := ⊥
+    set b := ⊥
+    set _7 := String
+    set _9 := ∅
+    set _10 := ∅
+    x._0 = move _7
+    set _7 := ∅
+    set x := (String, u32)
+    storage_dead(_7)
+    storage_live(_8)
+    _8 = const 0usize
+    set _8 := usize
+    _9 = noretag copy bytes.metadata
+    // error: BorrowCheck("cannot project a bottom")
+    _10 = copy _8 < copy _9
+    assert(move _10 == true) (bounds_check) else panic
+    ↳⚡ drop[impl_Destruct_for_tuple::drop_glue<'21, String, u32>] x
+        ↳⚡ storage_dead(_10)
+            storage_dead(_9)
+            unwind_terminate
+        storage_dead(_10)
+        storage_dead(_9)
+        unwind_continue
+    _0 = copy (*bytes)[copy _8]
+    storage_dead(b)
+    storage_dead(bytes)
+    storage_dead(a)
+    drop[impl_Destruct_for_tuple::drop_glue<'27, String, u32>] x
+    ↳⚡ storage_dead(_10)
+        storage_dead(_9)
+        unwind_continue
+    storage_dead(x)
+    storage_dead(_8)
+    storage_dead(_10)
+    storage_dead(_9)
+    return
+}
+
+// Full name: test_crate::borrow_outer_pointee
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn borrow_outer_pointee<'_0>(m: &'_0 mut (String, u32)) -> u8
+{
+    let mut _0: u8; // return
+        where _0 :< u8;
+    let m: &'1 mut (String, u32); // arg #1
+        where m :< &'_0 mut (String, u32);
+    let a: &'3 String; // local
+    let bytes: &'5 [u8]; // local
+    let mut _4: &'6 String; // anonymous local
+    let b: &'8 (String, u32); // local
+    let mut _6: String; // anonymous local
+    let _7: usize; // anonymous local
+    let mut _8: usize; // anonymous local
+    let mut _9: bool; // anonymous local
+
+    // error: BorrowCheck("cannot project a bottom")
+    set m := &'_0 mut (String, u32)
+    storage_live(_0)
+    storage_live(_8)
+    storage_live(_9)
+    storage_live(a)
+    lifetime_start('1)
+    lifetime_start('9)
+    lifetime_start('27)
+    set '_0 <= '27
+    set '27 <= '_0
+    a = &'9 (*m)._0
+    set m := &'_0 mut ((String, u32) | (shared_loan '9 String, u32))
+    set a := &'9 String
+    fake_read(a)
+    storage_live(bytes)
+    storage_live(_4)
+    lifetime_start('3)
+    lifetime_start('10)
+    set '10 <= '9
+    _4 = &'10 (*a)
+    set _4 := &'10 String
+    lifetime_start('14)
+    set '14 <= '10
+    bytes = as_bytes<'14>(move _4)
+    ↳⚡ storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(m)
+        unwind_continue
+    set bytes := &'14 [u8]
+    set _4 := ∅
+    set _0 := ∅
+    set m := &'_0 mut ((String, u32) | (shared_loan '9 String, u32))
+    set a := &'9 String
+    set bytes := &'14 [u8]
+    set _4 := ∅
+    set _8 := ∅
+    set _9 := ∅
+    storage_dead(_4)
+    fake_read(bytes)
+    storage_live(b)
+    lifetime_start('1)
+    lifetime_start('15)
+    lifetime_start('28)
+    set '_0 <= '28
+    set '28 <= '_0
+    b = &'15 (*m)
+    set m := &'_0 mut ((String, u32) | shared_loan '15 (shared_loan '9 String, u32))
+    set b := &'15 (String, u32)
+    fake_read(b)
+    storage_live(_6)
+    _6 = new()
+    ↳⚡ storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(m)
+        unwind_continue
+    set _6 := String
+    set _0 := ∅
+    set m := &'_0 mut ((String, u32) | shared_loan '15 (shared_loan '9 String, u32))
+    set a := &'9 String
+    set bytes := &'14 [u8]
+    set b := &'15 (String, u32)
+    set _6 := String
+    set _8 := ∅
+    set _9 := ∅
+    lifetime_start('29)
+    set '_0 <= '29
+    set '29 <= '_0
+    set m :< &'_0 mut ((String, u32) | (shared_loan '9 String, u32))
+    set b :< ⊥
+    lifetime_end('15)
+    lifetime_start('30)
+    set '_0 <= '30
+    set '30 <= '_0
+    set m :< &'_0 mut ((String, u32) | (String, u32))
+    set a :< ⊥
+    set bytes :< ⊥
+    lifetime_end('9)
+    lifetime_end('14)
+    lifetime_start('16)
+    lifetime_start('31)
+    set '_0 <= '31
+    set '31 <= '_0
+    drop[impl_Destruct_for_String::drop_glue<'16>] (*m)._0
+    ↳⚡ (*m)._0 = move _6
+        storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(m)
+        unwind_continue
+    set m := &'_0 mut ((String, u32) | (⊥, u32))
+    set _0 := ∅
+    set m := &'_0 mut ((String, u32) | (⊥, u32))
+    set a := ⊥
+    set bytes := ⊥
+    set b := ⊥
+    set _6 := String
+    set _8 := ∅
+    set _9 := ∅
+    lifetime_start('32)
+    set '_0 <= '32
+    set '32 <= '_0
+    (*m)._0 = move _6
+    set _6 := ∅
+    set m := &'_0 mut ((String, u32) | (String, u32))
+    storage_dead(_6)
+    storage_live(_7)
+    _7 = const 0usize
+    set _7 := usize
+    _8 = noretag copy bytes.metadata
+    // error: BorrowCheck("cannot project a bottom")
+    _9 = copy _7 < copy _8
+    assert(move _9 == true) (bounds_check) else panic
+    ↳⚡ storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(m)
+        unwind_continue
+    _0 = copy (*bytes)[copy _7]
+    storage_dead(b)
+    storage_dead(bytes)
+    storage_dead(a)
+    storage_dead(_7)
+    storage_dead(_9)
+    storage_dead(_8)
+    storage_dead(m)
+    return
+}
+
+// Full name: test_crate::S
+pub struct S<'a>
+where
+    Outlives0: ('a: 'a),
+{
+  a: &'a u32,
+  b: &'a &'a u32,
+}
+
+// Full name: test_crate::assignment_to_borrowed_destination
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn assignment_to_borrowed_destination() -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let z: u32; // local
+    let zz: &'1 u32; // local
+    let mut s: S<'3>; // local
+    let mut _4: &'4 u32; // anonymous local
+    let _5: &'5 u32; // anonymous local
+    let mut _6: &'8 &'9 u32; // anonymous local
+    let _7: &'10 &'11 u32; // anonymous local
+    let r: &'12 &'13 u32; // local
+    let _9: (); // anonymous local
+    let w: u32; // local
+    let mut _11: S<'14>; // anonymous local
+    let mut _12: &'15 u32; // anonymous local
+    let _13: &'16 u32; // anonymous local
+    let mut _14: &'17 &'18 u32; // anonymous local
+
+    // error: BorrowCheck("cannot end lifetime '34 required by the current operation")
+    storage_live(_0)
+    storage_live(z)
+    z = const 7u32
+    set z := u32
+    fake_read(z)
+    storage_live(zz)
+    lifetime_start('22)
+    zz = &'22 z
+    set z := shared_loan '22 u32
+    set zz := &'22 u32
+    fake_read(zz)
+    storage_live(s)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('23)
+    set '23 <= '22
+    _5 = &'23 z
+    set _5 := &'23 u32
+    lifetime_start('5)
+    lifetime_start('24)
+    set '24 <= '23
+    _4 = &'24 (*_5)
+    set _4 := &'24 u32
+    storage_live(_6)
+    storage_live(_7)
+    lifetime_start('1)
+    lifetime_start('25)
+    _7 = &'25 zz
+    set zz := shared_loan '25 &'22 u32
+    set _7 := &'25 &'22 u32
+    lifetime_start('10)
+    lifetime_start('11)
+    lifetime_start('26)
+    lifetime_start('27)
+    set '27 <= '25
+    _6 = &'27 (*_7)
+    set _6 := &'27 &'22 u32
+    lifetime_start('28)
+    lifetime_start('4)
+    lifetime_start('8)
+    lifetime_start('9)
+    set '28 <= '24
+    set '28 <= '27
+    s = S { a: move _4, b: move _6 }
+    set _4 := ∅
+    set _6 := ∅
+    set s := S<'28> { a: &'24 u32, b: &'27 &'22 u32, .. }
+    storage_dead(_6)
+    storage_dead(_4)
+    fake_read(s)
+    storage_dead(_7)
+    storage_dead(_5)
+    storage_live(r)
+    lifetime_start('3)
+    lifetime_start('29)
+    lifetime_start('30)
+    r = &'30 s.a
+    set s := S<'28> { a: shared_loan '30 &'24 u32, b: &'27 &'22 u32, .. }
+    set r := &'30 &'24 u32
+    fake_read(r)
+    storage_live(_9)
+    storage_live(w)
+    w = const 5u32
+    set w := u32
+    fake_read(w)
+    storage_live(_11)
+    storage_live(_12)
+    storage_live(_13)
+    lifetime_start('31)
+    _13 = &'31 w
+    set w := shared_loan '31 u32
+    set _13 := &'31 u32
+    lifetime_start('16)
+    lifetime_start('32)
+    set '32 <= '31
+    _12 = &'32 (*_13)
+    set _12 := &'32 u32
+    storage_live(_14)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('33)
+    lifetime_start('34)
+    set '34 <= '30
+    _14 = &'34 (*r)
+    set _14 := &'34 &'24 u32
+    lifetime_start('35)
+    lifetime_start('15)
+    lifetime_start('17)
+    lifetime_start('18)
+    set '35 <= '32
+    set '35 <= '34
+    set '35 <= '24
+    _11 = S { a: move _12, b: move _14 }
+    set _12 := ∅
+    set _14 := ∅
+    set _11 := S<'35> { a: &'32 u32, b: &'34 &'24 u32, .. }
+    storage_dead(_14)
+    storage_dead(_12)
+    lifetime_start('14)
+    s = move _11
+    // error: BorrowCheck("cannot end lifetime '34 required by the current operation")
+    storage_dead(_11)
+    storage_dead(_13)
+    _9 = const ()
+    storage_dead(w)
+    storage_dead(_9)
+    _0 = copy (*(*s.b))
+    storage_dead(r)
+    storage_dead(s)
+    storage_dead(zz)
+    storage_dead(z)
+    return
+}
+
+// Full name: test_crate::pair
+fn pair<'a, 'b, 'c>(a: &'a u32, b: &'b &'c u32) -> (&'a u32, &'b &'c u32)
+where
+    Outlives0: ('c: 'b),
+{
+    let mut _0: (&'0 u32, &'1 &'2 u32); // return
+        where _0 :< (&'a u32, &'b &'c u32);
+    let a: &'3 u32; // arg #1
+        where a :< &'a u32;
+    let b: &'4 &'5 u32; // arg #2
+        where b :< &'b &'c u32;
+    let mut _3: &'6 u32; // anonymous local
+    let mut _4: &'7 &'8 u32; // anonymous local
+
+    set a := &'a u32
+    set b := &'b &'c u32
+    storage_live(_0)
+    storage_live(_3)
+    lifetime_start('3)
+    lifetime_start('9)
+    lifetime_start('10)
+    set '10 <= '9
+    set '9 <= '10
+    set '10 <= 'a
+    _3 = copy a
+    set _3 := &'a u32
+    storage_live(_4)
+    lifetime_start('4)
+    lifetime_start('5)
+    lifetime_start('11)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('14)
+    set '11 <= '12
+    set '13 <= '11
+    set '14 <= '12
+    set '11 <= '13
+    set '12 <= '14
+    set '13 <= 'b
+    set '14 <= 'c
+    _4 = copy b
+    set _4 := &'b &'c u32
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('17)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    set '15 <= 'a
+    set '16 <= 'b
+    set '17 <= 'c
+    lifetime_start('18)
+    lifetime_start('19)
+    lifetime_start('20)
+    set 'a <= '18
+    set 'b <= '19
+    set 'c <= '20
+    set '18 <= 'a
+    set '19 <= 'b
+    set '20 <= 'c
+    _0 = (move _3, move _4)
+    set _3 := ∅
+    set _4 := ∅
+    set _0 := (&'a u32, &'b &'c u32)
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(b)
+    storage_dead(a)
+    lifetime_start('21)
+    lifetime_start('22)
+    lifetime_start('23)
+    set 'a <= '21
+    set 'b <= '22
+    set 'c <= '23
+    set '21 <= 'a
+    set '22 <= 'b
+    set '23 <= 'c
+    set _0 :< (&'a u32, &'b &'c u32)
+    return
+}
+
+// Full name: test_crate::call_to_borrowed_destination
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn call_to_borrowed_destination() -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let z: u32; // local
+    let zz: &'1 u32; // local
+    let mut s: (&'7 u32, &'8 &'9 u32); // local
+    let mut _4: &'10 u32; // anonymous local
+    let mut _5: &'11 &'12 u32; // anonymous local
+    let r: &'13 &'14 u32; // local
+    let _7: (); // anonymous local
+    let w: u32; // local
+    let mut _9: (&'15 u32, &'16 &'17 u32); // anonymous local
+    let mut _10: &'18 u32; // anonymous local
+    let _11: &'19 u32; // anonymous local
+    let mut _12: &'20 &'21 u32; // anonymous local
+
+    // error: BorrowCheck("cannot end lifetime '47 required by the current operation")
+    storage_live(_0)
+    storage_live(z)
+    z = const 7u32
+    set z := u32
+    fake_read(z)
+    storage_live(zz)
+    lifetime_start('25)
+    zz = &'25 z
+    set z := shared_loan '25 u32
+    set zz := &'25 u32
+    fake_read(zz)
+    storage_live(s)
+    storage_live(_4)
+    lifetime_start('26)
+    set '26 <= '25
+    _4 = &'26 z
+    set _4 := &'26 u32
+    storage_live(_5)
+    lifetime_start('1)
+    lifetime_start('27)
+    _5 = &'27 zz
+    set zz := shared_loan '27 &'25 u32
+    set _5 := &'27 &'25 u32
+    lifetime_start('28)
+    lifetime_start('29)
+    lifetime_start('30)
+    lifetime_start('10)
+    lifetime_start('11)
+    lifetime_start('12)
+    set '28 <= '26
+    set '29 <= '27
+    set '30 <= '25
+    s = (move _4, move _5)
+    set _4 := ∅
+    set _5 := ∅
+    set s := (&'26 u32, &'27 &'25 u32)
+    storage_dead(_5)
+    storage_dead(_4)
+    fake_read(s)
+    storage_live(r)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('31)
+    lifetime_start('32)
+    r = &'32 s._0
+    set s := (shared_loan '32 &'26 u32, &'27 &'25 u32)
+    set r := &'32 &'26 u32
+    fake_read(r)
+    storage_live(_7)
+    storage_live(w)
+    w = const 5u32
+    set w := u32
+    fake_read(w)
+    storage_live(_9)
+    storage_live(_10)
+    storage_live(_11)
+    lifetime_start('33)
+    _11 = &'33 w
+    set w := shared_loan '33 u32
+    set _11 := &'33 u32
+    lifetime_start('19)
+    lifetime_start('34)
+    set '34 <= '33
+    _10 = &'34 (*_11)
+    set _10 := &'34 u32
+    storage_live(_12)
+    lifetime_start('13)
+    lifetime_start('14)
+    lifetime_start('35)
+    lifetime_start('36)
+    set '36 <= '32
+    _12 = &'36 (*r)
+    set _12 := &'36 &'26 u32
+    lifetime_start('46)
+    lifetime_start('47)
+    lifetime_start('48)
+    set '47 <= '48
+    set '46 <= '34
+    set '47 <= '36
+    set '48 <= '26
+    _9 = pair<'46, '47, '48>(move _10, move _12)
+    ↳⚡ unwind_continue
+    set _9 := (&'46 u32, &'47 &'48 u32)
+    set _10 := ∅
+    set _12 := ∅
+    set _0 := ∅
+    set z := shared_loan '25 u32
+    set zz := shared_loan '27 &'25 u32
+    set s := (shared_loan '32 &'26 u32, &'27 &'25 u32)
+    set r := &'32 &'26 u32
+    set _7 := ∅
+    set w := shared_loan '33 u32
+    set _9 := (&'46 u32, &'47 &'48 u32)
+    set _10 := ∅
+    set _11 := &'33 u32
+    set _12 := ∅
+    storage_dead(_12)
+    storage_dead(_10)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('17)
+    s = move _9
+    // error: BorrowCheck("cannot end lifetime '47 required by the current operation")
+    storage_dead(_9)
+    storage_dead(_11)
+    _7 = const ()
+    storage_dead(w)
+    storage_dead(_7)
+    _0 = copy (*(*s._1))
+    storage_dead(r)
+    storage_dead(s)
+    storage_dead(zz)
+    storage_dead(z)
+    return
+}
+
+
+

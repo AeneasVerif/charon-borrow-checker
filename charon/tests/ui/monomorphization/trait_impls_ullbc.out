@@ -21,10 +21,10 @@ fn do_test::<bool>(init: bool, expected: bool)
         _0 = ();
         storage_live(_3);
         storage_live(_4);
-        _4 = &expected;
+        _4 = &'3 expected;
         storage_live(_5);
-        _5 = &init;
-        _3 = eq<'9, '10>(move _4, move _5) -> bb1 (unwind: bb2);
+        _5 = &'4 init;
+        _3 = eq<'11, '12>(move _4, move _5) -> bb1 (unwind: bb2);
     }
 
     bb1: {
@@ -39,6 +39,10 @@ fn do_test::<bool>(init: bool, expected: bool)
     }
 
     bb2 (cleanup): {
+        goto bb3;
+    }
+
+    bb3 (cleanup): {
         storage_dead(expected);
         storage_dead(init);
         unwind_continue;

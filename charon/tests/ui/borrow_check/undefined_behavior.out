@@ -1,0 +1,171 @@
+# Final LLBC before serialization:
+
+// Full name: core::clone::Clone
+#[lang_item(Clone)]
+#[diagnostic_item("Clone")]
+pub trait Clone<Self>
+{
+    fn clone<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::clone::impls::{impl Clone for u32}::clone
+pub fn clone<'_0>(_1: &'_0 u32) -> u32
+= <opaque>
+
+// Full name: core::clone::impls::{impl Clone for u32}
+impl "impl_Clone_for_u32" Clone for u32 {
+    fn clone<'_0_1> = clone<'_0_1>
+    non-dyn-compatible
+}
+
+struct (_, _)<A, B> {
+  _0: A,
+  _1: B,
+}
+
+// Full name: core::marker::Copy
+#[lang_item(Copy)]
+#[diagnostic_item("Copy")]
+pub trait Copy<Self>
+{
+    proof ImpliedClause0: (Self: Clone)
+    non-dyn-compatible
+}
+
+// Full name: core::intrinsics::add_with_overflow
+#[rustc_intrinsic]
+pub fn add_with_overflow<T>(x_1: T, y_2: T) -> (T, bool)
+where
+    TraitClause0: (T: Copy),
+= <intrinsic:add_with_overflow>
+
+// Full name: core::marker::{impl Copy for u32}
+impl "impl_Copy_for_u32" Copy for u32 {
+    proof ImpliedClause0: (u32: Clone) = impl_Clone_for_u32
+    non-dyn-compatible
+}
+
+struct () {}
+
+// Full name: test_crate::Void
+pub enum Void {
+}
+
+// Full name: test_crate::empty_match
+#[charon::borrow_check(should_pass, does_fail)]
+pub fn empty_match(value: Void) -> !
+{
+    let mut _0: !; // return
+        where _0 :< !;
+    let value: Void; // arg #1
+        where value :< Void;
+
+    // error: BorrowCheck("reached an unreachable block")
+    set value := Void
+    storage_live(_0)
+    fake_read(value)
+    // error: BorrowCheck("reached an unreachable block")
+    undefined_behavior
+}
+
+// Full name: test_crate::diverge
+pub fn diverge() -> !
+{
+    let mut _0: !; // return
+        where _0 :< !;
+    let mut _1: (); // anonymous local
+
+    storage_live(_0)
+    storage_live(_1)
+    set _1 :< ()?
+    loop {
+        set _0 := ∅
+        set _1 := ()?
+        _1 = const ()
+        set _1 := ()
+        set _1 :< ()?
+        continue 0
+    }
+}
+
+// Full name: test_crate::call_diverging
+pub fn call_diverging() -> !
+{
+    let mut _0: !; // return
+        where _0 :< !;
+
+    storage_live(_0)
+    _0 = diverge()
+    ↳⚡ set _0 := ∅
+        storage_dead(_0)
+        unwind_continue
+    set _0 := !
+    undefined_behavior
+}
+
+pub fn test_crate::panic()
+{
+    let mut _0: (); // return
+        where _0 :< ();
+
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    panic(core::panicking::panic)
+    ↳⚡ set _0 := ()
+        storage_dead(_0)
+        unwind_continue
+}
+
+// Full name: test_crate::arithmetic
+pub fn arithmetic(x: u32) -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let x: u32; // arg #1
+        where x :< u32;
+    let mut _2: u32; // anonymous local
+    let mut _3: (u32, bool); // anonymous local
+
+    set x := u32
+    storage_live(_0)
+    storage_live(_3)
+    storage_live(_2)
+    _2 = copy x
+    set _2 := u32
+    _3 = add_with_overflow<u32>[impl_Copy_for_u32](copy _2, const 1u32)
+    ↳⚡ set _0 := ∅
+        set x := u32
+        set _2 := u32
+        set _3 := ∅
+        undefined_behavior
+    set _3 := (u32, bool)
+    set _0 := ∅
+    set x := u32
+    set _2 := u32
+    assert(move _3._1 == false) (overflow) else panic
+    ↳⚡ set _3 := (u32, ∅)
+        set _2 := ∅
+        set _0 := ∅
+        set x := u32
+        storage_dead(_3)
+        storage_dead(x)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set _3 := (u32, ∅)
+    set _2 := ∅
+    set _0 := ∅
+    set x := u32
+    _0 = move _3._0
+    set _3 := (∅, ∅)
+    set _0 := u32
+    storage_dead(_2)
+    storage_dead(_3)
+    storage_dead(x)
+    return
+}
+
+
+

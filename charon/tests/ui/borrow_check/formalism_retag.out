@@ -1,0 +1,66 @@
+# Final LLBC before serialization:
+
+// Full name: test_crate::move_parent_after_child_write
+#[charon::borrow_check(should_fail, does_pass)]
+pub fn move_parent_after_child_write<'_0>(p0: &'_0 mut u32) -> &'_0 mut u32
+{
+    let mut _0: &'0 mut u32; // return
+        where _0 :< &'_0 mut u32;
+    let p0: &'1 mut u32; // arg #1
+        where p0 :< &'_0 mut u32;
+    let mut _2: &'2 mut u32; // anonymous local
+    let p1: &'3 mut u32; // local
+    let p2: &'4 mut u32; // local
+
+    set p0 := &'_0 mut u32
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(p1)
+    lifetime_start('1)
+    lifetime_start('5)
+    lifetime_start('6)
+    set '_0 <= '6
+    set '6 <= '_0
+    p1 = &'5 mut (*p0)
+    set p0 := &'_0 mut (u32 | mut_loan '5 u32)
+    set p1 := &'5 mut u32
+    fake_read(p1)
+    (*p1) = const 1u32
+    storage_live(p2)
+    set '5 <= '_0
+    p2 = move p0
+    set p0 := ∅
+    set p2 := &'_0 mut (u32 | mut_loan '5 u32)
+    fake_read(p2)
+    (*p1) = const 2u32
+    set p1 :< ⊥
+    set p2 :< &'_0 mut u32
+    lifetime_end('5)
+    lifetime_start('4)
+    lifetime_start('7)
+    _2 = &'7 mut (*p2)
+    set p2 := &'_0 mut (u32 | mut_loan '7 u32)
+    set _2 := &'7 mut u32
+    set '7 <= '_0
+    storage_dead(p2)
+    storage_dead(p1)
+    lifetime_start('2)
+    lifetime_start('8)
+    lifetime_start('9)
+    set '_0 <= '9
+    set '9 <= '8
+    _0 = &'8 mut (*_2)
+    set _2 := &'7 mut (u32 | mut_loan '8 u32)
+    set _0 := &'8 mut u32
+    set '8 <= '7
+    storage_dead(_2)
+    storage_dead(p0)
+    lifetime_start('10)
+    set '_0 <= '10
+    set '10 <= '_0
+    set _0 :< &'_0 mut u32
+    return
+}
+
+
+

@@ -117,6 +117,7 @@ fn main()
     storage_live(_s)
     _s = new()
     ↳⚡ unwind_continue
+    fake_read(_s)
     _0 = ()
     storage_live(drop_arg)
     drop_arg = &mut _s

@@ -506,7 +506,7 @@ where
 
     storage_live(_0)
     storage_live(_2)
-    _2 = &(*s)
+    _2 = &'5 (*s)
     _0 = as_slice<'_, T, 32usize>[TraitClause0](move _2)
     ↳⚡ undefined_behavior
     storage_dead(_2)
@@ -528,11 +528,11 @@ where
     storage_live(_0)
     storage_live(_2)
     storage_live(_3)
-    _3 = &mut (*s)
+    _3 = &'6 mut (*s)
     _2 = as_mut_slice<'_, T, 32usize>[TraitClause0](move _3)
     ↳⚡ undefined_behavior
     storage_dead(_3)
-    _0 = &mut (*_2) with_metadata(read _2.metadata)
+    _0 = &'8 mut (*_2) with_metadata(read _2.metadata)
     storage_dead(_2)
     storage_dead(s)
     return
@@ -551,18 +551,18 @@ where
     storage_live(_0)
     storage_live(_2)
     storage_live(_3)
-    _3 = &s
+    _3 = &'4 s
     _2 = as_slice<'_, T, 32usize>[TraitClause0](move _3)
     ↳⚡ undefined_behavior
     storage_dead(_3)
-    _0 = len<'8, T>[TraitClause0](move _2)
-    ↳⚡ conditional_drop[impl_Destruct_for_array::drop_glue<'9, T, 32usize>[TraitClause0]] s
+    _0 = len<'9, T>[TraitClause0](move _2)
+    ↳⚡ conditional_drop[impl_Destruct_for_array::drop_glue<'10, T, 32usize>[TraitClause0]] s
         ↳⚡ storage_dead(s)
             unwind_terminate
         storage_dead(s)
         unwind_continue
     storage_dead(_2)
-    conditional_drop[impl_Destruct_for_array::drop_glue<'10, T, 32usize>[TraitClause0]] s
+    conditional_drop[impl_Destruct_for_array::drop_glue<'11, T, 32usize>[TraitClause0]] s
     ↳⚡ storage_dead(s)
         unwind_continue
     storage_dead(s)
@@ -583,11 +583,11 @@ where
     storage_live(_0)
     storage_live(_2)
     storage_live(_3)
-    _3 = &(*s)
+    _3 = &'5 (*s)
     _2 = as_slice<'_, T, 32usize>[TraitClause0](move _3)
     ↳⚡ undefined_behavior
     storage_dead(_3)
-    _0 = len<'9, T>[TraitClause0](move _2)
+    _0 = len<'10, T>[TraitClause0](move _2)
     ↳⚡ storage_dead(s)
         unwind_continue
     storage_dead(_2)
@@ -607,8 +607,8 @@ where
 
     storage_live(_0)
     storage_live(_2)
-    _2 = &(*s) with_metadata(read s.metadata)
-    _0 = len<'6, T>[TraitClause0](move _2)
+    _2 = &'3 (*s) with_metadata(read s.metadata)
+    _0 = len<'7, T>[TraitClause0](move _2)
     ↳⚡ storage_dead(s)
         unwind_continue
     storage_dead(_2)
@@ -640,8 +640,8 @@ where
     storage_live(_6)
     _6 = impl_Index_for_array::index<'_, T, usize, T, 32usize>[TraitClause0, {built_in impl Sized for usize}, impl_Index_for_slice<T, usize, T>[TraitClause0, {built_in impl Sized for usize}, impl_SliceIndex_slice_for_usize<T>[TraitClause0]]](move _5, copy _4)
     ↳⚡ undefined_behavior
-    _3 = &(*_6)
-    _0 = &(*_3)
+    _3 = &'5 (*_6)
+    _0 = &'6 (*_3)
     storage_dead(_4)
     storage_dead(_3)
     storage_dead(i)
@@ -731,9 +731,9 @@ where
     storage_live(_7)
     _7 = impl_IndexMut_for_array::index_mut<'_, T, usize, T, 32usize>[TraitClause0, {built_in impl Sized for usize}, impl_IndexMut_for_slice<T, usize, T>[TraitClause0, {built_in impl Sized for usize}, impl_SliceIndex_slice_for_usize<T>[TraitClause0]]](move _6, copy _5)
     ↳⚡ undefined_behavior
-    _4 = &mut (*_7)
-    _3 = &mut (*_4)
-    _0 = &mut (*_3)
+    _4 = &'6 mut (*_7)
+    _3 = &'7 mut (*_4)
+    _0 = &'8 mut (*_3)
     storage_dead(_5)
     storage_dead(_4)
     storage_dead(_3)
@@ -767,8 +767,8 @@ where
     storage_live(_6)
     _6 = impl_SliceIndex_slice_for_usize::index<'_, T>[TraitClause0](copy _4, move _5)
     ↳⚡ undefined_behavior
-    _3 = &(*_6)
-    _0 = &(*_3)
+    _3 = &'8 (*_6)
+    _0 = &'9 (*_3)
     storage_dead(_4)
     storage_dead(_3)
     storage_dead(i)
@@ -803,9 +803,9 @@ where
     storage_live(_7)
     _7 = impl_SliceIndex_slice_for_usize::index_mut<'_, T>[TraitClause0](copy _5, move _6)
     ↳⚡ undefined_behavior
-    _4 = &mut (*_7)
-    _3 = &mut (*_4)
-    _0 = &mut (*_3)
+    _4 = &'6 mut (*_7)
+    _3 = &'7 mut (*_4)
+    _0 = &'8 mut (*_3)
     storage_dead(_5)
     storage_dead(_4)
     storage_dead(_3)
@@ -834,7 +834,7 @@ pub fn slice_subslice_shared_<'_0>(x: &'_0 [u32], y: usize, z: usize) -> &'_0 [u
     storage_live(_4)
     storage_live(_5)
     storage_live(_6)
-    _6 = &(*x) with_metadata(read x.metadata)
+    _6 = &'6 (*x) with_metadata(read x.metadata)
     storage_live(_7)
     storage_live(_8)
     _8 = copy y
@@ -843,15 +843,15 @@ pub fn slice_subslice_shared_<'_0>(x: &'_0 [u32], y: usize, z: usize) -> &'_0 [u
     _7 = Range { start: move _8, end: move _9 }
     storage_dead(_9)
     storage_dead(_8)
-    _5 = impl_Index_for_slice::index<'9, u32, Range<usize>[{built_in impl Sized for usize}], [u32]>[{built_in impl Sized for u32}, {built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_SliceIndex_slice_for_Range_usize<u32>[{built_in impl Sized for u32}]](move _6, move _7)
+    _5 = impl_Index_for_slice::index<'10, u32, Range<usize>[{built_in impl Sized for usize}], [u32]>[{built_in impl Sized for u32}, {built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_SliceIndex_slice_for_Range_usize<u32>[{built_in impl Sized for u32}]](move _6, move _7)
     ↳⚡ storage_dead(z)
         storage_dead(y)
         storage_dead(x)
         unwind_continue
     storage_dead(_7)
     storage_dead(_6)
-    _4 = &(*_5) with_metadata(read _5.metadata)
-    _0 = &(*_4) with_metadata(read _4.metadata)
+    _4 = &'11 (*_5) with_metadata(read _5.metadata)
+    _0 = &'12 (*_4) with_metadata(read _4.metadata)
     storage_dead(_5)
     storage_dead(_4)
     storage_dead(z)
@@ -880,7 +880,7 @@ pub fn slice_subslice_mut_<'_0>(x: &'_0 mut [u32], y: usize, z: usize) -> &'_0 m
     storage_live(_5)
     storage_live(_6)
     storage_live(_7)
-    _7 = &mut (*x) with_metadata(read x.metadata)
+    _7 = &'7 mut (*x) with_metadata(read x.metadata)
     storage_live(_8)
     storage_live(_9)
     _9 = copy y
@@ -889,16 +889,16 @@ pub fn slice_subslice_mut_<'_0>(x: &'_0 mut [u32], y: usize, z: usize) -> &'_0 m
     _8 = Range { start: move _9, end: move _10 }
     storage_dead(_10)
     storage_dead(_9)
-    _6 = impl_IndexMut_for_slice::index_mut<'10, u32, Range<usize>[{built_in impl Sized for usize}], [u32]>[{built_in impl Sized for u32}, {built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_SliceIndex_slice_for_Range_usize<u32>[{built_in impl Sized for u32}]](move _7, move _8)
+    _6 = impl_IndexMut_for_slice::index_mut<'11, u32, Range<usize>[{built_in impl Sized for usize}], [u32]>[{built_in impl Sized for u32}, {built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_SliceIndex_slice_for_Range_usize<u32>[{built_in impl Sized for u32}]](move _7, move _8)
     ↳⚡ storage_dead(z)
         storage_dead(y)
         storage_dead(x)
         unwind_continue
     storage_dead(_8)
     storage_dead(_7)
-    _5 = &mut (*_6) with_metadata(read _6.metadata)
-    _4 = &mut (*_5) with_metadata(read _5.metadata)
-    _0 = &mut (*_4) with_metadata(read _4.metadata)
+    _5 = &'12 mut (*_6) with_metadata(read _6.metadata)
+    _4 = &'13 mut (*_5) with_metadata(read _5.metadata)
+    _0 = &'14 mut (*_4) with_metadata(read _4.metadata)
     storage_dead(_6)
     storage_dead(_5)
     storage_dead(_4)
@@ -917,7 +917,7 @@ pub fn array_to_slice_shared_<'_0>(x: &'_0 [u32; 32usize]) -> &'_0 [u32]
 
     storage_live(_0)
     storage_live(_2)
-    _2 = &(*x)
+    _2 = &'5 (*x)
     _0 = as_slice<'_, u32, 32usize>[{built_in impl Sized for u32}](move _2)
     ↳⚡ undefined_behavior
     storage_dead(_2)
@@ -936,11 +936,11 @@ pub fn array_to_slice_mut_<'_0>(x: &'_0 mut [u32; 32usize]) -> &'_0 mut [u32]
     storage_live(_0)
     storage_live(_2)
     storage_live(_3)
-    _3 = &mut (*x)
+    _3 = &'6 mut (*x)
     _2 = as_mut_slice<'_, u32, 32usize>[{built_in impl Sized for u32}](move _3)
     ↳⚡ undefined_behavior
     storage_dead(_3)
-    _0 = &mut (*_2) with_metadata(read _2.metadata)
+    _0 = &'8 mut (*_2) with_metadata(read _2.metadata)
     storage_dead(_2)
     storage_dead(x)
     return
@@ -964,7 +964,7 @@ pub fn array_subslice_shared_<'_0>(x: &'_0 [u32; 32usize], y: usize, z: usize) -
     storage_live(_4)
     storage_live(_5)
     storage_live(_6)
-    _6 = &(*x)
+    _6 = &'7 (*x)
     storage_live(_7)
     storage_live(_8)
     _8 = copy y
@@ -973,15 +973,15 @@ pub fn array_subslice_shared_<'_0>(x: &'_0 [u32; 32usize], y: usize, z: usize) -
     _7 = Range { start: move _8, end: move _9 }
     storage_dead(_9)
     storage_dead(_8)
-    _5 = impl_Index_for_array::index<'10, u32, Range<usize>[{built_in impl Sized for usize}], [u32], 32usize>[{built_in impl Sized for u32}, {built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_Index_for_slice<u32, Range<usize>[{built_in impl Sized for usize}], [u32]>[{built_in impl Sized for u32}, {built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_SliceIndex_slice_for_Range_usize<u32>[{built_in impl Sized for u32}]]](move _6, move _7)
+    _5 = impl_Index_for_array::index<'11, u32, Range<usize>[{built_in impl Sized for usize}], [u32], 32usize>[{built_in impl Sized for u32}, {built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_Index_for_slice<u32, Range<usize>[{built_in impl Sized for usize}], [u32]>[{built_in impl Sized for u32}, {built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_SliceIndex_slice_for_Range_usize<u32>[{built_in impl Sized for u32}]]](move _6, move _7)
     ↳⚡ storage_dead(z)
         storage_dead(y)
         storage_dead(x)
         unwind_continue
     storage_dead(_7)
     storage_dead(_6)
-    _4 = &(*_5) with_metadata(read _5.metadata)
-    _0 = &(*_4) with_metadata(read _4.metadata)
+    _4 = &'12 (*_5) with_metadata(read _5.metadata)
+    _0 = &'13 (*_4) with_metadata(read _4.metadata)
     storage_dead(_5)
     storage_dead(_4)
     storage_dead(z)
@@ -1010,7 +1010,7 @@ pub fn array_subslice_mut_<'_0>(x: &'_0 mut [u32; 32usize], y: usize, z: usize) 
     storage_live(_5)
     storage_live(_6)
     storage_live(_7)
-    _7 = &mut (*x)
+    _7 = &'8 mut (*x)
     storage_live(_8)
     storage_live(_9)
     _9 = copy y
@@ -1019,16 +1019,16 @@ pub fn array_subslice_mut_<'_0>(x: &'_0 mut [u32; 32usize], y: usize, z: usize) 
     _8 = Range { start: move _9, end: move _10 }
     storage_dead(_10)
     storage_dead(_9)
-    _6 = impl_IndexMut_for_array::index_mut<'11, u32, Range<usize>[{built_in impl Sized for usize}], [u32], 32usize>[{built_in impl Sized for u32}, {built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_IndexMut_for_slice<u32, Range<usize>[{built_in impl Sized for usize}], [u32]>[{built_in impl Sized for u32}, {built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_SliceIndex_slice_for_Range_usize<u32>[{built_in impl Sized for u32}]]](move _7, move _8)
+    _6 = impl_IndexMut_for_array::index_mut<'12, u32, Range<usize>[{built_in impl Sized for usize}], [u32], 32usize>[{built_in impl Sized for u32}, {built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_IndexMut_for_slice<u32, Range<usize>[{built_in impl Sized for usize}], [u32]>[{built_in impl Sized for u32}, {built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_SliceIndex_slice_for_Range_usize<u32>[{built_in impl Sized for u32}]]](move _7, move _8)
     ↳⚡ storage_dead(z)
         storage_dead(y)
         storage_dead(x)
         unwind_continue
     storage_dead(_8)
     storage_dead(_7)
-    _5 = &mut (*_6) with_metadata(read _6.metadata)
-    _4 = &mut (*_5) with_metadata(read _5.metadata)
-    _0 = &mut (*_4) with_metadata(read _4.metadata)
+    _5 = &'13 mut (*_6) with_metadata(read _6.metadata)
+    _4 = &'14 mut (*_5) with_metadata(read _5.metadata)
+    _0 = &'15 mut (*_4) with_metadata(read _4.metadata)
     storage_dead(_6)
     storage_dead(_5)
     storage_dead(_4)
@@ -1060,8 +1060,8 @@ where
     storage_live(_5)
     _5 = impl_SliceIndex_slice_for_usize::index<'_, T>[TraitClause0](copy _3, move _4)
     ↳⚡ undefined_behavior
-    _2 = &(*_5)
-    _0 = &(*_2)
+    _2 = &'8 (*_5)
+    _0 = &'9 (*_2)
     storage_dead(_3)
     storage_dead(_2)
     storage_dead(s)
@@ -1093,8 +1093,8 @@ where
     storage_live(_5)
     _5 = impl_Index_for_array::index<'_, T, usize, T, 32usize>[TraitClause0, {built_in impl Sized for usize}, impl_Index_for_slice<T, usize, T>[TraitClause0, {built_in impl Sized for usize}, impl_SliceIndex_slice_for_usize<T>[TraitClause0]]](move _4, copy _3)
     ↳⚡ undefined_behavior
-    _2 = &(*_5)
-    _0 = &(*_2)
+    _2 = &'5 (*_5)
+    _0 = &'6 (*_2)
     storage_dead(_3)
     storage_dead(_2)
     storage_dead(s)
@@ -1383,7 +1383,7 @@ pub fn const_slice()
     let _3: &'5 [u32; 2usize]; // anonymous local
     let mut _4: &'6 [u32; 2usize]; // anonymous local
     let mut _5: &'7 [u32; 2usize]; // anonymous local
-    let mut _6: &'9 [u32; 2usize]; // anonymous local
+    let mut _6: &'11 [u32; 2usize]; // anonymous local
     let mut _7: [u32; 2usize]; // anonymous local
 
     storage_live(_5)
@@ -1391,7 +1391,7 @@ pub fn const_slice()
     storage_live(_7)
     _7 = repeat<u32, 2usize>[{built_in impl Sized for u32}, impl_Clone_for_u32](const 0u32)
     ↳⚡ undefined_behavior
-    _6 = &_7
+    _6 = &'12 _7
     _5 = move _6
     storage_live(_0)
     storage_live(_4)
@@ -1400,8 +1400,8 @@ pub fn const_slice()
     storage_live(_2)
     storage_live(_3)
     _4 = move _5
-    _3 = &(*_4)
-    _2 = &(*_3)
+    _3 = &'8 (*_4)
+    _2 = &'9 (*_3)
     _1 = as_slice<'_, u32, 2usize>[{built_in impl Sized for u32}](move _2)
     ↳⚡ undefined_behavior
     storage_dead(_2)
@@ -1463,9 +1463,9 @@ pub fn take_all()
     storage_live(_7)
     storage_live(_8)
     // x passed by address, there is a reborrow here
-    _8 = &x
-    _7 = &(*_8)
-    _6 = take_array_borrow<'15>(move _7)
+    _8 = &'12 x
+    _7 = &'13 (*_8)
+    _6 = take_array_borrow<'17>(move _7)
     ↳⚡ unwind_continue
     storage_dead(_7)
     storage_dead(_8)
@@ -1475,12 +1475,12 @@ pub fn take_all()
     storage_live(_11)
     storage_live(_12)
     // automatic cast from array to slice (spanning entire array)
-    _12 = &x
-    _11 = &(*_12)
+    _12 = &'18 x
+    _11 = &'19 (*_12)
     _10 = as_slice<'_, u32, 2usize>[{built_in impl Sized for u32}](move _11)
     ↳⚡ undefined_behavior
     storage_dead(_11)
-    _9 = take_slice<'20>(move _10)
+    _9 = take_slice<'24>(move _10)
     ↳⚡ unwind_continue
     storage_dead(_10)
     storage_dead(_12)
@@ -1491,12 +1491,12 @@ pub fn take_all()
     storage_live(_16)
     // note that both appear as SliceNew expressions, meaning the SliceNew UnOp is overloaded for
     // mut and non-mut cases
-    _16 = &mut x
-    _15 = &mut (*_16)
+    _16 = &'25 mut x
+    _15 = &'26 mut (*_16)
     _14 = as_mut_slice<'_, u32, 2usize>[{built_in impl Sized for u32}](move _15)
     ↳⚡ undefined_behavior
     storage_dead(_15)
-    _13 = take_mut_slice<'25>(move _14)
+    _13 = take_mut_slice<'31>(move _14)
     ↳⚡ unwind_continue
     storage_dead(_14)
     storage_dead(_16)
@@ -1699,9 +1699,9 @@ pub fn index_all() -> u32
     storage_live(_13)
     storage_live(_14)
     storage_live(_15)
-    _15 = &x
-    _14 = &(*_15)
-    _13 = index_array_borrow<'15>(move _14)
+    _15 = &'12 x
+    _14 = &'13 (*_15)
+    _13 = index_array_borrow<'17>(move _14)
     ↳⚡ storage_dead(_26)
         storage_dead(_21)
         storage_dead(_16)
@@ -1716,12 +1716,12 @@ pub fn index_all() -> u32
     storage_live(_18)
     storage_live(_19)
     storage_live(_20)
-    _20 = &x
-    _19 = &(*_20)
+    _20 = &'18 x
+    _19 = &'19 (*_20)
     _18 = as_slice<'_, u32, 2usize>[{built_in impl Sized for u32}](move _19)
     ↳⚡ undefined_behavior
     storage_dead(_19)
-    _17 = index_slice_u32_0<'20>(move _18)
+    _17 = index_slice_u32_0<'24>(move _18)
     ↳⚡ storage_dead(_26)
         storage_dead(_21)
         storage_dead(_16)
@@ -1736,12 +1736,12 @@ pub fn index_all() -> u32
     storage_live(_23)
     storage_live(_24)
     storage_live(_25)
-    _25 = &mut x
-    _24 = &mut (*_25)
+    _25 = &'25 mut x
+    _24 = &'26 mut (*_25)
     _23 = as_mut_slice<'_, u32, 2usize>[{built_in impl Sized for u32}](move _24)
     ↳⚡ undefined_behavior
     storage_dead(_24)
-    _22 = index_mut_slice_u32_0<'25>(move _23)
+    _22 = index_mut_slice_u32_0<'31>(move _23)
     ↳⚡ storage_dead(_26)
         storage_dead(_21)
         storage_dead(_16)
@@ -1888,9 +1888,9 @@ pub fn update_all()
     storage_live(_6)
     storage_live(_7)
     storage_live(_8)
-    _8 = &mut x
-    _7 = &two-phase-mut (*_8)
-    _6 = update_array_mut_borrow<'10>(move _7)
+    _8 = &'7 mut x
+    _7 = &'8 two-phase-mut (*_8)
+    _6 = update_array_mut_borrow<'12>(move _7)
     ↳⚡ unwind_continue
     storage_dead(_7)
     storage_dead(_8)
@@ -1899,12 +1899,12 @@ pub fn update_all()
     storage_live(_10)
     storage_live(_11)
     storage_live(_12)
-    _12 = &mut x
-    _11 = &mut (*_12)
+    _12 = &'13 mut x
+    _11 = &'14 mut (*_12)
     _10 = as_mut_slice<'_, u32, 2usize>[{built_in impl Sized for u32}](move _11)
     ↳⚡ undefined_behavior
     storage_dead(_11)
-    _9 = update_mut_slice<'15>(move _10)
+    _9 = update_mut_slice<'19>(move _10)
     ↳⚡ unwind_continue
     storage_dead(_10)
     storage_dead(_12)
@@ -1940,16 +1940,16 @@ pub fn range_all()
     storage_live(_5)
     storage_live(_6)
     // CONFIRM: there is no way to shrink [T;N] into [T;M] with M<N?
-    _6 = &mut x
+    _6 = &'6 mut x
     storage_live(_7)
     _7 = Range { start: const 1usize, end: const 3usize }
-    _5 = impl_IndexMut_for_array::index_mut<'9, u32, Range<usize>[{built_in impl Sized for usize}], [u32], 4usize>[{built_in impl Sized for u32}, {built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_IndexMut_for_slice<u32, Range<usize>[{built_in impl Sized for usize}], [u32]>[{built_in impl Sized for u32}, {built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_SliceIndex_slice_for_Range_usize<u32>[{built_in impl Sized for u32}]]](move _6, move _7)
+    _5 = impl_IndexMut_for_array::index_mut<'10, u32, Range<usize>[{built_in impl Sized for usize}], [u32], 4usize>[{built_in impl Sized for u32}, {built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_IndexMut_for_slice<u32, Range<usize>[{built_in impl Sized for usize}], [u32]>[{built_in impl Sized for u32}, {built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_SliceIndex_slice_for_Range_usize<u32>[{built_in impl Sized for u32}]]](move _6, move _7)
     ↳⚡ unwind_continue
     storage_dead(_7)
     storage_dead(_6)
-    _4 = &mut (*_5) with_metadata(read _5.metadata)
-    _3 = &two-phase-mut (*_4) with_metadata(read _4.metadata)
-    _2 = update_mut_slice<'13>(move _3)
+    _4 = &'11 mut (*_5) with_metadata(read _5.metadata)
+    _3 = &'12 two-phase-mut (*_4) with_metadata(read _4.metadata)
+    _2 = update_mut_slice<'16>(move _3)
     ↳⚡ unwind_continue
     storage_dead(_3)
     storage_dead(_5)
@@ -2111,8 +2111,8 @@ pub fn sum<'_0>(s: &'_0 [u32]) -> u32
         _5 = copy i
         storage_live(_6)
         storage_live(_7)
-        _7 = &(*s) with_metadata(read s.metadata)
-        _6 = len<'6, u32>[{built_in impl Sized for u32}](move _7)
+        _7 = &'3 (*s) with_metadata(read s.metadata)
+        _6 = len<'7, u32>[{built_in impl Sized for u32}](move _7)
         ↳⚡ storage_dead(_11)
             storage_dead(_10)
             storage_dead(s)
@@ -2197,8 +2197,8 @@ pub fn sum2<'_0, '_1>(s: &'_0 [u32], s2: &'_1 [u32]) -> u32
     storage_live(_4)
     storage_live(_5)
     storage_live(_6)
-    _6 = &(*s) with_metadata(read s.metadata)
-    _5 = len<'9, u32>[{built_in impl Sized for u32}](move _6)
+    _6 = &'6 (*s) with_metadata(read s.metadata)
+    _5 = len<'10, u32>[{built_in impl Sized for u32}](move _6)
     ↳⚡ storage_dead(_21)
         storage_dead(_20)
         storage_dead(_19)
@@ -2208,8 +2208,8 @@ pub fn sum2<'_0, '_1>(s: &'_0 [u32], s2: &'_1 [u32]) -> u32
     storage_dead(_6)
     storage_live(_7)
     storage_live(_8)
-    _8 = &(*s2) with_metadata(read s2.metadata)
-    _7 = len<'12, u32>[{built_in impl Sized for u32}](move _8)
+    _8 = &'11 (*s2) with_metadata(read s2.metadata)
+    _7 = len<'14, u32>[{built_in impl Sized for u32}](move _8)
     ↳⚡ storage_dead(_21)
         storage_dead(_20)
         storage_dead(_19)
@@ -2232,8 +2232,8 @@ pub fn sum2<'_0, '_1>(s: &'_0 [u32], s2: &'_1 [u32]) -> u32
         _11 = copy i
         storage_live(_12)
         storage_live(_13)
-        _13 = &(*s) with_metadata(read s.metadata)
-        _12 = len<'17, u32>[{built_in impl Sized for u32}](move _13)
+        _13 = &'17 (*s) with_metadata(read s.metadata)
+        _12 = len<'20, u32>[{built_in impl Sized for u32}](move _13)
         ↳⚡ storage_dead(_21)
             storage_dead(_20)
             storage_dead(_19)
@@ -2320,8 +2320,8 @@ pub fn f0()
     storage_live(_3)
     storage_live(_4)
     _4 = [const 1u32, const 2u32]
-    _3 = &mut _4
-    _2 = &mut (*_3)
+    _3 = &'7 mut _4
+    _2 = &'8 mut (*_3)
     s = as_mut_slice<'_, u32, 2usize>[{built_in impl Sized for u32}](move _2)
     ↳⚡ undefined_behavior
     storage_dead(_2)
@@ -2408,7 +2408,7 @@ pub fn f4<'_0>(x: &'_0 [u32; 32usize], y: usize, z: usize) -> &'_0 [u32]
     storage_live(_4)
     storage_live(_5)
     storage_live(_6)
-    _6 = &(*x)
+    _6 = &'7 (*x)
     storage_live(_7)
     storage_live(_8)
     _8 = copy y
@@ -2417,15 +2417,15 @@ pub fn f4<'_0>(x: &'_0 [u32; 32usize], y: usize, z: usize) -> &'_0 [u32]
     _7 = Range { start: move _8, end: move _9 }
     storage_dead(_9)
     storage_dead(_8)
-    _5 = impl_Index_for_array::index<'10, u32, Range<usize>[{built_in impl Sized for usize}], [u32], 32usize>[{built_in impl Sized for u32}, {built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_Index_for_slice<u32, Range<usize>[{built_in impl Sized for usize}], [u32]>[{built_in impl Sized for u32}, {built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_SliceIndex_slice_for_Range_usize<u32>[{built_in impl Sized for u32}]]](move _6, move _7)
+    _5 = impl_Index_for_array::index<'11, u32, Range<usize>[{built_in impl Sized for usize}], [u32], 32usize>[{built_in impl Sized for u32}, {built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_Index_for_slice<u32, Range<usize>[{built_in impl Sized for usize}], [u32]>[{built_in impl Sized for u32}, {built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_SliceIndex_slice_for_Range_usize<u32>[{built_in impl Sized for u32}]]](move _6, move _7)
     ↳⚡ storage_dead(z)
         storage_dead(y)
         storage_dead(x)
         unwind_continue
     storage_dead(_7)
     storage_dead(_6)
-    _4 = &(*_5) with_metadata(read _5.metadata)
-    _0 = &(*_4) with_metadata(read _4.metadata)
+    _4 = &'12 (*_5) with_metadata(read _5.metadata)
+    _0 = &'13 (*_4) with_metadata(read _4.metadata)
     storage_dead(_5)
     storage_dead(_4)
     storage_dead(z)
@@ -2482,8 +2482,8 @@ pub fn f3() -> u32
     storage_live(_6)
     storage_live(_7)
     storage_live(_8)
-    _8 = &a
-    _7 = &(*_8)
+    _8 = &'10 a
+    _7 = &'11 (*_8)
     _6 = as_slice<'_, u32, 2usize>[{built_in impl Sized for u32}](move _7)
     ↳⚡ undefined_behavior
     storage_dead(_7)
@@ -2491,13 +2491,13 @@ pub fn f3() -> u32
     storage_live(_10)
     storage_live(_11)
     storage_live(_12)
-    _12 = &b
-    _11 = &(*_12)
-    _10 = f4<'14>(move _11, const 16usize, const 18usize)
+    _12 = &'13 b
+    _11 = &'14 (*_12)
+    _10 = f4<'18>(move _11, const 16usize, const 18usize)
     ↳⚡ unwind_continue
-    _9 = &(*_10) with_metadata(read _10.metadata)
+    _9 = &'19 (*_10) with_metadata(read _10.metadata)
     storage_dead(_11)
-    _0 = sum2<'21, '22>(move _6, move _9)
+    _0 = sum2<'26, '27>(move _6, move _9)
     ↳⚡ unwind_continue
     storage_dead(_9)
     storage_dead(_6)
@@ -2593,12 +2593,12 @@ pub fn ite()
     storage_live(_5)
     storage_live(_6)
     storage_live(_7)
-    _7 = &mut x
-    _6 = &mut (*_7)
+    _7 = &'8 mut x
+    _6 = &'9 mut (*_7)
     _5 = as_mut_slice<'_, u32, 2usize>[{built_in impl Sized for u32}](move _6)
     ↳⚡ undefined_behavior
     storage_dead(_6)
-    _4 = index_mut_slice_u32_0<'12>(move _5)
+    _4 = index_mut_slice_u32_0<'14>(move _5)
     ↳⚡ unwind_continue
     storage_dead(_5)
     storage_dead(_7)
@@ -2607,12 +2607,12 @@ pub fn ite()
     storage_live(_9)
     storage_live(_10)
     storage_live(_11)
-    _11 = &mut y
-    _10 = &mut (*_11)
+    _11 = &'15 mut y
+    _10 = &'16 mut (*_11)
     _9 = as_mut_slice<'_, u32, 2usize>[{built_in impl Sized for u32}](move _10)
     ↳⚡ undefined_behavior
     storage_dead(_10)
-    _8 = index_mut_slice_u32_0<'16>(move _9)
+    _8 = index_mut_slice_u32_0<'20>(move _9)
     ↳⚡ unwind_continue
     storage_dead(_9)
     storage_dead(_11)
@@ -2650,8 +2650,8 @@ pub fn zero_slice<'_0>(a: &'_0 mut [u8])
     fake_read(i)
     storage_live(len)
     storage_live(_4)
-    _4 = &(*a) with_metadata(read a.metadata)
-    len = len<'7, u8>[{built_in impl Sized for u8}](move _4)
+    _4 = &'4 (*a) with_metadata(read a.metadata)
+    len = len<'8, u8>[{built_in impl Sized for u8}](move _4)
     ↳⚡ storage_dead(_9)
         storage_dead(a)
         unwind_continue
@@ -2715,8 +2715,8 @@ pub fn iter_mut_slice<'_0>(a: &'_0 mut [u8])
     _0 = ()
     storage_live(len)
     storage_live(_3)
-    _3 = &(*a) with_metadata(read a.metadata)
-    len = len<'7, u8>[{built_in impl Sized for u8}](move _3)
+    _3 = &'4 (*a) with_metadata(read a.metadata)
+    len = len<'8, u8>[{built_in impl Sized for u8}](move _3)
     ↳⚡ storage_dead(_8)
         storage_dead(a)
         unwind_continue
@@ -2787,8 +2787,8 @@ pub fn sum_mut_slice<'_0>(a: &'_0 mut [u32]) -> u32
         _5 = copy i
         storage_live(_6)
         storage_live(_7)
-        _7 = &(*a) with_metadata(read a.metadata)
-        _6 = len<'7, u32>[{built_in impl Sized for u32}](move _7)
+        _7 = &'4 (*a) with_metadata(read a.metadata)
+        _6 = len<'8, u32>[{built_in impl Sized for u32}](move _7)
         ↳⚡ storage_dead(_11)
             storage_dead(_10)
             storage_dead(a)
@@ -2931,7 +2931,7 @@ fn slice_pattern_3<'_0>(x: &'_0 [(); 1usize])
     storage_live(_4)
     _4 = impl_Index_for_array::index<'_, (), usize, (), 1usize>[{built_in impl Sized for ()}, {built_in impl Sized for usize}, impl_Index_for_slice<(), usize, ()>[{built_in impl Sized for ()}, {built_in impl Sized for usize}, impl_SliceIndex_slice_for_usize<()>[{built_in impl Sized for ()}]]](move _3, const 0usize)
     ↳⚡ undefined_behavior
-    _named = &(*_4)
+    _named = &'4 (*_4)
     _0 = ()
     storage_dead(_named)
     storage_dead(x)
@@ -2981,7 +2981,7 @@ fn slice_pattern_4<'_0>(x: &'_0 [()])
     storage_live(_8)
     _8 = impl_SliceIndex_slice_for_usize::index<'_, ()>[{built_in impl Sized for ()}](const 0usize, move _7)
     ↳⚡ undefined_behavior
-    _named = &(*_8)
+    _named = &'7 (*_8)
     _0 = ()
     storage_dead(_named)
     storage_dead(_5)

@@ -44,8 +44,8 @@ where
     storage_live(_4)
     storage_live(_2)
     storage_live(_3)
-    _3 = &(*self) with_metadata(read self.metadata)
-    _2 = TraitClause0::base<'4>(move _3)
+    _3 = &'3 (*self) with_metadata(read self.metadata)
+    _2 = TraitClause0::base<'5>(move _3)
     ↳⚡ storage_dead(_4)
         storage_dead(self)
         unwind_continue
@@ -125,8 +125,8 @@ pub fn impl_Trait_for_Struct::dflt<'_0>(self: &'_0 Struct) -> i32
     storage_live(_4)
     storage_live(_2)
     storage_live(_3)
-    _3 = &(*self)
-    _2 = base<'4>(move _3)
+    _3 = &'3 (*self)
+    _2 = base<'5>(move _3)
     ↳⚡ storage_dead(_4)
         storage_dead(self)
         unwind_continue
@@ -179,14 +179,14 @@ pub fn main()
     let mut _5: &'12 (dyn Trait + '13); // anonymous local
     let mut _6: &'14 Struct; // anonymous local
     let mut _7: &'15 Struct; // anonymous local
-    let mut _8: &'26 Struct; // anonymous local
+    let mut _8: &'29 Struct; // anonymous local
     let mut _9: Struct; // anonymous local
 
     storage_live(_7)
     storage_live(_8)
     storage_live(_9)
     _9 = Struct {  }
-    _8 = &_9
+    _8 = &'30 _9
     _7 = move _8
     storage_live(_0)
     storage_live(_6)
@@ -197,16 +197,16 @@ pub fn main()
     storage_live(_2)
     storage_live(_3)
     _6 = move _7
-    _3 = &(*_6)
-    _2 = &(*_3)
-    b = unsize_cast<&'16 (dyn Trait + '17), &impl_Trait_for_Struct::{vtable}>(move _2)
+    _3 = &'16 (*_6)
+    _2 = &'17 (*_3)
+    b = unsize_cast<&'18 (dyn Trait + '19), &impl_Trait_for_Struct::{vtable}>(move _2)
     storage_dead(_2)
     fake_read(b)
     storage_dead(_3)
     storage_live(_4)
     storage_live(_5)
-    _5 = &(*b) with_metadata(read b.metadata)
-    _4 = (read (*_5.metadata).method_dflt)<'25>(move _5)
+    _5 = &'21 (*b) with_metadata(read b.metadata)
+    _4 = (read (*_5.metadata).method_dflt)<'28>(move _5)
     ↳⚡ storage_dead(_6)
         unwind_continue
     storage_dead(_5)

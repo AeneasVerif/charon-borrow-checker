@@ -125,6 +125,13 @@ and attribute =
   | AttrDocComment of string  (** A doc-comment such as [/// ...]. *)
   | AttrBuiltin of rustc_attribute_kind  (** A built-in attribute. *)
   | AttrUnknown of raw_attribute  (** None of the above. *)
+  | AttrBorrowCheck of bool * bool
+      (** Record the desired and current borrow-checking outcomes for this
+          function, e.g. [#[charon::borrow_check(should_pass, does_fail)]].
+
+          Fields:
+          - [should_pass]
+          - [does_pass] *)
 
 (** Represents parsed *built-in* inert attributes.
 

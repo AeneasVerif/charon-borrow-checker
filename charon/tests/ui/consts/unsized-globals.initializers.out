@@ -76,7 +76,7 @@ pub fn OUTER() -> &'static Outer<[u16]>[{built_in impl MetaSized for [u16]}]
     let _2: &'4 Outer<[u16; 2usize]>[{built_in impl MetaSized for [u16; 2usize]}]; // anonymous local
     let mut _3: &'5 Outer<[u16; 2usize]>[{built_in impl MetaSized for [u16; 2usize]}]; // anonymous local
     let mut _4: &'6 Outer<[u16; 2usize]>[{built_in impl MetaSized for [u16; 2usize]}]; // anonymous local
-    let mut _5: &'8 Outer<[u16; 2usize]>[{built_in impl MetaSized for [u16; 2usize]}]; // anonymous local
+    let mut _5: &'10 Outer<[u16; 2usize]>[{built_in impl MetaSized for [u16; 2usize]}]; // anonymous local
     let mut _6: Outer<[u16; 2usize]>[{built_in impl MetaSized for [u16; 2usize]}]; // anonymous local
     let mut _7: Wrap<[u16; 2usize]>[{built_in impl MetaSized for [u16; 2usize]}]; // anonymous local
     let mut _8: [u16; 2usize]; // anonymous local
@@ -89,16 +89,16 @@ pub fn OUTER() -> &'static Outer<[u16]>[{built_in impl MetaSized for [u16]}]
     _8 = [const 3u16, const 4u16]
     _7 = Wrap { a: const 2u8, b: move _8 }
     _6 = Outer { x: const 1u32, w: move _7 }
-    _5 = &_6
+    _5 = &'11 _6
     _4 = move _5
     storage_live(_0)
     storage_live(_3)
     storage_live(_1)
     storage_live(_2)
     _3 = move _4
-    _2 = &(*_3)
-    _1 = &(*_2)
-    _0 = unsize_cast<&'7 Outer<[u16]>[{built_in impl MetaSized for [u16]}], 2usize>(move _1)
+    _2 = &'7 (*_3)
+    _1 = &'8 (*_2)
+    _0 = unsize_cast<&'9 Outer<[u16]>[{built_in impl MetaSized for [u16]}], 2usize>(move _1)
     storage_dead(_2)
     storage_dead(_1)
     return
@@ -115,7 +115,7 @@ fn WRAP() -> &'static Wrap<[u8]>[{built_in impl MetaSized for [u8]}]
     let _2: &'4 Wrap<[u8; 2usize]>[{built_in impl MetaSized for [u8; 2usize]}]; // anonymous local
     let mut _3: &'5 Wrap<[u8; 2usize]>[{built_in impl MetaSized for [u8; 2usize]}]; // anonymous local
     let mut _4: &'6 Wrap<[u8; 2usize]>[{built_in impl MetaSized for [u8; 2usize]}]; // anonymous local
-    let mut _5: &'8 Wrap<[u8; 2usize]>[{built_in impl MetaSized for [u8; 2usize]}]; // anonymous local
+    let mut _5: &'10 Wrap<[u8; 2usize]>[{built_in impl MetaSized for [u8; 2usize]}]; // anonymous local
     let mut _6: Wrap<[u8; 2usize]>[{built_in impl MetaSized for [u8; 2usize]}]; // anonymous local
     let mut _7: [u8; 2usize]; // anonymous local
 
@@ -125,16 +125,16 @@ fn WRAP() -> &'static Wrap<[u8]>[{built_in impl MetaSized for [u8]}]
     storage_live(_7)
     _7 = [const 97u8, const 98u8]
     _6 = Wrap { a: const 5u8, b: move _7 }
-    _5 = &_6
+    _5 = &'11 _6
     _4 = move _5
     storage_live(_0)
     storage_live(_3)
     storage_live(_1)
     storage_live(_2)
     _3 = move _4
-    _2 = &(*_3)
-    _1 = &(*_2)
-    _0 = unsize_cast<&'7 Wrap<[u8]>[{built_in impl MetaSized for [u8]}], 2usize>(move _1)
+    _2 = &'7 (*_3)
+    _1 = &'8 (*_2)
+    _0 = unsize_cast<&'9 Wrap<[u8]>[{built_in impl MetaSized for [u8]}], 2usize>(move _1)
     storage_dead(_2)
     storage_dead(_1)
     return
@@ -161,8 +161,8 @@ pub fn TUPLE() -> &'static (u8, [u8])
     _3 = &raw const (*_4) with_metadata(read _4.metadata)
     _2 = cast<*const (u8, [u8])>(move _3)
     storage_dead(_3)
-    _1 = &(*_2) with_metadata(read _2.metadata)
-    _0 = &(*_1) with_metadata(read _1.metadata)
+    _1 = &'5 (*_2) with_metadata(read _2.metadata)
+    _0 = &'6 (*_1) with_metadata(read _1.metadata)
     storage_dead(_4)
     storage_dead(_1)
     return
@@ -189,8 +189,8 @@ pub fn STR_TAIL() -> &'static Wrap<str>[{built_in impl MetaSized for str}]
     _3 = &raw const (*_4) with_metadata(read _4.metadata)
     _2 = cast<*const Wrap<str>[{built_in impl MetaSized for str}]>(move _3)
     storage_dead(_3)
-    _1 = &(*_2) with_metadata(read _2.metadata)
-    _0 = &(*_1) with_metadata(read _1.metadata)
+    _1 = &'5 (*_2) with_metadata(read _2.metadata)
+    _0 = &'6 (*_1) with_metadata(read _1.metadata)
     storage_dead(_4)
     storage_dead(_1)
     return
@@ -233,8 +233,8 @@ pub fn INTERIOR() -> &'static Wrap<[u16]>[{built_in impl MetaSized for [u16]}]
 
     storage_live(_0)
     storage_live(_1)
-    _1 = &(*STATIC).w with_metadata(read STATIC.metadata)
-    _0 = &(*_1) with_metadata(read _1.metadata)
+    _1 = &'12 (*STATIC).w with_metadata(read STATIC.metadata)
+    _0 = &'13 (*_1) with_metadata(read _1.metadata)
     storage_dead(_1)
     return
 }
@@ -273,9 +273,9 @@ pub fn SIZED_INTERIOR() -> &'static Wrap<[u16]>[{built_in impl MetaSized for [u1
     storage_live(_0)
     storage_live(_1)
     storage_live(_2)
-    _2 = &SIZED.w
-    _1 = &(*_2)
-    _0 = unsize_cast<&'8 Wrap<[u16]>[{built_in impl MetaSized for [u16]}], 2usize>(move _1)
+    _2 = &'8 SIZED.w
+    _1 = &'9 (*_2)
+    _0 = unsize_cast<&'10 Wrap<[u16]>[{built_in impl MetaSized for [u16]}], 2usize>(move _1)
     storage_dead(_2)
     storage_dead(_1)
     return
@@ -344,23 +344,23 @@ pub fn DYN() -> &'static (dyn Trait + 'static)
     let _2: &'7 u8; // anonymous local
     let mut _3: &'8 u8; // anonymous local
     let mut _4: &'9 u8; // anonymous local
-    let mut _5: &'12 u8; // anonymous local
+    let mut _5: &'14 u8; // anonymous local
     let mut _6: u8; // anonymous local
 
     storage_live(_4)
     storage_live(_5)
     storage_live(_6)
     _6 = const 8u8
-    _5 = &_6
+    _5 = &'15 _6
     _4 = move _5
     storage_live(_0)
     storage_live(_3)
     storage_live(_1)
     storage_live(_2)
     _3 = move _4
-    _2 = &(*_3)
-    _1 = &(*_2)
-    _0 = unsize_cast<&'10 (dyn Trait + '11), &impl_Trait_for_u8::{vtable}>(move _1)
+    _2 = &'10 (*_3)
+    _1 = &'11 (*_2)
+    _0 = unsize_cast<&'12 (dyn Trait + '13), &impl_Trait_for_u8::{vtable}>(move _1)
     storage_dead(_2)
     storage_dead(_1)
     return
@@ -377,23 +377,23 @@ pub fn FOO() -> &'static (dyn Debug + Sync + 'static)
     let _2: &'7 i32; // anonymous local
     let mut _3: &'8 i32; // anonymous local
     let mut _4: &'9 i32; // anonymous local
-    let mut _5: &'12 i32; // anonymous local
+    let mut _5: &'14 i32; // anonymous local
     let mut _6: i32; // anonymous local
 
     storage_live(_4)
     storage_live(_5)
     storage_live(_6)
     _6 = const 42i32
-    _5 = &_6
+    _5 = &'15 _6
     _4 = move _5
     storage_live(_0)
     storage_live(_3)
     storage_live(_1)
     storage_live(_2)
     _3 = move _4
-    _2 = &(*_3)
-    _1 = &(*_2)
-    _0 = unsize_cast<&'10 (dyn Debug + Sync + '11), &{impl#8}::{vtable}>(move _1)
+    _2 = &'10 (*_3)
+    _1 = &'11 (*_2)
+    _0 = unsize_cast<&'12 (dyn Debug + Sync + '13), &{impl#8}::{vtable}>(move _1)
     storage_dead(_2)
     storage_dead(_1)
     return
@@ -410,23 +410,23 @@ pub fn DYN_TAIL() -> &'static Wrap<(dyn Trait + 'static)>[{built_in impl MetaSiz
     let _2: &'16 Wrap<u8>[{built_in impl MetaSized for u8}]; // anonymous local
     let mut _3: &'17 Wrap<u8>[{built_in impl MetaSized for u8}]; // anonymous local
     let mut _4: &'18 Wrap<u8>[{built_in impl MetaSized for u8}]; // anonymous local
-    let mut _5: &'23 Wrap<u8>[{built_in impl MetaSized for u8}]; // anonymous local
+    let mut _5: &'25 Wrap<u8>[{built_in impl MetaSized for u8}]; // anonymous local
     let mut _6: Wrap<u8>[{built_in impl MetaSized for u8}]; // anonymous local
 
     storage_live(_4)
     storage_live(_5)
     storage_live(_6)
     _6 = Wrap { a: const 9u8, b: const 10u8 }
-    _5 = &_6
+    _5 = &'26 _6
     _4 = move _5
     storage_live(_0)
     storage_live(_3)
     storage_live(_1)
     storage_live(_2)
     _3 = move _4
-    _2 = &(*_3)
-    _1 = &(*_2)
-    _0 = unsize_cast<&'19 Wrap<(dyn Trait + '20)>[{built_in impl MetaSized for (dyn Trait + '22)}], &impl_Trait_for_u8::{vtable}>(move _1)
+    _2 = &'19 (*_3)
+    _1 = &'20 (*_2)
+    _0 = unsize_cast<&'21 Wrap<(dyn Trait + '22)>[{built_in impl MetaSized for (dyn Trait + '24)}], &impl_Trait_for_u8::{vtable}>(move _1)
     storage_dead(_2)
     storage_dead(_1)
     return
@@ -444,14 +444,14 @@ pub fn RAW_DYN() -> RawPtr
     let _3: &'4 u8; // anonymous local
     let mut _4: &'5 u8; // anonymous local
     let mut _5: &'6 u8; // anonymous local
-    let mut _6: &'8 u8; // anonymous local
+    let mut _6: &'9 u8; // anonymous local
     let mut _7: u8; // anonymous local
 
     storage_live(_5)
     storage_live(_6)
     storage_live(_7)
     _7 = const 11u8
-    _6 = &_7
+    _6 = &'10 _7
     _5 = move _6
     storage_live(_0)
     storage_live(_4)
@@ -459,9 +459,9 @@ pub fn RAW_DYN() -> RawPtr
     storage_live(_2)
     storage_live(_3)
     _4 = move _5
-    _3 = &(*_4)
+    _3 = &'7 (*_4)
     _2 = &raw const (*_3)
-    _1 = unsize_cast<*const (dyn Trait + '7), &impl_Trait_for_u8::{vtable}>(move _2)
+    _1 = unsize_cast<*const (dyn Trait + '8), &impl_Trait_for_u8::{vtable}>(move _2)
     storage_dead(_2)
     _0 = RawPtr { _0: move _1 }
     storage_dead(_3)
@@ -485,7 +485,7 @@ pub fn EMPTY() -> &'static [u8]
     _2 = cast_with_exposed<*const u8>(const 1usize)
     _1 = from_raw_parts<'4, u8>[{built_in impl Sized for u8}](move _2, const 0usize)
     ↳⚡ unwind_continue
-    _0 = &(*_1) with_metadata(read _1.metadata)
+    _0 = &'6 (*_1) with_metadata(read _1.metadata)
     storage_dead(_2)
     storage_dead(_1)
     return

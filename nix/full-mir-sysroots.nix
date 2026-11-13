@@ -1,4 +1,5 @@
 { lib
+, stdenv
 , runCommand
 , rustToolchain
 }:
@@ -10,7 +11,7 @@ in
 
 runCommand "charon-full-mir-sysroots"
 {
-  nativeBuildInputs = [ rustToolchain ];
+  nativeBuildInputs = [ rustToolchain stdenv.cc ];
 }
   ''
     export HOME="$NIX_BUILD_TOP/home"

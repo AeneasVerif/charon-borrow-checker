@@ -27,7 +27,7 @@ impl Transform {
             && let FnPtrKind::Fun(fun_id) = fn_ptr.kind.as_ref()
             && self.discriminant_intrinsics.contains(fun_id)
             && let [Operand::Move(p)] = call.args.as_slice()
-            && let TyKind::Ref(_, sub_ty, _) = p.ty().kind()
+            && let TyKind::Ref(_, _, sub_ty, _) = p.ty().kind()
         {
             let dest = dest.clone();
             let p = p.clone().project(ProjectionElem::Deref, sub_ty.clone());
@@ -68,7 +68,7 @@ impl Transform {
         last_st.kind = StatementKind::Nop;
 
         // Lookup the type of the scrutinee.
-        let TyKind::Adt(tdecl_ref) = scrut_ty.kind() else {
+        let TyKind::Adt(tdecl_ref, _) = scrut_ty.kind() else {
             return;
         };
         let tdecl_ref = tdecl_ref.clone();

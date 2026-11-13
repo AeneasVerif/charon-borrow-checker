@@ -25,14 +25,14 @@ fn constant()
     let mut _4: usize; // anonymous local
     let mut _5: &'4 usize; // anonymous local
     let mut _6: &'5 usize; // anonymous local
-    let mut _7: &'6 usize; // anonymous local
+    let mut _7: &'8 usize; // anonymous local
     let mut _8: usize; // anonymous local
 
     storage_live(_6)
     storage_live(_7)
     storage_live(_8)
     _8 = read CONST
-    _7 = &_8
+    _7 = &'9 _8
     _6 = move _7
     storage_live(_0)
     storage_live(_5)
@@ -42,12 +42,12 @@ fn constant()
     fake_read(_val)
     storage_live(_ref)
     _5 = move _6
-    _ref = &(*_5)
+    _ref = &'6 (*_5)
     fake_read(_ref)
     storage_live(_ref_mut)
     storage_live(_4)
     _4 = read CONST
-    _ref_mut = &mut _4
+    _ref_mut = &'7 mut _4
     fake_read(_ref_mut)
     _0 = ()
     storage_dead(_4)
@@ -88,7 +88,7 @@ fn shared_static()
     _val = copy SHARED_STATIC
     fake_read(_val)
     storage_live(_ref)
-    _ref = &SHARED_STATIC
+    _ref = &'7 SHARED_STATIC
     fake_read(_ref)
     storage_live(_ptr)
     _ptr = &raw const SHARED_STATIC
@@ -129,10 +129,10 @@ fn mut_static()
     _val = copy MUT_STATIC
     fake_read(_val)
     storage_live(_ref)
-    _ref = &MUT_STATIC
+    _ref = &'4 MUT_STATIC
     fake_read(_ref)
     storage_live(_ref_mut)
-    _ref_mut = &mut MUT_STATIC
+    _ref_mut = &'5 mut MUT_STATIC
     fake_read(_ref_mut)
     storage_live(_ptr)
     _ptr = &raw const MUT_STATIC
@@ -187,8 +187,8 @@ fn non_copy_static()
     storage_live(_0)
     _0 = ()
     storage_live(_1)
-    _1 = &FOO
-    _0 = method<'7>(move _1)
+    _1 = &'4 FOO
+    _0 = method<'8>(move _1)
     ↳⚡ unwind_continue
     storage_dead(_1)
     return

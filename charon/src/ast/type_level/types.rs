@@ -3,7 +3,10 @@ use derive_generic_visitor::*;
 use enum_as_inner::EnumAsInner;
 use serde::{Deserialize, Serialize};
 use serde_state::{DeserializeState, SerializeState};
-use std::ops::DerefMut;
+use std::{
+    ops::DerefMut,
+    sync::atomic::{AtomicU32, Ordering},
+};
 
 /// A type.
 ///
@@ -25,14 +28,18 @@ pub enum TyKind {
     Scalar(ScalarTy),
     /// An array `[T; N]`. The third field is the proof that `T: Sized`; it is absent with
     /// `--hide-marker-traits`.
-    Array(Ty, ConstantExpr, Option<TraitRef>),
+    Array(Ty, ConstantExpr, Option<TraitRef>, Option<SliceOverride>),
     /// A slice `[T]`. The second field is the proof that `T: Sized`; it is absent with
     /// `--hide-marker-traits`.
-    Slice(Ty, Option<TraitRef>),
+    Slice(Ty, Option<TraitRef>, Option<SliceOverride>),
     /// An ADT: structs, enums, unions, as well as tuples and `str`.
-    Adt(TypeDeclRef),
+    Adt(TypeDeclRef, Option<AdtOverride>),
     /// A reference: `&T` or `&mut T`.
-    Ref(Region, Ty, RefKind),
+    ///
+    /// The optional type is the "promised" type that we must restore when the borrow ends. If
+    /// `None`, the promised type is the same as the current type. This is only relevant for mutable
+    /// borrows.
+    Ref(RefKind, Region, Ty, Option<Ty>),
     /// A raw pointer.
     RawPtr(Ty, RefKind),
     /// The unique type associated with each function item. Each function item is given a unique
@@ -69,6 +76,30 @@ pub enum TyKind {
     Pattern(Ty, TypePattern),
     /// The never type, the canonical uninhabited type.
     Never,
+    /// A value that has been moved out.
+    MovedOut,
+    /// A value that may or may not have been moved out, depending on the path taken.
+    MaybeMovedOut(Ty),
+    /// A value that can no longer be accessed, e.g. after moving it out or ending a lifetime.
+    Bottom,
+    /// A borrowed value.
+    Loan(Region, Ty, #[serde_state(stateless)] BorrowKind),
+    /// A two-phase loan. It acts as a `shared_loan 'shared_for current` until `shared_for` ends,
+    /// after which it becomes a mutable loan.
+    TwoPhaseLoan {
+        /// When this lifetime dies, the loan becomes `mut_loan 'mut_region mut_loaned`.
+        shared_for: Region,
+        /// The current type of this loan; behaves similarly to the current type of a shared loan.
+        current: Ty,
+        /// When `shared_for` ends, `current` must subtype `promised`.
+        promised: Ty,
+        mut_region: Region,
+        mut_loaned: Ty,
+    },
+    /// Wraps a mutable reference and prevents it from being dereferenced until the
+    /// region of this wrapper ends. Counterpart to a two-phase loan; the region here corresponds
+    /// to the loan's `shared_for` region. Behaves not unlike a `mut_loan 'a ty`.
+    Reserved(Region, Ty),
 
     /// A type variable.
     #[cfg_attr(feature = "charon_on_charon", charon::rename("TVar"))]
@@ -181,6 +212,55 @@ pub enum RefKind {
     Shared,
 }
 
+/// Overrides for the fields of an ADT. This makes a new type that behaves differently under
+/// projection. Typically is a subtype of the original type.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(SerializeState, DeserializeState, Drive, DriveMut, DriveTwo)]
+pub struct AdtOverride {
+    /// The selected variant, in the case of enums.
+    pub variant: Option<VariantId>,
+    /// Overridden types for some fields. For the builtin `Box`, field zero is its pointee.
+    pub field_types: IndexMap<FieldId, Ty>,
+}
+
+/// A symbolic value used to identify a type-level value. Equal symbols denote the same value;
+/// distinct symbols are not necessarily unequal.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(SerializeState, DeserializeState, Drive, DriveMut, DriveTwo)]
+#[serde_state(stateless)]
+pub struct SymbolicVal(u32);
+
+impl SymbolicVal {
+    pub fn fresh() -> Self {
+        static COUNTER: AtomicU32 = AtomicU32::new(0);
+        let id = COUNTER.fetch_add(1, Ordering::Relaxed);
+        if id == u32::MAX {
+            panic!("overflow making a fresh symbolic value")
+        }
+        Self(id)
+    }
+}
+
+impl std::fmt::Display for SymbolicVal {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "s{}", self.0)
+    }
+}
+
+/// Overrides a slice/array type at a symbolic index.
+///
+/// We don't currently try to track anything about these indices. We're basically decomposing
+/// changes to a slice type into two steps: override a symbolic index, then fold back (using a
+/// join). In this way we can tell that e.g. borrowing an element ends up borrowing the whole
+/// slice, yet writing an element does not overwrite the whole slice (e.g. can't go from `[bottom]`
+/// back to `[T]`).
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(SerializeState, DeserializeState, Drive, DriveMut, DriveTwo)]
+pub struct SliceOverride {
+    pub index: SymbolicVal,
+    pub value: Ty,
+}
+
 /// The contents of a `dyn Trait` type.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[derive(SerializeState, DeserializeState, Drive, DriveMut, DriveTwo)]
@@ -252,11 +332,14 @@ impl Ty {
 
     /// Return the unit type
     pub fn mk_unit() -> Ty {
-        static_type!(TyKind::Adt(TypeDeclRef {
-            id: TypeDeclId::UNIT,
-            generics: Box::new(GenericArgs::empty()),
-            builtin: Some(BuiltinAdt::Tuple),
-        }))
+        static_type!(TyKind::Adt(
+            TypeDeclRef {
+                id: TypeDeclId::UNIT,
+                generics: Box::new(GenericArgs::empty()),
+                builtin: Some(BuiltinAdt::Tuple),
+            },
+            None,
+        ))
     }
 
     pub fn mk_bool() -> Ty {
@@ -276,11 +359,19 @@ impl Ty {
     }
 
     pub fn mk_array(ty: Ty, len: ConstantExpr, ty_is_sized: Option<TraitRef>) -> Ty {
-        TyKind::Array(ty, len, ty_is_sized).into_ty()
+        TyKind::Array(ty, len, ty_is_sized, None).into_ty()
     }
 
     pub fn mk_slice(ty: Ty, ty_is_sized: Option<TraitRef>) -> Ty {
-        TyKind::Slice(ty, ty_is_sized).into_ty()
+        TyKind::Slice(ty, ty_is_sized, None).into_ty()
+    }
+
+    pub fn moved_out() -> Self {
+        static_type!(TyKind::MovedOut)
+    }
+
+    pub fn bottom() -> Self {
+        static_type!(TyKind::Bottom)
     }
 
     /// Return true if it is actually unit (i.e.: 0-tuple)
@@ -292,7 +383,7 @@ impl Ty {
         let ty_decls = &translated.type_decls;
         match self.kind() {
             TyKind::Pattern(ty, _) => ty.get_ptr_metadata(translated),
-            TyKind::Adt(ty_ref) => {
+            TyKind::Adt(ty_ref, _) => {
                 // there are two cases:
                 // 1. if the declared type has a fixed metadata, just returns it
                 // 2. if it depends on some other types or the generic itself
@@ -313,9 +404,15 @@ impl Ty {
             // `[T]` has metadata length
             TyKind::Slice(..) => PtrMetadata::Length,
             TyKind::TraitType(..) | TyKind::TypeVar(_) => PtrMetadata::InheritFrom(self.clone()),
+            TyKind::MovedOut | TyKind::Bottom | TyKind::MaybeMovedOut(..) => {
+                panic!("Bottom type does not have a sensible pointer metadata")
+            }
             TyKind::Scalar(_)
             | TyKind::Never
             | TyKind::Ref(..)
+            | TyKind::Loan(..)
+            | TyKind::Reserved(..)
+            | TyKind::TwoPhaseLoan { .. }
             | TyKind::RawPtr(..)
             | TyKind::FnPtr(..)
             | TyKind::FnDef(..)
@@ -356,7 +453,7 @@ impl Ty {
     }
 
     pub fn as_adt(&self) -> Option<&TypeDeclRef> {
-        self.kind().as_adt()
+        Some(self.kind().as_adt()?.0)
     }
 }
 
@@ -391,7 +488,7 @@ impl TyKind {
 
     pub fn is_str(&self) -> bool {
         match self {
-            TyKind::Adt(ty_ref) => ty_ref.is_str(),
+            TyKind::Adt(ty_ref, _) => ty_ref.is_str(),
             _ => false,
         }
     }
@@ -399,67 +496,66 @@ impl TyKind {
     /// Return true if the type is Box
     pub fn is_box(&self) -> bool {
         match self {
-            TyKind::Adt(ty_ref) => ty_ref.is_box(),
+            TyKind::Adt(ty_ref, _) => ty_ref.is_box(),
             _ => false,
         }
     }
 
     pub fn is_tuple(&self) -> bool {
         match self {
-            TyKind::Adt(ty_ref) => ty_ref.is_tuple(),
+            TyKind::Adt(ty_ref, _) => ty_ref.is_tuple(),
             _ => false,
         }
     }
 
     pub fn as_adt_id(&self) -> Option<TypeDeclId> {
-        self.as_adt().map(|a| a.id)
+        self.as_adt().map(|a| a.0.id)
     }
 
     pub fn as_box(&self) -> Option<&Ty> {
         match self {
-            TyKind::Adt(ty_ref) if ty_ref.is_box() => Some(&ty_ref.generics.types[0]),
+            TyKind::Adt(ty_ref, _) if ty_ref.is_box() => Some(&ty_ref.generics.types[0]),
             _ => None,
         }
     }
 
     pub fn as_box_mut(&mut self) -> Option<&mut Ty> {
         match self {
-            TyKind::Adt(ty_ref) if ty_ref.is_box() => Some(&mut ty_ref.generics.types[0]),
+            TyKind::Adt(ty_ref, _) if ty_ref.is_box() => Some(&mut ty_ref.generics.types[0]),
             _ => None,
         }
     }
 
     pub fn builtin_deref<'a>(&'a self, krate: &'a TranslatedCrate) -> Option<&'a Ty> {
         match self {
-            TyKind::Ref(_, ty, _) | TyKind::RawPtr(ty, _) => Some(ty),
-            TyKind::Adt(tref) if tref.is_box() => tref
+            TyKind::Ref(_, _, ty, _) | TyKind::RawPtr(ty, _) => Some(ty),
+            TyKind::Adt(tref, _) if tref.is_box() => tref
                 .generics
                 .types
                 .first()
                 .or_else(|| krate.item_name(tref.id).mono_args()?.types.first()),
-
             _ => None,
         }
     }
 
     pub fn builtin_deref_mut(&mut self) -> Option<&mut Ty> {
         match self {
-            TyKind::Ref(_, ty, _) | TyKind::RawPtr(ty, _) => Some(ty),
-            TyKind::Adt(ty_ref) if ty_ref.is_box() => Some(&mut ty_ref.generics.types[0]),
+            TyKind::Ref(_, _, ty, _) | TyKind::RawPtr(ty, _) => Some(ty),
+            TyKind::Adt(ty_ref, _) if ty_ref.is_box() => Some(&mut ty_ref.generics.types[0]),
             _ => None,
         }
     }
 
     pub fn as_array_or_slice(&self) -> Option<&Ty> {
         match self {
-            TyKind::Slice(ty, _) | TyKind::Array(ty, ..) => Some(ty),
+            TyKind::Slice(ty, ..) | TyKind::Array(ty, ..) => Some(ty),
             _ => None,
         }
     }
 
     pub fn as_array_or_slice_mut(&mut self) -> Option<&mut Ty> {
         match self {
-            TyKind::Slice(ty, _) | TyKind::Array(ty, ..) => Some(ty),
+            TyKind::Slice(ty, ..) | TyKind::Array(ty, ..) => Some(ty),
             _ => None,
         }
     }

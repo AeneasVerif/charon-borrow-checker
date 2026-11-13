@@ -1,0 +1,9 @@
+warning: `--exclude` makes `--charon-borrow-check` unsound: missing declarations cannot participate in typechecking; use `--opaque` instead
+
+error: borrow checking unexpectedly failed: BorrowCheck("reached an unreachable block")
+ --> tests/ui/borrow_check/rustc_uninhabited_drop.rs:6:1
+  |
+6 | pub enum Never {}
+  | ^^^^^^^^^^^^^^^^^
+
+ERROR Charon failed to translate this code (1 errors)

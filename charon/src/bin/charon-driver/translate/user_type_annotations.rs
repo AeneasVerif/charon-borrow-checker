@@ -121,7 +121,7 @@ impl UserTypeAnnotations {
             } else {
                 // In `let ref x: T`, the annotation describes the pointer target. We grab the
                 // appropriate region by using the normal type of the local.
-                let TyKind::Ref(region, _, kind) = ty.kind() else {
+                let TyKind::Ref(kind, region, ..) = ty.kind() else {
                     raise_error!(ctx, span, "ref binding has non-reference type");
                 };
                 Some((region.clone(), *kind))
@@ -132,7 +132,7 @@ impl UserTypeAnnotations {
                 .map(|pj| self.translate_projected_annotation(pj))
                 .map(|ty| {
                     if let Some((region, kind)) = &outer_ref {
-                        TyKind::Ref(region.clone(), ty, *kind).into()
+                        TyKind::Ref(*kind, region.clone(), ty, None).into()
                     } else {
                         ty
                     }

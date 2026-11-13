@@ -46,12 +46,12 @@ fn apply::<test_crate::main::{closure}>(f: test_crate::main::{closure}, x: i32) 
 
     storage_live(_0)
     storage_live(_3)
-    _3 = &f
+    _3 = &'2 f
     storage_live(_4)
     storage_live(_5)
     _5 = copy x
     _4 = (move _5,)
-    _0 = impl_Fn_for_closure::call<'5>(move _3, move _4)
+    _0 = impl_Fn_for_closure::call<'6>(move _3, move _4)
     ↳⚡ storage_dead(x)
         storage_dead(f)
         unwind_continue
@@ -112,12 +112,12 @@ fn apply::<plain>(f: plain, x: i32) -> i32
 
     storage_live(_0)
     storage_live(_3)
-    _3 = &f
+    _3 = &'2 f
     storage_live(_4)
     storage_live(_5)
     _5 = copy x
     _4 = (move _5,)
-    _0 = {impl Fn<(i32,)> for plain}::call<'5>(move _3, move _4)
+    _0 = {impl Fn<(i32,)> for plain}::call<'6>(move _3, move _4)
     ↳⚡ storage_dead(x)
         storage_dead(f)
         unwind_continue
@@ -169,12 +169,12 @@ fn apply_mut::<test_crate::main::{closure#1}>(f: test_crate::main::{closure#1}, 
 
     storage_live(_0)
     storage_live(_3)
-    _3 = &mut f
+    _3 = &'2 mut f
     storage_live(_4)
     storage_live(_5)
     _5 = copy x
     _4 = (move _5,)
-    _0 = {impl FnMut<(i32,)> for test_crate::main::{closure#1}}::call_mut<'5>(move _3, move _4)
+    _0 = {impl FnMut<(i32,)> for test_crate::main::{closure#1}}::call_mut<'6>(move _3, move _4)
     ↳⚡ storage_dead(x)
         storage_dead(f)
         unwind_continue
@@ -215,12 +215,12 @@ fn apply_mut::<plain>(f: plain, x: i32) -> i32
 
     storage_live(_0)
     storage_live(_3)
-    _3 = &mut f
+    _3 = &'2 mut f
     storage_live(_4)
     storage_live(_5)
     _5 = copy x
     _4 = (move _5,)
-    _0 = {impl FnMut<(i32,)> for plain}::call_mut<'5>(move _3, move _4)
+    _0 = {impl FnMut<(i32,)> for plain}::call_mut<'6>(move _3, move _4)
     ↳⚡ storage_dead(x)
         storage_dead(f)
         unwind_continue

@@ -49,7 +49,7 @@ fn {promoted_const}<'_0, '_1, '_2>() -> &'_ u8
     storage_live(_0)
     storage_live(_1)
     _1 = const 42u8
-    _0 = &_1
+    _0 = &'1 _1
     return
 }
 
@@ -78,8 +78,8 @@ where
     storage_live(_4)
     storage_live(_5)
     _6 = const {promoted_const}
-    _5 = &(*_6)
-    _4 = &(*_5)
+    _5 = &'49 (*_6)
+    _4 = &'50 (*_5)
     _0 = (move _3, move _4)
     storage_dead(_5)
     storage_dead(_4)

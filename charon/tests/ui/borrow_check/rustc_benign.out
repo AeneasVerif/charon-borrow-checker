@@ -1,0 +1,410 @@
+# Final LLBC before serialization:
+
+// Full name: core::alloc::layout::Layout
+#[lang_item(AllocLayout)]
+pub opaque type Layout
+
+// Full name: core::alloc::AllocError
+pub struct AllocError {}
+
+struct () {}
+
+// Full name: core::result::Result
+#[diagnostic_item("Result")]
+pub enum Result<T, E> {
+  Ok { _0: T },
+  Err { _0: E },
+}
+
+// Full name: core::ptr::non_null::NonNull
+#[lang_item(NonNull)]
+pub opaque type NonNull<T>
+
+// Full name: core::alloc::Allocator
+pub unsafe trait Allocator<Self>
+{
+    fn allocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    fn deallocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::alloc::Allocator::{vtable}
+}
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: std::io::stdio::_print
+pub fn _print<'_0>(_1: Arguments<'_0>)
+= <opaque>
+
+// Full name: alloc::alloc::Global
+#[lang_item(GlobalAlloc)]
+pub struct Global {}
+
+// Full name: alloc::alloc::{impl Allocator for Global}::deallocate
+#[track_caller]
+pub unsafe fn deallocate<'_0>(_1: &'_0 Global, _2: NonNull<u8>, _3: Layout)
+= <opaque>
+
+// Full name: alloc::alloc::{impl Allocator for Global}::allocate
+#[track_caller]
+pub fn allocate<'_0>(_1: &'_0 Global, _2: Layout) -> Result<NonNull<[u8]>, AllocError>
+= <opaque>
+
+// Full name: alloc::alloc::{impl Allocator for Global}
+unsafe impl "impl_Allocator_for_Global" Allocator for Global {
+    fn allocate<'_0_1> = allocate<'_0_1>
+    fn deallocate<'_0_1> = deallocate<'_0_1>
+    vtable: lazy
+}
+
+// Full name: alloc::vec::Vec
+#[diagnostic_item("Vec")]
+pub opaque type Vec<T, A>
+where
+    TraitClause0: (A: Allocator),
+
+// Full name: alloc::vec::Vec::{impl Destruct for Vec<T, A>[TraitClause0]}::drop_glue
+unsafe fn drop_glue<'_0, T, A>(_1: &'_0 mut (⊥ | Vec<T, A>[TraitClause0]))
+where
+    TraitClause0: (A: Allocator),
+    Outlives0: (T: '_0),
+    Outlives1: (A: '_0),
+= <opaque>
+
+// Full name: alloc::vec::{Vec<T, A>[TraitClause0]}::push
+pub fn push<'_0, T, A>(_1: &'_0 mut Vec<T, A>[TraitClause0], _2: T)
+where
+    TraitClause0: (A: Allocator),
+    TraitClause1: (A: Destruct),
+    Outlives0: (T: '_0),
+    Outlives1: (A: '_0),
+= <opaque>
+
+struct (_,)<A> {
+  _0: A,
+}
+
+// Full name: test_crate::binding_mutability
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn binding_mutability() -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let x: u32; // local
+
+    // error: BorrowCheck("mutable access to an immutable local")
+    storage_live(_0)
+    storage_live(x)
+    x = const 0u32
+    set x := u32
+    fake_read(x)
+    x = const 1u32
+    // error: BorrowCheck("mutable access to an immutable local")
+    _0 = copy x
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::unused_static_annotation
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn unused_static_annotation() -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let local: u32; // local
+    let r: &'1 u32; // local
+        where r :< &'static u32;
+        where r := &'static u32;
+    let _3: &'2 u32; // anonymous local
+
+    // error: BorrowCheck("cannot end lifetime 'static")
+    storage_live(_0)
+    storage_live(local)
+    local = const 42u32
+    set local := u32
+    fake_read(local)
+    storage_live(r)
+    storage_live(_3)
+    lifetime_start('3)
+    _3 = &'3 local
+    set local := shared_loan '3 u32
+    set _3 := &'3 u32
+    lifetime_start('2)
+    lifetime_start('4)
+    set '4 <= '3
+    lifetime_start('6)
+    set 'static <= '6
+    set '6 <= '4
+    r = &'4 (*_3)
+    set r := &'4 u32
+    fake_read(r)
+    storage_dead(_3)
+    lifetime_start('1)
+    _0 = copy (*r)
+    set _0 := u32
+    storage_dead(r)
+    storage_dead(local)
+    // error: BorrowCheck("cannot end lifetime 'static")
+    return
+}
+
+// Full name: test_crate::escaping_static_annotation
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn escaping_static_annotation() -> &'static u32
+{
+    let mut _0: &'1 u32; // return
+        where _0 :< &'static u32;
+    let local: u32; // local
+    let r: &'2 u32; // local
+        where r :< &'static u32;
+        where r := &'static u32;
+    let _3: &'3 u32; // anonymous local
+
+    // error: BorrowCheck("cannot end lifetime 'static")
+    storage_live(_0)
+    storage_live(local)
+    local = const 42u32
+    set local := u32
+    fake_read(local)
+    storage_live(r)
+    storage_live(_3)
+    lifetime_start('4)
+    _3 = &'4 local
+    set local := shared_loan '4 u32
+    set _3 := &'4 u32
+    lifetime_start('3)
+    lifetime_start('5)
+    set '5 <= '4
+    lifetime_start('11)
+    set 'static <= '11
+    set '11 <= '5
+    r = &'5 (*_3)
+    set r := &'5 u32
+    fake_read(r)
+    storage_dead(_3)
+    lifetime_start('2)
+    lifetime_start('8)
+    lifetime_start('7)
+    set '7 <= '8
+    set '8 <= '7
+    set '7 <= '5
+    lifetime_start('12)
+    set 'static <= '12
+    _0 = copy r
+    set _0 := &'5 u32
+    storage_dead(r)
+    storage_dead(local)
+    // error: BorrowCheck("cannot end lifetime 'static")
+    return
+}
+
+// Full name: test_crate::parameter_borrow
+#[charon::borrow_check(should_fail, does_fail)]
+fn parameter_borrow<'a, 'b>(values: Vec<&'a u32, Global>[impl_Allocator_for_Global], value: &'b u32)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut values: Vec<&'2 u32, Global>[impl_Allocator_for_Global]; // arg #1
+        where values :< Vec<&'a u32, Global>[impl_Allocator_for_Global];
+    let value: &'3 u32; // arg #2
+        where value :< &'b u32;
+    let _3: (); // anonymous local
+    let mut _4: &'6 mut Vec<&'7 u32, Global>[impl_Allocator_for_Global]; // anonymous local
+    let mut _5: &'8 u32; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'b: 'a")
+    set values := Vec<&'a u32, Global>[impl_Allocator_for_Global]
+    set value := &'b u32
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('2)
+    lifetime_start('9)
+    lifetime_start('41)
+    lifetime_start('42)
+    set '42 <= '9
+    lifetime_start('43)
+    set 'a <= '43
+    set '43 <= 'a
+    _4 = &'9 two-phase-mut values
+    set values := two_phase_loan '42 (Vec<&'41 u32, Global>[impl_Allocator_for_Global] | Vec<&'a u32, Global>[impl_Allocator_for_Global]) '9 Vec<&'41 u32, Global>[impl_Allocator_for_Global]
+    set _4 := reserved '42 (&'9 mut Vec<&'41 u32, Global>[impl_Allocator_for_Global])
+    storage_live(_5)
+    lifetime_start('3)
+    lifetime_start('10)
+    set '10 <= 'b
+    _5 = &'10 (*value)
+    set _5 := &'10 u32
+    lifetime_start('19)
+    lifetime_start('14)
+    set '19 <= '14
+    set '41 <= 'a
+    lifetime_start('44)
+    set 'a <= '44
+    set '44 <= '41
+    set values :< mut_loan '9 Vec<&'41 u32, Global>[impl_Allocator_for_Global]
+    set _4 :< &'9 mut Vec<&'41 u32, Global>[impl_Allocator_for_Global]
+    lifetime_end('42)
+    set '19 <= '9
+    set '14 <= '41
+    set '41 <= '14
+    set '14 <= '10
+    // error: BorrowCheck("undeclared outlives relation 'b: 'a")
+    _3 = push<'19, &'14 u32, Global>[impl_Allocator_for_Global, {built_in impl Destruct for Global}](move _4, move _5)
+    ↳⚡ drop[drop_glue<'24, &'23 u32, Global>[impl_Allocator_for_Global]] values
+        ↳⚡ storage_dead(value)
+            storage_dead(values)
+            unwind_terminate
+        storage_dead(value)
+        storage_dead(values)
+        unwind_continue
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    _0 = const ()
+    drop[drop_glue<'29, &'28 u32, Global>[impl_Allocator_for_Global]] values
+    ↳⚡ storage_dead(value)
+        storage_dead(values)
+        unwind_continue
+    storage_dead(value)
+    storage_dead(values)
+    return
+}
+
+// Full name: test_crate::opaque_capture
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn opaque_capture<'_0>(x: &'_0 u32) -> &'_ u32
+{
+    let mut _0: &'0 u32; // return
+    let x: &'1 u32; // arg #1
+
+    // error: BorrowCheck("erased lifetime")
+    storage_live(_0)
+    _0 = copy x
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::escaping_opaque_capture
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn escaping_opaque_capture()
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let result: &'7 u32; // local
+    let _2: (); // anonymous local
+    let local: u32; // local
+    let mut _4: &'8 u32; // anonymous local
+    let mut _5: &'9 u32; // anonymous local
+    let _6: &'10 u32; // anonymous local
+    let _7: (); // anonymous local
+    let _8: (); // anonymous local
+    let mut _9: Arguments<'12>; // anonymous local
+    let args_10: (&'17 &'18 u32,); // local
+    let mut _11: &'19 &'20 u32; // anonymous local
+    let args_12: [Argument<'23>; 1usize]; // local
+    let mut _13: Argument<'24>; // anonymous local
+    let mut _14: &'25 &'26 u32; // anonymous local
+    let mut _15: &'28 [u8; 4usize]; // anonymous local
+    let _16: &'29 [u8; 4usize]; // anonymous local
+    let mut _17: &'32 [Argument<'33>; 1usize]; // anonymous local
+    let _18: &'34 [Argument<'35>; 1usize]; // anonymous local
+
+    // error: BorrowCheck("erased lifetime")
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(result)
+    storage_live(_2)
+    storage_live(local)
+    local = const 1u32
+    set local := u32
+    fake_read(local)
+    storage_live(_4)
+    storage_live(_5)
+    storage_live(_6)
+    lifetime_start('38)
+    _6 = &'38 local
+    set local := shared_loan '38 u32
+    set _6 := &'38 u32
+    lifetime_start('10)
+    lifetime_start('39)
+    set '39 <= '38
+    _5 = &'39 (*_6)
+    set _5 := &'39 u32
+    lifetime_start('43)
+    set '43 <= '39
+    _4 = opaque_capture<'43>(move _5)
+    ↳⚡ unwind_continue
+    set _4 := &'_ u32
+    set _5 := ∅
+    set _0 := ()
+    set result := ∅
+    set _2 := ∅
+    set local := shared_loan '38 u32
+    set _4 := &'_ u32
+    set _5 := ∅
+    set _6 := &'38 u32
+    storage_dead(_5)
+    lifetime_start('8)
+    result = move _4
+    // error: BorrowCheck("erased lifetime")
+    storage_dead(_4)
+    storage_dead(_6)
+    _2 = const ()
+    storage_dead(local)
+    storage_dead(_2)
+    storage_live(_7)
+    storage_live(_8)
+    storage_live(_9)
+    storage_live(args_10)
+    storage_live(_11)
+    _11 = &'44 result
+    args_10 = (move _11,)
+    storage_dead(_11)
+    fake_read(args_10)
+    storage_live(args_12)
+    storage_live(_13)
+    storage_live(_14)
+    _14 = &'57 (*args_10._0)
+    _13 = new_debug<'3, '78, &'4 u32>[{impl#4}<'2, u32>[{impl#5}]](move _14)
+    ↳⚡ unwind_continue
+    storage_dead(_14)
+    args_12 = [move _13]
+    storage_dead(_13)
+    fake_read(args_12)
+    storage_live(_15)
+    storage_live(_16)
+    _16 = const &[192u8, 1u8, 10u8, 0u8]
+    _15 = &'81 (*_16)
+    storage_live(_17)
+    storage_live(_18)
+    _18 = &'82 args_12
+    _17 = &'84 (*_18)
+    _9 = new<'5, 4usize, 1usize>(move _15, move _17)
+    ↳⚡ unwind_continue
+    storage_dead(_18)
+    storage_dead(_17)
+    storage_dead(_16)
+    storage_dead(_15)
+    _8 = _print<'91>(move _9)
+    ↳⚡ unwind_continue
+    storage_dead(_9)
+    storage_dead(args_12)
+    storage_dead(args_10)
+    storage_dead(_8)
+    _7 = const ()
+    storage_dead(_7)
+    _0 = const ()
+    storage_dead(result)
+    return
+}
+
+
+

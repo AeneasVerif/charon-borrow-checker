@@ -1,0 +1,70 @@
+# Final LLBC before serialization:
+
+// Full name: core::option::Option
+#[lang_item(Option)]
+#[diagnostic_item("Option")]
+pub enum Option<T> {
+  None,
+  Some { _0: T },
+}
+
+// Full name: test_crate::known_none
+#[charon::borrow_check_failure]
+pub fn known_none() -> u32
+{
+    let _0: u32; // return
+    let _1: Option<&'_ u32>; // anonymous local
+    let _2: isize; // anonymous local
+    let r: &'_ u32; // local
+
+    storage_live(_0)
+    set _0 := ⊥
+    storage_live(_2)
+    set _2 := ⊥
+    storage_live(_1)
+    set _1 := ⊥
+    lifetime_start('0)
+    _1 = Option::None {  }
+    set _1 := Option<&'0 u32>::None { .. }
+    lifetime_start('3)
+    set _1 :< Option<&'3 u32>::None { .. }
+    _2 = @discriminant(_1)
+    set _2 := isize
+    lifetime_start('4)
+    set _1 :< Option<&'4 u32>::None { .. }
+    switch move _2 {
+        0isize => {
+        },
+        1isize => {
+            set _2 := ⊥
+            set _0 := ⊥
+            set _1 := Option<&'4 u32>::None { .. }
+            set _2 := ⊥
+            storage_live(r)
+            set r := ⊥
+            r = copy (_1 as variant Option::Some)._0
+            // error: BorrowCheck("cannot access a field of an inactive enum variant")
+            _0 = copy (*r)
+            storage_dead(r)
+            storage_dead(_1)
+            storage_dead(_2)
+            return
+        },
+        _ => {
+            fake_read(_1)
+            undefined_behavior
+        },
+    }
+    set _2 := ⊥
+    set _0 := ⊥
+    set _1 := Option<&'4 u32>::None { .. }
+    set _2 := ⊥
+    _0 = const 0u32
+    set _0 := u32
+    storage_dead(_1)
+    storage_dead(_2)
+    return
+}
+
+
+

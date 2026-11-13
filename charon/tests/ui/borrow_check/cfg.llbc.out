@@ -1,0 +1,344 @@
+# Final LLBC before serialization:
+
+// Full name: core::option::Option
+#[lang_item(Option)]
+#[diagnostic_item("Option")]
+pub enum Option<T> {
+  None,
+  Some { _0: T },
+}
+
+struct () {}
+
+// Full name: test_crate::Token
+struct Token {}
+
+// Full name: test_crate::consume
+fn consume(_1: Token)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut _1: Token; // arg #1
+        where _1 :< Token;
+
+    set _1 := Token
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    _0 = const ()
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::entry_loop
+fn entry_loop<'_0>(x: &'_0 mut u32)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: &'0 mut u32; // arg #1
+        where x :< &'_0 mut u32;
+    let mut _2: (); // anonymous local
+
+    set x := &'_0 mut u32
+    storage_live(_0)
+    storage_live(_2)
+    _0 = ()
+    set _0 := ()
+    lifetime_start('1)
+    set '_0 <= '1
+    set '1 <= '_0
+    set _2 :< ()?
+    loop {
+        set _0 := ()
+        set x := &'_0 mut u32
+        set _2 := ()?
+        lifetime_start('2)
+        set '_0 <= '2
+        set '2 <= '_0
+        (*x) = const 1u32
+        _2 = const ()
+        set _2 := ()
+        lifetime_start('3)
+        set '_0 <= '3
+        set '3 <= '_0
+        set x :< &'_0 mut u32
+        set _2 :< ()?
+        continue 0
+    }
+}
+
+// Full name: test_crate::reference_join
+fn reference_join<'_0, '_1>(choose: bool, x: &'_0 mut u32, y: &'_1 mut u32)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let choose: bool; // arg #1
+        where choose :< bool;
+    let x: &'0 mut u32; // arg #2
+        where x :< &'_0 mut u32;
+    let y: &'1 mut u32; // arg #3
+        where y :< &'_1 mut u32;
+    let p: &'2 mut u32; // local
+    let mut _5: bool; // anonymous local
+    let mut _6: &'3 mut u32; // anonymous local
+
+    set choose := bool
+    set x := &'_0 mut u32
+    set y := &'_1 mut u32
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(p)
+    storage_live(_5)
+    _5 = copy choose
+    set _5 := bool
+    if move _5 {
+        set _5 := ∅
+        set _0 := ()
+        set choose := bool
+        set x := &'_0 mut u32
+        set y := &'_1 mut u32
+        set p := ∅
+        lifetime_start('0)
+        p = move x
+        set x := ∅
+        set p := &'_0 mut u32
+        lifetime_start('4)
+        lifetime_start('5)
+        set '_0 <= '5
+        set '5 <= '_0
+        set x :< (&'_0 mut u32)?
+        lifetime_start('6)
+        set '_1 <= '6
+        set '6 <= '_1
+        set y :< (&'_1 mut u32)?
+        set '4 <= '_0
+        set p :< &'4 mut u32
+    } else {
+        set _5 := ∅
+        set _0 := ()
+        set choose := bool
+        set x := &'_0 mut u32
+        set y := &'_1 mut u32
+        set p := ∅
+        storage_live(_6)
+        lifetime_start('1)
+        _6 = move y
+        set y := ∅
+        set _6 := &'_1 mut u32
+        lifetime_start('3)
+        lifetime_start('7)
+        p = &'7 mut (*_6)
+        set _6 := &'_1 mut (u32 | mut_loan '7 u32)
+        set p := &'7 mut u32
+        set '7 <= '_1
+        storage_dead(_6)
+        lifetime_start('4)
+        lifetime_start('8)
+        set '_0 <= '8
+        set '8 <= '_0
+        set x :< (&'_0 mut u32)?
+        lifetime_start('9)
+        set '_1 <= '9
+        set '9 <= '_1
+        set y :< (&'_1 mut u32)?
+        set '4 <= '7
+        set p :< &'4 mut u32
+    }
+    set _0 := ()
+    set choose := bool
+    set x := (&'_0 mut u32)?
+    set y := (&'_1 mut u32)?
+    set p := &'4 mut u32
+    set _5 := ∅
+    storage_dead(_5)
+    fake_read(p)
+    (*p) = const 1u32
+    _0 = const ()
+    storage_dead(p)
+    storage_dead(y)
+    storage_dead(x)
+    storage_dead(choose)
+    return
+}
+
+// Full name: test_crate::move_before_join
+#[charon::borrow_check(should_fail, does_fail)]
+fn move_before_join(choose: bool, value: Token)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let choose: bool; // arg #1
+        where choose :< bool;
+    let value: Token; // arg #2
+        where value :< Token;
+    let _3: (); // anonymous local
+    let mut _4: bool; // anonymous local
+    let _5: (); // anonymous local
+    let mut _6: Token; // anonymous local
+    let _7: (); // anonymous local
+    let mut _8: Token; // anonymous local
+
+    // error: BorrowCheck("cannot use an uninitialized value")
+    set choose := bool
+    set value := Token
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_3)
+    storage_live(_4)
+    _4 = copy choose
+    set _4 := bool
+    if move _4 {
+        set _4 := ∅
+        set _0 := ()
+        set choose := bool
+        set value := Token
+        set _3 := ∅
+        set _4 := ∅
+        storage_live(_5)
+        storage_live(_6)
+        _6 = move value
+        set value := ∅
+        set _6 := Token
+        _5 = consume(move _6)
+        ↳⚡ set _6 := ∅
+            set _0 := ()
+            set choose := bool
+            set value := ∅
+            set _3 := ∅
+            set _4 := ∅
+            set _5 := ∅
+            set _6 := ∅
+            storage_dead(value)
+            storage_dead(choose)
+            storage_dead(_6)
+            storage_dead(_5)
+            storage_dead(_4)
+            storage_dead(_3)
+            storage_dead(_0)
+            unwind_continue
+        set _5 := ()
+        set _6 := ∅
+        set _0 := ()
+        set choose := bool
+        set value := ∅
+        set _3 := ∅
+        set _4 := ∅
+        set _5 := ()
+        set _6 := ∅
+        storage_dead(_6)
+        storage_dead(_5)
+        _3 = const ()
+        set _3 := ()
+        set value :< Token?
+    } else {
+        set _4 := ∅
+        set _0 := ()
+        set choose := bool
+        set value := Token
+        set _3 := ∅
+        set _4 := ∅
+        _3 = const ()
+        set _3 := ()
+        set value :< Token?
+    }
+    set _0 := ()
+    set choose := bool
+    set value := Token?
+    set _3 := ()
+    set _4 := ∅
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_live(_7)
+    storage_live(_8)
+    _8 = move value
+    // error: BorrowCheck("cannot use an uninitialized value")
+    _7 = consume(move _8)
+    ↳⚡ storage_dead(value)
+        storage_dead(choose)
+        unwind_continue
+    storage_dead(_8)
+    storage_dead(_7)
+    _0 = const ()
+    storage_dead(value)
+    storage_dead(choose)
+    return
+}
+
+// Full name: test_crate::exhaustive_match
+fn exhaustive_match(value_1: Option<u32>) -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let value_1: Option<u32>; // arg #1
+        where value_1 :< Option<u32>;
+    let value_2: u32; // local
+
+    set value_1 := Option<u32>
+    storage_live(_0)
+    match value_1 {
+        Option::None => {
+            set value_1 := Option<u32>::None { .. }
+            set _0 := ∅
+            _0 = const 0u32
+            set _0 := u32
+            set value_1 :< Option<u32>
+        },
+        Option::Some => {
+            set value_1 := Option<u32>::Some { .. }
+            set _0 := ∅
+            storage_live(value_2)
+            value_2 = copy (value_1 as variant Option::Some)._0
+            set value_2 := u32
+            _0 = copy value_2
+            set _0 := u32
+            storage_dead(value_2)
+            set value_1 :< Option<u32>
+        },
+    }
+    set _0 := u32
+    set value_1 := Option<u32>
+    storage_dead(value_1)
+    return
+}
+
+// Full name: test_crate::match_with_fallback
+fn match_with_fallback(value_1: Option<u32>) -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let value_1: Option<u32>; // arg #1
+        where value_1 :< Option<u32>;
+    let value_2: u32; // local
+
+    set value_1 := Option<u32>
+    storage_live(_0)
+    match value_1 {
+        Option::Some => {
+            set value_1 := Option<u32>::Some { .. }
+            set _0 := ∅
+            storage_live(value_2)
+            value_2 = copy (value_1 as variant Option::Some)._0
+            set value_2 := u32
+            _0 = copy value_2
+            set _0 := u32
+            storage_dead(value_2)
+            set value_1 :< Option<u32>
+        },
+        _ => {
+            set value_1 := Option<u32>::None { .. }
+            set _0 := ∅
+            _0 = const 0u32
+            set _0 := u32
+            set value_1 :< Option<u32>
+        },
+    }
+    set _0 := u32
+    set value_1 := Option<u32>
+    storage_dead(value_1)
+    return
+}
+
+
+

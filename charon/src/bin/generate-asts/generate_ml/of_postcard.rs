@@ -102,11 +102,14 @@ const MANUAL_IMPLS: &[(&str, &str)] = &[
 
 impl<'a> GenerateCtx<'a> {
     fn build_postcard_function(&self, decl: &TypeDecl, body: &str) -> String {
-        let ty = TyKind::Adt(TypeDeclRef {
-            id: decl.def_id,
-            generics: decl.generics.identity_args().into(),
-            builtin: decl.src.as_builtin().cloned(),
-        })
+        let ty = TyKind::Adt(
+            TypeDeclRef {
+                id: decl.def_id,
+                generics: decl.generics.identity_args().into(),
+                builtin: decl.src.as_builtin().cloned(),
+            },
+            None,
+        )
         .into_ty();
         let (ty_name, _) = self.type_to_ocaml_ident_raw(decl);
         let ty = self.type_to_ocaml_name(&ty);
@@ -171,7 +174,7 @@ impl<'a> GenerateCtx<'a> {
             },
             TyKind::Scalar(ScalarTy::Float(FloatTy::F32)) => "f32_of_postcard".to_string(),
             TyKind::Scalar(ScalarTy::Float(_)) => "float_of_postcard".to_string(),
-            TyKind::Adt(tref) => {
+            TyKind::Adt(tref, _) => {
                 let mut expr = Vec::new();
                 for ty in &tref.generics.types {
                     expr.push(self.type_to_ocaml_postcard_call(ty))

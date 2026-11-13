@@ -8,6 +8,9 @@ pub mod hash_cons;
 pub use dedup::*;
 pub use hash_cons::*;
 
+#[path = "common/transitive_graph.rs"]
+pub mod transitive_graph;
+
 pub static TAB_INCR: &str = "    ";
 
 /// Custom function to pretty-print elements from an iterator

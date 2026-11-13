@@ -110,7 +110,7 @@ fn test_partial_mono_name_matcher() -> anyhow::Result<()> {
         fields.len() == 2
             && fields
                 .iter()
-                .all(|field| matches!(field.kind(), TyKind::Ref(_, _, RefKind::Mut)))
+                .all(|field| matches!(field.kind(), TyKind::Ref(RefKind::Mut, _, _, _)))
     };
     let matched = identity_instantiations
         .map(|decl| {

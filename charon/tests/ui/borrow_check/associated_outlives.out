@@ -1,0 +1,449 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: test_crate::Trait
+trait Trait<Self>
+where
+    Outlives0: (Self::Item: 'static),
+{
+    type Item
+    vtable: test_crate::Trait::{vtable}<Self::Item>
+}
+
+// Full name: test_crate::require_static
+fn require_static<T>(_1: T)
+where
+    Outlives0: (T: 'static),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut _1: T; // arg #1
+        where _1 :< T;
+
+    set _1 := T
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    _0 = const ()
+    lifetime_start('0)
+    drop[{built_in impl Destruct for T}::drop_glue<'0>] _1
+    ↳⚡ set _1 := ⊥
+        set _0 := ()
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    set _1 := ⊥
+    set _0 := ()
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::good
+fn good<T>(x: TraitClause0::Item)
+where
+    TraitClause0: (T: Trait),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: TraitClause0::Item; // arg #1
+        where x :< TraitClause0::Item;
+    let _2: (); // anonymous local
+    let mut _3: TraitClause0::Item; // anonymous local
+
+    set x := TraitClause0::Item
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_2)
+    storage_live(_3)
+    _3 = move x
+    set x := ∅
+    set _3 := TraitClause0::Item
+    _2 = require_static<TraitClause0::Item>(move _3)
+    ↳⚡ set _3 := ∅
+        set _0 := ()
+        set x := ∅
+        set _2 := ∅
+        storage_dead(x)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set _2 := ()
+    set _3 := ∅
+    set _0 := ()
+    set x := ∅
+    storage_dead(_3)
+    storage_dead(_2)
+    _0 = const ()
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::Any
+trait Any<Self>
+{
+    type Item
+    vtable: test_crate::Any::{vtable}<Self::Item>
+}
+
+// Full name: test_crate::missing
+#[charon::borrow_check(should_fail, does_fail)]
+fn missing<T>(x: TraitClause0::Item)
+where
+    TraitClause0: (T: Any),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: TraitClause0::Item; // arg #1
+        where x :< TraitClause0::Item;
+    let _2: (); // anonymous local
+    let mut _3: TraitClause0::Item; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation TraitClause0::Item: 'static")
+    set x := TraitClause0::Item
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_2)
+    storage_live(_3)
+    _3 = move x
+    set x := ∅
+    set _3 := TraitClause0::Item
+    set 'static <= 'lub<TraitClause0::Item>
+    // error: BorrowCheck("undeclared outlives relation TraitClause0::Item: 'static")
+    _2 = require_static<TraitClause0::Item>(move _3)
+    ↳⚡ storage_dead(x)
+        unwind_continue
+    storage_dead(_3)
+    storage_dead(_2)
+    _0 = const ()
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::Borrowed
+trait Borrowed<'a, Self>
+where
+    Outlives0: (Self::Item: 'a),
+{
+    type Item
+    vtable: test_crate::Borrowed::{vtable}<'a, Self::Item>
+}
+
+// Full name: test_crate::require
+fn require<'a, T>(_1: T, _2: &'a ())
+where
+    Outlives0: (T: 'a),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut _1: T; // arg #1
+        where _1 :< T;
+    let mut _2: &'0 (); // arg #2
+        where _2 :< &'a ();
+
+    set _1 := T
+    set _2 := &'a ()
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    _0 = const ()
+    lifetime_start('1)
+    set '1 <= 'lub<T>
+    drop[{built_in impl Destruct for T}::drop_glue<'1>] _1
+    ↳⚡ set _1 := ⊥
+        set _0 := ()
+        set _2 := &'a ()
+        storage_dead(_2)
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    set _1 := ⊥
+    set _0 := ()
+    set _2 := &'a ()
+    storage_dead(_2)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::shorten
+fn shorten<'a, 'b, T>(x: TraitClause0::Item, witness: &'b ())
+where
+    TraitClause0: (T: Borrowed<'a>),
+    Outlives0: ('a: 'b),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: TraitClause0::Item; // arg #1
+        where x :< TraitClause0::Item;
+    let witness: &'1 (); // arg #2
+        where witness :< &'b ();
+    let _3: (); // anonymous local
+    let mut _4: TraitClause0::Item; // anonymous local
+    let mut _5: &'3 (); // anonymous local
+
+    set x := TraitClause0::Item
+    set witness := &'b ()
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('0)
+    _4 = move x
+    set x := ∅
+    set _4 := TraitClause0::Item
+    storage_live(_5)
+    lifetime_start('1)
+    lifetime_start('4)
+    set '4 <= 'b
+    _5 = &'4 (*witness)
+    set _5 := &'4 ()
+    lifetime_start('5)
+    lifetime_start('6)
+    set '6 <= 'a
+    set 'a <= '6
+    set '5 <= 'lub<TraitClause0::Item>
+    set '5 <= '4
+    _3 = require<'5, TraitClause0::Item>(move _4, move _5)
+    ↳⚡ set _4 := ∅
+        set _5 := ∅
+        set _0 := ()
+        set x := ∅
+        set witness := &'b ()
+        set _3 := ∅
+        storage_dead(witness)
+        storage_dead(x)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_0)
+        unwind_continue
+    set _3 := ()
+    set _4 := ∅
+    set _5 := ∅
+    set _0 := ()
+    set x := ∅
+    set witness := &'b ()
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    _0 = const ()
+    storage_dead(witness)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::extend
+#[charon::borrow_check(should_fail, does_fail)]
+fn extend<'a, T>(x: TraitClause0::Item)
+where
+    TraitClause0: (T: Borrowed<'a>),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: TraitClause0::Item; // arg #1
+        where x :< TraitClause0::Item;
+    let _2: (); // anonymous local
+    let mut _3: TraitClause0::Item; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation TraitClause0::Item: 'static")
+    set x := TraitClause0::Item
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('1)
+    _3 = move x
+    set x := ∅
+    set _3 := TraitClause0::Item
+    lifetime_start('5)
+    set '5 <= 'a
+    set 'a <= '5
+    set 'static <= 'lub<TraitClause0::Item>
+    // error: BorrowCheck("undeclared outlives relation TraitClause0::Item: 'static")
+    _2 = require_static<TraitClause0::Item>(move _3)
+    ↳⚡ storage_dead(x)
+        unwind_continue
+    storage_dead(_3)
+    storage_dead(_2)
+    _0 = const ()
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::Gat
+trait Gat<Self>
+{
+    type Item<'a>
+    where
+        Outlives0: (Self::Item<'a>: 'a);
+    non-dyn-compatible
+}
+
+// Full name: test_crate::gat
+fn gat<'a, T>(x: TraitClause0::Item<'a>, witness: &'a ())
+where
+    TraitClause0: (T: Gat),
+    Outlives0: (TraitClause0::Item<'a>: 'a),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: TraitClause0::Item<'0>; // arg #1
+        where x :< TraitClause0::Item<'a>;
+    let witness: &'1 (); // arg #2
+        where witness :< &'a ();
+    let _3: (); // anonymous local
+    let mut _4: TraitClause0::Item<'2>; // anonymous local
+    let mut _5: &'3 (); // anonymous local
+
+    set x := TraitClause0::Item<'a>
+    set witness := &'a ()
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('0)
+    _4 = move x
+    set x := ∅
+    set _4 := TraitClause0::Item<'a>
+    storage_live(_5)
+    lifetime_start('1)
+    lifetime_start('4)
+    set '4 <= 'a
+    _5 = &'4 (*witness)
+    set _5 := &'4 ()
+    lifetime_start('5)
+    lifetime_start('6)
+    set '5 <= 'lub<TraitClause0::Item<'6>>
+    set '6 <= 'a
+    set 'a <= '6
+    set '5 <= '4
+    _3 = require<'5, TraitClause0::Item<'6>>(move _4, move _5)
+    ↳⚡ set _4 := ∅
+        set _5 := ∅
+        set _0 := ()
+        set x := ∅
+        set witness := &'a ()
+        set _3 := ∅
+        storage_dead(witness)
+        storage_dead(x)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_0)
+        unwind_continue
+    set _3 := ()
+    set _4 := ∅
+    set _5 := ∅
+    set _0 := ()
+    set x := ∅
+    set witness := &'a ()
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    _0 = const ()
+    storage_dead(witness)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::gat_extend
+#[charon::borrow_check(should_fail, does_fail)]
+fn gat_extend<'a, T>(x: TraitClause0::Item<'a>)
+where
+    TraitClause0: (T: Gat),
+    Outlives0: (TraitClause0::Item<'a>: 'a),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: TraitClause0::Item<'1>; // arg #1
+        where x :< TraitClause0::Item<'a>;
+    let _2: (); // anonymous local
+    let mut _3: TraitClause0::Item<'2>; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation TraitClause0::Item<'5>: 'static")
+    set x := TraitClause0::Item<'a>
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('1)
+    _3 = move x
+    set x := ∅
+    set _3 := TraitClause0::Item<'a>
+    lifetime_start('5)
+    set 'static <= 'lub<TraitClause0::Item<'5>>
+    set '5 <= 'a
+    set 'a <= '5
+    // error: BorrowCheck("undeclared outlives relation TraitClause0::Item<'5>: 'static")
+    _2 = require_static<TraitClause0::Item<'5>>(move _3)
+    ↳⚡ storage_dead(x)
+        unwind_continue
+    storage_dead(_3)
+    storage_dead(_2)
+    _0 = const ()
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::TwoItems
+trait TwoItems<Self>
+where
+    Outlives0: (Self::Static: 'static),
+{
+    type Static
+    type Other
+    vtable: test_crate::TwoItems::{vtable}<Self::Static, Self::Other>
+}
+
+// Full name: test_crate::other_item
+#[charon::borrow_check(should_fail, does_fail)]
+fn other_item<T>(x: TraitClause0::Other)
+where
+    TraitClause0: (T: TwoItems),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: TraitClause0::Other; // arg #1
+        where x :< TraitClause0::Other;
+    let _2: (); // anonymous local
+    let mut _3: TraitClause0::Other; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation TraitClause0::Other: 'static")
+    set x := TraitClause0::Other
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_2)
+    storage_live(_3)
+    _3 = move x
+    set x := ∅
+    set _3 := TraitClause0::Other
+    set 'static <= 'lub<TraitClause0::Other>
+    // error: BorrowCheck("undeclared outlives relation TraitClause0::Other: 'static")
+    _2 = require_static<TraitClause0::Other>(move _3)
+    ↳⚡ storage_dead(x)
+        unwind_continue
+    storage_dead(_3)
+    storage_dead(_2)
+    _0 = const ()
+    storage_dead(x)
+    return
+}
+
+
+

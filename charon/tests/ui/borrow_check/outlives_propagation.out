@@ -1,0 +1,397 @@
+# Final LLBC before serialization:
+
+// Full name: core::clone::Clone
+#[lang_item(Clone)]
+#[diagnostic_item("Clone")]
+pub trait Clone<Self>
+{
+    fn clone<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::clone::impls::{impl Clone for u32}::clone
+pub fn impl_Clone_for_u32::clone<'_0>(_1: &'_0 u32) -> u32
+= <opaque>
+
+// Full name: core::clone::impls::{impl Clone for u32}
+impl "impl_Clone_for_u32" Clone for u32 {
+    fn clone<'_0_1> = impl_Clone_for_u32::clone<'_0_1>
+    non-dyn-compatible
+}
+
+struct (_, _)<A, B> {
+  _0: A,
+  _1: B,
+}
+
+// Full name: core::marker::Copy
+#[lang_item(Copy)]
+#[diagnostic_item("Copy")]
+pub trait Copy<Self>
+{
+    proof ImpliedClause0: (Self: Clone)
+    non-dyn-compatible
+}
+
+// Full name: core::intrinsics::add_with_overflow
+#[rustc_intrinsic]
+pub fn add_with_overflow<T>(x_1: T, y_2: T) -> (T, bool)
+where
+    TraitClause0: (T: Copy),
+= <intrinsic:add_with_overflow>
+
+// Full name: core::marker::{impl Copy for u32}
+impl "impl_Copy_for_u32" Copy for u32 {
+    proof ImpliedClause0: (u32: Clone) = impl_Clone_for_u32
+    non-dyn-compatible
+}
+
+struct () {}
+
+// Full name: test_crate::temporary_incompatible_reference
+#[charon::borrow_check(should_fail, does_fail)]
+fn temporary_incompatible_reference<'a, 'b, '_2>(p: &'_2 mut &'a u32, temporary: &'b u32, final_value: &'a u32)
+where
+    Outlives0: ('a: '_2),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let p: &'3 mut &'4 u32; // arg #1
+        where p :< &'_2 mut &'a u32;
+    let temporary: &'5 u32; // arg #2
+        where temporary :< &'b u32;
+    let final_value: &'6 u32; // arg #3
+        where final_value :< &'a u32;
+    let mut _4: &'7 u32; // anonymous local
+    let mut _5: &'8 u32; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'b: 'a")
+    set p := &'_2 mut &'a u32
+    set temporary := &'b u32
+    set final_value := &'a u32
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_4)
+    lifetime_start('5)
+    lifetime_start('9)
+    set '9 <= 'b
+    _4 = &'9 (*temporary)
+    set _4 := &'9 u32
+    lifetime_start('7)
+    lifetime_start('23)
+    lifetime_start('24)
+    set '_2 <= '23
+    set 'a <= '24
+    set '24 <= 'a
+    set '23 <= '_2
+    set '24 <= '9
+    (*p) = move _4
+    set _4 := ∅
+    set p := &'_2 mut (&'a u32 | &'9 u32)
+    storage_dead(_4)
+    storage_live(_5)
+    lifetime_start('6)
+    lifetime_start('13)
+    lifetime_start('12)
+    set '12 <= '13
+    set '13 <= '12
+    set '12 <= 'a
+    _5 = copy final_value
+    set _5 := &'a u32
+    lifetime_start('8)
+    lifetime_start('25)
+    lifetime_start('26)
+    set '_2 <= '25
+    set 'a <= '26
+    set '26 <= 'a
+    set '25 <= '_2
+    (*p) = move _5
+    set _5 := ∅
+    set p := &'_2 mut &'a u32
+    storage_dead(_5)
+    _0 = const ()
+    storage_dead(final_value)
+    storage_dead(temporary)
+    storage_dead(p)
+    // error: BorrowCheck("undeclared outlives relation 'b: 'a")
+    return
+}
+
+// Full name: test_crate::temporary_compatible_reference
+fn temporary_compatible_reference<'a, 'b, '_2>(p: &'_2 mut &'a u32, temporary: &'b u32, final_value: &'a u32)
+where
+    Outlives0: ('b: 'a),
+    Outlives1: ('a: '_2),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let p: &'0 mut &'1 u32; // arg #1
+        where p :< &'_2 mut &'a u32;
+    let temporary: &'2 u32; // arg #2
+        where temporary :< &'b u32;
+    let final_value: &'3 u32; // arg #3
+        where final_value :< &'a u32;
+    let mut _4: &'4 u32; // anonymous local
+    let mut _5: &'5 u32; // anonymous local
+
+    set p := &'_2 mut &'a u32
+    set temporary := &'b u32
+    set final_value := &'a u32
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_4)
+    lifetime_start('2)
+    lifetime_start('6)
+    set '6 <= 'b
+    _4 = &'6 (*temporary)
+    set _4 := &'6 u32
+    lifetime_start('4)
+    lifetime_start('7)
+    lifetime_start('8)
+    set '_2 <= '7
+    set 'a <= '8
+    set '8 <= 'a
+    set '7 <= '_2
+    set '8 <= '6
+    (*p) = move _4
+    set _4 := ∅
+    set p := &'_2 mut (&'a u32 | &'6 u32)
+    storage_dead(_4)
+    storage_live(_5)
+    lifetime_start('3)
+    lifetime_start('9)
+    lifetime_start('10)
+    set '10 <= '9
+    set '9 <= '10
+    set '10 <= 'a
+    _5 = copy final_value
+    set _5 := &'a u32
+    lifetime_start('5)
+    lifetime_start('11)
+    lifetime_start('12)
+    set '_2 <= '11
+    set 'a <= '12
+    set '12 <= 'a
+    set '11 <= '_2
+    (*p) = move _5
+    set _5 := ∅
+    set p := &'_2 mut &'a u32
+    storage_dead(_5)
+    _0 = const ()
+    storage_dead(final_value)
+    storage_dead(temporary)
+    storage_dead(p)
+    return
+}
+
+// Full name: test_crate::nested_reborrow
+fn nested_reborrow<'_0>(p: &'_0 mut u32)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let p: &'0 mut u32; // arg #1
+        where p :< &'_0 mut u32;
+    let q: &'1 mut u32; // local
+    let mut _3: (u32, bool); // anonymous local
+    let mut _4: (u32, bool); // anonymous local
+
+    set p := &'_0 mut u32
+    storage_live(_0)
+    storage_live(_3)
+    storage_live(_4)
+    _0 = ()
+    set _0 := ()
+    storage_live(q)
+    lifetime_start('0)
+    lifetime_start('2)
+    lifetime_start('3)
+    set '_0 <= '3
+    set '3 <= '_0
+    q = &'2 mut (*p)
+    set p := &'_0 mut (u32 | mut_loan '2 u32)
+    set q := &'2 mut u32
+    fake_read(q)
+    _3 = add_with_overflow<u32>[impl_Copy_for_u32](copy (*q), const 1u32)
+    ↳⚡ set _0 := ()
+        set p := &'_0 mut (u32 | mut_loan '2 u32)
+        set q := &'2 mut u32
+        set _3 := ∅
+        set _4 := ∅
+        undefined_behavior
+    set _3 := (u32, bool)
+    set _0 := ()
+    set p := &'_0 mut (u32 | mut_loan '2 u32)
+    set q := &'2 mut u32
+    set _4 := ∅
+    assert(move _3._1 == false) (overflow) else panic
+    ↳⚡ set _3 := (u32, ∅)
+        set _0 := ()
+        set p := &'_0 mut (u32 | mut_loan '2 u32)
+        set q := &'2 mut u32
+        set _4 := ∅
+        storage_dead(_4)
+        storage_dead(_3)
+        set '2 <= '_0
+        storage_dead(p)
+        storage_dead(q)
+        storage_dead(_0)
+        unwind_continue
+    set _3 := (u32, ∅)
+    set _0 := ()
+    set p := &'_0 mut (u32 | mut_loan '2 u32)
+    set q := &'2 mut u32
+    set _4 := ∅
+    (*q) = move _3._0
+    set _3 := (∅, ∅)
+    lifetime_start('4)
+    set '_0 <= '4
+    set '4 <= '_0
+    set p :< &'_0 mut u32
+    set q :< ⊥
+    lifetime_end('2)
+    _4 = add_with_overflow<u32>[impl_Copy_for_u32](copy (*p), const 1u32)
+    ↳⚡ set _0 := ()
+        set p := &'_0 mut u32
+        set q := ⊥
+        set _3 := (∅, ∅)
+        set _4 := ∅
+        undefined_behavior
+    set _4 := (u32, bool)
+    set _0 := ()
+    set p := &'_0 mut u32
+    set q := ⊥
+    set _3 := (∅, ∅)
+    assert(move _4._1 == false) (overflow) else panic
+    ↳⚡ set _4 := (u32, ∅)
+        set _0 := ()
+        set p := &'_0 mut u32
+        set q := ⊥
+        set _3 := (∅, ∅)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(p)
+        storage_dead(q)
+        storage_dead(_0)
+        unwind_continue
+    set _4 := (u32, ∅)
+    set _0 := ()
+    set p := &'_0 mut u32
+    set q := ⊥
+    set _3 := (∅, ∅)
+    lifetime_start('5)
+    set '_0 <= '5
+    set '5 <= '_0
+    (*p) = move _4._0
+    set _4 := (∅, ∅)
+    _0 = const ()
+    storage_dead(q)
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(p)
+    return
+}
+
+// Full name: test_crate::Value
+struct Value {}
+
+// Full name: test_crate::temporary_bottom
+#[charon::borrow_check(should_fail, does_fail)]
+fn temporary_bottom<'_0>(p: &'_0 mut Value)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let p: &'1 mut Value; // arg #1
+        where p :< &'_0 mut Value;
+    let value: Value; // local
+    let mut _3: Value; // anonymous local
+
+    // error: BorrowCheck("cannot move out of a mutable reference or pointer")
+    set p := &'_0 mut Value
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(value)
+    value = move (*p)
+    // error: BorrowCheck("cannot move out of a mutable reference or pointer")
+    fake_read(value)
+    storage_live(_3)
+    _3 = move value
+    (*p) = move _3
+    storage_dead(_3)
+    _0 = const ()
+    storage_dead(value)
+    storage_dead(p)
+    return
+}
+
+// Full name: test_crate::restore_on_read
+fn restore_on_read<'a>(initial: &'a u32, replacement: &'a u32) -> &'a u32
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32;
+    let initial: &'1 u32; // arg #1
+        where initial :< &'a u32;
+    let replacement: &'2 u32; // arg #2
+        where replacement :< &'a u32;
+    let mut slot: &'3 u32; // local
+    let p: &'4 mut &'5 u32; // local
+    let mut _5: &'6 u32; // anonymous local
+
+    set initial := &'a u32
+    set replacement := &'a u32
+    storage_live(_0)
+    storage_live(slot)
+    lifetime_start('1)
+    lifetime_start('7)
+    lifetime_start('8)
+    set '8 <= '7
+    set '7 <= '8
+    set '8 <= 'a
+    slot = copy initial
+    set slot := &'a u32
+    fake_read(slot)
+    storage_live(p)
+    lifetime_start('3)
+    lifetime_start('9)
+    lifetime_start('10)
+    p = &'9 mut slot
+    set slot := mut_loan '9 &'10 u32
+    set p := &'9 mut (&'10 u32 | &'a u32)
+    fake_read(p)
+    storage_live(_5)
+    lifetime_start('2)
+    lifetime_start('11)
+    set '11 <= 'a
+    _5 = &'11 (*replacement)
+    set _5 := &'11 u32
+    lifetime_start('6)
+    (*p) = move _5
+    set _5 := ∅
+    set p := &'9 mut (&'10 u32 | &'11 u32)
+    storage_dead(_5)
+    set slot :< &'10 u32
+    set '10 <= '11
+    set p :< ⊥
+    lifetime_end('9)
+    lifetime_start('12)
+    set '12 <= '10
+    lifetime_start('13)
+    set 'a <= '13
+    set '13 <= '12
+    _0 = &'12 (*slot)
+    set _0 := &'12 u32
+    storage_dead(p)
+    storage_dead(slot)
+    storage_dead(replacement)
+    storage_dead(initial)
+    lifetime_start('14)
+    set 'a <= '14
+    set '14 <= 'a
+    set _0 :< &'a u32
+    return
+}
+
+
+

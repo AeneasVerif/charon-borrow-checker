@@ -1,0 +1,232 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+fn test_crate::UNIT::{promoted_const}() -> &'static &'static ()
+{
+    let mut _0: &'0 &'1 (); // return
+        where _0 :< &'static &'static ();
+    let mut _1: &'2 (); // anonymous local
+    let mut _2: (); // anonymous local
+
+    storage_live(_0)
+    storage_live(_1)
+    storage_live(_2)
+    _2 = ()
+    set _2 := ()
+    lifetime_start('3)
+    _1 = &'3 _2
+    set _2 := shared_loan '3 ()
+    set _1 := &'3 ()
+    lifetime_start('2)
+    lifetime_start('4)
+    lifetime_start('5)
+    lifetime_start('6)
+    set 'static <= '5
+    set 'static <= '6
+    set '5 <= '4
+    set '6 <= '3
+    _0 = &'4 _1
+    set _1 := shared_loan '4 &'3 ()
+    set _0 := &'4 &'3 ()
+    lifetime_start('7)
+    lifetime_start('8)
+    set 'static <= '7
+    set 'static <= '8
+    set _0 :< &'static &'static ()
+    return
+}
+
+const test_crate::UNIT::{promoted_const}: &'static &'static () = test_crate::UNIT::{promoted_const}()
+
+// Full name: test_crate::UNIT
+fn UNIT() -> &'static &'static ()
+{
+    let mut _0: &'0 &'1 (); // return
+        where _0 :< &'static &'static ();
+    let _1: &'2 &'3 (); // anonymous local
+    let mut _2: &'4 &'5 (); // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_1)
+    _2 = const test_crate::UNIT::{promoted_const}
+    set _2 := &'static &'static ()
+    lifetime_start('4)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('7)
+    set '7 <= 'static
+    _1 = &'7 (*_2)
+    set _1 := &'7 &'static ()
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('8)
+    lifetime_start('9)
+    set '9 <= '7
+    lifetime_start('10)
+    lifetime_start('11)
+    set 'static <= '10
+    set 'static <= '11
+    set '10 <= '9
+    _0 = &'9 (*_1)
+    set _0 := &'9 &'static ()
+    storage_dead(_1)
+    lifetime_start('12)
+    lifetime_start('13)
+    set 'static <= '12
+    set 'static <= '13
+    set _0 :< &'static &'static ()
+    return
+}
+
+// Full name: test_crate::UNIT
+static UNIT: &'static &'static () = UNIT()
+
+// Full name: test_crate::foo
+fn foo<'a, 'b, '_2, T>(_1: &'a &'b (), v: &'b T, _3: &'_2 ()) -> &'a T
+where
+    Outlives0: ('b: 'a),
+    Outlives1: (T: 'b),
+    Outlives2: (T: 'a),
+{
+    let mut _0: &'0 T; // return
+        where _0 :< &'a T;
+    let mut _1: &'1 &'2 (); // arg #1
+        where _1 :< &'a &'b ();
+    let v: &'3 T; // arg #2
+        where v :< &'b T;
+    let mut _3: &'4 (); // arg #3
+        where _3 :< &'_2 ();
+
+    set _1 := &'a &'b ()
+    set v := &'b T
+    set _3 := &'_2 ()
+    storage_live(_0)
+    lifetime_start('3)
+    lifetime_start('5)
+    set '5 <= 'b
+    lifetime_start('6)
+    set 'a <= '6
+    set '6 <= '5
+    _0 = &'5 (*v)
+    set _0 := &'5 T
+    storage_dead(_3)
+    storage_dead(v)
+    storage_dead(_1)
+    lifetime_start('7)
+    set 'a <= '7
+    set '7 <= 'a
+    set _0 :< &'a T
+    return
+}
+
+fn test_crate::bad::{promoted_const}<T>() -> &'static ()
+{
+    let mut _0: &'0 (); // return
+        where _0 :< &'static ();
+    let mut _1: (); // anonymous local
+
+    storage_live(_0)
+    storage_live(_1)
+    _1 = ()
+    set _1 := ()
+    lifetime_start('1)
+    lifetime_start('2)
+    set 'static <= '2
+    set '2 <= '1
+    _0 = &'1 _1
+    set _1 := shared_loan '1 ()
+    set _0 := &'1 ()
+    lifetime_start('3)
+    set 'static <= '3
+    set _0 :< &'static ()
+    return
+}
+
+const test_crate::bad::{promoted_const}<T>: &'static () = test_crate::bad::{promoted_const}<T>()
+
+// Full name: test_crate::bad
+#[charon::borrow_check(should_fail, does_fail)]
+fn bad<'a, T>(x: &'a T) -> &'static T
+where
+    Outlives0: (T: 'a),
+    Outlives1: (T: 'static),
+{
+    let mut _0: &'5 T; // return
+        where _0 :< &'static T;
+    let x: &'6 T; // arg #1
+        where x :< &'a T;
+    let f: fn<'_0_1>(&'15 &'16 (), &'17 T, &'_0_1 ()) -> &'18 T; // local
+        where f :< fn<'_0_1>(&'0 &'1 (), &'a T, &'_0_1 ()) -> &'static T;
+        where f := fn<'_0_1>(&'2 &'3 (), &'a T, &'_0_1 ()) -> &'static T;
+    let mut _3: fn<'_0_1>(&'19 &'20 (), &'21 T, &'_0_1 ()) -> &'22 T; // anonymous local
+    let mut _4: &'26 &'27 (); // anonymous local
+    let mut _5: &'34 T; // anonymous local
+    let mut _6: &'35 (); // anonymous local
+    let _7: &'36 (); // anonymous local
+    let mut _8: &'37 (); // anonymous local
+
+    // error: Unsupported("higher-ranked outlives predicates")
+    set x := &'a T
+    storage_live(_0)
+    storage_live(_8)
+    set T: 'a
+    set T: 'static
+    lifetime_start('0)
+    lifetime_start('1)
+    set '0 <= '1
+    set '1: '0
+    lifetime_start('2)
+    lifetime_start('3)
+    set '2 <= '3
+    set '3: '2
+    storage_live(f)
+    lifetime_start('50)
+    lifetime_start('51)
+    lifetime_start('52)
+    set '50 <= '51
+    f = fn_def_to_fn_ptr(const foo<'50, '51, '52, T>)
+    // error: Unsupported("higher-ranked outlives predicates")
+    fake_read(f)
+    storage_live(_3)
+    _3 = subtype<fn<'_0_1>(&'19 &'20 (), &'21 T, &'_0_1 ()) -> &'22 T>(copy f)
+    storage_live(_4)
+    _4 = &'92 (*UNIT)
+    storage_live(_5)
+    _5 = copy x
+    storage_live(_6)
+    storage_live(_7)
+    _8 = const test_crate::bad::{promoted_const}<T>
+    _7 = &'97 (*_8)
+    _6 = &'98 (*_7)
+    _0 = (move _3)<'99>(move _4, move _5, move _6)
+    ↳⚡ storage_dead(_8)
+        storage_dead(x)
+        unwind_continue
+    storage_dead(_6)
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(f)
+    storage_dead(_7)
+    storage_dead(_8)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::main
+fn main()
+{
+    let mut _0: (); // return
+        where _0 :< ();
+
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    _0 = const ()
+    return
+}
+
+
+

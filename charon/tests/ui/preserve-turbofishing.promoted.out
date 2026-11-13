@@ -174,7 +174,7 @@ pub fn explicit_arguments(value: &'static u32)
     storage_live(_6)
     storage_live(_7)
     storage_live(_8)
-    _8 = &(*value)
+    _8 = &'45 (*value)
     _7 = Option::Some { _0: move _8 }
     storage_dead(_8)
     _6 = bar<Option<&'static u32>[{built_in impl Sized for &'static u32}]>[{built_in impl Sized for Option<&'static u32>[{built_in impl Sized for &'static u32}]}](move _7)
@@ -216,7 +216,8 @@ pub fn function_values(value: &'static u32)
     storage_live(_4)
     _4 = copy f_2
     storage_live(_5)
-    _5 = &(*value)
+    _5 = &'44 (*value)
+    set _4 :< foo<'4>
     _3 = foo<'4>(move _5)
     ↳⚡ storage_dead(value)
         unwind_continue
@@ -230,7 +231,8 @@ pub fn function_values(value: &'static u32)
     storage_live(_8)
     _8 = copy f_6
     storage_live(_9)
-    _9 = &(*value)
+    _9 = &'141 (*value)
+    set _8 :< bar<&'18 u32>[{built_in impl Sized for &'18 u32}]
     _7 = bar<&'18 u32>[{built_in impl Sized for &'18 u32}](move _9)
     ↳⚡ storage_dead(value)
         unwind_continue
@@ -242,7 +244,7 @@ pub fn function_values(value: &'static u32)
     fake_read(f_10)
     storage_live(_11)
     storage_live(_12)
-    _12 = copy f_10
+    _12 = subtype<fn(&'26 u32)>(copy f_10)
     storage_live(_13)
     _13 = copy value
     _11 = (move _12)(move _13)

@@ -1,0 +1,332 @@
+# Final LLBC before serialization:
+
+// Full name: core::clone::Clone
+#[lang_item(Clone)]
+#[diagnostic_item("Clone")]
+pub trait Clone<Self>
+{
+    fn clone<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::clone::impls::{impl Clone for u32}::clone
+pub fn impl_Clone_for_u32::clone<'_0>(_1: &'_0 u32) -> u32
+= <opaque>
+
+// Full name: core::clone::impls::{impl Clone for u32}
+impl "impl_Clone_for_u32" Clone for u32 {
+    fn clone<'_0_1> = impl_Clone_for_u32::clone<'_0_1>
+    non-dyn-compatible
+}
+
+struct (_, _)<A, B> {
+  _0: A,
+  _1: B,
+}
+
+// Full name: core::marker::Copy
+#[lang_item(Copy)]
+#[diagnostic_item("Copy")]
+pub trait Copy<Self>
+{
+    proof ImpliedClause0: (Self: Clone)
+    non-dyn-compatible
+}
+
+// Full name: core::intrinsics::add_with_overflow
+#[rustc_intrinsic]
+pub fn add_with_overflow<T>(x_1: T, y_2: T) -> (T, bool)
+where
+    TraitClause0: (T: Copy),
+= <intrinsic:add_with_overflow>
+
+// Full name: core::marker::{impl Copy for u32}
+impl "impl_Copy_for_u32" Copy for u32 {
+    proof ImpliedClause0: (u32: Clone) = impl_Clone_for_u32
+    non-dyn-compatible
+}
+
+struct () {}
+
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn test_crate::write_shared::bad<'_0>(x: &'_0 u32)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: &'1 u32; // arg #1
+        where x :< &'_0 u32;
+
+    // error: BorrowCheck("mutable access through a shared reference")
+    set x := &'_0 u32
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    (*x) = const 1u32
+    // error: BorrowCheck("mutable access through a shared reference")
+    _0 = const ()
+    storage_dead(x)
+    return
+}
+
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn test_crate::borrow_mut_from_shared::bad<'_0>(x: &'_0 u32) -> &'_0 mut u32
+{
+    let mut _0: &'1 mut u32; // return
+        where _0 :< &'_0 mut u32;
+    let x: &'3 u32; // arg #1
+        where x :< &'_0 u32;
+    let mut _2: &'4 mut u32; // anonymous local
+    let mut _3: &'5 mut u32; // anonymous local
+
+    // error: BorrowCheck("mutable access through a shared reference")
+    set x := &'_0 u32
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    _3 = &'6 mut (*x)
+    // error: BorrowCheck("mutable access through a shared reference")
+    _2 = &'7 mut (*_3)
+    _0 = &'8 mut (*_2)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(x)
+    return
+}
+
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn test_crate::write_nested_shared::bad<'_0, '_1>(x: &'_0 &'_1 mut u32)
+where
+    Outlives0: ('_1: '_0),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: &'3 &'4 mut u32; // arg #1
+        where x :< &'_0 &'_1 mut u32;
+
+    // error: BorrowCheck("mutable access through a shared reference")
+    set x := &'_0 &'_1 mut u32
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    (*(*x)) = const 1u32
+    // error: BorrowCheck("mutable access through a shared reference")
+    _0 = const ()
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::write_mut
+fn write_mut<'_0>(x: &'_0 mut u32)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: &'0 mut u32; // arg #1
+        where x :< &'_0 mut u32;
+
+    set x := &'_0 mut u32
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    lifetime_start('1)
+    set '_0 <= '1
+    set '1 <= '_0
+    (*x) = const 1u32
+    _0 = const ()
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::read_shared
+fn read_shared<'_0>(x: &'_0 u32) -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let x: &'0 u32; // arg #1
+        where x :< &'_0 u32;
+
+    set x := &'_0 u32
+    storage_live(_0)
+    lifetime_start('0)
+    _0 = copy (*x)
+    set _0 := u32
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::write_raw
+unsafe fn write_raw<'_0>(x: &'_0 *mut u32)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: &'0 *mut u32; // arg #1
+        where x :< &'_0 *mut u32;
+    let mut _2: *mut u32; // anonymous local
+
+    set x := &'_0 *mut u32
+    storage_live(_0)
+    storage_live(_2)
+    _0 = ()
+    set _0 := ()
+    lifetime_start('0)
+    _2 = noretag copy (*x)
+    set _2 := *mut u32
+    (*_2) = const 1u32
+    _0 = const ()
+    storage_dead(_2)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::write_borrowed_aggregate
+#[charon::borrow_check(should_fail, does_fail)]
+fn write_borrowed_aggregate() -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let mut x: (u32, i32); // local
+    let r: &'1 (u32, i32); // local
+
+    // error: BorrowCheck("cannot project a bottom")
+    storage_live(_0)
+    storage_live(x)
+    x = (const 1u32, const 2i32)
+    set x := (u32, i32)
+    fake_read(x)
+    storage_live(r)
+    lifetime_start('2)
+    r = &'2 x
+    set x := shared_loan '2 (u32, i32)
+    set r := &'2 (u32, i32)
+    fake_read(r)
+    set x :< (u32, i32)
+    set r :< ⊥
+    lifetime_end('2)
+    x._0 = const 3u32
+    _0 = copy (*r)._0
+    // error: BorrowCheck("cannot project a bottom")
+    storage_dead(r)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::borrow_borrowed_aggregate
+#[charon::borrow_check(should_fail, does_fail)]
+fn borrow_borrowed_aggregate() -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let mut x: (u32, i32); // local
+    let r: &'1 (u32, i32); // local
+    let m: &'3 mut u32; // local
+
+    // error: BorrowCheck("cannot project a bottom")
+    storage_live(_0)
+    storage_live(x)
+    x = (const 1u32, const 2i32)
+    set x := (u32, i32)
+    fake_read(x)
+    storage_live(r)
+    lifetime_start('4)
+    r = &'4 x
+    set x := shared_loan '4 (u32, i32)
+    set r := &'4 (u32, i32)
+    fake_read(r)
+    storage_live(m)
+    set x :< (u32, i32)
+    set r :< ⊥
+    lifetime_end('4)
+    lifetime_start('5)
+    m = &'5 mut x._0
+    set x := (mut_loan '5 u32, i32)
+    set m := &'5 mut u32
+    fake_read(m)
+    (*m) = const 3u32
+    _0 = copy (*r)._0
+    // error: BorrowCheck("cannot project a bottom")
+    storage_dead(m)
+    storage_dead(r)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::read_borrowed_aggregate
+fn read_borrowed_aggregate() -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let x: (u32, i32); // local
+    let r: &'0 (u32, i32); // local
+    let mut _3: u32; // anonymous local
+    let mut _4: u32; // anonymous local
+    let mut _5: (u32, bool); // anonymous local
+
+    storage_live(_0)
+    storage_live(_5)
+    storage_live(x)
+    x = (const 1u32, const 2i32)
+    set x := (u32, i32)
+    fake_read(x)
+    storage_live(r)
+    lifetime_start('1)
+    r = &'1 x
+    set x := shared_loan '1 (u32, i32)
+    set r := &'1 (u32, i32)
+    fake_read(r)
+    storage_live(_3)
+    _3 = copy x._0
+    set _3 := u32
+    storage_live(_4)
+    lifetime_start('0)
+    _4 = copy (*r)._0
+    set _4 := u32
+    _5 = add_with_overflow<u32>[impl_Copy_for_u32](copy _3, copy _4)
+    ↳⚡ set _0 := ∅
+        set x := shared_loan '1 (u32, i32)
+        set r := &'1 (u32, i32)
+        set _3 := u32
+        set _4 := u32
+        set _5 := ∅
+        undefined_behavior
+    set _5 := (u32, bool)
+    set _0 := ∅
+    set x := shared_loan '1 (u32, i32)
+    set r := &'1 (u32, i32)
+    set _3 := u32
+    set _4 := u32
+    assert(move _5._1 == false) (overflow) else panic
+    ↳⚡ set _5 := (u32, ∅)
+        set _3 := ∅
+        set _4 := ∅
+        set _0 := ∅
+        set x := shared_loan '1 (u32, i32)
+        set r := &'1 (u32, i32)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(r)
+        set x :< (u32, i32)
+        lifetime_end('1)
+        storage_dead(x)
+        storage_dead(_0)
+        unwind_continue
+    set _5 := (u32, ∅)
+    set _3 := ∅
+    set _4 := ∅
+    set _0 := ∅
+    set x := shared_loan '1 (u32, i32)
+    set r := &'1 (u32, i32)
+    _0 = move _5._0
+    set _5 := (∅, ∅)
+    set _0 := u32
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(r)
+    set x :< (u32, i32)
+    lifetime_end('1)
+    storage_dead(x)
+    storage_dead(_5)
+    return
+}
+
+
+

@@ -1,0 +1,1889 @@
+# Final LLBC before serialization:
+
+// Full name: core::alloc::layout::Layout
+#[lang_item(AllocLayout)]
+pub opaque type Layout
+
+// Full name: core::alloc::AllocError
+pub struct AllocError {}
+
+struct () {}
+
+// Full name: core::result::Result
+#[diagnostic_item("Result")]
+pub enum Result<T, E> {
+  Ok { _0: T },
+  Err { _0: E },
+}
+
+// Full name: core::ptr::non_null::NonNull
+#[lang_item(NonNull)]
+pub opaque type NonNull<T>
+
+// Full name: core::alloc::Allocator
+pub unsafe trait Allocator<Self>
+{
+    fn allocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    fn deallocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::alloc::Allocator::{vtable}
+}
+
+// Full name: core::clone::Clone
+#[lang_item(Clone)]
+#[diagnostic_item("Clone")]
+pub trait Clone<Self>
+{
+    fn clone<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::clone::impls::{impl Clone for u32}::clone
+pub fn impl_Clone_for_u32::clone<'_0>(_1: &'_0 u32) -> u32
+= <opaque>
+
+// Full name: core::clone::impls::{impl Clone for u32}
+impl "impl_Clone_for_u32" Clone for u32 {
+    fn clone<'_0_1> = impl_Clone_for_u32::clone<'_0_1>
+    non-dyn-compatible
+}
+
+// Full name: core::clone::impls::{impl Clone for i32}::clone
+pub fn impl_Clone_for_i32::clone<'_0>(_1: &'_0 i32) -> i32
+= <opaque>
+
+// Full name: core::clone::impls::{impl Clone for i32}
+impl "impl_Clone_for_i32" Clone for i32 {
+    fn clone<'_0_1> = impl_Clone_for_i32::clone<'_0_1>
+    non-dyn-compatible
+}
+
+// Full name: core::cmp::PartialEq
+#[lang_item(PartialEq)]
+#[diagnostic_item("PartialEq")]
+pub trait PartialEq<Self, Rhs>
+{
+    fn eq<'_0_1, '_1_1, Outlives0: (Self: '_0_1), Outlives1: (Rhs: '_1_1)>;
+    vtable: core::cmp::PartialEq::{vtable}<Rhs>
+}
+
+// Full name: core::cmp::Eq
+#[diagnostic_item("Eq")]
+pub trait Eq<Self>
+{
+    proof ImpliedClause0: (Self: PartialEq<Self>)
+    non-dyn-compatible
+}
+
+// Full name: core::cmp::Ordering
+#[lang_item(OrderingEnum)]
+pub enum Ordering {
+  Less,
+  Equal,
+  Greater,
+}
+
+// Full name: core::option::Option
+#[lang_item(Option)]
+#[diagnostic_item("Option")]
+pub enum Option<T> {
+  None,
+  Some { _0: T },
+}
+
+// Full name: core::cmp::PartialOrd
+#[lang_item(PartialOrd)]
+#[diagnostic_item("PartialOrd")]
+pub trait PartialOrd<Self, Rhs>
+{
+    proof ImpliedClause0: (Self: PartialEq<Rhs>)
+    fn partial_cmp<'_0_1, '_1_1, Outlives0: (Self: '_0_1), Outlives1: (Rhs: '_1_1)>;
+    vtable: core::cmp::PartialOrd::{vtable}<Rhs>
+}
+
+// Full name: core::cmp::Ord
+#[diagnostic_item("Ord")]
+pub trait Ord<Self>
+{
+    proof ImpliedClause0: (Self: Eq)
+    proof ImpliedClause1: (Self: PartialOrd<Self>)
+    fn cmp<'_0_1, '_1_1, Outlives0: (Self: '_0_1), Outlives1: (Self: '_1_1)>;
+    non-dyn-compatible
+}
+
+struct (_, _)<A, B> {
+  _0: A,
+  _1: B,
+}
+
+// Full name: core::marker::Copy
+#[lang_item(Copy)]
+#[diagnostic_item("Copy")]
+pub trait Copy<Self>
+{
+    proof ImpliedClause0: (Self: Clone)
+    non-dyn-compatible
+}
+
+// Full name: core::intrinsics::add_with_overflow
+#[rustc_intrinsic]
+pub fn add_with_overflow<T>(x_1: T, y_2: T) -> (T, bool)
+where
+    TraitClause0: (T: Copy),
+= <intrinsic:add_with_overflow>
+
+// Full name: core::marker::{impl Copy for u32}
+impl "impl_Copy_for_u32" Copy for u32 {
+    proof ImpliedClause0: (u32: Clone) = impl_Clone_for_u32
+    non-dyn-compatible
+}
+
+// Full name: core::marker::{impl Copy for i32}
+impl "impl_Copy_for_i32" Copy for i32 {
+    proof ImpliedClause0: (i32: Clone) = impl_Clone_for_i32
+    non-dyn-compatible
+}
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+#[diagnostic_item("mem_drop")]
+pub fn core::mem::drop<T>(_1: T)
+where
+    TraitClause0: (T: Destruct),
+= <opaque>
+
+// Full name: core::ops::drop::Drop
+#[lang_item(Drop)]
+pub trait Drop<Self>
+{
+    fn drop<'_0_1, Outlives0: (Self: '_0_1)> = core::ops::drop::Drop::drop<'_0_1, Self>[Self]
+    vtable: core::ops::drop::Drop::{vtable}
+}
+
+pub fn core::ops::drop::Drop::drop<'_0, Self>(_1: &'_0 mut Self)
+where
+    TraitClause0: (Self: Drop),
+    Outlives0: (Self: '_0),
+= <opaque>
+
+// Full name: core::option::Option::{impl Destruct for Option<T>}::drop_glue
+unsafe fn impl_Destruct_for_Option::drop_glue<'_0, T>(_1: &'_0 mut (⊥ | Option<T>))
+where
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: core::option::{Option<T>}::as_mut
+pub fn as_mut<'_0, T>(_1: &'_0 mut Option<T>) -> Option<&'_0 mut T>
+where
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: alloc::alloc::Global
+#[lang_item(GlobalAlloc)]
+pub struct Global {}
+
+// Full name: alloc::alloc::{impl Allocator for Global}::deallocate
+#[track_caller]
+pub unsafe fn deallocate<'_0>(_1: &'_0 Global, _2: NonNull<u8>, _3: Layout)
+= <opaque>
+
+// Full name: alloc::alloc::{impl Allocator for Global}::allocate
+#[track_caller]
+pub fn allocate<'_0>(_1: &'_0 Global, _2: Layout) -> Result<NonNull<[u8]>, AllocError>
+= <opaque>
+
+// Full name: alloc::alloc::{impl Allocator for Global}
+unsafe impl "impl_Allocator_for_Global" Allocator for Global {
+    fn allocate<'_0_1> = allocate<'_0_1>
+    fn deallocate<'_0_1> = deallocate<'_0_1>
+    vtable: lazy
+}
+
+// Full name: alloc::boxed::Box
+#[fundamental]
+#[lang_item(OwnedBox)]
+pub opaque type Box<T, A>
+where
+    TraitClause0: (A: Allocator),
+
+// Full name: alloc::string::String
+#[lang_item(String)]
+pub opaque type String
+
+// Full name: alloc::string::String::{impl Destruct for String}::drop_glue
+unsafe fn impl_Destruct_for_String::drop_glue<'_0>(_1: &'_0 mut (⊥ | String))
+= <opaque>
+
+// Full name: alloc::string::String::{impl Destruct for String}
+impl "impl_Destruct_for_String" Destruct for String {
+    fn drop_glue<'_0_1> = impl_Destruct_for_String::drop_glue<'_0_1>
+    non-dyn-compatible
+}
+
+struct str {
+  _0: [u8],
+}
+
+// Full name: alloc::string::{impl From<&'_0 str> for String}::from
+pub fn from<'_0>(_1: &'_0 str) -> String
+= <opaque>
+
+// Full name: alloc::vec::Vec
+#[diagnostic_item("Vec")]
+pub opaque type Vec<T, A>
+where
+    TraitClause0: (A: Allocator),
+
+// Full name: alloc::vec::Vec::{impl Destruct for Vec<T, A>[TraitClause0]}::drop_glue
+unsafe fn impl_Destruct_for_Vec::drop_glue<'_0, T, A>(_1: &'_0 mut (⊥ | Vec<T, A>[TraitClause0]))
+where
+    TraitClause0: (A: Allocator),
+    Outlives0: (T: '_0),
+    Outlives1: (A: '_0),
+= <opaque>
+
+#[diagnostic_item("vec_new")]
+pub fn alloc::vec::{Vec<T, Global>[impl_Allocator_for_Global]}::new<T>() -> Vec<T, Global>[impl_Allocator_for_Global]
+= <opaque>
+
+// Full name: alloc::vec::{Vec<T, A>[TraitClause0]}::push
+pub fn push<'_0, T, A>(_1: &'_0 mut Vec<T, A>[TraitClause0], _2: T)
+where
+    TraitClause0: (A: Allocator),
+    TraitClause1: (A: Destruct),
+    Outlives0: (T: '_0),
+    Outlives1: (A: '_0),
+= <opaque>
+
+struct (_,)<A> {
+  _0: A,
+}
+
+// Full name: test_crate::move_in_guard
+#[charon::borrow_check(should_pass, does_pass)]
+pub fn move_in_guard()
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let value: String; // local
+    let mut _2: Option<i32>; // anonymous local
+    let mut _3: &'0 Option<i32>; // anonymous local
+    let mut _4: bool; // anonymous local
+    let _5: (); // anonymous local
+    let mut _6: String; // anonymous local
+    let mut _7: String; // anonymous local
+
+    storage_live(_0)
+    storage_live(_3)
+    _0 = ()
+    set _0 := ()
+    storage_live(value)
+    lifetime_start('1)
+    value = from<'1>(const &"hello" with_metadata(5usize))
+    ↳⚡ set _0 := ()
+        set value := ∅
+        set _3 := ∅
+        storage_dead(_3)
+        storage_dead(value)
+        storage_dead(_0)
+        unwind_continue
+    set value := String
+    set _0 := ()
+    set _3 := ∅
+    fake_read(value)
+    storage_live(_2)
+    _2 = Option::Some { _0: const 42i32 }
+    set _2 := Option<i32>::Some { .. }
+    match _2 {
+        Option::None => {
+            set _2 := Option<i32>::None { .. }
+            set _0 := ()
+            set value := String
+            set _3 := ∅
+            storage_live(_7)
+            _7 = move value
+            set value := ∅
+            set _7 := String
+            _0 = core::mem::drop<String>[impl_Destruct_for_String](move _7)
+            ↳⚡ set _7 := ∅
+                set _0 := ()
+                set value := ∅
+                set _2 := Option<i32>::None { .. }
+                set _3 := ∅
+                lifetime_start('2)
+                set _2 :< shared_loan '2 Option<i32>
+                set _3 :< (&'2 Option<i32>::Some { .. })?
+                set _0 := ()
+                set value := ∅
+                set _2 := shared_loan '2 Option<i32>
+                set _3 := (&'2 Option<i32>::Some { .. })?
+                set _4 := ∅
+                set _5 := ∅
+                set _6 := ∅
+                set _7 := ∅
+                storage_dead(_3)
+                storage_dead(_7)
+                storage_dead(_6)
+                storage_dead(_5)
+                storage_dead(_4)
+                set _2 :< Option<i32>
+                lifetime_end('2)
+                storage_dead(_2)
+                storage_dead(value)
+                storage_dead(_0)
+                unwind_continue
+            set _7 := ∅
+            set _0 := ()
+            set value := ∅
+            set _2 := Option<i32>::None { .. }
+            set _3 := ∅
+            storage_dead(_7)
+            lifetime_start('2)
+            set _2 :< shared_loan '2 Option<i32>
+            set _3 :< (&'2 Option<i32>::Some { .. })?
+        },
+        Option::Some => {
+            set _0 := ()
+            set value := String
+            set _2 := Option<i32>::Some { .. }
+            set _3 := ∅
+            lifetime_start('2)
+            _3 = &'2 shallow _2
+            set _2 := shared_loan '2 Option<i32>::Some { .. }
+            set _3 := &'2 Option<i32>::Some { .. }
+            storage_live(_4)
+            storage_live(_5)
+            storage_live(_6)
+            _6 = move value
+            set value := ∅
+            set _6 := String
+            _5 = core::mem::drop<String>[impl_Destruct_for_String](move _6)
+            ↳⚡ set _6 := ∅
+                set _0 := ()
+                set value := ∅
+                set _2 := shared_loan '2 Option<i32>::Some { .. }
+                set _3 := &'2 Option<i32>::Some { .. }
+                set _4 := ∅
+                set _5 := ∅
+                set _2 :< shared_loan '2 Option<i32>
+                set _3 :< (&'2 Option<i32>::Some { .. })?
+                set _0 := ()
+                set value := ∅
+                set _2 := shared_loan '2 Option<i32>
+                set _3 := (&'2 Option<i32>::Some { .. })?
+                set _4 := ∅
+                set _5 := ∅
+                set _6 := ∅
+                set _7 := ∅
+                storage_dead(_3)
+                storage_dead(_7)
+                storage_dead(_6)
+                storage_dead(_5)
+                storage_dead(_4)
+                set _2 :< Option<i32>
+                lifetime_end('2)
+                storage_dead(_2)
+                storage_dead(value)
+                storage_dead(_0)
+                unwind_continue
+            set _5 := ()
+            set _6 := ∅
+            set _0 := ()
+            set value := ∅
+            set _2 := shared_loan '2 Option<i32>::Some { .. }
+            set _3 := &'2 Option<i32>::Some { .. }
+            set _4 := ∅
+            storage_dead(_6)
+            storage_dead(_5)
+            _4 = const false
+            set _4 := bool
+            if move _4 {
+                set _4 := ∅
+                set _0 := ()
+                set value := ∅
+                set _2 := shared_loan '2 Option<i32>::Some { .. }
+                set _3 := &'2 Option<i32>::Some { .. }
+                storage_dead(_4)
+                fake_read(_3)
+                _0 = const ()
+                set _2 :< shared_loan '2 Option<i32>
+                set _3 :< (&'2 Option<i32>::Some { .. })?
+            } else {
+                set _4 := ∅
+                set _0 := ()
+                set value := ∅
+                set _2 := shared_loan '2 Option<i32>::Some { .. }
+                set _3 := &'2 Option<i32>::Some { .. }
+                storage_dead(_4)
+                _0 = const ()
+                set _2 :< shared_loan '2 Option<i32>
+                set _3 :< (&'2 Option<i32>::Some { .. })?
+            }
+        },
+    }
+    set _0 := ()
+    set value := ∅
+    set _2 := shared_loan '2 Option<i32>
+    set _3 := (&'2 Option<i32>::Some { .. })?
+    storage_dead(value)
+    set _2 :< Option<i32>
+    set _3 :< ⊥?
+    lifetime_end('2)
+    storage_dead(_2)
+    storage_dead(_3)
+    return
+}
+
+// Full name: test_crate::matching_order
+#[charon::borrow_check(should_pass, does_pass)]
+pub fn matching_order<'_0>(y: &'_0 mut (bool, bool))
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let y: &'0 mut (bool, bool); // arg #1
+        where y :< &'_0 mut (bool, bool);
+    let r: &'1 mut bool; // local
+    let mut _3: &'2 mut bool; // anonymous local
+
+    set y := &'_0 mut (bool, bool)
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(r)
+    lifetime_start('0)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '_0 <= '4
+    set '4 <= '_0
+    r = &'3 mut (*y)._1
+    set y := &'_0 mut ((bool, bool) | (bool, mut_loan '3 bool))
+    set r := &'3 mut bool
+    fake_read(r)
+    if copy (*y)._0 {
+        set _0 := ()
+        set y := &'_0 mut ((bool, bool) | (bool, mut_loan '3 bool))
+        set r := &'3 mut bool
+        storage_live(_3)
+        lifetime_start('1)
+        _3 = move r
+        set r := ∅
+        set _3 := &'3 mut bool
+        lifetime_start('5)
+        lifetime_start('6)
+        set '5 <= '6
+        set '6 <= '5
+        set '5 <= '3
+        _0 = core::mem::drop<&'5 mut bool>[{built_in impl Destruct for &'6 mut bool}](move _3)
+        ↳⚡ set _3 := ∅
+            set _0 := ()
+            set y := &'_0 mut ((bool, bool) | (bool, mut_loan '3 bool))
+            set r := ∅
+            set '3 <= '_0
+            storage_dead(y)
+            storage_dead(_3)
+            storage_dead(r)
+            storage_dead(_0)
+            unwind_continue
+        set _3 := ∅
+        set _0 := ()
+        set y := &'_0 mut ((bool, bool) | (bool, mut_loan '3 bool))
+        set r := ∅
+        storage_dead(_3)
+        lifetime_start('7)
+        set '_0 <= '7
+        set '7 <= '_0
+        set r :< ⊥
+    } else {
+        set _0 := ()
+        set y := &'_0 mut ((bool, bool) | (bool, mut_loan '3 bool))
+        set r := &'3 mut bool
+        lifetime_start('8)
+        set '_0 <= '8
+        set '8 <= '_0
+        set y :< &'_0 mut ((bool, bool) | (bool, bool))
+        set r :< ⊥
+        lifetime_end('3)
+        if copy (*y)._1 {
+            set _0 := ()
+            set y := &'_0 mut ((bool, bool) | (bool, bool))
+            set r := ⊥
+            _0 = const ()
+            lifetime_start('3)
+            lifetime_start('9)
+            set '_0 <= '9
+            set '9 <= '_0
+            set y :< &'_0 mut ((bool, bool) | (bool, mut_loan '3 bool))
+        } else {
+            set _0 := ()
+            set y := &'_0 mut ((bool, bool) | (bool, bool))
+            set r := ⊥
+            _0 = const ()
+            lifetime_start('3)
+            lifetime_start('10)
+            set '_0 <= '10
+            set '10 <= '_0
+            set y :< &'_0 mut ((bool, bool) | (bool, mut_loan '3 bool))
+        }
+    }
+    set _0 := ()
+    set y := &'_0 mut ((bool, bool) | (bool, mut_loan '3 bool))
+    set r := ⊥
+    storage_dead(r)
+    set '3 <= '_0
+    storage_dead(y)
+    return
+}
+
+// Full name: test_crate::incompatible_variants
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn incompatible_variants<'_0>(x: &'_0 mut Result<String, String>)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: &'1 mut Result<String, String>; // arg #1
+        where x :< &'_0 mut Result<String, String>;
+    let y: &'3 mut String; // local
+    let z: &'4 mut String; // local
+    let _y: &'5 mut String; // local
+    let _z: &'6 mut String; // local
+
+    // error: BorrowCheck("cannot use an uninitialized value")
+    set x := &'_0 mut Result<String, String>
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    match (*x) {
+        Result::Ok => {
+        },
+        _ => {
+            _0 = const ()
+            storage_dead(x)
+            return
+        },
+    }
+    lifetime_start('16)
+    set '_0 <= '16
+    set '16 <= '_0
+    set x := &'_0 mut (Result<String, String> | Result<String, String>::Ok { .. })
+    set _0 := ()
+    set x := &'_0 mut (Result<String, String> | Result<String, String>::Ok { .. })
+    storage_live(y)
+    lifetime_start('1)
+    lifetime_start('7)
+    lifetime_start('18)
+    set '_0 <= '18
+    set '18 <= '_0
+    y = &'7 mut ((*x) as variant Result::Ok)._0
+    set x := &'_0 mut (Result<String, String> | Result<String, String>::Ok { _0: mut_loan '7 String, .. })
+    set y := &'7 mut String
+    lifetime_start('19)
+    set '_0 <= '19
+    set '19 <= '_0
+    set x :< &'_0 mut (Result<String, String> | Result<String, String>::Ok { _0: String, .. })
+    set y :< ⊥
+    lifetime_end('7)
+    match (*x) {
+        Result::Err => {
+            lifetime_start('20)
+            set '_0 <= '20
+            set '20 <= '_0
+            set x := &'_0 mut (Result<String, String> | Result<String, String>::Err { .. })
+            set _0 := ()
+            set x := &'_0 mut (Result<String, String> | Result<String, String>::Err { .. })
+            set y := ⊥
+            storage_live(z)
+            lifetime_start('1)
+            lifetime_start('8)
+            lifetime_start('21)
+            set '_0 <= '21
+            set '21 <= '_0
+            z = &'8 mut ((*x) as variant Result::Err)._0
+            set x := &'_0 mut (Result<String, String> | Result<String, String>::Err { _0: mut_loan '8 String, .. })
+            set z := &'8 mut String
+            storage_live(_y)
+            _y = move y
+            // error: BorrowCheck("cannot use an uninitialized value")
+            fake_read(_y)
+            storage_live(_z)
+            _z = move z
+            fake_read(_z)
+            _0 = const ()
+            storage_dead(_z)
+            storage_dead(_y)
+            storage_dead(z)
+        },
+        _ => {
+            _0 = const ()
+        },
+    }
+    storage_dead(y)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::unreachable_bound::require_static
+fn require_static<T>()
+where
+    Outlives0: (T: 'static),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    _0 = const ()
+    return
+}
+
+// Full name: test_crate::unreachable_bound::unreachable_call
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn unreachable_call<'a>()
+{
+    let mut _0: (); // return
+        where _0 :< ();
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    set 'static <= 'a
+    set 'a: 'static
+    _0 = const ()
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    return
+}
+
+// Full name: test_crate::associated_bounds::User
+pub trait User<Self>
+{
+    type Id
+    vtable: test_crate::associated_bounds::User::{vtable}<Self::Id>
+}
+
+// Full name: test_crate::associated_bounds::Backend
+pub trait Backend<Self>
+{
+    proof ImpliedClause0: (Self::User: User)
+    type User
+    vtable: test_crate::associated_bounds::Backend::{vtable}<Self::User>
+}
+
+// Full name: test_crate::associated_bounds::Session
+pub struct Session<B>
+where
+    TraitClause0: (B: Backend),
+{
+  data: Option<TraitClause0::ImpliedClause0::Id>,
+}
+
+// Full name: test_crate::associated_bounds::Session::{impl Destruct for Session<B>[TraitClause0]}::drop_glue
+unsafe fn impl_Destruct_for_Session::drop_glue<'_0, B>(_1: &'_0 mut (⊥ | Session<B>[TraitClause0]))
+where
+    TraitClause0: (B: Backend),
+    Outlives0: (B: '_0),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let _1: &'0 mut Session<B>[TraitClause0]; // arg #1
+        where _1 :< &'_0 mut (⊥ | Session<B>[TraitClause0]);
+
+    set _1 := &'_0 mut (⊥ | Session<B>[TraitClause0])
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    lifetime_start('1)
+    set '1 <= 'lub<TraitClause0::ImpliedClause0::Id>
+    lifetime_start('2)
+    set '_0 <= '2
+    set '2 <= '_0
+    drop[impl_Destruct_for_Option::drop_glue<'1, TraitClause0::ImpliedClause0::Id>] (*_1).data
+    ↳⚡ set _1 := &'_0 mut (⊥ | Session<B>[TraitClause0] { data: ⊥, .. })
+        set _0 := ()
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    set _1 := &'_0 mut (⊥ | Session<B>[TraitClause0] { data: ⊥, .. })
+    set _0 := ()
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::associated_bounds::Authorized
+pub trait Authorized<Self>
+where
+    TypeConstraint0: Self::ImpliedClause0::User = Self,
+{
+    proof ImpliedClause0: (Self::Backend: Backend)
+    type Backend
+    non-dyn-compatible
+}
+
+// Full name: test_crate::associated_bounds::implied_bound
+#[charon::borrow_check(should_fail, does_pass)]
+pub fn implied_bound<U>(session: Session<TraitClause0::Backend>[TraitClause0::ImpliedClause0])
+where
+    TraitClause0: (U: Authorized),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let session: Session<TraitClause0::Backend>[TraitClause0::ImpliedClause0]; // arg #1
+        where session :< Session<TraitClause0::Backend>[TraitClause0::ImpliedClause0];
+
+    set session := Session<TraitClause0::Backend>[TraitClause0::ImpliedClause0]
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    _0 = const ()
+    lifetime_start('0)
+    set '0 <= 'lub<TraitClause0::Backend>
+    drop[impl_Destruct_for_Session::drop_glue<'0, TraitClause0::Backend>[TraitClause0::ImpliedClause0]] session
+    ↳⚡ set session := ⊥
+        set _0 := ()
+        storage_dead(session)
+        storage_dead(_0)
+        unwind_continue
+    set session := ⊥
+    set _0 := ()
+    storage_dead(session)
+    return
+}
+
+// Full name: test_crate::associated_bounds_gat::Ordered
+pub trait Ordered<Self>
+{
+    proof ImpliedClause0: (Self::Item: Ord)
+    type Item
+    vtable: test_crate::associated_bounds_gat::Ordered::{vtable}<Self::Item>
+}
+
+// Full name: test_crate::associated_bounds_gat::Clonable
+pub trait Clonable<Self>
+{
+    proof ImpliedClause0: (Self::Item: Clone)
+    type Item
+    vtable: test_crate::associated_bounds_gat::Clonable::{vtable}<Self::Item>
+}
+
+// Full name: test_crate::associated_bounds_gat::Container
+pub trait Container<Self>
+{
+    type Value<T>
+    where
+        TraitClause0_1: (T: Clone);
+    non-dyn-compatible
+}
+
+// Full name: test_crate::associated_bounds_gat::Boxed
+pub struct Boxed {}
+
+// Full name: test_crate::associated_bounds_gat::{impl Container for Boxed}
+impl "impl_Container_for_Boxed" Container for Boxed {
+    type Value<T> = Box<T, Global>[impl_Allocator_for_Global]
+    where
+        TraitClause0_1: (T: Clone);
+    non-dyn-compatible
+}
+
+// Full name: test_crate::associated_bounds_gat::Inner
+pub struct Inner<T, C>
+where
+    TraitClause0: (T: Clonable),
+    TraitClause1: (C: Container),
+{
+  value: TraitClause1::Value<TraitClause0::Item>[TraitClause0::ImpliedClause0],
+}
+
+// Full name: test_crate::associated_bounds_gat::Outer
+pub struct Outer<T, U>
+where
+    TraitClause0: (T: Ordered),
+    TraitClause1: (U: Clonable),
+{
+  inner: Inner<U, Boxed>[TraitClause1, impl_Container_for_Boxed],
+  value: T,
+}
+
+#[charon::borrow_check(should_fail, does_pass)]
+pub fn test_crate::associated_bounds_gat::{Outer<T, U>[TraitClause0, TraitClause1]}::new<T, U>() -> Outer<T, U>[TraitClause0, TraitClause1]
+where
+    TraitClause0: (T: Ordered),
+    TraitClause1: (U: Clonable),
+    TypeConstraint0: TraitClause1::Item = TraitClause0::Item,
+{
+    let mut _0: Outer<T, U>[TraitClause0, TraitClause1]; // return
+        where _0 :< Outer<T, U>[TraitClause0, TraitClause1];
+
+    storage_live(_0)
+    panic(core::panicking::panic)
+    ↳⚡ set _0 := ∅
+        storage_dead(_0)
+        unwind_continue
+}
+
+// Full name: test_crate::List
+pub struct List<T> {
+  value: T,
+  next: Option<Box<List<T>, Global>[impl_Allocator_for_Global]>,
+}
+
+// Full name: test_crate::array_cursor
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn array_cursor<'_0, T>(list: [&'_0 mut List<T>; 2usize]) -> Vec<&'_0 mut T, Global>[impl_Allocator_for_Global]
+where
+    Outlives0: (T: '_0),
+{
+    let mut _0: Vec<&'3 mut T, Global>[impl_Allocator_for_Global]; // return
+        where _0 :< Vec<&'_0 mut T, Global>[impl_Allocator_for_Global];
+    let mut list: [&'6 mut List<T>; 2usize]; // arg #1
+        where list :< [&'_0 mut List<T>; 2usize];
+    let mut result: Vec<&'7 mut T, Global>[impl_Allocator_for_Global]; // local
+    let mut _3: (); // anonymous local
+    let _4: (); // anonymous local
+    let mut _5: &'10 mut Vec<&'11 mut T, Global>[impl_Allocator_for_Global]; // anonymous local
+    let mut _6: &'12 mut T; // anonymous local
+    let _7: usize; // anonymous local
+    let mut _8: bool; // anonymous local
+    let mut _9: Option<&'15 mut Box<List<T>, Global>[impl_Allocator_for_Global]>; // anonymous local
+    let mut _10: &'17 mut Option<Box<List<T>, Global>[impl_Allocator_for_Global]>; // anonymous local
+    let _11: usize; // anonymous local
+    let mut _12: bool; // anonymous local
+    let next: &'18 mut Box<List<T>, Global>[impl_Allocator_for_Global]; // local
+    let mut _14: &'19 mut List<T>; // anonymous local
+    let _15: usize; // anonymous local
+    let mut _16: bool; // anonymous local
+
+    // error: BorrowCheck("⊥ is not a subtype of Vec<&'86 mut T, Global>[impl_Allocator_for_Global]")
+    set list := [&'_0 mut List<T>; 2usize]
+    storage_live(_0)
+    storage_live(_3)
+    storage_live(_8)
+    storage_live(_12)
+    storage_live(_16)
+    lifetime_start('0)
+    set '0 <= 'lub<T>
+    set T: '0
+    storage_live(result)
+    lifetime_start('0)
+    result = alloc::vec::{Vec<T, Global>[impl_Allocator_for_Global]}::new<&'0 mut T>()
+    ↳⚡ storage_dead(_16)
+        storage_dead(_12)
+        storage_dead(_8)
+        storage_dead(_3)
+        storage_dead(list)
+        unwind_continue
+    set result := Vec<&'0 mut T, Global>[impl_Allocator_for_Global]
+    set _0 := ∅
+    set list := [&'_0 mut List<T>; 2usize]
+    set result := Vec<&'0 mut T, Global>[impl_Allocator_for_Global]
+    set _3 := ∅
+    set _8 := ∅
+    set _12 := ∅
+    set _16 := ∅
+    fake_read(result)
+    lifetime_start('27)
+    lifetime_start('34)
+    lifetime_start('45)
+    lifetime_start('65)
+    lifetime_start('66)
+    set '65 <= '_0
+    lifetime_start('85)
+    set '_0 <= '85
+    set '85 <= '65
+    set list :< [&'65 mut (List<T> | List<T> { value: mut_loan '34 T, next: mut_loan '45 Option<Box<List<T>, Global>[impl_Allocator_for_Global]>, .. }); 2usize]
+    set '66 <= '0
+    set result :< mut_loan '27 Vec<&'66 mut T, Global>[impl_Allocator_for_Global]
+    set _3 :< ()?
+    loop {
+        set _0 := ∅
+        set list := [&'65 mut (List<T> | List<T> { value: mut_loan '34 T, next: mut_loan '45 Option<Box<List<T>, Global>[impl_Allocator_for_Global]>, .. }); 2usize]
+        set result := mut_loan '27 Vec<&'66 mut T, Global>[impl_Allocator_for_Global]
+        set _3 := ()?
+        set _8 := ∅
+        set _12 := ∅
+        set _16 := ∅
+        storage_live(_4)
+        storage_live(_5)
+        set result :< Vec<&'66 mut T, Global>[impl_Allocator_for_Global]
+        lifetime_end('27)
+        lifetime_start('7)
+        lifetime_start('27)
+        lifetime_start('86)
+        lifetime_start('87)
+        set '87 <= '27
+        _5 = &'27 two-phase-mut result
+        set result := two_phase_loan '87 (Vec<&'86 mut T, Global>[impl_Allocator_for_Global] | Vec<&'66 mut T, Global>[impl_Allocator_for_Global]) '27 Vec<&'86 mut T, Global>[impl_Allocator_for_Global]
+        set _5 := reserved '87 (&'27 mut Vec<&'86 mut T, Global>[impl_Allocator_for_Global])
+        storage_live(_6)
+        storage_live(_7)
+        _7 = const 0usize
+        set _7 := usize
+        fake_read(list)
+        _8 = copy _7 < const 2usize
+        set _8 := bool
+        assert(move _8 == true) (bounds_check) else panic
+        ↳⚡ drop[impl_Destruct_for_Vec::drop_glue<'32, &'31 mut T, Global>[impl_Allocator_for_Global]] result
+            ↳⚡ storage_dead(_16)
+                storage_dead(_12)
+                storage_dead(_8)
+                storage_dead(_3)
+                storage_dead(list)
+                unwind_terminate
+            storage_dead(_16)
+            storage_dead(_12)
+            storage_dead(_8)
+            storage_dead(_3)
+            storage_dead(list)
+            unwind_continue
+        set _8 := ∅
+        set _0 := ∅
+        set list := [&'65 mut (List<T> | List<T> { value: mut_loan '34 T, next: mut_loan '45 Option<Box<List<T>, Global>[impl_Allocator_for_Global]>, .. }); 2usize]
+        set result := two_phase_loan '87 (Vec<&'86 mut T, Global>[impl_Allocator_for_Global] | Vec<&'66 mut T, Global>[impl_Allocator_for_Global]) '27 Vec<&'86 mut T, Global>[impl_Allocator_for_Global]
+        set _3 := ()?
+        set _4 := ∅
+        set _5 := reserved '87 (&'27 mut Vec<&'86 mut T, Global>[impl_Allocator_for_Global])
+        set _6 := ∅
+        set _7 := usize
+        set _8 := ∅
+        set _12 := ∅
+        set _16 := ∅
+        lifetime_start('88)
+        set '_0 <= '88
+        set '88 <= '65
+        set list :< [&'65 mut (List<T> | List<T> { value: T, next: mut_loan '45 Option<Box<List<T>, Global>[impl_Allocator_for_Global]>, .. }); 2usize]
+        set result :< two_phase_loan '87 (Vec<&'86 mut T, Global>[impl_Allocator_for_Global] | ⊥) '27 Vec<&'86 mut T, Global>[impl_Allocator_for_Global]
+        lifetime_end('34)
+        lifetime_end('66)
+        lifetime_start('6)
+        lifetime_start('33)
+        lifetime_start('34)
+        lifetime_start('89)
+        set '_0 <= '89
+        set '89 <= '65
+        _6 = &'34 mut (*list[copy _7]).value
+        set list := [&'65 mut (List<T> | List<T> { value: T, next: mut_loan '45 Option<Box<List<T>, Global>[impl_Allocator_for_Global]>, .. }); 2usize] { [s4]: &'65 mut (List<T> | List<T> { value: mut_loan '34 T, next: mut_loan '45 Option<Box<List<T>, Global>[impl_Allocator_for_Global]>, .. }) }
+        set _6 := &'34 mut T
+        lifetime_start('43)
+        lifetime_start('38)
+        // error: BorrowCheck("⊥ is not a subtype of Vec<&'86 mut T, Global>[impl_Allocator_for_Global]")
+        _4 = push<'43, &'38 mut T, Global>[impl_Allocator_for_Global, {built_in impl Destruct for Global}](move _5, move _6)
+        ↳⚡ drop[impl_Destruct_for_Vec::drop_glue<'32, &'31 mut T, Global>[impl_Allocator_for_Global]] result
+            ↳⚡ storage_dead(_16)
+                storage_dead(_12)
+                storage_dead(_8)
+                storage_dead(_3)
+                storage_dead(list)
+                unwind_terminate
+            storage_dead(_16)
+            storage_dead(_12)
+            storage_dead(_8)
+            storage_dead(_3)
+            storage_dead(list)
+            unwind_continue
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_7)
+        storage_dead(_4)
+        storage_live(_9)
+        storage_live(_10)
+        storage_live(_11)
+        _11 = const 0usize
+        fake_read(list)
+        _12 = copy _11 < const 2usize
+        assert(move _12 == true) (bounds_check) else panic
+        ↳⚡ drop[impl_Destruct_for_Vec::drop_glue<'32, &'31 mut T, Global>[impl_Allocator_for_Global]] result
+            ↳⚡ storage_dead(_16)
+                storage_dead(_12)
+                storage_dead(_8)
+                storage_dead(_3)
+                storage_dead(list)
+                unwind_terminate
+            storage_dead(_16)
+            storage_dead(_12)
+            storage_dead(_8)
+            storage_dead(_3)
+            storage_dead(list)
+            unwind_continue
+        _10 = &'45 two-phase-mut (*list[copy _11]).next
+        _9 = as_mut<'49, Box<List<T>, Global>[impl_Allocator_for_Global]>(move _10)
+        ↳⚡ drop[impl_Destruct_for_Vec::drop_glue<'32, &'31 mut T, Global>[impl_Allocator_for_Global]] result
+            ↳⚡ storage_dead(_16)
+                storage_dead(_12)
+                storage_dead(_8)
+                storage_dead(_3)
+                storage_dead(list)
+                unwind_terminate
+            storage_dead(_16)
+            storage_dead(_12)
+            storage_dead(_8)
+            storage_dead(_3)
+            storage_dead(list)
+            unwind_continue
+        storage_dead(_10)
+        match _9 {
+            Option::Some => {
+            },
+            _ => {
+                break 0
+            },
+        }
+        storage_live(next)
+        next = move (_9 as variant Option::Some)._0
+        storage_live(_14)
+        _14 = &'52 mut (*(*next))
+        storage_live(_15)
+        _15 = const 0usize
+        fake_read(list)
+        _16 = copy _15 < const 2usize
+        assert(move _16 == true) (bounds_check) else panic
+        ↳⚡ drop[impl_Destruct_for_Vec::drop_glue<'32, &'31 mut T, Global>[impl_Allocator_for_Global]] result
+            ↳⚡ storage_dead(_16)
+                storage_dead(_12)
+                storage_dead(_8)
+                storage_dead(_3)
+                storage_dead(list)
+                unwind_terminate
+            storage_dead(_16)
+            storage_dead(_12)
+            storage_dead(_8)
+            storage_dead(_3)
+            storage_dead(list)
+            unwind_continue
+        list[copy _15] = move _14
+        storage_dead(_14)
+        storage_dead(_15)
+        _3 = const ()
+        storage_dead(next)
+        storage_dead(_11)
+        storage_dead(_9)
+        continue 0
+    }
+    _0 = move result
+    storage_dead(_11)
+    storage_dead(_9)
+    storage_dead(result)
+    storage_dead(_16)
+    storage_dead(_12)
+    storage_dead(_8)
+    storage_dead(_3)
+    storage_dead(list)
+    return
+}
+
+// Full name: test_crate::IncrementOnDrop
+struct IncrementOnDrop<mut 'a> {
+  _0: &'a mut i32,
+}
+
+// Full name: test_crate::{impl Drop for IncrementOnDrop<'_0>}::drop
+pub fn impl_Drop_for_IncrementOnDrop::drop<'_0, '_1>(self: &'_1 mut IncrementOnDrop<'_0>)
+where
+    Outlives0: ('_0: '_1),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let self: &'0 mut IncrementOnDrop<'1>; // arg #1
+        where self :< &'_1 mut IncrementOnDrop<'_0>;
+    let mut _2: (i32, bool); // anonymous local
+
+    set self := &'_1 mut IncrementOnDrop<'_0>
+    storage_live(_0)
+    storage_live(_2)
+    _0 = ()
+    set _0 := ()
+    _2 = add_with_overflow<i32>[impl_Copy_for_i32](copy (*(*self)._0), const 1i32)
+    ↳⚡ set _0 := ()
+        set self := &'_1 mut IncrementOnDrop<'_0>
+        set _2 := ∅
+        undefined_behavior
+    set _2 := (i32, bool)
+    set _0 := ()
+    set self := &'_1 mut IncrementOnDrop<'_0>
+    assert(move _2._1 == false) (overflow) else panic
+    ↳⚡ set _2 := (i32, ∅)
+        set _0 := ()
+        set self := &'_1 mut IncrementOnDrop<'_0>
+        storage_dead(_2)
+        storage_dead(self)
+        storage_dead(_0)
+        unwind_continue
+    set _2 := (i32, ∅)
+    set _0 := ()
+    set self := &'_1 mut IncrementOnDrop<'_0>
+    lifetime_start('2)
+    lifetime_start('3)
+    set '_1 <= '2
+    set '_0 <= '3
+    set '3 <= '_0
+    set '2 <= '_1
+    (*(*self)._0) = move _2._0
+    set _2 := (∅, ∅)
+    _0 = const ()
+    storage_dead(_2)
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::IncrementOnDrop::{impl Destruct for IncrementOnDrop<'a>}::drop_glue
+unsafe fn impl_Destruct_for_IncrementOnDrop::drop_glue<mut 'a, '_1>(_1: &'_1 mut (⊥ | IncrementOnDrop<'a>))
+where
+    Outlives0: ('a: '_1),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let _1: &'0 mut IncrementOnDrop<'a>; // arg #1
+        where _1 :< &'_1 mut (⊥ | IncrementOnDrop<'a>);
+    let mut _2: &'1 mut IncrementOnDrop<'a>; // anonymous local
+    let mut _3: (); // anonymous local
+
+    set _1 := &'_1 mut (⊥ | IncrementOnDrop<'a>)
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    _0 = ()
+    set _0 := ()
+    lifetime_start('0)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '_1 <= '4
+    set '4 <= '_1
+    set 'a <= '3
+    _2 = &'2 mut (*_1)
+    set _1 := &'_1 mut (⊥ | mut_loan '2 IncrementOnDrop<'3>)
+    set _2 := &'2 mut (IncrementOnDrop<'3> | IncrementOnDrop<'a>)
+    set '3 <= 'a
+    lifetime_start('5)
+    lifetime_start('6)
+    set '6 <= '5
+    set '6 <= '2
+    set '5 <= 'a
+    set '3 <= '5
+    _3 = impl_Drop_for_IncrementOnDrop::drop<'5, '6>(move _2)
+    ↳⚡ set _2 := ∅
+        set _0 := ()
+        set _1 := &'_1 mut (⊥ | mut_loan '2 IncrementOnDrop<'3>)
+        set _3 := ∅
+        storage_dead(_3)
+        storage_dead(_2)
+        set '2 <= '_1
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    set _3 := ()
+    set _2 := ∅
+    set _0 := ()
+    set _1 := &'_1 mut (⊥ | mut_loan '2 IncrementOnDrop<'3>)
+    storage_dead(_3)
+    storage_dead(_2)
+    set '2 <= '_1
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::IncrementOnDrop::{impl Destruct for IncrementOnDrop<'a>}
+impl<mut 'a> "impl_Destruct_for_IncrementOnDrop" Destruct for IncrementOnDrop<'a> {
+    fn drop_glue<'_0_1> = impl_Destruct_for_IncrementOnDrop::drop_glue<'a, '_0_1>
+    non-dyn-compatible
+}
+
+// Full name: test_crate::{impl Drop for IncrementOnDrop<'_0>}
+impl<'_0> "impl_Drop_for_IncrementOnDrop" Drop for IncrementOnDrop<'_0> {
+    fn drop<'_0_1> = impl_Drop_for_IncrementOnDrop::drop<'_0, '_0_1>
+    vtable: lazy
+}
+
+// Full name: test_crate::Fields
+struct Fields<mut 'a> {
+  text: String,
+  guard: IncrementOnDrop<'a>,
+}
+
+// Full name: test_crate::consumed_field
+#[charon::borrow_check(should_pass, does_fail)]
+pub fn consumed_field()
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut x: i32; // local
+    let fields: Fields<'4>; // local
+    let mut _3: String; // anonymous local
+    let mut _4: IncrementOnDrop<'6>; // anonymous local
+    let mut _5: &'8 mut i32; // anonymous local
+    let mut _6: &'9 mut i32; // anonymous local
+    let _7: (); // anonymous local
+    let mut _8: IncrementOnDrop<'10>; // anonymous local
+
+    // error: BorrowCheck("cannot project a bottom")
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(x)
+    x = const 0i32
+    set x := i32
+    fake_read(x)
+    storage_live(fields)
+    storage_live(_3)
+    lifetime_start('1)
+    _3 = from<'1>(const &"str" with_metadata(3usize))
+    ↳⚡ unwind_continue
+    set _3 := String
+    set _0 := ()
+    set x := i32
+    set fields := ∅
+    set _3 := String
+    storage_live(_4)
+    storage_live(_5)
+    storage_live(_6)
+    lifetime_start('16)
+    _6 = &'16 mut x
+    set x := mut_loan '16 i32
+    set _6 := &'16 mut i32
+    lifetime_start('9)
+    lifetime_start('17)
+    lifetime_start('37)
+    set '37 <= '17
+    _5 = &'17 two-phase-mut (*_6)
+    set _6 := &'16 mut (i32 | two_phase_loan '37 (i32 | i32) '17 i32)
+    set _5 := reserved '37 (&'17 mut i32)
+    lifetime_start('18)
+    lifetime_start('8)
+    set _5 :< &'17 mut i32
+    set _6 :< &'16 mut (i32 | mut_loan '17 i32)
+    lifetime_end('37)
+    set '18 <= '17
+    lifetime_start('37)
+    _4 = IncrementOnDrop { _0: move _5 }
+    set _5 := ∅
+    set _4 := IncrementOnDrop<'18> { _0: reserved '37 (&'17 mut i32), .. }
+    storage_dead(_5)
+    lifetime_start('19)
+    lifetime_start('6)
+    set _4 :< IncrementOnDrop<'18> { _0: &'17 mut i32, .. }
+    lifetime_end('37)
+    set '19 <= '17
+    lifetime_start('37)
+    fields = Fields { text: move _3, guard: move _4 }
+    set _3 := ∅
+    set _4 := ∅
+    set fields := Fields<'19> { guard: IncrementOnDrop<'18> { _0: reserved '37 (&'17 mut i32), .. }, .. }
+    storage_dead(_4)
+    storage_dead(_3)
+    fake_read(fields)
+    set '17 <= '16
+    storage_dead(_6)
+    storage_live(_7)
+    storage_live(_8)
+    lifetime_start('4)
+    lifetime_start('20)
+    _8 = move fields.guard
+    set fields := Fields<'19> { guard: ∅, .. }
+    set _8 := IncrementOnDrop<'18> { _0: reserved '37 (&'17 mut i32), .. }
+    lifetime_start('26)
+    lifetime_start('27)
+    lifetime_start('28)
+    set '28 <= '27
+    set '27 <= '28
+    set '26 <= '28
+    set '28 <= '26
+    set _8 :< IncrementOnDrop<'18> { _0: &'17 mut i32, .. }
+    lifetime_end('37)
+    set '26 <= '17
+    _7 = core::mem::drop<IncrementOnDrop<'26>>[impl_Destruct_for_IncrementOnDrop<'27>](move _8)
+    ↳⚡ drop[impl_Destruct_for_String::drop_glue<'34>] fields.text
+        ↳⚡ unwind_terminate
+        unwind_continue
+    set _7 := ()
+    set _8 := ∅
+    set _0 := ()
+    set x := mut_loan '16 i32
+    set fields := Fields<'19> { guard: ∅, .. }
+    set _7 := ()
+    set _8 := ∅
+    storage_dead(_8)
+    storage_dead(_7)
+    set x :< i32
+    set fields :< ⊥
+    lifetime_end('16)
+    lifetime_end('19)
+    x = const 1i32
+    _0 = const ()
+    // error: BorrowCheck("cannot project a bottom")
+    drop[impl_Destruct_for_String::drop_glue<'35>] fields.text
+    ↳⚡ unwind_continue
+    storage_dead(fields)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::consumed_all_fields
+#[charon::borrow_check(should_pass, does_pass)]
+pub fn consumed_all_fields()
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut x: i32; // local
+    let fields: Fields<'0>; // local
+    let mut _3: String; // anonymous local
+    let mut _4: IncrementOnDrop<'1>; // anonymous local
+    let mut _5: &'2 mut i32; // anonymous local
+    let mut _6: &'3 mut i32; // anonymous local
+    let _7: (); // anonymous local
+    let mut _8: String; // anonymous local
+    let _9: (); // anonymous local
+    let mut _10: IncrementOnDrop<'4>; // anonymous local
+    let mut _11: bool; // anonymous local; drop flag for fields.guard
+
+    storage_live(_0)
+    storage_live(_11)
+    _0 = ()
+    set _0 := ()
+    _11 = const false
+    set _11 := bool
+    storage_live(x)
+    x = const 0i32
+    set x := i32
+    fake_read(x)
+    storage_live(fields)
+    storage_live(_3)
+    lifetime_start('6)
+    _3 = from<'6>(const &"str" with_metadata(3usize))
+    ↳⚡ set _0 := ()
+        set x := i32
+        set fields := ∅
+        set _3 := ∅
+        set _11 := bool
+        storage_dead(_11)
+        storage_dead(_3)
+        storage_dead(fields)
+        storage_dead(x)
+        storage_dead(_0)
+        unwind_continue
+    set _3 := String
+    set _0 := ()
+    set x := i32
+    set fields := ∅
+    set _11 := bool
+    storage_live(_4)
+    storage_live(_5)
+    storage_live(_6)
+    lifetime_start('7)
+    _6 = &'7 mut x
+    set x := mut_loan '7 i32
+    set _6 := &'7 mut i32
+    lifetime_start('3)
+    lifetime_start('8)
+    lifetime_start('9)
+    set '9 <= '8
+    _5 = &'8 two-phase-mut (*_6)
+    set _6 := &'7 mut (i32 | two_phase_loan '9 (i32 | i32) '8 i32)
+    set _5 := reserved '9 (&'8 mut i32)
+    lifetime_start('10)
+    lifetime_start('2)
+    set _5 :< &'8 mut i32
+    set _6 :< &'7 mut (i32 | mut_loan '8 i32)
+    lifetime_end('9)
+    set '10 <= '8
+    lifetime_start('9)
+    _4 = IncrementOnDrop { _0: move _5 }
+    set _5 := ∅
+    set _4 := IncrementOnDrop<'10> { _0: reserved '9 (&'8 mut i32), .. }
+    storage_dead(_5)
+    _11 = const true
+    lifetime_start('11)
+    lifetime_start('1)
+    set _4 :< IncrementOnDrop<'10> { _0: &'8 mut i32, .. }
+    lifetime_end('9)
+    set '11 <= '8
+    lifetime_start('9)
+    fields = Fields { text: move _3, guard: move _4 }
+    set _3 := ∅
+    set _4 := ∅
+    set fields := Fields<'11> { guard: IncrementOnDrop<'10> { _0: reserved '9 (&'8 mut i32), .. }, .. }
+    storage_dead(_4)
+    storage_dead(_3)
+    fake_read(fields)
+    set '8 <= '7
+    storage_dead(_6)
+    storage_live(_7)
+    storage_live(_8)
+    lifetime_start('0)
+    _8 = move fields.text
+    set fields := Fields<'11> { text: ∅, guard: IncrementOnDrop<'10> { _0: reserved '9 (&'8 mut i32), .. }, .. }
+    set _8 := String
+    _7 = core::mem::drop<String>[impl_Destruct_for_String](move _8)
+    ↳⚡ set _8 := ∅
+        set _0 := ()
+        set x := mut_loan '7 i32
+        set fields := Fields<'11> { text: ∅, guard: IncrementOnDrop<'10> { _0: reserved '9 (&'8 mut i32), .. }, .. }
+        set _7 := ∅
+        set _11 := bool
+        lifetime_start('16)
+        set '9 <= '16
+        set fields :< Fields<'11> { text: ∅, guard: IncrementOnDrop<'10> { _0: reserved '16 (&'8 mut i32), .. }?, .. }
+        set _0 := ()
+        set x := mut_loan '7 i32
+        set fields := Fields<'11> { text: ∅, guard: IncrementOnDrop<'10> { _0: reserved '16 (&'8 mut i32), .. }?, .. }
+        set _7 := ∅
+        set _8 := ∅
+        set _9 := ∅
+        set _10 := ∅
+        set _11 := bool
+        if copy _11 {
+            set fields := Fields<'11> { text: ∅, guard: IncrementOnDrop<'10> { _0: reserved '16 (&'8 mut i32), .. }, .. }
+            set _0 := ()
+            set x := mut_loan '7 i32
+            set _7 := ∅
+            set _8 := ∅
+            set _9 := ∅
+            set _10 := ∅
+            set _11 := bool
+            lifetime_start('17)
+            lifetime_start('18)
+            set '18 <= '17
+            set fields :< Fields<'11> { text: ∅, guard: IncrementOnDrop<'10> { _0: &'8 mut i32, .. }, .. }
+            lifetime_end('16)
+            set '17 <= '8
+            drop[impl_Destruct_for_IncrementOnDrop::drop_glue<'17, '18>] fields.guard
+            ↳⚡ set fields := Fields<'11> { text: ∅, guard: ⊥, .. }
+                set _0 := ()
+                set x := mut_loan '7 i32
+                set _7 := ∅
+                set _8 := ∅
+                set _9 := ∅
+                set _10 := ∅
+                set _11 := bool
+                storage_dead(_11)
+                unwind_terminate
+            set fields := Fields<'11> { text: ∅, guard: ⊥, .. }
+            set _0 := ()
+            set x := mut_loan '7 i32
+            set _7 := ∅
+            set _8 := ∅
+            set _9 := ∅
+            set _10 := ∅
+            set _11 := bool
+        } else {
+            set fields := Fields<'11> { text: ∅, guard: ∅, .. }
+            set _0 := ()
+            set x := mut_loan '7 i32
+            set _7 := ∅
+            set _8 := ∅
+            set _9 := ∅
+            set _10 := ∅
+            set _11 := bool
+            set fields :< Fields<'11> { text: ∅, guard: ⊥, .. }
+        }
+        set _0 := ()
+        set x := mut_loan '7 i32
+        set fields := Fields<'11> { text: ∅, guard: ⊥, .. }
+        set _7 := ∅
+        set _8 := ∅
+        set _9 := ∅
+        set _10 := ∅
+        set _11 := bool
+        storage_dead(_11)
+        storage_dead(_10)
+        storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(_7)
+        storage_dead(fields)
+        set x :< i32
+        lifetime_end('7)
+        storage_dead(x)
+        storage_dead(_0)
+        unwind_continue
+    set _7 := ()
+    set _8 := ∅
+    set _0 := ()
+    set x := mut_loan '7 i32
+    set fields := Fields<'11> { text: ∅, guard: IncrementOnDrop<'10> { _0: reserved '9 (&'8 mut i32), .. }, .. }
+    set _11 := bool
+    storage_dead(_8)
+    storage_dead(_7)
+    storage_live(_9)
+    storage_live(_10)
+    _11 = const false
+    lifetime_start('0)
+    lifetime_start('12)
+    _10 = move fields.guard
+    set fields := Fields<'11> { text: ∅, guard: ∅, .. }
+    set _10 := IncrementOnDrop<'10> { _0: reserved '9 (&'8 mut i32), .. }
+    lifetime_start('13)
+    lifetime_start('14)
+    lifetime_start('15)
+    set '15 <= '14
+    set '14 <= '15
+    set '13 <= '15
+    set '15 <= '13
+    set _10 :< IncrementOnDrop<'10> { _0: &'8 mut i32, .. }
+    lifetime_end('9)
+    set '13 <= '8
+    _9 = core::mem::drop<IncrementOnDrop<'13>>[impl_Destruct_for_IncrementOnDrop<'14>](move _10)
+    ↳⚡ set _10 := ∅
+        set _0 := ()
+        set x := mut_loan '7 i32
+        set fields := Fields<'11> { text: ∅, guard: ∅, .. }
+        set _9 := ∅
+        set _11 := bool
+        lifetime_start('8)
+        lifetime_start('10)
+        lifetime_start('16)
+        set fields :< Fields<'11> { text: ∅, guard: IncrementOnDrop<'10> { _0: reserved '16 (&'8 mut i32), .. }?, .. }
+        set _0 := ()
+        set x := mut_loan '7 i32
+        set fields := Fields<'11> { text: ∅, guard: IncrementOnDrop<'10> { _0: reserved '16 (&'8 mut i32), .. }?, .. }
+        set _7 := ∅
+        set _8 := ∅
+        set _9 := ∅
+        set _10 := ∅
+        set _11 := bool
+        if copy _11 {
+            set fields := Fields<'11> { text: ∅, guard: IncrementOnDrop<'10> { _0: reserved '16 (&'8 mut i32), .. }, .. }
+            set _0 := ()
+            set x := mut_loan '7 i32
+            set _7 := ∅
+            set _8 := ∅
+            set _9 := ∅
+            set _10 := ∅
+            set _11 := bool
+            lifetime_start('17)
+            lifetime_start('18)
+            set '18 <= '17
+            set fields :< Fields<'11> { text: ∅, guard: IncrementOnDrop<'10> { _0: &'8 mut i32, .. }, .. }
+            lifetime_end('16)
+            set '17 <= '8
+            drop[impl_Destruct_for_IncrementOnDrop::drop_glue<'17, '18>] fields.guard
+            ↳⚡ set fields := Fields<'11> { text: ∅, guard: ⊥, .. }
+                set _0 := ()
+                set x := mut_loan '7 i32
+                set _7 := ∅
+                set _8 := ∅
+                set _9 := ∅
+                set _10 := ∅
+                set _11 := bool
+                storage_dead(_11)
+                unwind_terminate
+            set fields := Fields<'11> { text: ∅, guard: ⊥, .. }
+            set _0 := ()
+            set x := mut_loan '7 i32
+            set _7 := ∅
+            set _8 := ∅
+            set _9 := ∅
+            set _10 := ∅
+            set _11 := bool
+        } else {
+            set fields := Fields<'11> { text: ∅, guard: ∅, .. }
+            set _0 := ()
+            set x := mut_loan '7 i32
+            set _7 := ∅
+            set _8 := ∅
+            set _9 := ∅
+            set _10 := ∅
+            set _11 := bool
+            set fields :< Fields<'11> { text: ∅, guard: ⊥, .. }
+        }
+        set _0 := ()
+        set x := mut_loan '7 i32
+        set fields := Fields<'11> { text: ∅, guard: ⊥, .. }
+        set _7 := ∅
+        set _8 := ∅
+        set _9 := ∅
+        set _10 := ∅
+        set _11 := bool
+        storage_dead(_11)
+        storage_dead(_10)
+        storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(_7)
+        storage_dead(fields)
+        set x :< i32
+        lifetime_end('7)
+        storage_dead(x)
+        storage_dead(_0)
+        unwind_continue
+    set _9 := ()
+    set _10 := ∅
+    set _0 := ()
+    set x := mut_loan '7 i32
+    set fields := Fields<'11> { text: ∅, guard: ∅, .. }
+    set _11 := bool
+    storage_dead(_10)
+    storage_dead(_9)
+    set x :< i32
+    set fields :< ⊥
+    lifetime_end('7)
+    lifetime_end('11)
+    x = const 1i32
+    _0 = const ()
+    _11 = const false
+    storage_dead(fields)
+    storage_dead(x)
+    storage_dead(_11)
+    return
+}
+
+fn test_crate::dead_intermediate_loan::{promoted_const}() -> &'static u32
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'static u32;
+    let mut _1: u32; // anonymous local
+
+    storage_live(_0)
+    storage_live(_1)
+    _1 = const 2u32
+    set _1 := u32
+    lifetime_start('1)
+    lifetime_start('2)
+    set 'static <= '2
+    set '2 <= '1
+    _0 = &'1 _1
+    set _1 := shared_loan '1 u32
+    set _0 := &'1 u32
+    lifetime_start('3)
+    set 'static <= '3
+    set _0 :< &'static u32
+    return
+}
+
+const test_crate::dead_intermediate_loan::{promoted_const}: &'static u32 = test_crate::dead_intermediate_loan::{promoted_const}()
+
+fn test_crate::dead_intermediate_loan::{promoted_const#1}() -> &'static u32
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'static u32;
+    let mut _1: u32; // anonymous local
+
+    storage_live(_0)
+    storage_live(_1)
+    _1 = const 1u32
+    set _1 := u32
+    lifetime_start('1)
+    lifetime_start('2)
+    set 'static <= '2
+    set '2 <= '1
+    _0 = &'1 _1
+    set _1 := shared_loan '1 u32
+    set _0 := &'1 u32
+    lifetime_start('3)
+    set 'static <= '3
+    set _0 :< &'static u32
+    return
+}
+
+const test_crate::dead_intermediate_loan::{promoted_const#1}: &'static u32 = test_crate::dead_intermediate_loan::{promoted_const#1}()
+
+// Full name: test_crate::dead_intermediate_loan
+#[charon::borrow_check(should_pass, does_pass)]
+pub fn dead_intermediate_loan() -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32;
+    let mut x: (&'0 u32,); // local
+        where x :< (&'1 u32,);
+        where x := (&'2 u32,);
+    let mut _2: &'3 u32; // anonymous local
+    let _3: &'4 u32; // anonymous local
+    let mut y: (&'5 u32,); // local
+        where y :< (&'6 u32,);
+        where y := (&'7 u32,);
+    let mut _5: &'8 u32; // anonymous local
+    let _6: &'9 u32; // anonymous local
+    let mut z: u32; // local
+    let mut _8: &'10 u32; // anonymous local
+    let mut _9: &'11 u32; // anonymous local
+    let _10: &'12 u32; // anonymous local
+    let mut _11: (u32, bool); // anonymous local
+    let mut _12: &'13 u32; // anonymous local
+    let mut _13: &'14 u32; // anonymous local
+
+    storage_live(_0)
+    storage_live(_11)
+    storage_live(_12)
+    storage_live(_13)
+    storage_live(x)
+    storage_live(_2)
+    storage_live(_3)
+    _13 = const test_crate::dead_intermediate_loan::{promoted_const#1}
+    set _13 := &'static u32
+    lifetime_start('14)
+    lifetime_start('15)
+    set '15 <= 'static
+    _3 = &'15 (*_13)
+    set _3 := &'15 u32
+    lifetime_start('4)
+    lifetime_start('16)
+    set '16 <= '15
+    _2 = &'16 (*_3)
+    set _2 := &'16 u32
+    lifetime_start('17)
+    lifetime_start('3)
+    set '17 <= '16
+    lifetime_start('18)
+    lifetime_start('1)
+    set '1 <= '18
+    lifetime_start('2)
+    set '2 <= '18
+    set '18 <= '2
+    set '18 <= '16
+    x = (move _2,)
+    set _2 := ∅
+    set x := (&'16 u32,)
+    storage_dead(_2)
+    fake_read(x)
+    storage_dead(_3)
+    storage_live(y)
+    storage_live(_5)
+    storage_live(_6)
+    _12 = const test_crate::dead_intermediate_loan::{promoted_const}
+    set _12 := &'static u32
+    lifetime_start('13)
+    lifetime_start('19)
+    set '19 <= 'static
+    _6 = &'19 (*_12)
+    set _6 := &'19 u32
+    lifetime_start('9)
+    lifetime_start('20)
+    set '20 <= '19
+    _5 = &'20 (*_6)
+    set _5 := &'20 u32
+    lifetime_start('21)
+    lifetime_start('8)
+    set '21 <= '20
+    lifetime_start('22)
+    lifetime_start('6)
+    set '6 <= '22
+    lifetime_start('7)
+    set '7 <= '22
+    set '22 <= '7
+    set '22 <= '20
+    y = (move _5,)
+    set _5 := ∅
+    set y := (&'20 u32,)
+    storage_dead(_5)
+    fake_read(y)
+    storage_dead(_6)
+    storage_live(z)
+    z = const 3u32
+    set z := u32
+    fake_read(z)
+    storage_live(_8)
+    lifetime_start('0)
+    lifetime_start('23)
+    lifetime_start('24)
+    set '24 <= '16
+    _8 = &'24 (*x._0)
+    set _8 := &'24 u32
+    lifetime_start('10)
+    lifetime_start('25)
+    set '6 <= '25
+    set '7 <= '25
+    set '25 <= '7
+    set '25 <= '24
+    y._0 = move _8
+    set _8 := ∅
+    set y := (&'24 u32,)
+    storage_dead(_8)
+    storage_live(_9)
+    storage_live(_10)
+    lifetime_start('26)
+    _10 = &'26 z
+    set z := shared_loan '26 u32
+    set _10 := &'26 u32
+    lifetime_start('12)
+    lifetime_start('27)
+    set '27 <= '26
+    _9 = &'27 (*_10)
+    set _9 := &'27 u32
+    lifetime_start('11)
+    lifetime_start('28)
+    set '1 <= '28
+    set '2 <= '28
+    set '28 <= '2
+    set '28 <= '27
+    x._0 = move _9
+    set _9 := ∅
+    set x := (&'27 u32,)
+    storage_dead(_9)
+    storage_dead(_10)
+    _11 = add_with_overflow<u32>[impl_Copy_for_u32](copy z, const 1u32)
+    ↳⚡ set _0 := ∅
+        set x := (&'27 u32,)
+        set y := (&'24 u32,)
+        set z := shared_loan '26 u32
+        set _11 := ∅
+        set _12 := &'static u32
+        set _13 := &'static u32
+        undefined_behavior
+    set _11 := (u32, bool)
+    set _0 := ∅
+    set x := (&'27 u32,)
+    set y := (&'24 u32,)
+    set z := shared_loan '26 u32
+    set _12 := &'static u32
+    set _13 := &'static u32
+    assert(move _11._1 == false) (overflow) else panic
+    ↳⚡ set _11 := (u32, ∅)
+        set _0 := ∅
+        set x := (&'27 u32,)
+        set y := (&'24 u32,)
+        set z := shared_loan '26 u32
+        set _12 := &'static u32
+        set _13 := &'static u32
+        storage_dead(_13)
+        storage_dead(_12)
+        storage_dead(_11)
+        lifetime_start('31)
+        lifetime_start('1)
+        set '1 <= '31
+        lifetime_start('2)
+        set '2 <= '31
+        set '31 <= '2
+        set x :< (⊥,)
+        set z :< u32
+        lifetime_end('26)
+        lifetime_end('27)
+        storage_dead(z)
+        storage_dead(y)
+        storage_dead(x)
+        storage_dead(_0)
+        unwind_continue
+    set _11 := (u32, ∅)
+    set _0 := ∅
+    set x := (&'27 u32,)
+    set y := (&'24 u32,)
+    set z := shared_loan '26 u32
+    set _12 := &'static u32
+    set _13 := &'static u32
+    lifetime_start('29)
+    lifetime_start('1)
+    set '1 <= '29
+    lifetime_start('2)
+    set '2 <= '29
+    set '29 <= '2
+    set x :< (⊥,)
+    set z :< u32
+    lifetime_end('26)
+    lifetime_end('27)
+    z = move _11._0
+    set _11 := (∅, ∅)
+    lifetime_start('5)
+    lifetime_start('30)
+    _0 = copy (*y._0)
+    set _0 := u32
+    storage_dead(z)
+    storage_dead(y)
+    storage_dead(x)
+    storage_dead(_13)
+    storage_dead(_12)
+    storage_dead(_11)
+    return
+}
+
+
+

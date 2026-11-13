@@ -278,7 +278,7 @@ pub trait BodyTransformCtx: Sized {
     ) -> Operand {
         if from_end {
             let len = match len_place.ty().kind() {
-                TyKind::Array(_, len, _) => Operand::Const(len.clone()),
+                TyKind::Array(_, len, ..) => Operand::Const(len.clone()),
                 TyKind::Slice(..) => self.compute_place_metadata(len_place),
                 _ => panic!(
                     "called `compute_subslice_end_idx` on something that isn't an array or slice: {:?}",
@@ -446,6 +446,7 @@ pub trait BodyTransformCtx: Sized {
         let ptr_metadata = self.compute_place_metadata(&place);
         Rvalue::Ref {
             place,
+            lifetime: Region::Erased,
             kind,
             ptr_metadata,
         }
@@ -462,7 +463,7 @@ pub trait BodyTransformCtx: Sized {
 
     /// Store a `&` borrow of the place into a new place.
     fn borrow_to_new_var(&mut self, place: Place, kind: BorrowKind, name: Option<String>) -> Place {
-        let ref_ty = TyKind::Ref(Region::Erased, place.ty().clone(), kind.into()).into_ty();
+        let ref_ty = TyKind::Ref(kind.into(), Region::Erased, place.ty().clone(), None).into_ty();
         let target_place = self.fresh_var(name, ref_ty);
         let rvalue = self.borrow(place, kind);
         self.insert_assn_stmt(target_place.clone(), rvalue);

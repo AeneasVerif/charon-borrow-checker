@@ -9,7 +9,7 @@ impl<T: mini::Target> TranslateCtx<'_, T> {
             TyKind::Scalar(ScalarTy::Float(_)) => {
                 raise!(span, "MiniRust has no floating-point types")
             }
-            TyKind::Array(elem_ty, len, _) => mini::Type::Array {
+            TyKind::Array(elem_ty, len, _, _) => mini::Type::Array {
                 elem: mini::GcCow::new(self.ty(span, elem_ty)?),
                 count: mini::Int::from(
                     len.as_usize_literal()
@@ -17,10 +17,10 @@ impl<T: mini::Target> TranslateCtx<'_, T> {
                         .context(span)?,
                 ),
             },
-            TyKind::Slice(elem_ty, _) => mini::Type::Slice {
+            TyKind::Slice(elem_ty, _, _) => mini::Type::Slice {
                 elem: mini::GcCow::new(self.ty(span, elem_ty)?),
             },
-            TyKind::Adt(tref) if tref.is_box() => {
+            TyKind::Adt(tref, _) if tref.is_box() => {
                 let pointee = ty
                     .builtin_deref(self.krate)
                     .ok_or("Box type is missing its pointee")
@@ -29,8 +29,8 @@ impl<T: mini::Target> TranslateCtx<'_, T> {
                     pointee: self.pointee_info(span, pointee)?,
                 })
             }
-            TyKind::Adt(tref) => self.adt_type(span, tref)?,
-            TyKind::Ref(_, pointee, kind) => mini::Type::Ptr(mini::PtrType::Ref {
+            TyKind::Adt(tref, _) => self.adt_type(span, tref)?,
+            TyKind::Ref(kind, _, pointee, _) => mini::Type::Ptr(mini::PtrType::Ref {
                 mutbl: match kind {
                     RefKind::Mut => mini::Mutability::Mutable,
                     RefKind::Shared => mini::Mutability::Immutable,
@@ -67,6 +67,17 @@ impl<T: mini::Target> TranslateCtx<'_, T> {
                         .id,
                 ),
             ),
+            TyKind::MovedOut
+            | TyKind::MaybeMovedOut(_)
+            | TyKind::Bottom
+            | TyKind::Loan(..)
+            | TyKind::Reserved(..)
+            | TyKind::TwoPhaseLoan { .. } => {
+                raise!(
+                    span,
+                    "borrow-checker types are not representable in MiniRust"
+                )
+            }
             TyKind::TypeVar(_) | TyKind::TraitType(..) => {
                 raise!(
                     span,
@@ -350,7 +361,7 @@ impl<T: mini::Target> TranslateCtx<'_, T> {
             TyKind::Array(element, ..) | TyKind::Slice(element, ..) => {
                 self.freeze_and_unpin(span, element)?
             }
-            TyKind::Adt(tref) => {
+            TyKind::Adt(tref, _) => {
                 let marker_traits = self
                     .krate
                     .type_decls
@@ -378,6 +389,17 @@ impl<T: mini::Target> TranslateCtx<'_, T> {
                     })
                 };
                 (has_bound(LangItem::Freeze), has_bound(LangItem::Unpin))
+            }
+            TyKind::MovedOut
+            | TyKind::MaybeMovedOut(_)
+            | TyKind::Bottom
+            | TyKind::Loan(..)
+            | TyKind::Reserved(..)
+            | TyKind::TwoPhaseLoan { .. } => {
+                raise!(
+                    span,
+                    "borrow-checker types are not representable in MiniRust"
+                )
             }
             TyKind::Error(error) => raise!(span, "type error: {error}"),
             TyKind::Scalar(_)
@@ -420,7 +442,7 @@ impl<T: mini::Target> TranslateCtx<'_, T> {
         }
 
         Ok(match ty.kind() {
-            TyKind::Adt(tref) => {
+            TyKind::Adt(tref, _) => {
                 let tdecl = self
                     .krate
                     .type_decls
@@ -596,6 +618,17 @@ impl<T: mini::Target> TranslateCtx<'_, T> {
                 ty.with_ctx(&self.fmt)
             ),
             TyKind::DynTrait(_) => mini::UnsafeCellStrategy::TraitObject,
+            TyKind::MovedOut
+            | TyKind::MaybeMovedOut(_)
+            | TyKind::Bottom
+            | TyKind::Loan(..)
+            | TyKind::Reserved(..)
+            | TyKind::TwoPhaseLoan { .. } => {
+                raise!(
+                    span,
+                    "borrow-checker types are not representable in MiniRust"
+                )
+            }
             TyKind::Error(error) => raise!(span, "type error: {error}"),
             TyKind::Scalar(_)
             | TyKind::Ref(..)

@@ -1,0 +1,301 @@
+# Final LLBC before serialization:
+
+// Full name: core::clone::Clone
+#[lang_item(Clone)]
+#[diagnostic_item("Clone")]
+pub trait Clone<Self>
+{
+    fn clone<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::clone::impls::{impl Clone for &'_0 T}::clone
+#[diagnostic_item("noop_method_clone")]
+pub fn {impl Clone for &'_0 T}::clone<'_0, '_1, T>(_1: &'_1 &'_0 T) -> &'_0 T
+where
+    Outlives0: ('_0: '_1),
+    Outlives1: (T: '_0),
+= <opaque>
+
+// Full name: core::marker::Copy
+#[lang_item(Copy)]
+#[diagnostic_item("Copy")]
+pub trait Copy<Self>
+{
+    proof ImpliedClause0: (Self: Clone)
+    non-dyn-compatible
+}
+
+struct () {}
+
+struct (_, _)<A, B> {
+  _0: A,
+  _1: B,
+}
+
+struct (_,)<A> {
+  _0: A,
+}
+
+// Full name: test_crate::Value
+pub struct Value<'a> {
+  _0: &'a u32,
+}
+
+// Full name: test_crate::{impl Clone for Value<'a>}::clone
+#[inline(hint)]
+pub fn impl_Clone_for_Value::clone<'a, '_1>(self: &'_1 Value<'a>) -> Value<'a>
+where
+    Outlives0: ('a: '_1),
+{
+    let mut _0: Value<'0>; // return
+        where _0 :< Value<'a>;
+    let self: &'1 Value<'2>; // arg #1
+        where self :< &'_1 Value<'a>;
+    let mut _2: &'3 u32; // anonymous local
+    let _3: &'4 u32; // anonymous local
+    let mut _4: &'5 &'6 u32; // anonymous local
+    let _5: &'7 &'8 u32; // anonymous local
+
+    set self := &'_1 Value<'a>
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('1)
+    lifetime_start('2)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('11)
+    set '11 <= '_1
+    _5 = &'11 (*self)._0
+    set _5 := &'11 &'a u32
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('12)
+    lifetime_start('13)
+    set '13 <= '11
+    _4 = &'13 (*_5)
+    set _4 := &'13 &'a u32
+    lifetime_start('14)
+    lifetime_start('15)
+    set '15 <= '14
+    set '15 <= '13
+    set '14 <= 'a
+    _3 = {impl Clone for &'_0 T}::clone<'14, '15, u32>(move _4)
+    ↳⚡ set _4 := ∅
+        set _0 := ∅
+        set self := &'_1 Value<'a>
+        set _2 := ∅
+        set _3 := ∅
+        set _5 := &'11 &'a u32
+        storage_dead(self)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    set _3 := &'14 u32
+    set _4 := ∅
+    set _0 := ∅
+    set self := &'_1 Value<'a>
+    set _2 := ∅
+    set _5 := &'11 &'a u32
+    lifetime_start('4)
+    lifetime_start('16)
+    set '16 <= '14
+    _2 = &'16 (*_3)
+    set _2 := &'16 u32
+    storage_dead(_4)
+    lifetime_start('17)
+    lifetime_start('3)
+    set '17 <= '16
+    lifetime_start('18)
+    set 'a <= '18
+    set '18 <= '16
+    _0 = Value { _0: move _2 }
+    set _2 := ∅
+    set _0 := Value<'17> { _0: &'16 u32, .. }
+    storage_dead(_5)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(self)
+    lifetime_start('19)
+    set 'a <= '19
+    set '19 <= 'a
+    set _0 :< Value<'a>
+    return
+}
+
+// Full name: test_crate::{impl Clone for Value<'a>}
+impl<'a> "impl_Clone_for_Value" Clone for Value<'a> {
+    fn clone<'_0_1> = impl_Clone_for_Value::clone<'a, '_0_1>
+    non-dyn-compatible
+}
+
+// Full name: test_crate::{impl Copy for Value<'static>}
+impl "impl_Copy_for_Value" Copy for Value<'static> {
+    proof ImpliedClause0: (Value<'static>: Clone) = impl_Clone_for_Value<'_>
+    non-dyn-compatible
+}
+
+// Full name: test_crate::copy
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn copy<'a>(value: Value<'a>) -> (Value<'a>, Value<'a>)
+{
+    let mut _0: (Value<'3>, Value<'4>); // return
+        where _0 :< (Value<'a>, Value<'a>);
+    let value: Value<'5>; // arg #1
+        where value :< Value<'a>;
+    let mut _2: Value<'6>; // anonymous local
+    let mut _3: Value<'7>; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    set value := Value<'a>
+    storage_live(_0)
+    storage_live(_2)
+    lifetime_start('5)
+    lifetime_start('9)
+    set 'static <= '9
+    set '9 <= 'a
+    _2 = copy value
+    set _2 := Value<'a>
+    storage_live(_3)
+    lifetime_start('5)
+    lifetime_start('11)
+    set 'static <= '11
+    set '11 <= 'a
+    _3 = copy value
+    set _3 := Value<'a>
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('6)
+    lifetime_start('7)
+    set '12 <= 'a
+    set '13 <= 'a
+    lifetime_start('19)
+    lifetime_start('20)
+    set 'a <= '19
+    set 'a <= '20
+    _0 = (move _2, move _3)
+    set _2 := ∅
+    set _3 := ∅
+    set _0 := (Value<'a>, Value<'a>)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(value)
+    lifetime_start('21)
+    lifetime_start('22)
+    set 'a <= '21
+    set 'a <= '22
+    set _0 :< (Value<'a>, Value<'a>)
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    return
+}
+
+// Full name: test_crate::copy_static
+pub fn copy_static(value: Value<'static>) -> (Value<'static>, Value<'static>)
+{
+    let mut _0: (Value<'0>, Value<'1>); // return
+        where _0 :< (Value<'static>, Value<'static>);
+    let value: Value<'2>; // arg #1
+        where value :< Value<'static>;
+    let mut _2: Value<'3>; // anonymous local
+    let mut _3: Value<'4>; // anonymous local
+
+    set value := Value<'static>
+    storage_live(_0)
+    storage_live(_2)
+    lifetime_start('2)
+    lifetime_start('5)
+    set 'static <= '5
+    _2 = copy value
+    set _2 := Value<'static>
+    storage_live(_3)
+    lifetime_start('6)
+    set 'static <= '6
+    _3 = copy value
+    set _3 := Value<'static>
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('9)
+    lifetime_start('10)
+    set 'static <= '9
+    set 'static <= '10
+    _0 = (move _2, move _3)
+    set _2 := ∅
+    set _3 := ∅
+    set _0 := (Value<'static>, Value<'static>)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(value)
+    lifetime_start('11)
+    lifetime_start('12)
+    set 'static <= '11
+    set 'static <= '12
+    set _0 :< (Value<'static>, Value<'static>)
+    return
+}
+
+// Full name: test_crate::copy_field
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn copy_field<'a>(pair: (Value<'a>,)) -> (Value<'a>, Value<'a>)
+{
+    let mut _0: (Value<'3>, Value<'4>); // return
+        where _0 :< (Value<'a>, Value<'a>);
+    let pair: (Value<'6>,); // arg #1
+        where pair :< (Value<'a>,);
+    let mut _2: Value<'7>; // anonymous local
+    let mut _3: Value<'8>; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    set pair := (Value<'a>,)
+    storage_live(_0)
+    storage_live(_2)
+    lifetime_start('6)
+    lifetime_start('9)
+    lifetime_start('11)
+    set 'static <= '11
+    set '11 <= 'a
+    _2 = copy pair._0
+    set _2 := Value<'a>
+    storage_live(_3)
+    lifetime_start('6)
+    lifetime_start('12)
+    lifetime_start('14)
+    set 'static <= '14
+    set '14 <= 'a
+    _3 = copy pair._0
+    set _3 := Value<'a>
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('7)
+    lifetime_start('8)
+    set '15 <= 'a
+    set '16 <= 'a
+    lifetime_start('22)
+    lifetime_start('23)
+    set 'a <= '22
+    set 'a <= '23
+    _0 = (move _2, move _3)
+    set _2 := ∅
+    set _3 := ∅
+    set _0 := (Value<'a>, Value<'a>)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(pair)
+    lifetime_start('24)
+    lifetime_start('25)
+    set 'a <= '24
+    set 'a <= '25
+    set _0 :< (Value<'a>, Value<'a>)
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    return
+}
+
+
+

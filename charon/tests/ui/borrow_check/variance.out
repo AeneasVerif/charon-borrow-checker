@@ -1,0 +1,1906 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+// Full name: test_crate::LifetimeCovariant
+struct LifetimeCovariant<'a> {
+  _0: &'a u32,
+}
+
+// Full name: test_crate::LifetimeInvariant
+struct LifetimeInvariant<'a> {
+  _0: fn(&'a u32) -> &'a u32,
+}
+
+// Full name: test_crate::LifetimeContravariant
+struct LifetimeContravariant<'a> {
+  _0: fn(&'a u32),
+}
+
+// Full name: test_crate::static_shorten_positive
+fn static_shorten_positive<'a>(x: &'static u32) -> &'a u32
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32;
+    let x: &'1 u32; // arg #1
+        where x :< &'static u32;
+
+    set x := &'static u32
+    storage_live(_0)
+    lifetime_start('1)
+    lifetime_start('2)
+    set '2 <= 'static
+    lifetime_start('3)
+    set 'a <= '3
+    set '3 <= '2
+    _0 = &'2 (*x)
+    set _0 := &'2 u32
+    storage_dead(x)
+    lifetime_start('4)
+    set 'a <= '4
+    set '4 <= 'a
+    set _0 :< &'a u32
+    return
+}
+
+// Full name: test_crate::static_bound_positive
+fn static_bound_positive<'a>(x: &'a u32) -> &'static u32
+where
+    Outlives0: ('a: 'static),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'static u32;
+    let x: &'1 u32; // arg #1
+        where x :< &'a u32;
+
+    set x := &'a u32
+    storage_live(_0)
+    lifetime_start('1)
+    lifetime_start('2)
+    set '2 <= 'a
+    lifetime_start('3)
+    set 'static <= '3
+    set '3 <= '2
+    _0 = &'2 (*x)
+    set _0 := &'2 u32
+    storage_dead(x)
+    lifetime_start('4)
+    set 'static <= '4
+    set _0 :< &'static u32
+    return
+}
+
+// Full name: test_crate::static_bound_implies_outlives_positive
+fn static_bound_implies_outlives_positive<'a, 'b>(x: &'a u32) -> &'b u32
+where
+    Outlives0: ('a: 'static),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'b u32;
+    let x: &'1 u32; // arg #1
+        where x :< &'a u32;
+
+    set x := &'a u32
+    storage_live(_0)
+    lifetime_start('1)
+    lifetime_start('2)
+    set '2 <= 'a
+    lifetime_start('3)
+    set 'b <= '3
+    set '3 <= '2
+    _0 = &'2 (*x)
+    set _0 := &'2 u32
+    storage_dead(x)
+    lifetime_start('4)
+    set 'b <= '4
+    set '4 <= 'b
+    set _0 :< &'b u32
+    return
+}
+
+// Full name: test_crate::static_extend_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn static_extend_negative<'a>(x: &'a u32) -> &'static u32
+{
+    let mut _0: &'1 u32; // return
+        where _0 :< &'static u32;
+    let x: &'2 u32; // arg #1
+        where x :< &'a u32;
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    set x := &'a u32
+    storage_live(_0)
+    lifetime_start('2)
+    lifetime_start('3)
+    set '3 <= 'a
+    lifetime_start('7)
+    set 'static <= '7
+    set '7 <= '3
+    _0 = &'3 (*x)
+    set _0 := &'3 u32
+    storage_dead(x)
+    lifetime_start('8)
+    set 'static <= '8
+    set _0 :< &'static u32
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    return
+}
+
+// Full name: test_crate::requires_static
+fn requires_static(_1: &'static u32)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut _1: &'0 u32; // arg #1
+        where _1 :< &'static u32;
+
+    set _1 := &'static u32
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    _0 = const ()
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::static_extend_diverging_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn static_extend_diverging_negative<'a>(x: &'a u32)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: &'1 u32; // arg #1
+        where x :< &'a u32;
+    let _2: (); // anonymous local
+    let mut _3: &'2 u32; // anonymous local
+    let mut _4: (); // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    set x := &'a u32
+    storage_live(_0)
+    storage_live(_4)
+    _0 = ()
+    set _0 := ()
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('1)
+    lifetime_start('3)
+    set '3 <= 'a
+    _3 = &'3 (*x)
+    set _3 := &'3 u32
+    set 'static <= '3
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    _2 = requires_static(move _3)
+    ↳⚡ storage_dead(_4)
+        storage_dead(x)
+        unwind_continue
+    storage_dead(_3)
+    storage_dead(_2)
+    loop {
+        _4 = const ()
+        continue 0
+    }
+}
+
+// Full name: test_crate::static_extend_panic_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn static_extend_panic_negative<'a>(x: &'a u32)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let x: &'1 u32; // arg #1
+        where x :< &'a u32;
+    let _2: (); // anonymous local
+    let mut _3: &'2 u32; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    set x := &'a u32
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('1)
+    lifetime_start('3)
+    set '3 <= 'a
+    _3 = &'3 (*x)
+    set _3 := &'3 u32
+    set 'static <= '3
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    _2 = requires_static(move _3)
+    ↳⚡ storage_dead(x)
+        unwind_continue
+    storage_dead(_3)
+    storage_dead(_2)
+    panic(core::panicking::panic)
+    ↳⚡ storage_dead(x)
+        unwind_continue
+}
+
+// Full name: test_crate::outlives_multiple_returns_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn outlives_multiple_returns_negative<'a, 'b>(x: &'a u32, y: &'b u32, choose: bool) -> &'b u32
+{
+    let mut _0: &'1 u32; // return
+        where _0 :< &'b u32;
+    let x: &'2 u32; // arg #1
+        where x :< &'a u32;
+    let y: &'3 u32; // arg #2
+        where y :< &'b u32;
+    let choose: bool; // arg #3
+        where choose :< bool;
+    let _4: (); // anonymous local
+    let mut _5: bool; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    set x := &'a u32
+    set y := &'b u32
+    set choose := bool
+    storage_live(_0)
+    storage_live(_4)
+    storage_live(_5)
+    _5 = copy choose
+    set _5 := bool
+    if move _5 {
+    } else {
+        set _5 := ∅
+        set _0 := ∅
+        set x := &'a u32
+        set y := &'b u32
+        set choose := bool
+        set _4 := ∅
+        set _5 := ∅
+        _4 = const ()
+        set _4 := ()
+        storage_dead(_5)
+        storage_dead(_4)
+        lifetime_start('2)
+        lifetime_start('7)
+        set '7 <= 'a
+        lifetime_start('27)
+        set 'b <= '27
+        set '27 <= '7
+        _0 = &'7 (*x)
+        set _0 := &'7 u32
+        // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+        storage_dead(choose)
+        storage_dead(y)
+        storage_dead(x)
+        return
+    }
+    set _5 := ∅
+    set _0 := ∅
+    set x := &'a u32
+    set y := &'b u32
+    set choose := bool
+    set _4 := ∅
+    set _5 := ∅
+    lifetime_start('3)
+    lifetime_start('6)
+    lifetime_start('5)
+    set '5 <= '6
+    set '6 <= '5
+    set '5 <= 'b
+    lifetime_start('23)
+    set 'b <= '23
+    set '23 <= 'b
+    _0 = copy y
+    set _0 := &'b u32
+    storage_dead(_5)
+    storage_dead(_4)
+    lifetime_start('15)
+    set '15 <= 'b
+    lifetime_start('24)
+    set 'b <= '24
+    set '24 <= '15
+    set _0 :< &'15 u32
+    lifetime_start('25)
+    set 'a <= '25
+    set '25 <= 'a
+    lifetime_start('26)
+    set 'b <= '26
+    set '26 <= 'b
+    storage_dead(choose)
+    storage_dead(y)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::lifetime_covariant_positive
+fn lifetime_covariant_positive<'long, 'short>(x: LifetimeCovariant<'long>) -> LifetimeCovariant<'short>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: LifetimeCovariant<'0>; // return
+        where _0 :< LifetimeCovariant<'short>;
+    let x: LifetimeCovariant<'1>; // arg #1
+        where x :< LifetimeCovariant<'long>;
+
+    set x := LifetimeCovariant<'long>
+    storage_live(_0)
+    lifetime_start('1)
+    lifetime_start('2)
+    set 'short <= '2
+    set '2 <= 'long
+    _0 = move x
+    set x := ∅
+    set _0 := LifetimeCovariant<'long>
+    storage_dead(x)
+    lifetime_start('3)
+    set 'short <= '3
+    set '3 <= 'short
+    set _0 :< LifetimeCovariant<'short>
+    return
+}
+
+// Full name: test_crate::lifetime_covariant_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn lifetime_covariant_negative<'long, 'short>(x: LifetimeCovariant<'short>) -> LifetimeCovariant<'long>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: LifetimeCovariant<'1>; // return
+        where _0 :< LifetimeCovariant<'long>;
+    let x: LifetimeCovariant<'2>; // arg #1
+        where x :< LifetimeCovariant<'short>;
+
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    set x := LifetimeCovariant<'short>
+    storage_live(_0)
+    lifetime_start('2)
+    lifetime_start('6)
+    set 'long <= '6
+    set '6 <= 'short
+    _0 = move x
+    set x := ∅
+    set _0 := LifetimeCovariant<'short>
+    storage_dead(x)
+    lifetime_start('7)
+    set 'long <= '7
+    set '7 <= 'long
+    set _0 :< LifetimeCovariant<'long>
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    return
+}
+
+// Full name: test_crate::lifetime_invariant_identity
+fn lifetime_invariant_identity<'a>(x: LifetimeInvariant<'a>) -> LifetimeInvariant<'a>
+{
+    let mut _0: LifetimeInvariant<'0>; // return
+        where _0 :< LifetimeInvariant<'a>;
+    let x: LifetimeInvariant<'1>; // arg #1
+        where x :< LifetimeInvariant<'a>;
+
+    set x := LifetimeInvariant<'a>
+    storage_live(_0)
+    lifetime_start('1)
+    lifetime_start('2)
+    set 'a <= '2
+    set '2 <= 'a
+    _0 = move x
+    set x := ∅
+    set _0 := LifetimeInvariant<'a>
+    storage_dead(x)
+    lifetime_start('3)
+    set 'a <= '3
+    set '3 <= 'a
+    return
+}
+
+// Full name: test_crate::lifetime_invariant_shorten_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn lifetime_invariant_shorten_negative<'long, 'short>(x: LifetimeInvariant<'long>) -> LifetimeInvariant<'short>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: LifetimeInvariant<'1>; // return
+        where _0 :< LifetimeInvariant<'short>;
+    let x: LifetimeInvariant<'2>; // arg #1
+        where x :< LifetimeInvariant<'long>;
+
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    set x := LifetimeInvariant<'long>
+    storage_live(_0)
+    lifetime_start('2)
+    lifetime_start('6)
+    set 'short <= '6
+    set '6 <= 'short
+    set 'long <= '6
+    _0 = move x
+    set x := ∅
+    set _0 := LifetimeInvariant<'long>
+    storage_dead(x)
+    lifetime_start('7)
+    set 'short <= '7
+    set '7 <= 'short
+    set _0 :< LifetimeInvariant<'short>
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    return
+}
+
+// Full name: test_crate::lifetime_invariant_extend_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn lifetime_invariant_extend_negative<'long, 'short>(x: LifetimeInvariant<'short>) -> LifetimeInvariant<'long>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: LifetimeInvariant<'1>; // return
+        where _0 :< LifetimeInvariant<'long>;
+    let x: LifetimeInvariant<'2>; // arg #1
+        where x :< LifetimeInvariant<'short>;
+
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    set x := LifetimeInvariant<'short>
+    storage_live(_0)
+    lifetime_start('2)
+    lifetime_start('6)
+    set 'long <= '6
+    set '6 <= 'long
+    set '6 <= 'short
+    _0 = move x
+    set x := ∅
+    set _0 := LifetimeInvariant<'short>
+    storage_dead(x)
+    lifetime_start('7)
+    set 'long <= '7
+    set '7 <= 'long
+    set _0 :< LifetimeInvariant<'long>
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    return
+}
+
+// Full name: test_crate::lifetime_contravariant_positive
+fn lifetime_contravariant_positive<'long, 'short>(x: LifetimeContravariant<'short>) -> LifetimeContravariant<'long>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: LifetimeContravariant<'0>; // return
+        where _0 :< LifetimeContravariant<'long>;
+    let x: LifetimeContravariant<'1>; // arg #1
+        where x :< LifetimeContravariant<'short>;
+
+    set x := LifetimeContravariant<'short>
+    storage_live(_0)
+    lifetime_start('1)
+    lifetime_start('2)
+    set '2 <= 'long
+    set 'short <= '2
+    _0 = move x
+    set x := ∅
+    set _0 := LifetimeContravariant<'short>
+    storage_dead(x)
+    lifetime_start('3)
+    set '3 <= 'long
+    set 'long <= '3
+    set _0 :< LifetimeContravariant<'long>
+    return
+}
+
+// Full name: test_crate::lifetime_contravariant_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn lifetime_contravariant_negative<'long, 'short>(x: LifetimeContravariant<'long>) -> LifetimeContravariant<'short>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: LifetimeContravariant<'1>; // return
+        where _0 :< LifetimeContravariant<'short>;
+    let x: LifetimeContravariant<'2>; // arg #1
+        where x :< LifetimeContravariant<'long>;
+
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    set x := LifetimeContravariant<'long>
+    storage_live(_0)
+    lifetime_start('2)
+    lifetime_start('6)
+    set '6 <= 'short
+    set 'long <= '6
+    _0 = move x
+    set x := ∅
+    set _0 := LifetimeContravariant<'long>
+    storage_dead(x)
+    lifetime_start('7)
+    set '7 <= 'short
+    set 'short <= '7
+    set _0 :< LifetimeContravariant<'short>
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    return
+}
+
+// Full name: test_crate::TypeCovariant
+struct TypeCovariant<T> {
+  _0: T,
+}
+
+// Full name: test_crate::TypeInvariant
+struct TypeInvariant<T> {
+  _0: fn(T) -> T,
+}
+
+// Full name: test_crate::TypeContravariant
+struct TypeContravariant<T> {
+  _0: fn(T),
+}
+
+// Full name: test_crate::type_covariant_positive
+fn type_covariant_positive<'long, 'short>(x: TypeCovariant<&'long u32>) -> TypeCovariant<&'short u32>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: TypeCovariant<&'0 u32>; // return
+        where _0 :< TypeCovariant<&'short u32>;
+    let x: TypeCovariant<&'1 u32>; // arg #1
+        where x :< TypeCovariant<&'long u32>;
+
+    set x := TypeCovariant<&'long u32>
+    storage_live(_0)
+    lifetime_start('1)
+    lifetime_start('2)
+    set 'short <= '2
+    set '2 <= 'long
+    _0 = move x
+    set x := ∅
+    set _0 := TypeCovariant<&'long u32>
+    storage_dead(x)
+    lifetime_start('3)
+    set 'short <= '3
+    set '3 <= 'short
+    set _0 :< TypeCovariant<&'short u32>
+    return
+}
+
+// Full name: test_crate::type_covariant_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn type_covariant_negative<'long, 'short>(x: TypeCovariant<&'short u32>) -> TypeCovariant<&'long u32>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: TypeCovariant<&'2 u32>; // return
+        where _0 :< TypeCovariant<&'long u32>;
+    let x: TypeCovariant<&'3 u32>; // arg #1
+        where x :< TypeCovariant<&'short u32>;
+
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    set x := TypeCovariant<&'short u32>
+    storage_live(_0)
+    lifetime_start('3)
+    lifetime_start('7)
+    set 'long <= '7
+    set '7 <= 'short
+    _0 = move x
+    set x := ∅
+    set _0 := TypeCovariant<&'short u32>
+    storage_dead(x)
+    lifetime_start('8)
+    set 'long <= '8
+    set '8 <= 'long
+    set _0 :< TypeCovariant<&'long u32>
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    return
+}
+
+// Full name: test_crate::type_invariant_identity
+fn type_invariant_identity<'a>(x: TypeInvariant<&'a u32>) -> TypeInvariant<&'a u32>
+{
+    let mut _0: TypeInvariant<&'0 u32>; // return
+        where _0 :< TypeInvariant<&'a u32>;
+    let x: TypeInvariant<&'1 u32>; // arg #1
+        where x :< TypeInvariant<&'a u32>;
+
+    set x := TypeInvariant<&'a u32>
+    storage_live(_0)
+    lifetime_start('1)
+    lifetime_start('2)
+    set 'a <= '2
+    set '2 <= 'a
+    _0 = move x
+    set x := ∅
+    set _0 := TypeInvariant<&'a u32>
+    storage_dead(x)
+    lifetime_start('3)
+    set 'a <= '3
+    set '3 <= 'a
+    return
+}
+
+// Full name: test_crate::type_invariant_shorten_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn type_invariant_shorten_negative<'long, 'short>(x: TypeInvariant<&'long u32>) -> TypeInvariant<&'short u32>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: TypeInvariant<&'2 u32>; // return
+        where _0 :< TypeInvariant<&'short u32>;
+    let x: TypeInvariant<&'3 u32>; // arg #1
+        where x :< TypeInvariant<&'long u32>;
+
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    set x := TypeInvariant<&'long u32>
+    storage_live(_0)
+    lifetime_start('3)
+    lifetime_start('7)
+    set 'short <= '7
+    set '7 <= 'short
+    set 'long <= '7
+    _0 = move x
+    set x := ∅
+    set _0 := TypeInvariant<&'long u32>
+    storage_dead(x)
+    lifetime_start('8)
+    set 'short <= '8
+    set '8 <= 'short
+    set _0 :< TypeInvariant<&'short u32>
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    return
+}
+
+// Full name: test_crate::type_invariant_extend_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn type_invariant_extend_negative<'long, 'short>(x: TypeInvariant<&'short u32>) -> TypeInvariant<&'long u32>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: TypeInvariant<&'2 u32>; // return
+        where _0 :< TypeInvariant<&'long u32>;
+    let x: TypeInvariant<&'3 u32>; // arg #1
+        where x :< TypeInvariant<&'short u32>;
+
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    set x := TypeInvariant<&'short u32>
+    storage_live(_0)
+    lifetime_start('3)
+    lifetime_start('7)
+    set 'long <= '7
+    set '7 <= 'long
+    set '7 <= 'short
+    _0 = move x
+    set x := ∅
+    set _0 := TypeInvariant<&'short u32>
+    storage_dead(x)
+    lifetime_start('8)
+    set 'long <= '8
+    set '8 <= 'long
+    set _0 :< TypeInvariant<&'long u32>
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    return
+}
+
+// Full name: test_crate::type_contravariant_positive
+fn type_contravariant_positive<'long, 'short>(x: TypeContravariant<&'short u32>) -> TypeContravariant<&'long u32>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: TypeContravariant<&'0 u32>; // return
+        where _0 :< TypeContravariant<&'long u32>;
+    let x: TypeContravariant<&'1 u32>; // arg #1
+        where x :< TypeContravariant<&'short u32>;
+
+    set x := TypeContravariant<&'short u32>
+    storage_live(_0)
+    lifetime_start('1)
+    lifetime_start('2)
+    set '2 <= 'long
+    set 'short <= '2
+    _0 = move x
+    set x := ∅
+    set _0 := TypeContravariant<&'short u32>
+    storage_dead(x)
+    lifetime_start('3)
+    set '3 <= 'long
+    set 'long <= '3
+    set _0 :< TypeContravariant<&'long u32>
+    return
+}
+
+// Full name: test_crate::type_contravariant_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn type_contravariant_negative<'long, 'short>(x: TypeContravariant<&'long u32>) -> TypeContravariant<&'short u32>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: TypeContravariant<&'2 u32>; // return
+        where _0 :< TypeContravariant<&'short u32>;
+    let x: TypeContravariant<&'3 u32>; // arg #1
+        where x :< TypeContravariant<&'long u32>;
+
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    set x := TypeContravariant<&'long u32>
+    storage_live(_0)
+    lifetime_start('3)
+    lifetime_start('7)
+    set '7 <= 'short
+    set 'long <= '7
+    _0 = move x
+    set x := ∅
+    set _0 := TypeContravariant<&'long u32>
+    storage_dead(x)
+    lifetime_start('8)
+    set '8 <= 'short
+    set 'short <= '8
+    set _0 :< TypeContravariant<&'short u32>
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    return
+}
+
+// Full name: test_crate::DoubleContravariant
+struct DoubleContravariant<T> {
+  _0: fn(TypeContravariant<T>),
+}
+
+// Full name: test_crate::double_contravariant_positive
+fn double_contravariant_positive<'long, 'short>(x: DoubleContravariant<&'long u32>) -> DoubleContravariant<&'short u32>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: DoubleContravariant<&'0 u32>; // return
+        where _0 :< DoubleContravariant<&'short u32>;
+    let x: DoubleContravariant<&'1 u32>; // arg #1
+        where x :< DoubleContravariant<&'long u32>;
+
+    set x := DoubleContravariant<&'long u32>
+    storage_live(_0)
+    lifetime_start('1)
+    lifetime_start('2)
+    set 'short <= '2
+    set '2 <= 'long
+    _0 = move x
+    set x := ∅
+    set _0 := DoubleContravariant<&'long u32>
+    storage_dead(x)
+    lifetime_start('3)
+    set 'short <= '3
+    set '3 <= 'short
+    set _0 :< DoubleContravariant<&'short u32>
+    return
+}
+
+// Full name: test_crate::double_contravariant_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn double_contravariant_negative<'long, 'short>(x: DoubleContravariant<&'short u32>) -> DoubleContravariant<&'long u32>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: DoubleContravariant<&'2 u32>; // return
+        where _0 :< DoubleContravariant<&'long u32>;
+    let x: DoubleContravariant<&'3 u32>; // arg #1
+        where x :< DoubleContravariant<&'short u32>;
+
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    set x := DoubleContravariant<&'short u32>
+    storage_live(_0)
+    lifetime_start('3)
+    lifetime_start('7)
+    set 'long <= '7
+    set '7 <= 'short
+    _0 = move x
+    set x := ∅
+    set _0 := DoubleContravariant<&'short u32>
+    storage_dead(x)
+    lifetime_start('8)
+    set 'long <= '8
+    set '8 <= 'long
+    set _0 :< DoubleContravariant<&'long u32>
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    return
+}
+
+// Full name: test_crate::Mixed
+struct Mixed<'co, 'inv, 'contra> {
+  _0: &'co u32,
+  _1: fn(&'inv u32) -> &'inv u32,
+  _2: fn(&'contra u32),
+}
+
+// Full name: test_crate::mixed_positive
+fn mixed_positive<'long, 'short, 'same>(x: Mixed<'long, 'same, 'short>) -> Mixed<'short, 'same, 'long>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: Mixed<'0, '1, '2>; // return
+        where _0 :< Mixed<'short, 'same, 'long>;
+    let x: Mixed<'3, '4, '5>; // arg #1
+        where x :< Mixed<'long, 'same, 'short>;
+
+    set x := Mixed<'long, 'same, 'short>
+    storage_live(_0)
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    set 'short <= '6
+    set 'same <= '7
+    set '7 <= 'same
+    set '8 <= 'long
+    set '6 <= 'long
+    set 'short <= '8
+    _0 = move x
+    set x := ∅
+    set _0 := Mixed<'long, 'same, 'short>
+    storage_dead(x)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('11)
+    set 'short <= '9
+    set 'same <= '10
+    set '10 <= 'same
+    set '11 <= 'long
+    set '9 <= 'short
+    set 'long <= '11
+    set _0 :< Mixed<'short, 'same, 'long>
+    return
+}
+
+// Full name: test_crate::mixed_covariant_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn mixed_covariant_negative<'long, 'short, 'inv, 'contra>(x: Mixed<'short, 'inv, 'contra>) -> Mixed<'long, 'inv, 'contra>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: Mixed<'3, '4, '5>; // return
+        where _0 :< Mixed<'long, 'inv, 'contra>;
+    let x: Mixed<'6, '7, '8>; // arg #1
+        where x :< Mixed<'short, 'inv, 'contra>;
+
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    set x := Mixed<'short, 'inv, 'contra>
+    storage_live(_0)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('18)
+    lifetime_start('19)
+    lifetime_start('20)
+    set 'long <= '18
+    set 'inv <= '19
+    set '19 <= 'inv
+    set '20 <= 'contra
+    set '18 <= 'short
+    set 'contra <= '20
+    _0 = move x
+    set x := ∅
+    set _0 := Mixed<'short, 'inv, 'contra>
+    storage_dead(x)
+    lifetime_start('21)
+    lifetime_start('22)
+    lifetime_start('23)
+    set 'long <= '21
+    set 'inv <= '22
+    set '22 <= 'inv
+    set '23 <= 'contra
+    set '21 <= 'long
+    set 'contra <= '23
+    set _0 :< Mixed<'long, 'inv, 'contra>
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    return
+}
+
+// Full name: test_crate::mixed_invariant_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn mixed_invariant_negative<'long, 'short, 'co, 'contra>(x: Mixed<'co, 'long, 'contra>) -> Mixed<'co, 'short, 'contra>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: Mixed<'3, '4, '5>; // return
+        where _0 :< Mixed<'co, 'short, 'contra>;
+    let x: Mixed<'6, '7, '8>; // arg #1
+        where x :< Mixed<'co, 'long, 'contra>;
+
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    set x := Mixed<'co, 'long, 'contra>
+    storage_live(_0)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('18)
+    lifetime_start('19)
+    lifetime_start('20)
+    set 'co <= '18
+    set 'short <= '19
+    set '19 <= 'short
+    set '20 <= 'contra
+    set '18 <= 'co
+    set 'long <= '19
+    set 'contra <= '20
+    _0 = move x
+    set x := ∅
+    set _0 := Mixed<'co, 'long, 'contra>
+    storage_dead(x)
+    lifetime_start('21)
+    lifetime_start('22)
+    lifetime_start('23)
+    set 'co <= '21
+    set 'short <= '22
+    set '22 <= 'short
+    set '23 <= 'contra
+    set '21 <= 'co
+    set 'contra <= '23
+    set _0 :< Mixed<'co, 'short, 'contra>
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    return
+}
+
+// Full name: test_crate::mixed_contravariant_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn mixed_contravariant_negative<'long, 'short, 'co, 'inv>(x: Mixed<'co, 'long, 'inv>) -> Mixed<'co, 'short, 'inv>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: Mixed<'3, '4, '5>; // return
+        where _0 :< Mixed<'co, 'short, 'inv>;
+    let x: Mixed<'6, '7, '8>; // arg #1
+        where x :< Mixed<'co, 'long, 'inv>;
+
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    set x := Mixed<'co, 'long, 'inv>
+    storage_live(_0)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('18)
+    lifetime_start('19)
+    lifetime_start('20)
+    set 'co <= '18
+    set 'short <= '19
+    set '19 <= 'short
+    set '20 <= 'inv
+    set '18 <= 'co
+    set 'long <= '19
+    set 'inv <= '20
+    _0 = move x
+    set x := ∅
+    set _0 := Mixed<'co, 'long, 'inv>
+    storage_dead(x)
+    lifetime_start('21)
+    lifetime_start('22)
+    lifetime_start('23)
+    set 'co <= '21
+    set 'short <= '22
+    set '22 <= 'short
+    set '23 <= 'inv
+    set '21 <= 'co
+    set 'inv <= '23
+    set _0 :< Mixed<'co, 'short, 'inv>
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    return
+}
+
+// Full name: test_crate::join_lifetime_covariant_positive
+fn join_lifetime_covariant_positive<'long, 'short>(b: bool, x: LifetimeCovariant<'long>, y: LifetimeCovariant<'short>) -> LifetimeCovariant<'short>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: LifetimeCovariant<'0>; // return
+        where _0 :< LifetimeCovariant<'short>;
+    let b: bool; // arg #1
+        where b :< bool;
+    let x: LifetimeCovariant<'1>; // arg #2
+        where x :< LifetimeCovariant<'long>;
+    let y: LifetimeCovariant<'2>; // arg #3
+        where y :< LifetimeCovariant<'short>;
+    let z: LifetimeCovariant<'3>; // local
+    let _5: (); // anonymous local
+    let mut _6: bool; // anonymous local
+    let mut _7: LifetimeCovariant<'4>; // anonymous local
+    let mut _8: LifetimeCovariant<'5>; // anonymous local
+
+    set b := bool
+    set x := LifetimeCovariant<'long>
+    set y := LifetimeCovariant<'short>
+    storage_live(_0)
+    storage_live(z)
+    storage_live(_5)
+    storage_live(_6)
+    _6 = copy b
+    set _6 := bool
+    if move _6 {
+        set _6 := ∅
+        set _0 := ∅
+        set b := bool
+        set x := LifetimeCovariant<'long>
+        set y := LifetimeCovariant<'short>
+        set z := ∅
+        set _5 := ∅
+        storage_live(_7)
+        lifetime_start('1)
+        _7 = move x
+        set x := ∅
+        set _7 := LifetimeCovariant<'long>
+        lifetime_start('4)
+        z = move _7
+        set _7 := ∅
+        set z := LifetimeCovariant<'long>
+        storage_dead(_7)
+        _5 = const ()
+        set _5 := ()
+        lifetime_start('6)
+        lifetime_start('7)
+        set 'long <= '7
+        set '7 <= 'long
+        set x :< LifetimeCovariant<'long>?
+        lifetime_start('8)
+        set 'short <= '8
+        set '8 <= 'short
+        set y :< LifetimeCovariant<'short>?
+        set '6 <= 'long
+        set z :< LifetimeCovariant<'6>
+    } else {
+        set _6 := ∅
+        set _0 := ∅
+        set b := bool
+        set x := LifetimeCovariant<'long>
+        set y := LifetimeCovariant<'short>
+        set z := ∅
+        set _5 := ∅
+        storage_live(_8)
+        lifetime_start('2)
+        _8 = move y
+        set y := ∅
+        set _8 := LifetimeCovariant<'short>
+        lifetime_start('5)
+        z = move _8
+        set _8 := ∅
+        set z := LifetimeCovariant<'short>
+        storage_dead(_8)
+        _5 = const ()
+        set _5 := ()
+        lifetime_start('6)
+        lifetime_start('9)
+        set 'long <= '9
+        set '9 <= 'long
+        set x :< LifetimeCovariant<'long>?
+        lifetime_start('10)
+        set 'short <= '10
+        set '10 <= 'short
+        set y :< LifetimeCovariant<'short>?
+        set '6 <= 'short
+        set z :< LifetimeCovariant<'6>
+    }
+    set _0 := ∅
+    set b := bool
+    set x := LifetimeCovariant<'long>?
+    set y := LifetimeCovariant<'short>?
+    set z := LifetimeCovariant<'6>
+    set _5 := ()
+    set _6 := ∅
+    storage_dead(_6)
+    storage_dead(_5)
+    lifetime_start('3)
+    lifetime_start('11)
+    set 'short <= '11
+    set '11 <= '6
+    _0 = move z
+    set z := ∅
+    set _0 := LifetimeCovariant<'6>
+    storage_dead(z)
+    storage_dead(y)
+    storage_dead(x)
+    storage_dead(b)
+    lifetime_start('12)
+    set 'short <= '12
+    set '12 <= 'short
+    set _0 :< LifetimeCovariant<'short>
+    return
+}
+
+// Full name: test_crate::join_lifetime_invariant_identity
+fn join_lifetime_invariant_identity<'a>(b: bool, x: LifetimeInvariant<'a>, y: LifetimeInvariant<'a>) -> LifetimeInvariant<'a>
+{
+    let mut _0: LifetimeInvariant<'0>; // return
+        where _0 :< LifetimeInvariant<'a>;
+    let b: bool; // arg #1
+        where b :< bool;
+    let x: LifetimeInvariant<'1>; // arg #2
+        where x :< LifetimeInvariant<'a>;
+    let y: LifetimeInvariant<'2>; // arg #3
+        where y :< LifetimeInvariant<'a>;
+    let z: LifetimeInvariant<'3>; // local
+    let _5: (); // anonymous local
+    let mut _6: bool; // anonymous local
+    let mut _7: LifetimeInvariant<'4>; // anonymous local
+    let mut _8: LifetimeInvariant<'5>; // anonymous local
+
+    set b := bool
+    set x := LifetimeInvariant<'a>
+    set y := LifetimeInvariant<'a>
+    storage_live(_0)
+    storage_live(z)
+    storage_live(_5)
+    storage_live(_6)
+    _6 = copy b
+    set _6 := bool
+    if move _6 {
+        set _6 := ∅
+        set _0 := ∅
+        set b := bool
+        set x := LifetimeInvariant<'a>
+        set y := LifetimeInvariant<'a>
+        set z := ∅
+        set _5 := ∅
+        storage_live(_7)
+        lifetime_start('1)
+        _7 = move x
+        set x := ∅
+        set _7 := LifetimeInvariant<'a>
+        lifetime_start('4)
+        z = move _7
+        set _7 := ∅
+        set z := LifetimeInvariant<'a>
+        storage_dead(_7)
+        _5 = const ()
+        set _5 := ()
+        lifetime_start('6)
+        set 'a <= '6
+        set '6 <= 'a
+        set x :< LifetimeInvariant<'a>?
+        lifetime_start('7)
+        set 'a <= '7
+        set '7 <= 'a
+        set y :< LifetimeInvariant<'a>?
+    } else {
+        set _6 := ∅
+        set _0 := ∅
+        set b := bool
+        set x := LifetimeInvariant<'a>
+        set y := LifetimeInvariant<'a>
+        set z := ∅
+        set _5 := ∅
+        storage_live(_8)
+        lifetime_start('2)
+        _8 = move y
+        set y := ∅
+        set _8 := LifetimeInvariant<'a>
+        lifetime_start('5)
+        z = move _8
+        set _8 := ∅
+        set z := LifetimeInvariant<'a>
+        storage_dead(_8)
+        _5 = const ()
+        set _5 := ()
+        lifetime_start('8)
+        set 'a <= '8
+        set '8 <= 'a
+        set x :< LifetimeInvariant<'a>?
+        lifetime_start('9)
+        set 'a <= '9
+        set '9 <= 'a
+        set y :< LifetimeInvariant<'a>?
+    }
+    set _0 := ∅
+    set b := bool
+    set x := LifetimeInvariant<'a>?
+    set y := LifetimeInvariant<'a>?
+    set z := LifetimeInvariant<'a>
+    set _5 := ()
+    set _6 := ∅
+    storage_dead(_6)
+    storage_dead(_5)
+    lifetime_start('3)
+    lifetime_start('10)
+    set 'a <= '10
+    set '10 <= 'a
+    _0 = move z
+    set z := ∅
+    set _0 := LifetimeInvariant<'a>
+    storage_dead(z)
+    storage_dead(y)
+    storage_dead(x)
+    storage_dead(b)
+    lifetime_start('11)
+    set 'a <= '11
+    set '11 <= 'a
+    return
+}
+
+// Full name: test_crate::join_lifetime_invariant_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn join_lifetime_invariant_negative<'long, 'short>(b: bool, x: LifetimeInvariant<'long>, y: LifetimeInvariant<'short>) -> LifetimeInvariant<'short>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: LifetimeInvariant<'1>; // return
+        where _0 :< LifetimeInvariant<'short>;
+    let b: bool; // arg #1
+        where b :< bool;
+    let x: LifetimeInvariant<'2>; // arg #2
+        where x :< LifetimeInvariant<'long>;
+    let y: LifetimeInvariant<'3>; // arg #3
+        where y :< LifetimeInvariant<'short>;
+    let z: LifetimeInvariant<'4>; // local
+    let _5: (); // anonymous local
+    let mut _6: bool; // anonymous local
+    let mut _7: LifetimeInvariant<'5>; // anonymous local
+    let mut _8: LifetimeInvariant<'6>; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    set b := bool
+    set x := LifetimeInvariant<'long>
+    set y := LifetimeInvariant<'short>
+    storage_live(_0)
+    storage_live(z)
+    storage_live(_5)
+    storage_live(_6)
+    _6 = copy b
+    set _6 := bool
+    if move _6 {
+        set _6 := ∅
+        set _0 := ∅
+        set b := bool
+        set x := LifetimeInvariant<'long>
+        set y := LifetimeInvariant<'short>
+        set z := ∅
+        set _5 := ∅
+        set _6 := ∅
+        storage_live(_7)
+        lifetime_start('2)
+        _7 = move x
+        set x := ∅
+        set _7 := LifetimeInvariant<'long>
+        lifetime_start('5)
+        z = move _7
+        set _7 := ∅
+        set z := LifetimeInvariant<'long>
+        storage_dead(_7)
+        _5 = const ()
+        set _5 := ()
+        lifetime_start('9)
+        lifetime_start('16)
+        set 'long <= '16
+        set '16 <= 'long
+        set x :< LifetimeInvariant<'long>?
+        lifetime_start('17)
+        set 'short <= '17
+        set '17 <= 'short
+        set y :< LifetimeInvariant<'short>?
+        set '9 <= 'long
+        set 'long <= '9
+        set z :< LifetimeInvariant<'9>
+    } else {
+        set _6 := ∅
+        set _0 := ∅
+        set b := bool
+        set x := LifetimeInvariant<'long>
+        set y := LifetimeInvariant<'short>
+        set z := ∅
+        set _5 := ∅
+        set _6 := ∅
+        storage_live(_8)
+        lifetime_start('3)
+        _8 = move y
+        set y := ∅
+        set _8 := LifetimeInvariant<'short>
+        lifetime_start('6)
+        z = move _8
+        set _8 := ∅
+        set z := LifetimeInvariant<'short>
+        storage_dead(_8)
+        _5 = const ()
+        set _5 := ()
+        lifetime_start('9)
+        lifetime_start('18)
+        set 'long <= '18
+        set '18 <= 'long
+        set x :< LifetimeInvariant<'long>?
+        lifetime_start('19)
+        set 'short <= '19
+        set '19 <= 'short
+        set y :< LifetimeInvariant<'short>?
+        set '9 <= 'short
+        set 'short <= '9
+        set z :< LifetimeInvariant<'9>
+    }
+    set _0 := ∅
+    set b := bool
+    set x := LifetimeInvariant<'long>?
+    set y := LifetimeInvariant<'short>?
+    set z := LifetimeInvariant<'9>
+    set _5 := ()
+    set _6 := ∅
+    storage_dead(_6)
+    storage_dead(_5)
+    lifetime_start('4)
+    lifetime_start('20)
+    set 'short <= '20
+    set '20 <= 'short
+    _0 = move z
+    set z := ∅
+    set _0 := LifetimeInvariant<'9>
+    storage_dead(z)
+    storage_dead(y)
+    storage_dead(x)
+    storage_dead(b)
+    lifetime_start('21)
+    set 'short <= '21
+    set '21 <= 'short
+    set _0 :< LifetimeInvariant<'short>
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    return
+}
+
+// Full name: test_crate::join_lifetime_contravariant_positive
+fn join_lifetime_contravariant_positive<'long, 'short>(b: bool, x: LifetimeContravariant<'long>, y: LifetimeContravariant<'short>) -> LifetimeContravariant<'long>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: LifetimeContravariant<'0>; // return
+        where _0 :< LifetimeContravariant<'long>;
+    let b: bool; // arg #1
+        where b :< bool;
+    let x: LifetimeContravariant<'1>; // arg #2
+        where x :< LifetimeContravariant<'long>;
+    let y: LifetimeContravariant<'2>; // arg #3
+        where y :< LifetimeContravariant<'short>;
+    let z: LifetimeContravariant<'3>; // local
+    let _5: (); // anonymous local
+    let mut _6: bool; // anonymous local
+    let mut _7: LifetimeContravariant<'4>; // anonymous local
+    let mut _8: LifetimeContravariant<'5>; // anonymous local
+
+    set b := bool
+    set x := LifetimeContravariant<'long>
+    set y := LifetimeContravariant<'short>
+    storage_live(_0)
+    storage_live(z)
+    storage_live(_5)
+    storage_live(_6)
+    _6 = copy b
+    set _6 := bool
+    if move _6 {
+        set _6 := ∅
+        set _0 := ∅
+        set b := bool
+        set x := LifetimeContravariant<'long>
+        set y := LifetimeContravariant<'short>
+        set z := ∅
+        set _5 := ∅
+        storage_live(_7)
+        lifetime_start('1)
+        _7 = move x
+        set x := ∅
+        set _7 := LifetimeContravariant<'long>
+        lifetime_start('4)
+        z = move _7
+        set _7 := ∅
+        set z := LifetimeContravariant<'long>
+        storage_dead(_7)
+        _5 = const ()
+        set _5 := ()
+        lifetime_start('6)
+        lifetime_start('7)
+        set '7 <= 'long
+        set 'long <= '7
+        set x :< LifetimeContravariant<'long>?
+        lifetime_start('8)
+        set '8 <= 'short
+        set 'short <= '8
+        set y :< LifetimeContravariant<'short>?
+        set 'long <= '6
+        set z :< LifetimeContravariant<'6>
+    } else {
+        set _6 := ∅
+        set _0 := ∅
+        set b := bool
+        set x := LifetimeContravariant<'long>
+        set y := LifetimeContravariant<'short>
+        set z := ∅
+        set _5 := ∅
+        storage_live(_8)
+        lifetime_start('2)
+        _8 = move y
+        set y := ∅
+        set _8 := LifetimeContravariant<'short>
+        lifetime_start('5)
+        z = move _8
+        set _8 := ∅
+        set z := LifetimeContravariant<'short>
+        storage_dead(_8)
+        _5 = const ()
+        set _5 := ()
+        lifetime_start('6)
+        lifetime_start('9)
+        set '9 <= 'long
+        set 'long <= '9
+        set x :< LifetimeContravariant<'long>?
+        lifetime_start('10)
+        set '10 <= 'short
+        set 'short <= '10
+        set y :< LifetimeContravariant<'short>?
+        set 'short <= '6
+        set z :< LifetimeContravariant<'6>
+    }
+    set _0 := ∅
+    set b := bool
+    set x := LifetimeContravariant<'long>?
+    set y := LifetimeContravariant<'short>?
+    set z := LifetimeContravariant<'6>
+    set _5 := ()
+    set _6 := ∅
+    storage_dead(_6)
+    storage_dead(_5)
+    lifetime_start('3)
+    lifetime_start('11)
+    set '11 <= 'long
+    set '6 <= '11
+    _0 = move z
+    set z := ∅
+    set _0 := LifetimeContravariant<'6>
+    storage_dead(z)
+    storage_dead(y)
+    storage_dead(x)
+    storage_dead(b)
+    lifetime_start('12)
+    set '12 <= 'long
+    set 'long <= '12
+    set _0 :< LifetimeContravariant<'long>
+    return
+}
+
+// Full name: test_crate::join_type_contravariant_positive
+fn join_type_contravariant_positive<'long, 'short>(b: bool, x: TypeContravariant<&'long u32>, y: TypeContravariant<&'short u32>) -> TypeContravariant<&'long u32>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: TypeContravariant<&'0 u32>; // return
+        where _0 :< TypeContravariant<&'long u32>;
+    let b: bool; // arg #1
+        where b :< bool;
+    let x: TypeContravariant<&'1 u32>; // arg #2
+        where x :< TypeContravariant<&'long u32>;
+    let y: TypeContravariant<&'2 u32>; // arg #3
+        where y :< TypeContravariant<&'short u32>;
+    let z: TypeContravariant<&'3 u32>; // local
+    let _5: (); // anonymous local
+    let mut _6: bool; // anonymous local
+    let mut _7: TypeContravariant<&'4 u32>; // anonymous local
+    let mut _8: TypeContravariant<&'5 u32>; // anonymous local
+
+    set b := bool
+    set x := TypeContravariant<&'long u32>
+    set y := TypeContravariant<&'short u32>
+    storage_live(_0)
+    storage_live(z)
+    storage_live(_5)
+    storage_live(_6)
+    _6 = copy b
+    set _6 := bool
+    if move _6 {
+        set _6 := ∅
+        set _0 := ∅
+        set b := bool
+        set x := TypeContravariant<&'long u32>
+        set y := TypeContravariant<&'short u32>
+        set z := ∅
+        set _5 := ∅
+        storage_live(_7)
+        lifetime_start('1)
+        _7 = move x
+        set x := ∅
+        set _7 := TypeContravariant<&'long u32>
+        lifetime_start('4)
+        z = move _7
+        set _7 := ∅
+        set z := TypeContravariant<&'long u32>
+        storage_dead(_7)
+        _5 = const ()
+        set _5 := ()
+        lifetime_start('6)
+        lifetime_start('7)
+        set '7 <= 'long
+        set 'long <= '7
+        set x :< TypeContravariant<&'long u32>?
+        lifetime_start('8)
+        set '8 <= 'short
+        set 'short <= '8
+        set y :< TypeContravariant<&'short u32>?
+        set 'long <= '6
+        set z :< TypeContravariant<&'6 u32>
+    } else {
+        set _6 := ∅
+        set _0 := ∅
+        set b := bool
+        set x := TypeContravariant<&'long u32>
+        set y := TypeContravariant<&'short u32>
+        set z := ∅
+        set _5 := ∅
+        storage_live(_8)
+        lifetime_start('2)
+        _8 = move y
+        set y := ∅
+        set _8 := TypeContravariant<&'short u32>
+        lifetime_start('5)
+        z = move _8
+        set _8 := ∅
+        set z := TypeContravariant<&'short u32>
+        storage_dead(_8)
+        _5 = const ()
+        set _5 := ()
+        lifetime_start('6)
+        lifetime_start('9)
+        set '9 <= 'long
+        set 'long <= '9
+        set x :< TypeContravariant<&'long u32>?
+        lifetime_start('10)
+        set '10 <= 'short
+        set 'short <= '10
+        set y :< TypeContravariant<&'short u32>?
+        set 'short <= '6
+        set z :< TypeContravariant<&'6 u32>
+    }
+    set _0 := ∅
+    set b := bool
+    set x := TypeContravariant<&'long u32>?
+    set y := TypeContravariant<&'short u32>?
+    set z := TypeContravariant<&'6 u32>
+    set _5 := ()
+    set _6 := ∅
+    storage_dead(_6)
+    storage_dead(_5)
+    lifetime_start('3)
+    lifetime_start('11)
+    set '11 <= 'long
+    set '6 <= '11
+    _0 = move z
+    set z := ∅
+    set _0 := TypeContravariant<&'6 u32>
+    storage_dead(z)
+    storage_dead(y)
+    storage_dead(x)
+    storage_dead(b)
+    lifetime_start('12)
+    set '12 <= 'long
+    set 'long <= '12
+    set _0 :< TypeContravariant<&'long u32>
+    return
+}
+
+// Full name: test_crate::discard_function_pointer
+fn discard_function_pointer<'a>(f: fn(&'a u32))
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let f: fn(&'0 u32); // arg #1
+        where f :< fn(&'a u32);
+
+    set f := fn(&'a u32)
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    _0 = const ()
+    storage_dead(f)
+    return
+}
+
+// Full name: test_crate::function_pointer_contravariant_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn function_pointer_contravariant_negative<'long, 'short>(f: fn(&'short u32)) -> fn(&'long u32)
+{
+    let mut _0: fn(&'2 u32); // return
+        where _0 :< fn(&'long u32);
+    let f: fn(&'3 u32); // arg #1
+        where f :< fn(&'short u32);
+
+    // error: BorrowCheck("undeclared outlives relation 'long: 'short")
+    set f := fn(&'short u32)
+    storage_live(_0)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('9)
+    lifetime_start('6)
+    set '9 <= '6
+    set '6 <= '9
+    set 'short <= '6
+    set 'short <= '2
+    lifetime_start('13)
+    set '13 <= 'long
+    set '2 <= '13
+    _0 = subtype<fn(&'2 u32)>(copy f)
+    set _0 := fn(&'2 u32)
+    storage_dead(f)
+    lifetime_start('14)
+    set '14 <= 'long
+    set 'long <= '14
+    set _0 :< fn(&'long u32)
+    // error: BorrowCheck("undeclared outlives relation 'long: 'short")
+    return
+}
+
+// Full name: test_crate::function_pointer_contravariant_positive
+fn function_pointer_contravariant_positive<'long, 'short>(f: fn(&'short u32)) -> fn(&'long u32)
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: fn(&'0 u32); // return
+        where _0 :< fn(&'long u32);
+    let f: fn(&'1 u32); // arg #1
+        where f :< fn(&'short u32);
+
+    set f := fn(&'short u32)
+    storage_live(_0)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('2)
+    lifetime_start('3)
+    set '2 <= '3
+    set '3 <= '2
+    set 'short <= '3
+    set 'short <= '0
+    lifetime_start('4)
+    set '4 <= 'long
+    set '0 <= '4
+    _0 = subtype<fn(&'0 u32)>(copy f)
+    set _0 := fn(&'0 u32)
+    storage_dead(f)
+    lifetime_start('5)
+    set '5 <= 'long
+    set 'long <= '5
+    set _0 :< fn(&'long u32)
+    return
+}
+
+// Full name: test_crate::function_pointer_binder_positive
+fn function_pointer_binder_positive(f: fn<'a>(&'a u32)) -> fn<'b>(&'b u32)
+{
+    let mut _0: fn<'_0_1>(&'_0_1 u32); // return
+        where _0 :< fn<'b>(&'b u32);
+    let f: fn<'_0_1>(&'_0_1 u32); // arg #1
+        where f :< fn<'a>(&'a u32);
+
+    set f := fn<'a>(&'a u32)
+    storage_live(_0)
+    _0 = copy f
+    set _0 := fn<'a>(&'a u32)
+    storage_dead(f)
+    set _0 :< fn<'b>(&'b u32)
+    return
+}
+
+// Full name: test_crate::function_pointer_binder_outer_positive
+fn function_pointer_binder_outer_positive<'long, 'short>(f: fn<'a>(&'short u32, &'a u32)) -> fn<'a>(&'long u32, &'a u32)
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: fn<'_0_1>(&'0 u32, &'_0_1 u32); // return
+        where _0 :< fn<'a>(&'long u32, &'a u32);
+    let f: fn<'_0_1>(&'1 u32, &'_0_1 u32); // arg #1
+        where f :< fn<'a>(&'short u32, &'a u32);
+
+    set f := fn<'a>(&'short u32, &'a u32)
+    storage_live(_0)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('2)
+    lifetime_start('3)
+    set '2 <= '3
+    set '3 <= '2
+    set 'short <= '3
+    set 'short <= '0
+    lifetime_start('4)
+    set '4 <= 'long
+    set '0 <= '4
+    _0 = subtype<fn<'_0_1>(&'0 u32, &'_0_1 u32)>(copy f)
+    set _0 := fn<'_0_1>(&'0 u32, &'_0_1 u32)
+    storage_dead(f)
+    lifetime_start('5)
+    set '5 <= 'long
+    set 'long <= '5
+    set _0 :< fn<'a>(&'long u32, &'a u32)
+    return
+}
+
+// Full name: test_crate::function_pointer_binder_to_outer_positive
+#[charon::borrow_check(should_pass, does_fail)]
+fn function_pointer_binder_to_outer_positive<'a>(f: fn<'b>(&'b u32)) -> fn(&'a u32)
+{
+    let mut _0: fn(&'2 u32); // return
+        where _0 :< fn(&'a u32);
+    let f: fn<'_0_1>(&'_0_1 u32); // arg #1
+        where f :< fn<'b>(&'b u32);
+    let mut _2: fn<'_0_1>(&'_0_1 u32); // anonymous local
+
+    // error: Unsupported("cannot compare binders that bind different variables")
+    set f := fn<'b>(&'b u32)
+    storage_live(_0)
+    storage_live(_2)
+    _2 = copy f
+    set _2 := fn<'b>(&'b u32)
+    lifetime_start('3)
+    _0 = subtype<fn(&'3 u32)>(move _2)
+    // error: Unsupported("cannot compare binders that bind different variables")
+    storage_dead(_2)
+    storage_dead(f)
+    return
+}
+
+// Full name: test_crate::function_pointer_binder_arity_positive
+#[charon::borrow_check(should_pass, does_fail)]
+fn function_pointer_binder_arity_positive(f: fn<'a>(&'a u32, &'a u32)) -> fn<'a, 'b>(&'a u32, &'b u32)
+{
+    let mut _0: fn<'_0_1, '_1_1>(&'_0_1 u32, &'_1_1 u32); // return
+        where _0 :< fn<'a, 'b>(&'a u32, &'b u32);
+    let f: fn<'_0_1>(&'_0_1 u32, &'_0_1 u32); // arg #1
+        where f :< fn<'a>(&'a u32, &'a u32);
+    let mut _2: fn<'_0_1>(&'_0_1 u32, &'_0_1 u32); // anonymous local
+
+    // error: Unsupported("cannot compare binders that bind different variables")
+    set f := fn<'a>(&'a u32, &'a u32)
+    storage_live(_0)
+    storage_live(_2)
+    _2 = copy f
+    set _2 := fn<'a>(&'a u32, &'a u32)
+    _0 = subtype<fn<'_0_1, '_1_1>(&'_0_1 u32, &'_1_1 u32)>(move _2)
+    // error: Unsupported("cannot compare binders that bind different variables")
+    storage_dead(_2)
+    storage_dead(f)
+    return
+}
+
+// Full name: test_crate::join_mixed_positive
+fn join_mixed_positive<'long, 'short, 'same>(b: bool, x: Mixed<'long, 'same, 'short>, y: Mixed<'short, 'same, 'long>) -> Mixed<'short, 'same, 'long>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: Mixed<'0, '1, '2>; // return
+        where _0 :< Mixed<'short, 'same, 'long>;
+    let b: bool; // arg #1
+        where b :< bool;
+    let x: Mixed<'3, '4, '5>; // arg #2
+        where x :< Mixed<'long, 'same, 'short>;
+    let y: Mixed<'6, '7, '8>; // arg #3
+        where y :< Mixed<'short, 'same, 'long>;
+    let z: Mixed<'9, '10, '11>; // local
+    let _5: (); // anonymous local
+    let mut _6: bool; // anonymous local
+    let mut _7: Mixed<'12, '13, '14>; // anonymous local
+    let mut _8: Mixed<'15, '16, '17>; // anonymous local
+
+    set b := bool
+    set x := Mixed<'long, 'same, 'short>
+    set y := Mixed<'short, 'same, 'long>
+    storage_live(_0)
+    storage_live(z)
+    storage_live(_5)
+    storage_live(_6)
+    _6 = copy b
+    set _6 := bool
+    if move _6 {
+        set _6 := ∅
+        set _0 := ∅
+        set b := bool
+        set x := Mixed<'long, 'same, 'short>
+        set y := Mixed<'short, 'same, 'long>
+        set z := ∅
+        set _5 := ∅
+        storage_live(_7)
+        lifetime_start('3)
+        lifetime_start('4)
+        lifetime_start('5)
+        _7 = move x
+        set x := ∅
+        set _7 := Mixed<'long, 'same, 'short>
+        lifetime_start('12)
+        lifetime_start('13)
+        lifetime_start('14)
+        z = move _7
+        set _7 := ∅
+        set z := Mixed<'long, 'same, 'short>
+        storage_dead(_7)
+        _5 = const ()
+        set _5 := ()
+        lifetime_start('18)
+        lifetime_start('19)
+        lifetime_start('20)
+        lifetime_start('21)
+        lifetime_start('22)
+        set 'long <= '20
+        set 'same <= '21
+        set '21 <= 'same
+        set '22 <= 'short
+        set '20 <= 'long
+        set 'short <= '22
+        set x :< Mixed<'long, 'same, 'short>?
+        lifetime_start('23)
+        lifetime_start('24)
+        lifetime_start('25)
+        set 'short <= '23
+        set 'same <= '24
+        set '24 <= 'same
+        set '25 <= 'long
+        set '23 <= 'short
+        set 'long <= '25
+        set y :< Mixed<'short, 'same, 'long>?
+        set '18 <= 'long
+        set 'short <= '19
+        set z :< Mixed<'18, 'same, '19>
+    } else {
+        set _6 := ∅
+        set _0 := ∅
+        set b := bool
+        set x := Mixed<'long, 'same, 'short>
+        set y := Mixed<'short, 'same, 'long>
+        set z := ∅
+        set _5 := ∅
+        storage_live(_8)
+        lifetime_start('6)
+        lifetime_start('7)
+        lifetime_start('8)
+        _8 = move y
+        set y := ∅
+        set _8 := Mixed<'short, 'same, 'long>
+        lifetime_start('15)
+        lifetime_start('16)
+        lifetime_start('17)
+        z = move _8
+        set _8 := ∅
+        set z := Mixed<'short, 'same, 'long>
+        storage_dead(_8)
+        _5 = const ()
+        set _5 := ()
+        lifetime_start('18)
+        lifetime_start('19)
+        lifetime_start('26)
+        lifetime_start('27)
+        lifetime_start('28)
+        set 'long <= '26
+        set 'same <= '27
+        set '27 <= 'same
+        set '28 <= 'short
+        set '26 <= 'long
+        set 'short <= '28
+        set x :< Mixed<'long, 'same, 'short>?
+        lifetime_start('29)
+        lifetime_start('30)
+        lifetime_start('31)
+        set 'short <= '29
+        set 'same <= '30
+        set '30 <= 'same
+        set '31 <= 'long
+        set '29 <= 'short
+        set 'long <= '31
+        set y :< Mixed<'short, 'same, 'long>?
+        set '18 <= 'short
+        set 'long <= '19
+        set z :< Mixed<'18, 'same, '19>
+    }
+    set _0 := ∅
+    set b := bool
+    set x := Mixed<'long, 'same, 'short>?
+    set y := Mixed<'short, 'same, 'long>?
+    set z := Mixed<'18, 'same, '19>
+    set _5 := ()
+    set _6 := ∅
+    storage_dead(_6)
+    storage_dead(_5)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('11)
+    lifetime_start('32)
+    lifetime_start('33)
+    lifetime_start('34)
+    set 'short <= '32
+    set 'same <= '33
+    set '33 <= 'same
+    set '34 <= 'long
+    set '32 <= '18
+    set '19 <= '34
+    _0 = move z
+    set z := ∅
+    set _0 := Mixed<'18, 'same, '19>
+    storage_dead(z)
+    storage_dead(y)
+    storage_dead(x)
+    storage_dead(b)
+    lifetime_start('35)
+    lifetime_start('36)
+    lifetime_start('37)
+    set 'short <= '35
+    set 'same <= '36
+    set '36 <= 'same
+    set '37 <= 'long
+    set '35 <= 'short
+    set 'long <= '37
+    set _0 :< Mixed<'short, 'same, 'long>
+    return
+}
+
+
+

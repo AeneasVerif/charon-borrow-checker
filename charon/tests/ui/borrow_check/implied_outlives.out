@@ -1,0 +1,460 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+// Full name: test_crate::implied_region_outlives
+fn implied_region_outlives<'long, 'short, '_2, '_3>(_1: &'short &'long (), _2: &'_2 mut &'long mut u32, _3: &'_3 mut &'short mut u32)
+where
+    Outlives0: ('long: 'short),
+    Outlives1: ('long: '_2),
+    Outlives2: ('short: '_3),
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let mut _1: &'0 &'1 (); // arg #1
+        where _1 :< &'short &'long ();
+    let mut _2: &'2 mut &'3 mut u32; // arg #2
+        where _2 :< &'_2 mut &'long mut u32;
+    let mut _3: &'4 mut &'5 mut u32; // arg #3
+        where _3 :< &'_3 mut &'short mut u32;
+
+    set _1 := &'short &'long ()
+    set _2 := &'_2 mut &'long mut u32
+    set _3 := &'_3 mut &'short mut u32
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    _0 = const ()
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::implied_region_outlives_positive
+fn implied_region_outlives_positive()
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let witness: (); // local
+    let witness_inner: &'0 (); // local
+    let witness_outer: &'1 &'2 (); // local
+    let mut x: u32; // local
+    let mut y: u32; // local
+    let mut long: &'3 mut u32; // local
+    let _7: (); // anonymous local
+    let mut short: &'4 mut u32; // local
+    let _9: (); // anonymous local
+    let mut _10: &'5 &'6 (); // anonymous local
+    let mut _11: &'7 mut &'8 mut u32; // anonymous local
+    let mut _12: &'9 mut &'10 mut u32; // anonymous local
+    let mut _13: &'11 mut &'12 mut u32; // anonymous local
+    let mut _14: &'13 mut &'14 mut u32; // anonymous local
+    let _x: u32; // local
+
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(witness)
+    witness = ()
+    set witness := ()
+    fake_read(witness)
+    storage_live(witness_inner)
+    lifetime_start('15)
+    witness_inner = &'15 witness
+    set witness := shared_loan '15 ()
+    set witness_inner := &'15 ()
+    fake_read(witness_inner)
+    storage_live(witness_outer)
+    lifetime_start('0)
+    lifetime_start('16)
+    witness_outer = &'16 witness_inner
+    set witness_inner := shared_loan '16 &'15 ()
+    set witness_outer := &'16 &'15 ()
+    fake_read(witness_outer)
+    storage_live(x)
+    x = const 0u32
+    set x := u32
+    fake_read(x)
+    storage_live(y)
+    y = const 0u32
+    set y := u32
+    fake_read(y)
+    storage_live(long)
+    lifetime_start('17)
+    long = &'17 mut x
+    set x := mut_loan '17 u32
+    set long := &'17 mut u32
+    fake_read(long)
+    storage_live(_7)
+    storage_live(short)
+    lifetime_start('18)
+    short = &'18 mut y
+    set y := mut_loan '18 u32
+    set short := &'18 mut u32
+    fake_read(short)
+    storage_live(_9)
+    storage_live(_10)
+    lifetime_start('1)
+    lifetime_start('2)
+    lifetime_start('19)
+    lifetime_start('20)
+    set '20 <= '16
+    _10 = &'20 (*witness_outer)
+    set _10 := &'20 &'15 ()
+    storage_live(_11)
+    storage_live(_12)
+    lifetime_start('3)
+    lifetime_start('21)
+    lifetime_start('22)
+    _12 = &'21 mut long
+    set long := mut_loan '21 &'22 mut u32
+    set _12 := &'21 mut (&'22 mut u32 | &'17 mut u32)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('23)
+    lifetime_start('24)
+    lifetime_start('25)
+    lifetime_start('26)
+    set '26 <= '24
+    _11 = &'24 two-phase-mut (*_12)
+    set _12 := &'21 mut (&'22 mut u32 | two_phase_loan '26 (&'25 mut u32 | &'17 mut u32) '24 &'25 mut u32)
+    set _11 := reserved '26 (&'24 mut &'25 mut u32)
+    storage_live(_13)
+    storage_live(_14)
+    lifetime_start('4)
+    lifetime_start('27)
+    lifetime_start('28)
+    _14 = &'27 mut short
+    set short := mut_loan '27 &'28 mut u32
+    set _14 := &'27 mut (&'28 mut u32 | &'18 mut u32)
+    lifetime_start('13)
+    lifetime_start('14)
+    lifetime_start('29)
+    lifetime_start('30)
+    lifetime_start('31)
+    lifetime_start('32)
+    set '32 <= '30
+    _13 = &'30 two-phase-mut (*_14)
+    set _14 := &'27 mut (&'28 mut u32 | two_phase_loan '32 (&'31 mut u32 | &'18 mut u32) '30 &'31 mut u32)
+    set _13 := reserved '32 (&'30 mut &'31 mut u32)
+    lifetime_start('33)
+    lifetime_start('34)
+    lifetime_start('35)
+    lifetime_start('36)
+    set '34 <= '33
+    set '35 <= '33
+    set '36 <= '34
+    set '34 <= '20
+    set '33 <= '15
+    set _11 :< &'24 mut &'25 mut u32
+    set '25 <= '17
+    set _12 :< &'21 mut (&'22 mut u32 | mut_loan '24 &'25 mut u32)
+    lifetime_end('26)
+    set '35 <= '24
+    set '33 <= '25
+    set '25 <= '33
+    set _13 :< &'30 mut &'31 mut u32
+    set '31 <= '18
+    set _14 :< &'27 mut (&'28 mut u32 | mut_loan '30 &'31 mut u32)
+    lifetime_end('32)
+    set '36 <= '30
+    set '34 <= '31
+    set '31 <= '34
+    _9 = implied_region_outlives<'33, '34, '35, '36>(move _10, move _11, move _13)
+    ↳⚡ set _10 := ∅
+        set _11 := ∅
+        set _13 := ∅
+        set _0 := ()
+        set witness := shared_loan '15 ()
+        set witness_inner := shared_loan '16 &'15 ()
+        set witness_outer := &'16 &'15 ()
+        set x := mut_loan '17 u32
+        set y := mut_loan '18 u32
+        set long := mut_loan '21 &'22 mut u32
+        set _7 := ∅
+        set short := mut_loan '27 &'28 mut u32
+        set _9 := ∅
+        set _12 := &'21 mut (&'22 mut u32 | mut_loan '24 &'25 mut u32)
+        set _14 := &'27 mut (&'28 mut u32 | mut_loan '30 &'31 mut u32)
+        set '30 <= '27
+        set '28 <= '31
+        storage_dead(_14)
+        storage_dead(_13)
+        set '24 <= '21
+        set '22 <= '25
+        storage_dead(_12)
+        storage_dead(_11)
+        storage_dead(_10)
+        storage_dead(_9)
+        set short :< &'28 mut u32
+        lifetime_end('27)
+        storage_dead(short)
+        storage_dead(_7)
+        set long :< &'22 mut u32
+        lifetime_end('21)
+        storage_dead(long)
+        set y :< u32
+        lifetime_end('18)
+        storage_dead(y)
+        set x :< u32
+        lifetime_end('17)
+        storage_dead(x)
+        storage_dead(witness_outer)
+        set witness_inner :< &'15 ()
+        lifetime_end('16)
+        storage_dead(witness_inner)
+        set witness :< ()
+        lifetime_end('15)
+        storage_dead(witness)
+        storage_dead(_0)
+        unwind_continue
+    set _9 := ()
+    set _10 := ∅
+    set _11 := ∅
+    set _13 := ∅
+    // The shorter loan has ended, so the longer one can end without invalidating anything.
+    set _0 := ()
+    set witness := shared_loan '15 ()
+    set witness_inner := shared_loan '16 &'15 ()
+    set witness_outer := &'16 &'15 ()
+    set x := mut_loan '17 u32
+    set y := mut_loan '18 u32
+    set long := mut_loan '21 &'22 mut u32
+    set _7 := ∅
+    set short := mut_loan '27 &'28 mut u32
+    set _12 := &'21 mut (&'22 mut u32 | mut_loan '24 &'25 mut u32)
+    set _14 := &'27 mut (&'28 mut u32 | mut_loan '30 &'31 mut u32)
+    storage_dead(_13)
+    storage_dead(_11)
+    storage_dead(_10)
+    set '30 <= '27
+    set '28 <= '31
+    storage_dead(_14)
+    set '24 <= '21
+    set '22 <= '25
+    storage_dead(_12)
+    storage_dead(_9)
+    set short :< &'28 mut u32
+    lifetime_end('27)
+    (*short) = const 1u32
+    _7 = const ()
+    set _7 := ()
+    storage_dead(short)
+    storage_dead(_7)
+    storage_live(_x)
+    set x :< u32
+    set long :< mut_loan '21 ⊥
+    lifetime_end('17)
+    lifetime_end('22)
+    _x = copy x
+    set _x := u32
+    fake_read(_x)
+    _0 = const ()
+    storage_dead(_x)
+    set long :< ⊥
+    lifetime_end('21)
+    storage_dead(long)
+    set y :< u32
+    lifetime_end('18)
+    storage_dead(y)
+    storage_dead(x)
+    storage_dead(witness_outer)
+    set witness_inner :< &'15 ()
+    lifetime_end('16)
+    storage_dead(witness_inner)
+    set witness :< ()
+    lifetime_end('15)
+    storage_dead(witness)
+    return
+}
+
+// Full name: test_crate::implied_region_outlives_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn implied_region_outlives_negative()
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let witness: (); // local
+    let witness_inner: &'1 (); // local
+    let witness_outer: &'4 &'5 (); // local
+    let mut x: u32; // local
+    let mut y: u32; // local
+    let mut long: &'7 mut u32; // local
+    let mut short: &'8 mut u32; // local
+    let _8: (); // anonymous local
+    let mut _9: &'9 &'10 (); // anonymous local
+    let mut _10: &'13 mut &'14 mut u32; // anonymous local
+    let mut _11: &'15 mut &'16 mut u32; // anonymous local
+    let mut _12: &'17 mut &'18 mut u32; // anonymous local
+    let mut _13: &'19 mut &'20 mut u32; // anonymous local
+    let _x: u32; // local
+
+    // error: BorrowCheck("cannot project a bottom")
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    storage_live(witness)
+    witness = ()
+    set witness := ()
+    fake_read(witness)
+    storage_live(witness_inner)
+    lifetime_start('21)
+    witness_inner = &'21 witness
+    set witness := shared_loan '21 ()
+    set witness_inner := &'21 ()
+    fake_read(witness_inner)
+    storage_live(witness_outer)
+    lifetime_start('1)
+    lifetime_start('22)
+    witness_outer = &'22 witness_inner
+    set witness_inner := shared_loan '22 &'21 ()
+    set witness_outer := &'22 &'21 ()
+    fake_read(witness_outer)
+    storage_live(x)
+    x = const 0u32
+    set x := u32
+    fake_read(x)
+    storage_live(y)
+    y = const 0u32
+    set y := u32
+    fake_read(y)
+    storage_live(long)
+    lifetime_start('23)
+    long = &'23 mut x
+    set x := mut_loan '23 u32
+    set long := &'23 mut u32
+    fake_read(long)
+    storage_live(short)
+    lifetime_start('24)
+    short = &'24 mut y
+    set y := mut_loan '24 u32
+    set short := &'24 mut u32
+    fake_read(short)
+    storage_live(_8)
+    storage_live(_9)
+    lifetime_start('4)
+    lifetime_start('5)
+    lifetime_start('25)
+    lifetime_start('26)
+    set '26 <= '22
+    _9 = &'26 (*witness_outer)
+    set _9 := &'26 &'21 ()
+    storage_live(_10)
+    storage_live(_11)
+    lifetime_start('7)
+    lifetime_start('27)
+    lifetime_start('55)
+    _11 = &'27 mut long
+    set long := mut_loan '27 &'55 mut u32
+    set _11 := &'27 mut (&'55 mut u32 | &'23 mut u32)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('28)
+    lifetime_start('29)
+    lifetime_start('56)
+    lifetime_start('57)
+    set '57 <= '29
+    _10 = &'29 two-phase-mut (*_11)
+    set _11 := &'27 mut (&'55 mut u32 | two_phase_loan '57 (&'56 mut u32 | &'23 mut u32) '29 &'56 mut u32)
+    set _10 := reserved '57 (&'29 mut &'56 mut u32)
+    storage_live(_12)
+    storage_live(_13)
+    lifetime_start('8)
+    lifetime_start('30)
+    lifetime_start('58)
+    _13 = &'30 mut short
+    set short := mut_loan '30 &'58 mut u32
+    set _13 := &'30 mut (&'58 mut u32 | &'24 mut u32)
+    lifetime_start('19)
+    lifetime_start('20)
+    lifetime_start('31)
+    lifetime_start('32)
+    lifetime_start('59)
+    lifetime_start('60)
+    set '60 <= '32
+    _12 = &'32 two-phase-mut (*_13)
+    set _13 := &'30 mut (&'58 mut u32 | two_phase_loan '60 (&'59 mut u32 | &'24 mut u32) '32 &'59 mut u32)
+    set _12 := reserved '60 (&'32 mut &'59 mut u32)
+    lifetime_start('45)
+    lifetime_start('46)
+    lifetime_start('47)
+    lifetime_start('48)
+    set '46 <= '45
+    set '47 <= '45
+    set '48 <= '46
+    set '46 <= '26
+    set '45 <= '21
+    set _10 :< &'29 mut &'56 mut u32
+    set '56 <= '23
+    set _11 :< &'27 mut (&'55 mut u32 | mut_loan '29 &'56 mut u32)
+    lifetime_end('57)
+    set '47 <= '29
+    set '45 <= '56
+    set '56 <= '45
+    set _12 :< &'32 mut &'59 mut u32
+    set '59 <= '24
+    set _13 :< &'30 mut (&'58 mut u32 | mut_loan '32 &'59 mut u32)
+    lifetime_end('60)
+    set '48 <= '32
+    set '46 <= '59
+    set '59 <= '46
+    _8 = implied_region_outlives<'45, '46, '47, '48>(move _9, move _10, move _12)
+    ↳⚡ unwind_continue
+    set _8 := ()
+    set _9 := ∅
+    set _10 := ∅
+    set _12 := ∅
+    // The implied `'long: 'short` relation makes this end the shorter loan too.
+    set _0 := ()
+    set witness := shared_loan '21 ()
+    set witness_inner := shared_loan '22 &'21 ()
+    set witness_outer := &'22 &'21 ()
+    set x := mut_loan '23 u32
+    set y := mut_loan '24 u32
+    set long := mut_loan '27 &'55 mut u32
+    set short := mut_loan '30 &'58 mut u32
+    set _8 := ()
+    set _9 := ∅
+    set _10 := ∅
+    set _11 := &'27 mut (&'55 mut u32 | mut_loan '29 &'56 mut u32)
+    set _12 := ∅
+    set _13 := &'30 mut (&'58 mut u32 | mut_loan '32 &'59 mut u32)
+    storage_dead(_12)
+    storage_dead(_10)
+    storage_dead(_9)
+    set '32 <= '30
+    set '58 <= '59
+    storage_dead(_13)
+    set '29 <= '27
+    set '55 <= '56
+    storage_dead(_11)
+    storage_dead(_8)
+    storage_live(_x)
+    set x :< u32
+    set long :< mut_loan '27 ⊥
+    set short :< mut_loan '30 ⊥
+    lifetime_end('23)
+    lifetime_end('55)
+    lifetime_end('58)
+    _x = copy x
+    set _x := u32
+    fake_read(_x)
+    set short :< ⊥
+    lifetime_end('30)
+    (*short) = const 1u32
+    // error: BorrowCheck("cannot project a bottom")
+    _0 = const ()
+    storage_dead(_x)
+    storage_dead(short)
+    storage_dead(long)
+    storage_dead(y)
+    storage_dead(x)
+    storage_dead(witness_outer)
+    storage_dead(witness_inner)
+    storage_dead(witness)
+    return
+}
+
+
+

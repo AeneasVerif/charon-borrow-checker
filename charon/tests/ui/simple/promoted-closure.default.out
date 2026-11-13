@@ -17,23 +17,23 @@ pub fn foo() -> &'static {closure}
     let _2: &'3 {closure}; // anonymous local
     let mut _3: &'4 {closure}; // anonymous local
     let mut _4: &'5 {closure}; // anonymous local
-    let mut _5: &'6 {closure}; // anonymous local
+    let mut _5: &'9 {closure}; // anonymous local
     let mut _6: {closure}; // anonymous local
 
     storage_live(_4)
     storage_live(_5)
     storage_live(_6)
     _6 = {closure} {  }
-    _5 = &_6
+    _5 = &'10 _6
     _4 = move _5
     storage_live(_0)
     storage_live(_3)
     storage_live(_1)
     storage_live(_2)
     _3 = move _4
-    _2 = &(*_3)
-    _1 = &(*_2)
-    _0 = &(*_1)
+    _2 = &'6 (*_3)
+    _1 = &'7 (*_2)
+    _0 = &'8 (*_1)
     storage_dead(_2)
     storage_dead(_1)
     storage_dead(_3)

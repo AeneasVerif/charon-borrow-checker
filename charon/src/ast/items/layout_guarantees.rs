@@ -972,15 +972,21 @@ mod tests {
                 marker_traits: None,
             },
         );
-        let ty = TyKind::Adt(TypeDeclRef::new(
-            id,
-            GenericArgs::new_types(
-                [TyKind::Scalar(ScalarTy::Integer(IntegerTy::Unsigned(UIntTy::U16))).into_ty()]
+        let ty = TyKind::Adt(
+            TypeDeclRef::new(
+                id,
+                GenericArgs::new_types(
+                    [
+                        TyKind::Scalar(ScalarTy::Integer(IntegerTy::Unsigned(UIntTy::U16)))
+                            .into_ty(),
+                    ]
                     .into_iter()
                     .collect(),
+                ),
+                None,
             ),
             None,
-        ))
+        )
         .into_ty();
         let size_of = || {
             SizeExprKind::Constant(ConstantExpr::new(

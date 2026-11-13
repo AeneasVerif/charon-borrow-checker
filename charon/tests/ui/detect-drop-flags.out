@@ -39,6 +39,14 @@ where
     Outlives0: (Self: '_0),
 = <opaque>
 
+struct (_, _)<A, B>
+where
+    TraitClause0: (A: Sized),
+{
+  _0: A,
+  _1: B,
+}
+
 // Full name: test_crate::NeedsDrop
 struct NeedsDrop {}
 
@@ -66,8 +74,8 @@ unsafe fn drop_glue<'_0>(_1: &'_0 mut NeedsDrop)
     storage_live(_2)
     storage_live(_3)
     _0 = ()
-    _2 = &mut (*_1)
-    _3 = impl_Drop_for_NeedsDrop::drop<'6>(move _2)
+    _2 = &'3 mut (*_1)
+    _3 = impl_Drop_for_NeedsDrop::drop<'7>(move _2)
     ↳⚡ unwind_continue
     return
 }
@@ -133,6 +141,67 @@ pub fn conditional(x: NeedsDrop, move_x: bool)
     }
     drop[drop_glue<'0>] x
     ↳⚡ unwind_continue
+    return
+}
+
+// Full name: test_crate::partially_moved_pair
+pub fn partially_moved_pair(move_first: bool, x: NeedsDrop, y: NeedsDrop)
+{
+    let mut _0: (); // return
+    let move_first: bool; // arg #1
+    let x: NeedsDrop; // arg #2
+    let y: NeedsDrop; // arg #3
+    let pair: (NeedsDrop, NeedsDrop); // local
+    let mut _5: NeedsDrop; // anonymous local
+    let mut _6: NeedsDrop; // anonymous local
+    let mut _7: bool; // anonymous local
+    let _8: (); // anonymous local
+    let mut _9: NeedsDrop; // anonymous local
+    let mut _10: bool; // anonymous local; drop flag for pair._0
+
+    storage_live(_0)
+    storage_live(_10)
+    _0 = ()
+    _10 = const false
+    storage_live(pair)
+    storage_live(_5)
+    _5 = move x
+    storage_live(_6)
+    _6 = move y
+    _10 = const true
+    pair = (move _5, move _6)
+    storage_dead(_6)
+    storage_dead(_5)
+    fake_read(pair)
+    storage_live(_7)
+    _7 = copy move_first
+    if move _7 {
+        storage_live(_8)
+        storage_live(_9)
+        _10 = const false
+        _9 = move pair._0
+        _8 = consume<NeedsDrop>[{built_in impl Sized for NeedsDrop}](move _9)
+        ↳⚡ drop[drop_glue<'0>] pair._1
+            ↳⚡ unwind_terminate
+            unwind_continue
+        storage_dead(_9)
+        storage_dead(_8)
+        _0 = ()
+    } else {
+        _0 = ()
+    }
+    storage_dead(_7)
+    if copy _10 {
+        drop[drop_glue<'1>] pair._0
+        ↳⚡ drop[drop_glue<'3>] pair._1
+            ↳⚡ unwind_terminate
+            unwind_continue
+    } else {
+    }
+    drop[drop_glue<'2>] pair._1
+    ↳⚡ unwind_continue
+    _10 = const false
+    storage_dead(pair)
     return
 }
 

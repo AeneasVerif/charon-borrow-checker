@@ -40,6 +40,7 @@ and 'a trait_decl_id_map = 'a TraitDeclId.Map.t
 and 'a trait_impl_id_map = 'a TraitImplId.Map.t [@@deriving show]
 
 type 'a trait_method_id_map = 'a TraitMethodId.Map.t
+and 'a field_id_map = 'a FieldId.Map.t
 and 'a assoc_type_id_map = 'a AssocTypeId.Map.t [@@deriving show, eq, ord, hash]
 
 and 'a assoc_const_id_map = 'a AssocConstId.Map.t
@@ -152,6 +153,10 @@ class ['self] iter_ty_base =
     method visit_assoc_const_id_map :
         'a. ('env -> 'a -> unit) -> 'env -> 'a assoc_const_id_map -> unit =
       AssocConstId.Map.visit_iter
+
+    method visit_field_id_map :
+        'a. ('env -> 'a -> unit) -> 'env -> 'a field_id_map -> unit =
+      FieldId.Map.visit_iter
   end
 
 class ['self] map_ty_base =
@@ -178,6 +183,11 @@ class ['self] map_ty_base =
         'a assoc_const_id_map ->
         'b assoc_const_id_map =
       AssocConstId.Map.visit_map
+
+    method visit_field_id_map :
+        'a 'b. ('env -> 'a -> 'b) -> 'env -> 'a field_id_map -> 'b field_id_map
+        =
+      FieldId.Map.visit_map
   end
 
 type abi =
@@ -185,6 +195,17 @@ type abi =
   | AbiC
   | AbiOther of string
       (** Rust's spelling for the ABI, e.g. "C-unwind" or "system". *)
+
+(** Overrides for the fields of an ADT. This makes a new type that behaves
+    differently under projection. Typically is a subtype of the original type.
+*)
+and adt_override = {
+  variant : variant_id option;
+      (** The selected variant, in the case of enums. *)
+  field_types : ty field_id_map;
+      (** Overridden types for some fields. For the builtin [Box], field zero is
+          its pointee. *)
+}
 
 (** A value of type [T] bound by generic parameters. Used in any context where
     we're adding generic parameters that aren't on the top-level item, e.g.
@@ -208,6 +229,40 @@ and binder_kind =
           of inherent methods. *)
   | BKDyn  (** Binder used for [dyn Trait] existential predicates. *)
   | BKOther  (** Some other use of a binder outside the main Charon ast. *)
+
+and borrow_kind =
+  | BShared
+  | BMut
+  | BTwoPhaseMut
+      (** See
+          <https://doc.rust-lang.org/beta/nightly-rustc/rustc_middle/mir/enum.MutBorrowKind.html#variant.TwoPhaseBorrow>
+          and
+          <https://rustc-dev-guide.rust-lang.org/borrow_check/two_phase_borrows.html>
+      *)
+  | BShallow
+      (** Those are typically introduced when using guards in matches, to make
+          sure guards don't change the variant of an enum value while me match
+          over it.
+
+          See
+          <https://doc.rust-lang.org/beta/nightly-rustc/rustc_middle/mir/enum.FakeBorrowKind.html#variant.Shallow>.
+      *)
+  | BUniqueImmutable
+      (** Data must be immutable but not aliasable. In other words you can't
+          mutate the data but you can mutate *through it*, e.g. if it points to
+          a [&mut T]. This is only used in closure captures, e.g.
+          {@rust[
+            let mut z = 3;
+            let x: &mut isize = &mut z;
+            let y = || *x += 5;
+          ]}
+          Here the captured variable can't be [&mut &mut x] since the [x]
+          binding is not mutable, yet we must be able to mutate what it points
+          to.
+
+          See
+          <https://doc.rust-lang.org/beta/nightly-rustc/rustc_middle/mir/enum.MutBorrowKind.html#variant.ClosureCapture>.
+      *)
 
 (** Builtin ADT identifiers. *)
 and builtin_adt =
@@ -624,6 +679,20 @@ and region_param = {
           binder. *)
 }
 
+(** Overrides a slice/array type at a symbolic index.
+
+    We don't currently try to track anything about these indices. We're
+    basically decomposing changes to a slice type into two steps: override a
+    symbolic index, then fold back (using a join). In this way we can tell that
+    e.g. borrowing an element ends up borrowing the whole slice, yet writing an
+    element does not overwrite the whole slice (e.g. can't go from [[bottom]]
+    back to [[T]]). *)
+and slice_override = { index : symbolic_val; value : ty }
+
+(** A symbolic value used to identify a type-level value. Equal symbols denote
+    the same value; distinct symbols are not necessarily unequal. *)
+and symbolic_val = int
+
 (** The value of a trait associated type. *)
 and trait_assoc_ty_impl = {
   value : ty;
@@ -801,15 +870,20 @@ and ty = ty_kind hash_consed
 and ty_kind =
   | TScalar of scalar_type
       (** A scalar (integers, floats, [char], or [bool]). *)
-  | TArray of ty * constant_expr * trait_ref option
+  | TArray of ty * constant_expr * trait_ref option * slice_override option
       (** An array [[T; N]]. The third field is the proof that [T: Sized]; it is
           absent with [--hide-marker-traits]. *)
-  | TSlice of ty * trait_ref option
+  | TSlice of ty * trait_ref option * slice_override option
       (** A slice [[T]]. The second field is the proof that [T: Sized]; it is
           absent with [--hide-marker-traits]. *)
-  | TAdt of type_decl_ref
+  | TAdt of type_decl_ref * adt_override option
       (** An ADT: structs, enums, unions, as well as tuples and [str]. *)
-  | TRef of region * ty * ref_kind  (** A reference: [&T] or [&mut T]. *)
+  | TRef of ref_kind * region * ty * ty option
+      (** A reference: [&T] or [&mut T].
+
+          The optional type is the "promised" type that we must restore when the
+          borrow ends. If [None], the promised type is the same as the current
+          type. This is only relevant for mutable borrows. *)
   | TRawPtr of ty * ref_kind  (** A raw pointer. *)
   | TFnDef of fn_ptr region_binder
       (** The unique type associated with each function item. Each function item
@@ -850,6 +924,32 @@ and ty_kind =
           base type, except the only valid values are the ones that match the
           pattern. *)
   | TNever  (** The never type, the canonical uninhabited type. *)
+  | TMovedOut  (** A value that has been moved out. *)
+  | TMaybeMovedOut of ty
+      (** A value that may or may not have been moved out, depending on the path
+          taken. *)
+  | TBottom
+      (** A value that can no longer be accessed, e.g. after moving it out or
+          ending a lifetime. *)
+  | TLoan of region * ty * borrow_kind  (** A borrowed value. *)
+  | TTwoPhaseLoan of region * ty * ty * region * ty
+      (** A two-phase loan. It acts as a [shared_loan 'shared_for current] until
+          [shared_for] ends, after which it becomes a mutable loan.
+
+          Fields:
+          - [shared_for]: When this lifetime dies, the loan becomes
+            [mut_loan 'mut_region mut_loaned].
+          - [current]: The current type of this loan; behaves similarly to the
+            current type of a shared loan.
+          - [promised]: When [shared_for] ends, [current] must subtype
+            [promised].
+          - [mut_region]
+          - [mut_loaned] *)
+  | TReserved of region * ty
+      (** Wraps a mutable reference and prevents it from being dereferenced
+          until the region of this wrapper ends. Counterpart to a two-phase
+          loan; the region here corresponds to the loan's [shared_for] region.
+      *)
   | TVar of type_var_id de_bruijn_var  (** A type variable. *)
   | TTraitType of trait_ref * assoc_type_id * generic_args
       (** A trait associated type: [<T as Trait>::AssocType<Args>]. *)

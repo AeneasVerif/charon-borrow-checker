@@ -359,20 +359,20 @@ fn main()
     let mut _16: &'19 [u32; 2usize]; // anonymous local
     let mut _17: &'20 u32; // anonymous local
     let mut _18: &'21 u32; // anonymous local
-    let mut _19: &'22 [u32; 2usize]; // anonymous local
-    let mut _20: &'27 u32; // anonymous local
-    let mut _21: &'46 u32; // anonymous local
+    let mut _19: &'23 [u32; 2usize]; // anonymous local
+    let mut _20: &'30 u32; // anonymous local
+    let mut _21: &'51 u32; // anonymous local
     let mut _22: u32; // anonymous local
-    let mut _23: &'47 [u32; 2usize]; // anonymous local
+    let mut _23: &'53 [u32; 2usize]; // anonymous local
     let mut _24: [u32; 2usize]; // anonymous local
-    let mut _25: &'48 u32; // anonymous local
+    let mut _25: &'55 u32; // anonymous local
     let mut _26: u32; // anonymous local
 
     storage_live(_18)
     storage_live(_21)
     storage_live(_22)
     _22 = const 42u32
-    _21 = &_22
+    _21 = &'52 _22
     _18 = move _21
     storage_live(_0)
     storage_live(_15)
@@ -383,7 +383,7 @@ fn main()
     storage_live(_2)
     storage_live(_3)
     _17 = move _18
-    _3 = &(*_17)
+    _3 = &'22 (*_17)
     _2 = &raw const (*_3)
     _1 = metadata<u32>[{built_in impl MetaSized for u32}](move _2)
     ↳⚡ storage_dead(_17)
@@ -394,7 +394,7 @@ fn main()
     storage_live(_23)
     storage_live(_24)
     _24 = [const 1u32, const 2u32]
-    _23 = &_24
+    _23 = &'54 _24
     _19 = move _23
     storage_dead(_2)
     storage_dead(_3)
@@ -405,17 +405,17 @@ fn main()
     storage_live(_7)
     storage_live(_8)
     _16 = move _19
-    _8 = &(*_16)
+    _8 = &'24 (*_16)
     storage_live(_9)
     _9 = RangeFull {  }
-    _7 = impl_Index_for_array::index<'26, u32, RangeFull, 2usize>[{built_in impl Sized for u32}, {built_in impl Sized for RangeFull}, impl_Index_for_slice<u32, RangeFull>[{built_in impl Sized for u32}, {built_in impl Sized for RangeFull}, impl_SliceIndex_slice_for_RangeFull<u32>[{built_in impl Sized for u32}]]](move _8, move _9)
+    _7 = impl_Index_for_array::index<'28, u32, RangeFull, 2usize>[{built_in impl Sized for u32}, {built_in impl Sized for RangeFull}, impl_Index_for_slice<u32, RangeFull>[{built_in impl Sized for u32}, {built_in impl Sized for RangeFull}, impl_SliceIndex_slice_for_RangeFull<u32>[{built_in impl Sized for u32}]]](move _8, move _9)
     ↳⚡ storage_dead(_17)
         storage_dead(_16)
         storage_dead(_15)
         unwind_continue
     storage_dead(_9)
     storage_dead(_8)
-    _6 = &(*_7) with_metadata(read _7.metadata)
+    _6 = &'29 (*_7) with_metadata(read _7.metadata)
     _5 = &raw const (*_6) with_metadata(read _6.metadata)
     _4 = metadata<[u32]>[{built_in impl MetaSized for [u32]}](move _5)
     ↳⚡ storage_dead(_17)
@@ -426,7 +426,7 @@ fn main()
     storage_live(_25)
     storage_live(_26)
     _26 = const 42u32
-    _25 = &_26
+    _25 = &'56 _26
     _20 = move _25
     storage_dead(_5)
     storage_dead(_7)
@@ -438,12 +438,12 @@ fn main()
     storage_live(_13)
     storage_live(_14)
     _15 = move _20
-    _14 = &(*_15)
-    _13 = &(*_14)
-    _12 = unsize_cast<&'28 (dyn Trait + '29), &impl_Trait_for_u32::{vtable}>(move _13)
+    _14 = &'31 (*_15)
+    _13 = &'32 (*_14)
+    _12 = unsize_cast<&'33 (dyn Trait + '34), &impl_Trait_for_u32::{vtable}>(move _13)
     storage_dead(_13)
     _11 = &raw const (*_12) with_metadata(read _12.metadata)
-    _10 = metadata<(dyn Trait + '37)>[{built_in impl MetaSized for (dyn Trait + '39)}](move _11)
+    _10 = metadata<(dyn Trait + '42)>[{built_in impl MetaSized for (dyn Trait + '44)}](move _11)
     ↳⚡ storage_dead(_17)
         storage_dead(_16)
         storage_dead(_15)

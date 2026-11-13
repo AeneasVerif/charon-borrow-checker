@@ -31,7 +31,7 @@ fn box_pointer_assignment(rvalue: &Rvalue) -> Option<Place> {
     let (box_place, ProjectionElem::Deref) = unique_place.as_projection()? else {
         return None;
     };
-    let TyKind::Adt(tref) = box_place.ty().kind() else {
+    let TyKind::Adt(tref, _) = box_place.ty().kind() else {
         return None;
     };
     if !tref.is_box() {

@@ -53,11 +53,11 @@ where
     _0 = ()
     storage_live(_3)
     storage_live(_4)
-    _4 = &(*source) with_metadata(read source.metadata)
-    _3 = TraitClause0::clone<'6>(move _4)
+    _4 = &'5 (*source) with_metadata(read source.metadata)
+    _3 = TraitClause0::clone<'7>(move _4)
     ↳⚡ unwind_continue
     storage_dead(_4)
-    drop[TraitClause1::drop_glue<'7>] (*self)
+    drop[TraitClause1::drop_glue<'8>] (*self)
     ↳⚡ (*self) = move _3
         unwind_continue
     (*self) = move _3

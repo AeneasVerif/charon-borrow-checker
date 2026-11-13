@@ -1,0 +1,201 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::mem::drop
+#[diagnostic_item("mem_drop")]
+pub fn drop<T>(_1: T)
+where
+    TraitClause0: (T: Destruct),
+= <opaque>
+
+// Full name: alloc::string::String
+#[lang_item(String)]
+pub opaque type String
+
+// Full name: alloc::string::String::{impl Destruct for String}::drop_glue
+unsafe fn drop_glue<'_0>(_1: &'_0 mut (⊥ | String))
+= <opaque>
+
+// Full name: alloc::string::String::{impl Destruct for String}
+impl "impl_Destruct_for_String" Destruct for String {
+    fn drop_glue<'_0_1> = drop_glue<'_0_1>
+    non-dyn-compatible
+}
+
+// Full name: test_crate::Value
+enum Value {
+  Pair { left: String, right: String },
+  Empty,
+}
+
+// Full name: test_crate::drop_remaining_fields
+#[charon::borrow_check(should_pass, does_pass)]
+fn drop_remaining_fields(value: Value)
+{
+    let mut _0: (); // return
+        where _0 :< ();
+    let value: Value; // arg #1
+        where value :< Value;
+    let left: String; // local
+    let _3: (); // anonymous local
+    let mut _4: String; // anonymous local
+
+    set value := Value
+    storage_live(_0)
+    _0 = ()
+    set _0 := ()
+    match value {
+        Value::Pair => {
+            set value := Value::Pair { .. }
+            set _0 := ()
+            storage_live(left)
+            left = move (value as variant Value::Pair).left
+            set value := Value::Pair { left: ∅, .. }
+            set left := String
+            storage_live(_3)
+            storage_live(_4)
+            _4 = move left
+            set left := ∅
+            set _4 := String
+            _3 = drop<String>[impl_Destruct_for_String](move _4)
+            ↳⚡ set _4 := ∅
+                set _0 := ()
+                set value := Value::Pair { left: ∅, .. }
+                set left := ∅
+                set _3 := ∅
+                match value {
+                    Value::Pair => {
+                        set _0 := ()
+                        set value := Value::Pair { left: ∅, .. }
+                        set left := ∅
+                        set _3 := ∅
+                        set _4 := ∅
+                        lifetime_start('1)
+                        drop[drop_glue<'1>] (value as variant Value::Pair).right
+                        ↳⚡ set value := Value::Pair { left: ∅, right: ⊥, .. }
+                            set _0 := ()
+                            set left := ∅
+                            set _3 := ∅
+                            set _4 := ∅
+                            storage_dead(value)
+                            unwind_terminate
+                        set value := Value::Pair { left: ∅, right: ⊥, .. }
+                        set _0 := ()
+                        set left := ∅
+                        set _3 := ∅
+                        set _4 := ∅
+                        set value :< ⊥
+                    },
+                    _ => {
+                        set value := Value::Empty { .. }
+                        set _0 := ()
+                        set left := ∅
+                        set _3 := ∅
+                        set _4 := ∅
+                        set value :< ⊥
+                    },
+                }
+                set _0 := ()
+                set value := ⊥
+                set left := ∅
+                set _3 := ∅
+                set _4 := ∅
+                storage_dead(value)
+                storage_dead(_4)
+                storage_dead(_3)
+                storage_dead(left)
+                storage_dead(_0)
+                unwind_continue
+            set _3 := ()
+            set _4 := ∅
+            set _0 := ()
+            set value := Value::Pair { left: ∅, .. }
+            set left := ∅
+            storage_dead(_4)
+            storage_dead(_3)
+            _0 = const ()
+            storage_dead(left)
+            match value {
+                Value::Pair => {
+                    set _0 := ()
+                    set value := Value::Pair { left: ∅, .. }
+                    lifetime_start('0)
+                    drop[drop_glue<'0>] (value as variant Value::Pair).right
+                    ↳⚡ set value := Value::Pair { left: ∅, right: ⊥, .. }
+                        set _0 := ()
+                        set value :< ⊥
+                        set _0 := ()
+                        set value := ⊥
+                        set left := ∅
+                        set _3 := ∅
+                        set _4 := ∅
+                        storage_dead(value)
+                        storage_dead(_4)
+                        storage_dead(_3)
+                        storage_dead(left)
+                        storage_dead(_0)
+                        unwind_continue
+                    set value := Value::Pair { left: ∅, right: ⊥, .. }
+                    set _0 := ()
+                    set value :< ⊥
+                },
+                _ => {
+                    set value := Value::Empty { .. }
+                    set _0 := ()
+                    set value :< ⊥
+                },
+            }
+        },
+        _ => {
+            set value := Value::Empty { .. }
+            set _0 := ()
+            _0 = const ()
+            match value {
+                Value::Pair => {
+                    set value := Value::Pair { .. }
+                    set _0 := ()
+                    lifetime_start('2)
+                    drop[drop_glue<'2>] (value as variant Value::Pair).right
+                    ↳⚡ set value := Value::Pair { right: ⊥, .. }
+                        set _0 := ()
+                        set value :< ⊥
+                        set _0 := ()
+                        set value := ⊥
+                        set left := ∅
+                        set _3 := ∅
+                        set _4 := ∅
+                        storage_dead(value)
+                        storage_dead(_4)
+                        storage_dead(_3)
+                        storage_dead(left)
+                        storage_dead(_0)
+                        unwind_continue
+                    set value := Value::Pair { right: ⊥, .. }
+                    set _0 := ()
+                    set value :< ⊥
+                },
+                _ => {
+                    set _0 := ()
+                    set value := Value::Empty { .. }
+                    set value :< ⊥
+                },
+            }
+        },
+    }
+    set _0 := ()
+    set value := ⊥
+    storage_dead(value)
+    return
+}
+
+
+

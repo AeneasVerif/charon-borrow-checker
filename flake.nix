@@ -30,7 +30,9 @@
         };
         inherit (pkgs) lib stdenv makeWrapper;
 
-        rustToolchain = pkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain;
+        rustToolchain = pkgs.callPackage ./nix/rustc-borrowck.nix {
+          bootstrapToolchain = pkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain;
+        };
         craneLib = (crane.mkLib pkgs).overrideToolchain rustToolchain;
 
         # nixpkgs marks ocamlformat broken for OCaml 5.4, so build it with 5.3 instead
@@ -281,15 +283,17 @@
         packages = {
           inherit charon charon-unwrapped charon-portable charon-release charon-ml polyfill-glibc rustToolchain zulip_bot;
           charon-full-mir-sysroots = fullMirSysroots;
-          inherit (rustc-tests) rustc-tests;
+          inherit (rustc-tests) rustc-tests rustc-test-suite;
           default = charon;
         };
         devShells.default = pkgs.mkShell {
           # Tell charon that the right toolchain is in PATH. It is added to PATH by the `charon` in `inputsFrom`.
           CHARON_TOOLCHAIN_IS_IN_PATH = 1;
+          RUSTUP_TOOLCHAIN = "${rustToolchain}";
+          CHARON_MIRI_SYSROOTS = "${fullMirSysroots}";
           # To run `cargo outdated` and `cargo udeps`
           LD_LIBRARY_PATH =
-            pkgs.lib.makeLibraryPath [ pkgs.stdenv.cc.cc.lib pkgs.openssl pkgs.curl pkgs.zlib ];
+            pkgs.lib.makeLibraryPath [ rustToolchain pkgs.stdenv.cc.cc.lib pkgs.openssl pkgs.curl pkgs.zlib ];
           OCAMLRUNPARAM = "b"; # Get backtrace on ocaml exception
 
           packages = [
@@ -310,6 +314,7 @@
 
           # To compile some rust crates that need system dependencies.
           buildInputs = [
+            rustToolchain.compiler.llvm
             pkgs.openssl
             pkgs.glibc.out
             pkgs.glibc.static
@@ -331,7 +336,11 @@
           ];
         };
         devShells.bench = pkgs.mkShell {
+          CHARON_TOOLCHAIN_IS_IN_PATH = 1;
+          RUSTUP_TOOLCHAIN = "${rustToolchain}";
+          CHARON_MIRI_SYSROOTS = "${fullMirSysroots}";
           buildInputs = [
+            rustToolchain.compiler.llvm
             pkgs.openssl
             pkgs.glibc.out
             pkgs.glibc.static

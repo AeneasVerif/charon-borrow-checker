@@ -315,7 +315,11 @@ impl HasSafety for BorrowckStatement {
     fn safety(&self, krate: &TranslatedCrate) -> Safety {
         match self {
             BorrowckStatement::FakeRead(place) => place.read_safety(krate),
-            BorrowckStatement::SetType(..) | BorrowckStatement::SetOutlives(..) => Safety::Safe,
+            BorrowckStatement::SetType(..)
+            | BorrowckStatement::SetOutlives(..)
+            | BorrowckStatement::LifetimeStart(_)
+            | BorrowckStatement::LifetimeEnd(_)
+            | BorrowckStatement::NowOutlives(..) => Safety::Safe,
         }
     }
 }
