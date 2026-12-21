@@ -1060,7 +1060,7 @@ fn doc_1_21_loop_by_ref<'_0>(l: &'_0 mut List, i: usize) -> Option<&'_0 mut Foo>
 }
 
 // Full name: test_crate::iter_list_next
-#[charon::borrow_check(should_fail, does_pass)]
+#[charon::borrow_check(should_pass, does_pass)]
 fn iter_list_next<'a, 'b>(it: &'a mut &'b mut List) -> Option<&'b mut Foo>
 where
     Outlives0: ('b: 'a),

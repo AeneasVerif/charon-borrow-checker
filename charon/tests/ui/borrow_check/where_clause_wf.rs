@@ -21,6 +21,8 @@ where
 {
 }
 
+// Charon does not wf-check the trivial_bound item, nor does it add the implied `for<'a> I: 'a`
+// implied bound, either of which would make it reject this program.
 #[charon::borrow_check(should_fail, does_pass)]
 fn nonstatic(iter: &str) {
     trivial_bound(iter);

@@ -963,7 +963,7 @@ where
 }
 
 // Full name: test_crate::associated_bounds::implied_bound
-#[charon::borrow_check(should_fail, does_pass)]
+#[charon::borrow_check(should_pass, does_pass)]
 pub fn implied_bound<U>(session: Session<TraitClause0::Backend>[TraitClause0::ImpliedClause0])
 where
     TraitClause0: (U: Authorized),
@@ -1059,7 +1059,7 @@ where
   value: T,
 }
 
-#[charon::borrow_check(should_fail, does_pass)]
+#[charon::borrow_check(should_pass, does_pass)]
 pub fn test_crate::associated_bounds_gat::{Outer<T, U>[TraitClause0, TraitClause1]}::new<T, U>() -> Outer<T, U>[TraitClause0, TraitClause1]
 where
     TraitClause0: (T: Ordered),

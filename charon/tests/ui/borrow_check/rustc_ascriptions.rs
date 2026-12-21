@@ -81,6 +81,8 @@ fn annotated_variant() {
     }
 }
 
+// Because we allow the current type of mutable references to differ from their promised type, we
+// allow this temporarily wrong assignment. Sound in our model.
 #[charon::borrow_check(should_fail, does_pass)]
 fn assignment_through_alias() {
     let mut reference: &'static u32 = &0;

@@ -247,6 +247,8 @@ fn d() {
     let _y = *p1;
 }
 
+// Both Polonius versions reject this because keeping `pp` live keeps the borrow of `x` live. Sound
+// in our model.
 #[charon::borrow_check(should_fail, does_pass)]
 fn e() {
     let mut x = 0;

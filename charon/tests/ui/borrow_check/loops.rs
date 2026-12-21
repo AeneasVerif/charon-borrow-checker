@@ -41,7 +41,8 @@ fn doc_1_21_loop_by_ref(mut l: &mut List, mut i: usize) -> Option<&mut Foo> {
     }
 }
 
-#[charon::borrow_check(should_fail, does_pass)]
+// The central example of the paper: none of rustc's borrow-checkers accept it; sound in our model.
+#[charon::borrow_check(should_pass, does_pass)]
 fn iter_list_next<'a, 'b>(it: &'a mut &'b mut List) -> Option<&'b mut Foo> {
     match it {
         List::Nil => None,

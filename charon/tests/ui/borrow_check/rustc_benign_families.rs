@@ -93,7 +93,7 @@ mod generic_annotation {
 type Coupled<T> = (T, T);
 
 // nll/user-annotations/issue-55748-pat-types-constrain-bindings.rs:
-// coupling the annotated lifetimes does not change the first field's static provenance.
+// Another case of mishandling coupled annotations in our checker.
 #[charon::borrow_check(should_fail, does_pass)]
 pub fn coupled_annotation<'a>(short: &'a u32, long: &'static u32) -> &'static u32 {
     let (first, _second): Coupled<&u32> = (long, short);
@@ -138,7 +138,7 @@ mod constants {
         const VALUE: &'a u32 = &22;
     }
 
-    // nll/issue-55401.rs: the actual value is promoted, despite its local annotation.
+    // nll/issue-55401.rs: another case of mishandling annotations in our checker.
     #[charon::borrow_check(should_fail, does_pass)]
     pub fn promoted<'a>(_: &'a u32) -> &'static u32 {
         let (ref value, _): (&'a u32, u32) = (&22, 44);
@@ -188,8 +188,10 @@ mod trait_signature {
     fn require_static(_: &(dyn Context + 'static)) {}
 
     impl Use<dyn Context> for User {
-        // nll/issue-54779-anon-static-lifetime.rs: the translated implementation
-        // uses the trait's static object bound, which callers must still satisfy.
+        // nll/issue-54779-anon-static-lifetime.rs: Charon translates the impl method using the
+        // method of the trait decl, which gives it a more precise signature than written, and this
+        // borrow-checks. The difference is between `&'a dyn Context + 'static` (the decl
+        // signature) and `&'a dyn Context + 'a` (the impl signature).
         #[charon::borrow_check(should_fail, does_pass)]
         fn use_context(&self, context: &dyn Context) {
             require_static(context);

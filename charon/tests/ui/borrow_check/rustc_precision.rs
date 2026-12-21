@@ -19,7 +19,7 @@ pub struct Buffer<'a> {
     buf: &'a mut [u8],
 }
 
-// Reborrow the whole slice and restore it to the original reference slot.
+// Reborrows the whole slice and restores it to the original reference slot.
 // All three rustc modes reject this, it is sound in our model.
 #[charon::borrow_check(should_fail, does_pass)]
 pub fn restore_reborrow(buffer: &mut Buffer<'_>) {

@@ -39,8 +39,8 @@ mod diverging_initializer {
     }
 }
 
-// nll/user-annotations/issue-54124.rs: a closure parameter fixed to the outer
-// lifetime cannot satisfy a function pointer accepting every input lifetime.
+// nll/user-annotations/issue-54124.rs: we fail to translate the annotation on the closure which is
+// why we accept this code but shouldn't.
 #[charon::borrow_check(should_fail, does_pass)]
 fn closure_parameter<'a>() {
     let _: fn(&()) = |_: &'a ()| {};
@@ -50,8 +50,9 @@ struct StaticField {
     reference: &'static u32,
 }
 
-// nll/issue-46036.rs: rustc's false cleanup edge prevents a local borrow from
-// satisfying 'static merely because execution never leaves the loop.
+// nll/issue-46036.rs: rustc treats infinite loops specially by adding something like a `if false
+// { unwind }` edge, which gets lost before MIR elaborated. It's sound to accept this since nothing
+// can observe this incorrectly constructed value.
 #[charon::borrow_check(should_fail, does_pass)]
 fn static_borrow_before_loop() {
     let local = 3;
@@ -61,15 +62,15 @@ fn static_borrow_before_loop() {
 
 type Coupled<T> = (T, T);
 
-// nll/user-annotations/issue-57731-ascibed-coupled-types.rs: expression-side
-// annotations must couple the lifetimes too. The pattern-side case is already
-// covered by rustc_benign_families::coupled_annotation.
+// nll/user-annotations/issue-57731-ascibed-coupled-types.rs: we misinterpret type annotations and
+// don't take into account the coupling between the locals here.
 #[charon::borrow_check(should_fail, does_pass)]
 fn coupled_ascription<'a>(short: &'a u32, long: &'static u32) -> &'static u32 {
     let (first, _second) = type_ascribe!((long, short), Coupled<_>);
     first
 }
 
+// Same as above
 #[charon::borrow_check(should_fail, does_pass)]
 fn coupled_cast<'a>(short: &'a u32, long: &'static u32) -> &'static u32 {
     let (first, _second) = (long, short) as Coupled<_>;

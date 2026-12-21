@@ -73,9 +73,10 @@ mod associated_bounds {
         type Backend: Backend<User = Self>;
     }
 
-    // dropck/dropck-only-error.rs: Backend::User implements User, and the equality
-    // identifies it with U. No extra User bound should be needed to drop Session.
-    #[charon::borrow_check(should_fail, does_pass)]
+    // dropck/dropck-only-error.rs: Unclear where this stands: rustc finds a type error during
+    // dropck due to resolving traits across environments. We don't have this problem because our
+    // trait proofs owrk nicely across environments. Arguably a rustc bug.
+    #[charon::borrow_check(should_pass, does_pass)]
     pub fn implied_bound<U: Authorized>(session: Session<U::Backend>) {}
 }
 
@@ -101,9 +102,8 @@ mod associated_bounds_gat {
         value: T,
     }
     impl<T: Ordered, U: Clonable<Item = T::Item>> Outer<T, U> {
-        // dropck/dropck-only-error-gat.rs: U::Item: Clone proves T::Item: Clone
-        // through the equality, including when instantiating Container::Value.
-        #[charon::borrow_check(should_fail, does_pass)]
+        // dropck/dropck-only-error-gat.rs: Same kind of situation as above.
+        #[charon::borrow_check(should_pass, does_pass)]
         pub fn new() -> Self {
             todo!()
         }
