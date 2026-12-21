@@ -128,7 +128,7 @@ codes to distinguish errors coming from rustc queries versus those emitted by Ch
 ## Evaluation results: 2026-12-21
 
 Evaluated the **4,274 cases** found in the directories listed above with Charon
-`d967314660`; see [the detailed results](./borrow-check-evaluation-results.tsv).
+`7113da291`; see [the detailed results](./borrow-check-evaluation-results.tsv).
 
 | Bucket | Cases |
 | --- | ---: |
