@@ -1,7 +1,8 @@
 # Charon-BC
 
 This is a fork of the [Charon](https://github.com/AeneasVerif/charon) framework,
-extended to include a borrow-checking pass based on the formalism of TODO(cite preprint).
+extended to include a borrow-checking pass based on the formalism of the
+[Borrow Calculus](https://arxiv.org/abs/2612.35978).
 
 This repo serves as a reference implementation and experimental evaluation for the paper. It is not
 accepting external contributions. We intend to merge this extension into upstream Charon over time.
