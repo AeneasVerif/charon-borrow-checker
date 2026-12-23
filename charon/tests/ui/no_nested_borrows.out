@@ -1,5 +1,14 @@
 # Final LLBC before serialization:
 
+// Full name: core::alloc::layout::Layout
+#[lang_item(AllocLayout)]
+pub opaque type Layout
+
+// Full name: core::alloc::AllocError
+pub struct AllocError {}
+
+struct () {}
+
 // Full name: core::marker::MetaSized
 #[fundamental]
 #[lang_item(MetaSized)]
@@ -14,7 +23,91 @@ pub trait Sized<Self>
     non-dyn-compatible
 }
 
-struct () {}
+// Full name: core::result::Result
+#[diagnostic_item("Result")]
+pub enum Result<T, E>
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (E: Sized),
+{
+  Ok { _0: T },
+  Err { _0: E },
+}
+
+// Full name: core::ptr::non_null::NonNull
+#[lang_item(NonNull)]
+pub opaque type NonNull<T>
+
+// Full name: core::alloc::Allocator
+pub unsafe trait Allocator<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    fn allocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    fn deallocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::alloc::Allocator::{vtable}
+}
+
+// Full name: core::clone::Clone
+#[lang_item(Clone)]
+#[diagnostic_item("Clone")]
+pub trait Clone<Self>
+{
+    proof ImpliedClause0: (Self: Sized)
+    fn clone<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::clone::impls::{impl Clone for u32}::clone
+pub fn impl_Clone_for_u32::clone<'_0>(_1: &'_0 u32) -> u32
+= <opaque>
+
+// Full name: core::clone::impls::{impl Clone for u32}
+impl "impl_Clone_for_u32" Clone for u32 {
+    proof ImpliedClause0: (u32: Sized) = {built_in impl Sized for u32}
+    fn clone<'_0_1> = impl_Clone_for_u32::clone<'_0_1>
+    non-dyn-compatible
+}
+
+struct (_, _)<A, B>
+where
+    TraitClause0: (A: Sized),
+{
+  _0: A,
+  _1: B,
+}
+
+// Full name: core::marker::Copy
+#[lang_item(Copy)]
+#[diagnostic_item("Copy")]
+pub trait Copy<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self: Clone)
+    non-dyn-compatible
+}
+
+// Full name: core::intrinsics::add_with_overflow
+#[rustc_intrinsic]
+pub fn add_with_overflow<T>(x_1: T, y_2: T) -> (T, bool)
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (T: Copy),
+= <intrinsic:add_with_overflow>
+
+// Full name: core::intrinsics::sub_with_overflow
+#[rustc_intrinsic]
+pub fn sub_with_overflow<T>(x_1: T, y_2: T) -> (T, bool)
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (T: Copy),
+= <intrinsic:sub_with_overflow>
+
+// Full name: core::marker::{impl Copy for u32}
+impl "impl_Copy_for_u32" Copy for u32 {
+    proof ImpliedClause0: (u32: MetaSized) = {built_in impl MetaSized for u32}
+    proof ImpliedClause1: (u32: Clone) = impl_Clone_for_u32
+    non-dyn-compatible
+}
 
 // Full name: core::marker::Destruct
 #[lang_item(Destruct)]
@@ -28,56 +121,70 @@ pub trait Destruct<Self>
 #[lang_item(GlobalAlloc)]
 pub struct Global {}
 
+// Full name: alloc::alloc::{impl Allocator for Global}::deallocate
+#[track_caller]
+pub unsafe fn deallocate<'_0>(_1: &'_0 Global, _2: NonNull<u8>, _3: Layout)
+= <opaque>
+
+// Full name: alloc::alloc::{impl Allocator for Global}::allocate
+#[track_caller]
+pub fn allocate<'_0>(_1: &'_0 Global, _2: Layout) -> Result<NonNull<[u8]>, AllocError>[{built_in impl Sized for NonNull<[u8]>}, {built_in impl Sized for AllocError}]
+= <opaque>
+
+// Full name: alloc::alloc::{impl Allocator for Global}
+unsafe impl "impl_Allocator_for_Global" Allocator for Global {
+    proof ImpliedClause0: (Global: MetaSized) = {built_in impl MetaSized for Global}
+    fn allocate<'_0_1> = allocate<'_0_1>
+    fn deallocate<'_0_1> = deallocate<'_0_1>
+    vtable: lazy
+}
+
 // Full name: alloc::boxed::Box
 #[fundamental]
 #[lang_item(OwnedBox)]
-pub opaque type Box<T>
-where
-    TraitClause0: (T: MetaSized),
-    TraitClause1: (type_error("removed allocator parameter"): Sized),
-
-// Full name: alloc::boxed::Box::{impl Destruct for Box<T>[TraitClause0, TraitClause1]}::drop_glue
-unsafe fn impl_Destruct_for_Box::drop_glue<'_0, T, A>(_1: &'_0 mut Box<T>[TraitClause0, TraitClause1])
+pub opaque type Box<T, A>
 where
     TraitClause0: (T: MetaSized),
     TraitClause1: (A: Sized),
+    TraitClause2: (A: Allocator),
+
+// Full name: alloc::boxed::Box::{impl Destruct for Box<T, A>[TraitClause0, TraitClause1, TraitClause2]}::drop_glue
+unsafe fn impl_Destruct_for_Box::drop_glue<'_0, T, A>(_1: &'_0 mut (⊥ | Box<T, A>[TraitClause0, TraitClause1, TraitClause2]))
+where
+    TraitClause0: (T: MetaSized),
+    TraitClause1: (A: Sized),
+    TraitClause2: (A: Allocator),
     Outlives0: (T: '_0),
     Outlives1: (A: '_0),
 = <opaque>
 
-// Full name: alloc::boxed::{Box<T>[TraitClause0::ImpliedClause0, {built_in impl Sized for Global}]}::new
+// Full name: alloc::boxed::{Box<T, Global>[TraitClause0::ImpliedClause0, {built_in impl Sized for Global}, impl_Allocator_for_Global]}::new
 #[track_caller]
 #[diagnostic_item("box_new")]
-pub fn new<T>(_1: T) -> Box<T>[TraitClause0::ImpliedClause0, {built_in impl Sized for Global}]
+pub fn new<T>(_1: T) -> Box<T, Global>[TraitClause0::ImpliedClause0, {built_in impl Sized for Global}, impl_Allocator_for_Global]
 where
     TraitClause0: (T: Sized),
 = <opaque>
 
-// Full name: alloc::boxed::{impl Deref for Box<T>[TraitClause0, TraitClause1]}::deref
-pub fn deref<'_0, T, A>(_1: &'_0 Box<T>[TraitClause0, TraitClause1]) -> &'_0 T
+// Full name: alloc::boxed::{impl Deref for Box<T, A>[TraitClause0, TraitClause1, TraitClause2]}::deref
+pub fn deref<'_0, T, A>(_1: &'_0 Box<T, A>[TraitClause0, TraitClause1, TraitClause2]) -> &'_0 T
 where
     TraitClause0: (T: MetaSized),
     TraitClause1: (A: Sized),
+    TraitClause2: (A: Allocator),
     Outlives0: (T: '_0),
     Outlives1: (A: '_0),
 = <opaque>
 
-// Full name: alloc::boxed::{impl DerefMut for Box<T>[TraitClause0, TraitClause1]}::deref_mut
-pub fn deref_mut<'_0, T, A>(_1: &'_0 mut Box<T>[TraitClause0, TraitClause1]) -> &'_0 mut T
+// Full name: alloc::boxed::{impl DerefMut for Box<T, A>[TraitClause0, TraitClause1, TraitClause2]}::deref_mut
+pub fn deref_mut<'_0, T, A>(_1: &'_0 mut Box<T, A>[TraitClause0, TraitClause1, TraitClause2]) -> &'_0 mut T
 where
     TraitClause0: (T: MetaSized),
     TraitClause1: (A: Sized),
+    TraitClause2: (A: Allocator),
     Outlives0: (T: '_0),
     Outlives1: (A: '_0),
 = <opaque>
-
-struct (_, _)<A, B>
-where
-    TraitClause0: (A: Sized),
-{
-  _0: A,
-  _1: B,
-}
 
 // Full name: test_crate::Pair
 pub struct Pair<T1, T2>
@@ -94,38 +201,111 @@ pub enum List<T>
 where
     TraitClause0: (T: Sized),
 {
-  Cons { _0: T, _1: Box<List<T>[TraitClause0]>[{built_in impl MetaSized for List<T>[TraitClause0]}, {built_in impl Sized for Global}] },
+  Cons { _0: T, _1: Box<List<T>[TraitClause0], Global>[{built_in impl MetaSized for List<T>[TraitClause0]}, {built_in impl Sized for Global}, impl_Allocator_for_Global] },
   Nil,
 }
 
 // Full name: test_crate::List::{impl Destruct for List<T>[TraitClause0]}::drop_glue
-unsafe fn impl_Destruct_for_List::drop_glue<'_0, T>(_1: &'_0 mut List<T>[TraitClause0])
+unsafe fn impl_Destruct_for_List::drop_glue<'_0, T>(_1: &'_0 mut (⊥ | List<T>[TraitClause0]))
 where
     TraitClause0: (T: Sized),
     Outlives0: (T: '_0),
 {
     let mut _0: (); // return
-    let _1: &'1 mut List<T>[TraitClause0]; // arg #1
+        where _0 :< () (modulo loans and bottoms);
+    let _1: &'0 mut List<T>[TraitClause0]; // arg #1
+        where _1 :< &'_0 mut (⊥ | List<T>[TraitClause0]) (modulo loans and bottoms);
+    let mut _2: (); // anonymous local
 
+    check _1 := &'_0 mut (⊥ | List<T>[TraitClause0])
     storage_live(_0)
-    _0 = ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_2)
+    _2 = ()
+    check _2 := ()
+    _0 = noretag move _2
+    check _2 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_2)
     match (*_1) {
         List::Cons => {
+            lifetime_start('1)
+            set '1: '_0
+            set '_0: '1
+            check _1 := &'_0 mut (⊥ | List<T>[TraitClause0]::Cons { .. })
+            check _1 :< &'1 mut List<T>[TraitClause0] (modulo loans and bottoms)
+            check _0 := ()
+            lifetime_start('2)
+            set T: '2
+            lifetime_start('3)
+            set '3: '_0
+            set '_0: '3
+            drop[{built_in impl Destruct for T}::drop_glue<'2>] ((*_1) as variant List::Cons)._0
+            ↳⚡ check _1 := &'_0 mut (⊥ | List<T>[TraitClause0]::Cons { _0: ⊥, .. })
+                check _1 :< &'3 mut List<T>[TraitClause0] (modulo loans and bottoms)
+                check _0 := ()
+                lifetime_start('7)
+                set T: '7
+                lifetime_start('8)
+                set '8: '_0
+                set '_0: '8
+                drop[impl_Destruct_for_Box::drop_glue<'7, List<T>[TraitClause0], Global>[{built_in impl MetaSized for List<T>[TraitClause0]}, {built_in impl Sized for Global}, impl_Allocator_for_Global]] ((*_1) as variant List::Cons)._1
+                ↳⚡ check _1 := &'_0 mut (⊥ | List<T>[TraitClause0]::Cons { _0: ⊥, _1: ⊥, .. })
+                    check _1 :< &'8 mut List<T>[TraitClause0] (modulo loans and bottoms)
+                    check _0 := ()
+                    storage_dead(_1)
+                    unwind_terminate
+                check _1 := &'_0 mut (⊥ | List<T>[TraitClause0]::Cons { _0: ⊥, _1: ⊥, .. })
+                check _1 :< &'8 mut List<T>[TraitClause0] (modulo loans and bottoms)
+                check _0 := ()
+                check _0 := ()
+                check _1 := &'_0 mut (⊥ | List<T>[TraitClause0]::Cons { _0: ⊥, _1: ⊥, .. })
+                storage_dead(_1)
+                storage_dead(_0)
+                unwind_continue
+            check _1 := &'_0 mut (⊥ | List<T>[TraitClause0]::Cons { _0: ⊥, .. })
+            check _1 :< &'3 mut List<T>[TraitClause0] (modulo loans and bottoms)
+            check _0 := ()
+            lifetime_start('4)
+            set T: '4
+            lifetime_start('5)
+            set '5: '_0
+            set '_0: '5
+            drop[impl_Destruct_for_Box::drop_glue<'4, List<T>[TraitClause0], Global>[{built_in impl MetaSized for List<T>[TraitClause0]}, {built_in impl Sized for Global}, impl_Allocator_for_Global]] ((*_1) as variant List::Cons)._1
+            ↳⚡ check _1 := &'_0 mut (⊥ | List<T>[TraitClause0]::Cons { _0: ⊥, _1: ⊥, .. })
+                check _1 :< &'5 mut List<T>[TraitClause0] (modulo loans and bottoms)
+                check _0 := ()
+                check _0 := ()
+                check _1 := &'_0 mut (⊥ | List<T>[TraitClause0]::Cons { _0: ⊥, _1: ⊥, .. })
+                storage_dead(_1)
+                storage_dead(_0)
+                unwind_continue
+            check _1 := &'_0 mut (⊥ | List<T>[TraitClause0]::Cons { _0: ⊥, _1: ⊥, .. })
+            check _1 :< &'5 mut List<T>[TraitClause0] (modulo loans and bottoms)
+            check _0 := ()
+            lifetime_start('6)
+            set '6: '_0
+            set '_0: '6
+            set _1 :< &'_0 mut ⊥
+            check _1 :< &'6 mut List<T>[TraitClause0] (modulo loans and bottoms)
         },
         _ => {
-            storage_dead(_1)
-            return
+            lifetime_start('9)
+            set '9: '_0
+            set '_0: '9
+            check _1 := &'_0 mut (⊥ | List<T>[TraitClause0]::Nil { .. })
+            check _1 :< &'9 mut List<T>[TraitClause0] (modulo loans and bottoms)
+            check _0 := ()
+            lifetime_start('10)
+            set '10: '_0
+            set '_0: '10
+            set _1 :< &'_0 mut ⊥
+            check _1 :< &'10 mut List<T>[TraitClause0] (modulo loans and bottoms)
         },
     }
-    drop[{built_in impl Destruct for T}::drop_glue<'2>] ((*_1) as variant List::Cons)._0
-    ↳⚡ drop[impl_Destruct_for_Box::drop_glue<'4, List<T>[TraitClause0], Global>[{built_in impl MetaSized for List<T>[TraitClause0]}, {built_in impl Sized for Global}]] ((*_1) as variant List::Cons)._1
-        ↳⚡ storage_dead(_1)
-            unwind_terminate
-        storage_dead(_1)
-        unwind_continue
-    drop[impl_Destruct_for_Box::drop_glue<'3, List<T>[TraitClause0], Global>[{built_in impl MetaSized for List<T>[TraitClause0]}, {built_in impl Sized for Global}]] ((*_1) as variant List::Cons)._1
-    ↳⚡ storage_dead(_1)
-        unwind_continue
+    check _0 := ()
+    check _1 := &'_0 mut ⊥
     storage_dead(_1)
     return
 }
@@ -176,12 +356,31 @@ where
 pub fn use_tuple_struct<'_0>(x: &'_0 mut Tuple<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}])
 {
     let mut _0: (); // return
-    let x: &'1 mut Tuple<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}]; // arg #1
+        where _0 :< () (modulo loans and bottoms);
+    let x: &'0 mut Tuple<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}]; // arg #1
+        where x :< &'_0 mut Tuple<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}] (modulo loans and bottoms);
+    let mut _2: (); // anonymous local
 
+    check x := &'_0 mut Tuple<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}]
     storage_live(_0)
-    _0 = ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_2)
+    _2 = ()
+    check _2 := ()
+    _0 = noretag move _2
+    check _2 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_2)
+    lifetime_start('1)
+    set '1: '_0
+    set '_0: '1
     (*x)._0 = const 1u32
-    _0 = ()
+    check x := &'_0 mut (Tuple<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}] | Tuple<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}] { _0: u32, .. })
+    check x :< &'1 mut Tuple<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}] (modulo loans and bottoms)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
     storage_dead(x)
     return
 }
@@ -190,17 +389,47 @@ pub fn use_tuple_struct<'_0>(x: &'_0 mut Tuple<u32, u32>[{built_in impl Sized fo
 pub fn create_tuple_struct(x: u32, y: u64) -> Tuple<u32, u64>[{built_in impl Sized for u32}, {built_in impl Sized for u64}]
 {
     let mut _0: Tuple<u32, u64>[{built_in impl Sized for u32}, {built_in impl Sized for u64}]; // return
+        where _0 :< Tuple<u32, u64>[{built_in impl Sized for u32}, {built_in impl Sized for u64}] (modulo loans and bottoms);
     let x: u32; // arg #1
+        where x :< u32 (modulo loans and bottoms);
     let y: u64; // arg #2
+        where y :< u64 (modulo loans and bottoms);
     let mut _3: u32; // anonymous local
     let mut _4: u64; // anonymous local
+    let mut _5: u32; // anonymous local
+    let mut _6: u64; // anonymous local
+    let mut _7: Tuple<u32, u64>[{built_in impl Sized for u32}, {built_in impl Sized for u64}]; // anonymous local
 
+    check x := u32
+    check y := u64
     storage_live(_0)
+    check _0 :< Tuple<u32, u64>[{built_in impl Sized for u32}, {built_in impl Sized for u64}] (modulo loans and bottoms)
     storage_live(_3)
     _3 = copy x
+    check _3 := u32
     storage_live(_4)
     _4 = copy y
-    _0 = Tuple { _0: move _3, _1: move _4 }
+    check _4 := u64
+    storage_live(_5)
+    _5 = noretag move _3
+    check _3 := ∅
+    check _5 := u32
+    storage_live(_6)
+    _6 = noretag move _4
+    check _4 := ∅
+    check _6 := u64
+    storage_live(_7)
+    _7 = Tuple { _0: move _5, _1: move _6 }
+    check _5 := ∅
+    check _6 := ∅
+    check _7 := Tuple<u32, u64>[{built_in impl Sized for u32}, {built_in impl Sized for u64}]
+    storage_dead(_5)
+    storage_dead(_6)
+    _0 = noretag move _7
+    check _7 := ∅
+    check _0 := Tuple<u32, u64>[{built_in impl Sized for u32}, {built_in impl Sized for u64}]
+    check _0 :< Tuple<u32, u64>[{built_in impl Sized for u32}, {built_in impl Sized for u64}] (modulo loans and bottoms)
+    storage_dead(_7)
     storage_dead(_4)
     storage_dead(_3)
     storage_dead(y)
@@ -212,17 +441,47 @@ pub fn create_tuple_struct(x: u32, y: u64) -> Tuple<u32, u64>[{built_in impl Siz
 pub fn create_pair(x: u32, y: u64) -> Pair<u32, u64>[{built_in impl Sized for u32}, {built_in impl Sized for u64}]
 {
     let mut _0: Pair<u32, u64>[{built_in impl Sized for u32}, {built_in impl Sized for u64}]; // return
+        where _0 :< Pair<u32, u64>[{built_in impl Sized for u32}, {built_in impl Sized for u64}] (modulo loans and bottoms);
     let x: u32; // arg #1
+        where x :< u32 (modulo loans and bottoms);
     let y: u64; // arg #2
+        where y :< u64 (modulo loans and bottoms);
     let mut _3: u32; // anonymous local
     let mut _4: u64; // anonymous local
+    let mut _5: u32; // anonymous local
+    let mut _6: u64; // anonymous local
+    let mut _7: Pair<u32, u64>[{built_in impl Sized for u32}, {built_in impl Sized for u64}]; // anonymous local
 
+    check x := u32
+    check y := u64
     storage_live(_0)
+    check _0 :< Pair<u32, u64>[{built_in impl Sized for u32}, {built_in impl Sized for u64}] (modulo loans and bottoms)
     storage_live(_3)
     _3 = copy x
+    check _3 := u32
     storage_live(_4)
     _4 = copy y
-    _0 = Pair { x: move _3, y: move _4 }
+    check _4 := u64
+    storage_live(_5)
+    _5 = noretag move _3
+    check _3 := ∅
+    check _5 := u32
+    storage_live(_6)
+    _6 = noretag move _4
+    check _4 := ∅
+    check _6 := u64
+    storage_live(_7)
+    _7 = Pair { x: move _5, y: move _6 }
+    check _5 := ∅
+    check _6 := ∅
+    check _7 := Pair<u32, u64>[{built_in impl Sized for u32}, {built_in impl Sized for u64}]
+    storage_dead(_5)
+    storage_dead(_6)
+    _0 = noretag move _7
+    check _7 := ∅
+    check _0 := Pair<u32, u64>[{built_in impl Sized for u32}, {built_in impl Sized for u64}]
+    check _0 :< Pair<u32, u64>[{built_in impl Sized for u32}, {built_in impl Sized for u64}] (modulo loans and bottoms)
+    storage_dead(_7)
     storage_dead(_4)
     storage_dead(_3)
     storage_dead(y)
@@ -238,37 +497,24 @@ where
   _0: T,
 }
 
-// Full name: test_crate::IdType::{impl Destruct for IdType<T>[TraitClause0]}::drop_glue
-unsafe fn impl_Destruct_for_IdType::drop_glue<'_0, T>(_1: &'_0 mut IdType<T>[TraitClause0])
-where
-    TraitClause0: (T: Sized),
-    Outlives0: (T: '_0),
-{
-    let mut _0: (); // return
-    let _1: &'1 mut IdType<T>[TraitClause0]; // arg #1
-
-    storage_live(_0)
-    _0 = ()
-    drop[{built_in impl Destruct for T}::drop_glue<'2>] (*_1)._0
-    ↳⚡ storage_dead(_1)
-        unwind_continue
-    storage_dead(_1)
-    return
-}
-
 // Full name: test_crate::use_id_type
 pub fn use_id_type<T>(x: IdType<T>[TraitClause0]) -> T
 where
     TraitClause0: (T: Sized),
 {
     let mut _0: T; // return
+        where _0 :< T (modulo loans and bottoms);
     let x: IdType<T>[TraitClause0]; // arg #1
+        where x :< IdType<T>[TraitClause0] (modulo loans and bottoms);
 
+    check x := IdType<T>[TraitClause0]
     storage_live(_0)
+    check _0 :< T (modulo loans and bottoms)
     _0 = move x._0
-    conditional_drop[impl_Destruct_for_IdType::drop_glue<'0, T>[TraitClause0]] x
-    ↳⚡ storage_dead(x)
-        unwind_continue
+    check x := IdType<T>[TraitClause0] { _0: ∅, .. }
+    check x :< IdType<T>[TraitClause0] (modulo loans and bottoms)
+    check _0 := T
+    check _0 :< T (modulo loans and bottoms)
     storage_dead(x)
     return
 }
@@ -279,23 +525,36 @@ where
     TraitClause0: (T: Sized),
 {
     let mut _0: IdType<T>[TraitClause0]; // return
+        where _0 :< IdType<T>[TraitClause0] (modulo loans and bottoms);
     let x: T; // arg #1
+        where x :< T (modulo loans and bottoms);
     let mut _2: T; // anonymous local
+    let mut _3: T; // anonymous local
+    let mut _4: IdType<T>[TraitClause0]; // anonymous local
 
+    check x := T
     storage_live(_0)
+    check _0 :< IdType<T>[TraitClause0] (modulo loans and bottoms)
     storage_live(_2)
     _2 = move x
-    _0 = IdType { _0: move _2 }
-    conditional_drop[{built_in impl Destruct for T}::drop_glue<'0>] _2
-    ↳⚡ conditional_drop[{built_in impl Destruct for T}::drop_glue<'2>] x
-        ↳⚡ storage_dead(x)
-            unwind_terminate
-        storage_dead(x)
-        unwind_continue
+    check x := ∅
+    check x :< T (modulo loans and bottoms)
+    check _2 := T
+    storage_live(_3)
+    _3 = noretag move _2
+    check _2 := ∅
+    check _3 := T
+    storage_live(_4)
+    _4 = IdType { _0: move _3 }
+    check _3 := ∅
+    check _4 := IdType<T>[TraitClause0]
+    storage_dead(_3)
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := IdType<T>[TraitClause0]
+    check _0 :< IdType<T>[TraitClause0] (modulo loans and bottoms)
+    storage_dead(_4)
     storage_dead(_2)
-    conditional_drop[{built_in impl Destruct for T}::drop_glue<'1>] x
-    ↳⚡ storage_dead(x)
-        unwind_continue
     storage_dead(x)
     return
 }
@@ -304,13 +563,33 @@ where
 pub fn cast_u32_to_i32(x: u32) -> i32
 {
     let mut _0: i32; // return
+        where _0 :< i32 (modulo loans and bottoms);
     let x: u32; // arg #1
+        where x :< u32 (modulo loans and bottoms);
     let mut _2: u32; // anonymous local
+    let mut _3: u32; // anonymous local
+    let mut _4: i32; // anonymous local
 
+    check x := u32
     storage_live(_0)
+    check _0 :< i32 (modulo loans and bottoms)
     storage_live(_2)
     _2 = copy x
-    _0 = cast<i32>(move _2)
+    check _2 := u32
+    storage_live(_3)
+    _3 = noretag move _2
+    check _2 := ∅
+    check _3 := u32
+    storage_live(_4)
+    _4 = cast<i32>(move _3)
+    check _3 := ∅
+    check _4 := i32
+    storage_dead(_3)
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := i32
+    check _0 :< i32 (modulo loans and bottoms)
+    storage_dead(_4)
     storage_dead(_2)
     storage_dead(x)
     return
@@ -320,13 +599,33 @@ pub fn cast_u32_to_i32(x: u32) -> i32
 pub fn cast_bool_to_i32(x: bool) -> i32
 {
     let mut _0: i32; // return
+        where _0 :< i32 (modulo loans and bottoms);
     let x: bool; // arg #1
+        where x :< bool (modulo loans and bottoms);
     let mut _2: bool; // anonymous local
+    let mut _3: bool; // anonymous local
+    let mut _4: i32; // anonymous local
 
+    check x := bool
     storage_live(_0)
+    check _0 :< i32 (modulo loans and bottoms)
     storage_live(_2)
     _2 = copy x
-    _0 = cast<i32>(move _2)
+    check _2 := bool
+    storage_live(_3)
+    _3 = noretag move _2
+    check _2 := ∅
+    check _3 := bool
+    storage_live(_4)
+    _4 = cast<i32>(move _3)
+    check _3 := ∅
+    check _4 := i32
+    storage_dead(_3)
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := i32
+    check _0 :< i32 (modulo loans and bottoms)
+    storage_dead(_4)
     storage_dead(_2)
     storage_dead(x)
     return
@@ -336,88 +635,277 @@ pub fn cast_bool_to_i32(x: bool) -> i32
 pub fn cast_bool_to_bool(x: bool) -> bool
 {
     let mut _0: bool; // return
+        where _0 :< bool (modulo loans and bottoms);
     let x: bool; // arg #1
+        where x :< bool (modulo loans and bottoms);
 
+    check x := bool
     storage_live(_0)
+    check _0 :< bool (modulo loans and bottoms)
     _0 = copy x
+    check _0 := bool
+    check _0 :< bool (modulo loans and bottoms)
     storage_dead(x)
     return
 }
 
 // Full name: test_crate::test2
 #[allow(unused_variables)]
+#[charon::borrow_check(should_pass, does_pass)]
 pub fn test2()
 {
     let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
     let x: u32; // local
-        where x :< u32;
-        where x := u32;
+        where x :< u32 (modulo loans and bottoms);
+        where x := u32 (modulo loans and bottoms);
     let y: u32; // local
-        where y :< u32;
-        where y := u32;
+        where y :< u32 (modulo loans and bottoms);
+        where y := u32 (modulo loans and bottoms);
     let z: u32; // local
     let mut _4: u32; // anonymous local
     let mut _5: u32; // anonymous local
-    let mut _6: u32; // anonymous local
+    let mut _6: (u32, bool); // anonymous local
     let p: Pair<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}]; // local
-        where p :< Pair<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}];
-        where p := Pair<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}];
+        where p :< Pair<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}] (modulo loans and bottoms);
+        where p := Pair<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}] (modulo loans and bottoms);
     let mut _8: u32; // anonymous local
     let mut _9: u32; // anonymous local
     let s: Sum<u32, bool>[{built_in impl Sized for u32}, {built_in impl Sized for bool}]; // local
-        where s :< Sum<u32, bool>[{built_in impl Sized for u32}, {built_in impl Sized for bool}];
-        where s := Sum<u32, bool>[{built_in impl Sized for u32}, {built_in impl Sized for bool}];
+        where s :< Sum<u32, bool>[{built_in impl Sized for u32}, {built_in impl Sized for bool}] (modulo loans and bottoms);
+        where s := Sum<u32, bool>[{built_in impl Sized for u32}, {built_in impl Sized for bool}] (modulo loans and bottoms);
     let o: One<u64>[{built_in impl Sized for u64}]; // local
-        where o :< One<u64>[{built_in impl Sized for u64}];
-        where o := One<u64>[{built_in impl Sized for u64}];
+        where o :< One<u64>[{built_in impl Sized for u64}] (modulo loans and bottoms);
+        where o := One<u64>[{built_in impl Sized for u64}] (modulo loans and bottoms);
     let e0: EmptyEnum; // local
     let e1: EmptyEnum; // local
     let enum0: Enum; // local
+    let mut _15: (); // anonymous local
+    let mut _16: u32; // anonymous local
+    let mut _17: u32; // anonymous local
+    let mut _18: Pair<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}]; // anonymous local
+    let mut _19: Sum<u32, bool>[{built_in impl Sized for u32}, {built_in impl Sized for bool}]; // anonymous local
+    let mut _20: One<u64>[{built_in impl Sized for u64}]; // anonymous local
+    let mut _21: EmptyEnum; // anonymous local
+    let mut _22: Enum; // anonymous local
+    let mut _23: (u32, bool); // anonymous local
+    let mut _24: u32; // anonymous local
+    let mut _25: u32; // anonymous local
+    let mut _26: bool; // anonymous local
+    let mut _27: u32; // anonymous local
+    let mut _28: u32; // anonymous local
 
     storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
     storage_live(_6)
-    _0 = ()
+    storage_live(_15)
+    _15 = ()
+    check _15 := ()
+    _0 = noretag move _15
+    check _15 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_15)
     storage_live(x)
+    check x :< u32 (modulo loans and bottoms)
     x = const 23u32
+    check x := u32
+    check x :< u32 (modulo loans and bottoms)
     fake_read(x)
     storage_live(y)
+    check y :< u32 (modulo loans and bottoms)
     y = const 44u32
+    check y := u32
+    check y :< u32 (modulo loans and bottoms)
     fake_read(y)
     storage_live(z)
     storage_live(_4)
     _4 = copy x
+    check _4 := u32
     storage_live(_5)
     _5 = copy y
-    _6 = copy _4 panic.+ copy _5
-    z = move _6
+    check _5 := u32
+    storage_live(_23)
+    storage_live(_24)
+    _24 = noretag copy _4
+    check _24 := u32
+    storage_live(_25)
+    _25 = noretag copy _5
+    check _25 := u32
+    _23 = add_with_overflow<u32>[{built_in impl Sized for u32}, impl_Copy_for_u32](move _24, move _25)
+    ↳⚡ check _24 := ∅
+        check _25 := ∅
+        check _0 := ()
+        check x := u32
+        check y := u32
+        check z := ∅
+        check _4 := u32
+        check _5 := u32
+        check _6 := ∅
+        check _23 := ∅
+        undefined_behavior
+    check _23 := (u32, bool)
+    check _24 := ∅
+    check _25 := ∅
+    check _0 := ()
+    check x := u32
+    check y := u32
+    check z := ∅
+    check _4 := u32
+    check _5 := u32
+    check _6 := ∅
+    _6 = noretag move _23
+    check _23 := ∅
+    check _6 := (u32, bool)
+    storage_dead(_23)
+    storage_dead(_24)
+    storage_dead(_25)
+    check _0 := ()
+    check x := u32
+    check y := u32
+    check z := ∅
+    check _4 := u32
+    check _5 := u32
+    check _6 := (u32, bool)
+    storage_live(_26)
+    _26 = noretag move _6._1
+    check _6 := (u32, ∅)
+    check _26 := bool
+    storage_live(_27)
+    _27 = noretag move _4
+    check _4 := ∅
+    check _27 := u32
+    storage_live(_28)
+    _28 = noretag move _5
+    check _5 := ∅
+    check _28 := u32
+    assert(move _26 == false) (overflow) else panic
+    ↳⚡ check _26 := ∅
+        check _27 := ∅
+        check _28 := ∅
+        check _0 := ()
+        check x := u32
+        check y := u32
+        check z := ∅
+        check _4 := ∅
+        check _5 := ∅
+        check _6 := (u32, ∅)
+        storage_dead(_6)
+        storage_dead(_28)
+        storage_dead(_27)
+        storage_dead(_26)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(z)
+        storage_dead(y)
+        storage_dead(x)
+        storage_dead(_0)
+        unwind_continue
+    check _26 := ∅
+    check _27 := ∅
+    check _28 := ∅
+    check _0 := ()
+    check x := u32
+    check y := u32
+    check z := ∅
+    check _4 := ∅
+    check _5 := ∅
+    check _6 := (u32, ∅)
+    storage_dead(_26)
+    storage_dead(_27)
+    storage_dead(_28)
+    check _0 := ()
+    check x := u32
+    check y := u32
+    check z := ∅
+    check _4 := ∅
+    check _5 := ∅
+    check _6 := (u32, ∅)
+    z = move _6._0
+    check _6 := (∅, ∅)
+    check z := u32
     storage_dead(_5)
     storage_dead(_4)
     fake_read(z)
     storage_live(p)
+    check p :< Pair<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}] (modulo loans and bottoms)
     storage_live(_8)
     _8 = copy x
+    check _8 := u32
     storage_live(_9)
     _9 = copy z
-    p = Pair { x: move _8, y: move _9 }
+    check _9 := u32
+    storage_live(_16)
+    _16 = noretag move _8
+    check _8 := ∅
+    check _16 := u32
+    storage_live(_17)
+    _17 = noretag move _9
+    check _9 := ∅
+    check _17 := u32
+    storage_live(_18)
+    _18 = Pair { x: move _16, y: move _17 }
+    check _16 := ∅
+    check _17 := ∅
+    check _18 := Pair<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}]
+    storage_dead(_16)
+    storage_dead(_17)
+    p = noretag move _18
+    check _18 := ∅
+    check p := Pair<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}]
+    check p :< Pair<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}] (modulo loans and bottoms)
+    storage_dead(_18)
     storage_dead(_9)
     storage_dead(_8)
     fake_read(p)
     storage_live(s)
-    s = Sum::Right { _0: const true }
+    check s :< Sum<u32, bool>[{built_in impl Sized for u32}, {built_in impl Sized for bool}] (modulo loans and bottoms)
+    storage_live(_19)
+    _19 = Sum::Right { _0: const true }
+    check _19 := Sum<u32, bool>[{built_in impl Sized for u32}, {built_in impl Sized for bool}]::Right { .. }
+    s = noretag move _19
+    check _19 := ∅
+    check s := Sum<u32, bool>[{built_in impl Sized for u32}, {built_in impl Sized for bool}]::Right { .. }
+    check s :< Sum<u32, bool>[{built_in impl Sized for u32}, {built_in impl Sized for bool}] (modulo loans and bottoms)
+    storage_dead(_19)
     fake_read(s)
     storage_live(o)
-    o = One::One { _0: const 3u64 }
+    check o :< One<u64>[{built_in impl Sized for u64}] (modulo loans and bottoms)
+    storage_live(_20)
+    _20 = One::One { _0: const 3u64 }
+    check _20 := One<u64>[{built_in impl Sized for u64}]::One { .. }
+    o = noretag move _20
+    check _20 := ∅
+    check o := One<u64>[{built_in impl Sized for u64}]::One { .. }
+    check o :< One<u64>[{built_in impl Sized for u64}] (modulo loans and bottoms)
+    storage_dead(_20)
     fake_read(o)
     storage_live(e0)
-    e0 = EmptyEnum::Empty {  }
+    storage_live(_21)
+    _21 = EmptyEnum::Empty {  }
+    check _21 := EmptyEnum::Empty { .. }
+    e0 = noretag move _21
+    check _21 := ∅
+    check e0 := EmptyEnum::Empty { .. }
+    storage_dead(_21)
     fake_read(e0)
     storage_live(e1)
     e1 = move e0
+    check e0 := ∅
+    check e1 := EmptyEnum::Empty { .. }
     fake_read(e1)
     storage_live(enum0)
-    enum0 = Enum::Variant1 {  }
+    storage_live(_22)
+    _22 = Enum::Variant1 {  }
+    check _22 := Enum::Variant1 { .. }
+    enum0 = noretag move _22
+    check _22 := ∅
+    check enum0 := Enum::Variant1 { .. }
+    storage_dead(_22)
     fake_read(enum0)
-    _0 = ()
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
     storage_dead(enum0)
     storage_dead(e1)
     storage_dead(e0)
@@ -435,32 +923,98 @@ pub fn test2()
 pub fn get_max(x: u32, y: u32) -> u32
 {
     let mut _0: u32; // return
+        where _0 :< u32 (modulo loans and bottoms);
     let x: u32; // arg #1
+        where x :< u32 (modulo loans and bottoms);
     let y: u32; // arg #2
+        where y :< u32 (modulo loans and bottoms);
     let mut _3: bool; // anonymous local
     let mut _4: u32; // anonymous local
     let mut _5: u32; // anonymous local
+    let mut _6: u32; // anonymous local
+    let mut _7: u32; // anonymous local
+    let mut _8: bool; // anonymous local
+    let mut _9: bool; // anonymous local
 
+    check x := u32
+    check y := u32
     storage_live(_0)
+    check _0 :< u32 (modulo loans and bottoms)
     storage_live(_3)
     storage_live(_4)
     _4 = copy x
+    check _4 := u32
     storage_live(_5)
     _5 = copy y
-    _3 = move _4 >= move _5
-    if move _3 {
+    check _5 := u32
+    storage_live(_6)
+    _6 = noretag move _4
+    check _4 := ∅
+    check _6 := u32
+    storage_live(_7)
+    _7 = noretag move _5
+    check _5 := ∅
+    check _7 := u32
+    storage_live(_8)
+    _8 = move _6 >= move _7
+    check _6 := ∅
+    check _7 := ∅
+    check _8 := bool
+    storage_dead(_6)
+    storage_dead(_7)
+    _3 = noretag move _8
+    check _8 := ∅
+    check _3 := bool
+    storage_dead(_8)
+    storage_live(_9)
+    _9 = noretag move _3
+    check _3 := ∅
+    check _9 := bool
+    if move _9 {
+        check _9 := ∅
+        check _0 := ∅
+        check x := u32
+        check y := u32
+        check _3 := ∅
+        check _4 := ∅
+        check _5 := ∅
+        storage_dead(_9)
+        check _0 := ∅
+        check x := u32
+        check y := u32
+        check _3 := ∅
+        check _4 := ∅
+        check _5 := ∅
+        storage_dead(_5)
+        storage_dead(_4)
+        _0 = copy x
+        check _0 := u32
+        check _0 :< u32 (modulo loans and bottoms)
     } else {
+        check _9 := ∅
+        check _0 := ∅
+        check x := u32
+        check y := u32
+        check _3 := ∅
+        check _4 := ∅
+        check _5 := ∅
+        storage_dead(_9)
+        check _0 := ∅
+        check x := u32
+        check y := u32
+        check _3 := ∅
+        check _4 := ∅
+        check _5 := ∅
         storage_dead(_5)
         storage_dead(_4)
         _0 = copy y
-        storage_dead(_3)
-        storage_dead(y)
-        storage_dead(x)
-        return
+        check _0 := u32
+        check _0 :< u32 (modulo loans and bottoms)
     }
-    storage_dead(_5)
-    storage_dead(_4)
-    _0 = copy x
+    check _0 := u32
+    check x := u32
+    check y := u32
+    check _3 := ∅
     storage_dead(_3)
     storage_dead(y)
     storage_dead(x)
@@ -469,34 +1023,127 @@ pub fn get_max(x: u32, y: u32) -> u32
 
 // Full name: test_crate::test_list1
 #[allow(unused_variables)]
+#[charon::borrow_check(should_pass, does_pass)]
 pub fn test_list1()
 {
     let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
     let l: List<i32>[{built_in impl Sized for i32}]; // local
-        where l :< List<i32>[{built_in impl Sized for i32}];
-        where l := List<i32>[{built_in impl Sized for i32}];
-    let mut _2: Box<List<i32>[{built_in impl Sized for i32}]>[{built_in impl MetaSized for List<i32>[{built_in impl Sized for i32}]}, {built_in impl Sized for Global}]; // anonymous local
+        where l :< List<i32>[{built_in impl Sized for i32}] (modulo loans and bottoms);
+        where l := List<i32>[{built_in impl Sized for i32}] (modulo loans and bottoms);
+    let mut _2: Box<List<i32>[{built_in impl Sized for i32}], Global>[{built_in impl MetaSized for List<i32>[{built_in impl Sized for i32}]}, {built_in impl Sized for Global}, impl_Allocator_for_Global]; // anonymous local
     let mut _3: List<i32>[{built_in impl Sized for i32}]; // anonymous local
+    let mut _4: (); // anonymous local
+    let mut _5: List<i32>[{built_in impl Sized for i32}]; // anonymous local
+    let mut _6: Box<List<i32>[{built_in impl Sized for i32}], Global>[{built_in impl MetaSized for List<i32>[{built_in impl Sized for i32}]}, {built_in impl Sized for Global}, impl_Allocator_for_Global]; // anonymous local
+    let mut _7: List<i32>[{built_in impl Sized for i32}]; // anonymous local
+    let mut _8: Box<List<i32>[{built_in impl Sized for i32}], Global>[{built_in impl MetaSized for List<i32>[{built_in impl Sized for i32}]}, {built_in impl Sized for Global}, impl_Allocator_for_Global]; // anonymous local
+    let mut _9: List<i32>[{built_in impl Sized for i32}]; // anonymous local
 
     storage_live(_0)
-    _0 = ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_4)
+    _4 = ()
+    check _4 := ()
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_4)
     storage_live(l)
+    check l :< List<i32>[{built_in impl Sized for i32}] (modulo loans and bottoms)
     storage_live(_2)
     storage_live(_3)
-    _3 = List::Nil {  }
-    _2 = new<List<i32>[{built_in impl Sized for i32}]>[{built_in impl Sized for List<i32>[{built_in impl Sized for i32}]}](move _3)
-    ↳⚡ conditional_drop[impl_Destruct_for_List::drop_glue<'0, i32>[{built_in impl Sized for i32}]] _3
-        ↳⚡ unwind_terminate
+    storage_live(_5)
+    _5 = List::Nil {  }
+    check _5 := List<i32>[{built_in impl Sized for i32}]::Nil { .. }
+    _3 = noretag move _5
+    check _5 := ∅
+    check _3 := List<i32>[{built_in impl Sized for i32}]::Nil { .. }
+    storage_dead(_5)
+    storage_live(_8)
+    storage_live(_9)
+    _9 = noretag move _3
+    check _3 := ∅
+    check _9 := List<i32>[{built_in impl Sized for i32}]::Nil { .. }
+    _8 = new<List<i32>[{built_in impl Sized for i32}]>[{built_in impl Sized for List<i32>[{built_in impl Sized for i32}]}](move _9)
+    ↳⚡ check _9 := ∅
+        check _0 := ()
+        check l := ∅
+        check _2 := ∅
+        check _3 := ∅
+        check _8 := ∅
+        set l :< ⊥
+        check l :< List<i32>[{built_in impl Sized for i32}] (modulo loans and bottoms)
+        check _0 := ()
+        check l := ⊥
+        check _2 := ∅
+        check _3 := ∅
+        check _8 := ∅
+        check _9 := ∅
+        storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(l)
+        storage_dead(_0)
         unwind_continue
+    check _8 := Box<List<i32>[{built_in impl Sized for i32}], Global>[{built_in impl MetaSized for List<i32>[{built_in impl Sized for i32}]}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    check _9 := ∅
+    check _0 := ()
+    check l := ∅
+    check _2 := ∅
+    check _3 := ∅
+    _2 = noretag move _8
+    check _8 := ∅
+    check _2 := Box<List<i32>[{built_in impl Sized for i32}], Global>[{built_in impl MetaSized for List<i32>[{built_in impl Sized for i32}]}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    storage_dead(_8)
+    storage_dead(_9)
+    check _0 := ()
+    check l := ∅
+    check _2 := Box<List<i32>[{built_in impl Sized for i32}], Global>[{built_in impl MetaSized for List<i32>[{built_in impl Sized for i32}]}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    check _3 := ∅
     storage_dead(_3)
-    l = List::Cons { _0: const 0i32, _1: move _2 }
-    conditional_drop[impl_Destruct_for_Box::drop_glue<'1, List<i32>[{built_in impl Sized for i32}], Global>[{built_in impl MetaSized for List<i32>[{built_in impl Sized for i32}]}, {built_in impl Sized for Global}]] _2
-    ↳⚡ unwind_continue
+    storage_live(_6)
+    _6 = noretag move _2
+    check _2 := ∅
+    check _6 := Box<List<i32>[{built_in impl Sized for i32}], Global>[{built_in impl MetaSized for List<i32>[{built_in impl Sized for i32}]}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    storage_live(_7)
+    _7 = List::Cons { _0: const 0i32, _1: move _6 }
+    check _6 := ∅
+    check _7 := List<i32>[{built_in impl Sized for i32}]::Cons { .. }
+    storage_dead(_6)
+    l = noretag move _7
+    check _7 := ∅
+    check l := List<i32>[{built_in impl Sized for i32}]::Cons { .. }
+    check l :< List<i32>[{built_in impl Sized for i32}] (modulo loans and bottoms)
+    storage_dead(_7)
     storage_dead(_2)
     fake_read(l)
-    _0 = ()
-    conditional_drop[impl_Destruct_for_List::drop_glue<'2, i32>[{built_in impl Sized for i32}]] l
-    ↳⚡ unwind_continue
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    lifetime_start('0)
+    drop[impl_Destruct_for_List::drop_glue<'0, i32>[{built_in impl Sized for i32}]] l
+    ↳⚡ check l := ⊥
+        check l :< List<i32>[{built_in impl Sized for i32}] (modulo loans and bottoms)
+        check _0 := ()
+        check _0 := ()
+        check l := ⊥
+        check _2 := ∅
+        check _3 := ∅
+        check _8 := ∅
+        check _9 := ∅
+        storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(l)
+        storage_dead(_0)
+        unwind_continue
+    check l := ⊥
+    check l :< List<i32>[{built_in impl Sized for i32}] (modulo loans and bottoms)
+    check _0 := ()
     storage_dead(l)
     return
 }
@@ -505,54 +1152,442 @@ pub fn test_list1()
 pub fn test_box1()
 {
     let mut _0: (); // return
-    let mut b: Box<i32>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}]; // local
-        where b :< Box<i32>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}];
-        where b := Box<i32>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}];
-    let x_2: &'1 mut i32; // local
-    let mut _3: &'3 mut Box<i32>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}]; // anonymous local
-    let x_4: &'5 i32; // local
-    let mut _5: &'7 Box<i32>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}]; // anonymous local
-    let mut _6: bool; // anonymous local
-    let mut _7: i32; // anonymous local
+        where _0 :< () (modulo loans and bottoms);
+    let mut b: Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]; // local
+        where b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms);
+        where b := Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms);
+    let x_2: &'0 mut i32; // local
+    let mut _3: &'1 mut Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]; // anonymous local
+    let x_4: &'2 i32; // local
+    let mut _5: &'3 Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]; // anonymous local
+    let _6: (); // anonymous local
+    let mut _7: bool; // anonymous local
+    let mut _8: i32; // anonymous local
+    let mut _9: (); // anonymous local
+    let mut _10: &'1 mut Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]; // anonymous local
+    let mut _11: &'3 Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]; // anonymous local
+    let mut _12: i32; // anonymous local
+    let mut _13: bool; // anonymous local
+    let mut _14: Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]; // anonymous local
+    let mut _15: &'0 mut i32; // anonymous local
+    let mut _16: &'1 mut Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]; // anonymous local
+    let mut _17: &'2 i32; // anonymous local
+    let mut _18: &'3 Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]; // anonymous local
+    let mut _19: bool; // anonymous local
 
     storage_live(_0)
-    _0 = ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_9)
+    _9 = ()
+    check _9 := ()
+    _0 = noretag move _9
+    check _9 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_9)
     storage_live(b)
-    b = new<i32>[{built_in impl Sized for i32}](const 0i32)
-    ↳⚡ unwind_continue
+    check b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+    storage_live(_14)
+    _14 = new<i32>[{built_in impl Sized for i32}](const 0i32)
+    ↳⚡ check _0 := ()
+        check b := ∅
+        check _14 := ∅
+        storage_dead(_14)
+        storage_dead(b)
+        storage_dead(_0)
+        unwind_continue
+    check _14 := Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    check _0 := ()
+    check b := ∅
+    b = noretag move _14
+    check _14 := ∅
+    check b := Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    check b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+    storage_dead(_14)
+    check _0 := ()
+    check b := Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
     fake_read(b)
     storage_live(x_2)
     storage_live(_3)
-    _3 = &two-phase-mut b
-    x_2 = deref_mut<'11, i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}](move _3)
-    ↳⚡ conditional_drop[impl_Destruct_for_Box::drop_glue<'12, i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}]] b
-        ↳⚡ unwind_terminate
+    storage_live(_10)
+    lifetime_start('4)
+    lifetime_start('5)
+    set '4: '5
+    _10 = &'4 two-phase-mut b
+    check b := two_phase_loan '5 (Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] | Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]) (mut_loan '4 Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global])
+    check b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+    check _10 := reserved '5 (&'4 mut Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global])
+    lifetime_start('1)
+    _3 = noretag move _10
+    check _10 := ∅
+    check _3 := reserved '5 (&'4 mut Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global])
+    storage_dead(_10)
+    storage_live(_15)
+    storage_live(_16)
+    lifetime_start('1)
+    _16 = noretag move _3
+    check _3 := ∅
+    check _16 := reserved '5 (&'4 mut Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global])
+    lifetime_start('6)
+    lifetime_end('5)
+    set b :< mut_loan '4 Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    check b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+    set _16 :< &'4 mut Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    set '4: '6
+    _15 = deref_mut<'6, i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global](move _16)
+    ↳⚡ check _16 := ∅
+        check _0 := ()
+        check b := mut_loan '4 Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+        check x_2 := ∅
+        check _3 := ∅
+        check _15 := ∅
+        lifetime_start('8)
+        lifetime_start('10)
+        set '10: '4
+        set b :< mut_loan '10 Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+        check b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+        set x_2 :< ⊥
+        set x_4 :< (&'8 i32)?
+        set '10: '8
+        check _0 := ()
+        check b := mut_loan '10 Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+        check x_2 := ⊥
+        check _3 := ∅
+        check x_4 := (&'8 i32)?
+        check _15 := ∅
+        check _16 := ∅
+        check '10: '8
+        lifetime_end('8)
+        lifetime_end('10)
+        set b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+        check b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+        set x_4 :< ⊥?
+        lifetime_start('11)
+        drop[impl_Destruct_for_Box::drop_glue<'11, i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]] b
+        ↳⚡ check b := ⊥
+            check b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+            check _0 := ()
+            check x_2 := ⊥
+            check _3 := ∅
+            check x_4 := ⊥?
+            check _15 := ∅
+            check _16 := ∅
+            unwind_terminate
+        check b := ⊥
+        check b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+        check _0 := ()
+        check x_2 := ⊥
+        check _3 := ∅
+        check x_4 := ⊥?
+        check _15 := ∅
+        check _16 := ∅
+        check _0 := ()
+        check b := ⊥
+        check x_2 := ⊥
+        check _3 := ∅
+        check x_4 := ⊥?
+        check _15 := ∅
+        check _16 := ∅
+        storage_dead(_16)
+        storage_dead(_15)
+        storage_dead(x_4)
+        storage_dead(_3)
+        storage_dead(x_2)
+        storage_dead(b)
+        storage_dead(_0)
         unwind_continue
+    check _15 := &'6 mut i32
+    check _16 := ∅
+    check _0 := ()
+    check b := mut_loan '4 Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    check x_2 := ∅
+    check _3 := ∅
+    check '4: '6
+    lifetime_start('0)
+    x_2 = noretag move _15
+    check _15 := ∅
+    check x_2 := &'6 mut i32
+    storage_dead(_15)
+    storage_dead(_16)
+    check _0 := ()
+    check b := mut_loan '4 Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    check x_2 := &'6 mut i32
+    check _3 := ∅
+    check '4: '6
     storage_dead(_3)
     fake_read(x_2)
     (*x_2) = const 1i32
     storage_live(x_4)
     storage_live(_5)
-    _5 = &b
-    x_4 = deref<'16, i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}](move _5)
-    ↳⚡ conditional_drop[impl_Destruct_for_Box::drop_glue<'12, i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}]] b
-        ↳⚡ unwind_terminate
+    storage_live(_11)
+    lifetime_end('4)
+    lifetime_end('6)
+    set b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    check b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+    set x_2 :< ⊥
+    lifetime_start('7)
+    _11 = &'7 b
+    check b := shared_loan '7 Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    check b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+    check _11 := &'7 Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    lifetime_start('3)
+    _5 = noretag move _11
+    check _11 := ∅
+    check _5 := &'7 Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    storage_dead(_11)
+    storage_live(_17)
+    storage_live(_18)
+    lifetime_start('3)
+    _18 = noretag move _5
+    check _5 := ∅
+    check _18 := &'7 Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    lifetime_start('8)
+    set '7: '8
+    _17 = deref<'8, i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global](move _18)
+    ↳⚡ check _18 := ∅
+        check _0 := ()
+        check b := shared_loan '7 Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+        check x_2 := ⊥
+        check x_4 := ∅
+        check _5 := ∅
+        check _17 := ∅
+        lifetime_start('8)
+        set '7: '8
+        lifetime_start('10)
+        set '10: '7
+        set b :< mut_loan '10 Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+        check b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+        set x_4 :< (&'8 i32)?
+        check _0 := ()
+        check b := mut_loan '10 Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+        check x_2 := ⊥
+        check _3 := ∅
+        check x_4 := (&'8 i32)?
+        check _15 := ∅
+        check _16 := ∅
+        check '10: '8
+        lifetime_end('8)
+        lifetime_end('10)
+        set b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+        check b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+        set x_4 :< ⊥?
+        lifetime_start('11)
+        drop[impl_Destruct_for_Box::drop_glue<'11, i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]] b
+        ↳⚡ check b := ⊥
+            check b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+            check _0 := ()
+            check x_2 := ⊥
+            check _3 := ∅
+            check x_4 := ⊥?
+            check _15 := ∅
+            check _16 := ∅
+            unwind_terminate
+        check b := ⊥
+        check b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+        check _0 := ()
+        check x_2 := ⊥
+        check _3 := ∅
+        check x_4 := ⊥?
+        check _15 := ∅
+        check _16 := ∅
+        check _0 := ()
+        check b := ⊥
+        check x_2 := ⊥
+        check _3 := ∅
+        check x_4 := ⊥?
+        check _15 := ∅
+        check _16 := ∅
+        storage_dead(_16)
+        storage_dead(_15)
+        storage_dead(x_4)
+        storage_dead(_3)
+        storage_dead(x_2)
+        storage_dead(b)
+        storage_dead(_0)
         unwind_continue
+    check _17 := &'8 i32
+    check _18 := ∅
+    check _0 := ()
+    check b := shared_loan '7 Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    check x_2 := ⊥
+    check x_4 := ∅
+    check _5 := ∅
+    check '7: '8
+    lifetime_start('2)
+    x_4 = noretag move _17
+    check _17 := ∅
+    check x_4 := &'8 i32
+    storage_dead(_17)
+    storage_dead(_18)
+    check _0 := ()
+    check b := shared_loan '7 Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    check x_2 := ⊥
+    check x_4 := &'8 i32
+    check _5 := ∅
+    check '7: '8
     storage_dead(_5)
     fake_read(x_4)
     storage_live(_6)
     storage_live(_7)
-    _7 = copy (*x_4)
-    _6 = move _7 == const 1i32
-    assert(move _6 == true) else panic(core::panicking::panic)
-    ↳⚡ unwind_continue
+    storage_live(_8)
+    lifetime_start('2)
+    _8 = copy (*x_4)
+    check _8 := i32
+    storage_live(_12)
+    _12 = noretag move _8
+    check _8 := ∅
+    check _12 := i32
+    storage_live(_13)
+    _13 = move _12 == const 1i32
+    check _12 := ∅
+    check _13 := bool
+    storage_dead(_12)
+    _7 = noretag move _13
+    check _13 := ∅
+    check _7 := bool
+    storage_dead(_13)
+    storage_live(_19)
+    _19 = noretag move _7
+    check _7 := ∅
+    check _19 := bool
+    if move _19 {
+    } else {
+        check _19 := ∅
+        check _0 := ()
+        check b := shared_loan '7 Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+        check x_2 := ⊥
+        check x_4 := &'8 i32
+        check _6 := ∅
+        check _7 := ∅
+        check _8 := ∅
+        check '7: '8
+        storage_dead(_19)
+        check _0 := ()
+        check b := shared_loan '7 Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+        check x_2 := ⊥
+        check x_4 := &'8 i32
+        check _6 := ∅
+        check _7 := ∅
+        check _8 := ∅
+        check '7: '8
+        storage_dead(_8)
+        panic(core::panicking::panic)
+        ↳⚡ check _0 := ()
+            check b := shared_loan '7 Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+            check x_2 := ⊥
+            check x_4 := &'8 i32
+            check _6 := ∅
+            check _7 := ∅
+            check '7: '8
+            lifetime_start('10)
+            set '10: '7
+            set b :< mut_loan '10 Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+            check b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+            set x_4 :< (&'8 i32)?
+            check _0 := ()
+            check b := mut_loan '10 Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+            check x_2 := ⊥
+            check _3 := ∅
+            check x_4 := (&'8 i32)?
+            check _15 := ∅
+            check _16 := ∅
+            check '10: '8
+            lifetime_end('8)
+            lifetime_end('10)
+            set b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+            check b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+            set x_4 :< ⊥?
+            lifetime_start('11)
+            drop[impl_Destruct_for_Box::drop_glue<'11, i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]] b
+            ↳⚡ check b := ⊥
+                check b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+                check _0 := ()
+                check x_2 := ⊥
+                check _3 := ∅
+                check x_4 := ⊥?
+                check _15 := ∅
+                check _16 := ∅
+                unwind_terminate
+            check b := ⊥
+            check b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+            check _0 := ()
+            check x_2 := ⊥
+            check _3 := ∅
+            check x_4 := ⊥?
+            check _15 := ∅
+            check _16 := ∅
+            check _0 := ()
+            check b := ⊥
+            check x_2 := ⊥
+            check _3 := ∅
+            check x_4 := ⊥?
+            check _15 := ∅
+            check _16 := ∅
+            storage_dead(_16)
+            storage_dead(_15)
+            storage_dead(x_4)
+            storage_dead(_3)
+            storage_dead(x_2)
+            storage_dead(b)
+            storage_dead(_0)
+            unwind_continue
+    }
+    check _19 := ∅
+    check _0 := ()
+    check b := shared_loan '7 Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    check x_2 := ⊥
+    check x_4 := &'8 i32
+    check _6 := ∅
+    check _7 := ∅
+    check _8 := ∅
+    check '7: '8
+    storage_dead(_19)
+    check _0 := ()
+    check b := shared_loan '7 Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    check x_2 := ⊥
+    check x_4 := &'8 i32
+    check _6 := ∅
+    check _7 := ∅
+    check _8 := ∅
+    check '7: '8
+    storage_dead(_8)
+    _6 = const ()
+    check _6 := ()
     storage_dead(_7)
     storage_dead(_6)
-    _0 = ()
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
     storage_dead(x_4)
     storage_dead(x_2)
-    conditional_drop[impl_Destruct_for_Box::drop_glue<'17, i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}]] b
-    ↳⚡ unwind_continue
+    lifetime_end('7)
+    set b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    check b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+    lifetime_start('9)
+    drop[impl_Destruct_for_Box::drop_glue<'9, i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]] b
+    ↳⚡ check b := ⊥
+        check b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+        check _0 := ()
+        set x_2 :< ⊥
+        set x_4 :< ⊥?
+        check _0 := ()
+        check b := ⊥
+        check x_2 := ⊥
+        check _3 := ∅
+        check x_4 := ⊥?
+        check _15 := ∅
+        check _16 := ∅
+        storage_dead(_16)
+        storage_dead(_15)
+        storage_dead(x_4)
+        storage_dead(_3)
+        storage_dead(x_2)
+        storage_dead(b)
+        storage_dead(_0)
+        unwind_continue
+    check b := ⊥
+    check b :< Box<i32, Global>[{built_in impl MetaSized for i32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+    check _0 := ()
     storage_dead(b)
     return
 }
@@ -561,10 +1596,16 @@ pub fn test_box1()
 pub fn copy_int(x: i32) -> i32
 {
     let mut _0: i32; // return
+        where _0 :< i32 (modulo loans and bottoms);
     let x: i32; // arg #1
+        where x :< i32 (modulo loans and bottoms);
 
+    check x := i32
     storage_live(_0)
+    check _0 :< i32 (modulo loans and bottoms)
     _0 = copy x
+    check _0 := i32
+    check _0 :< i32 (modulo loans and bottoms)
     storage_dead(x)
     return
 }
@@ -573,19 +1614,64 @@ pub fn copy_int(x: i32) -> i32
 pub fn test_unreachable(b: bool)
 {
     let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
     let b: bool; // arg #1
+        where b :< bool (modulo loans and bottoms);
     let mut _2: bool; // anonymous local
+    let mut _3: (); // anonymous local
+    let mut _4: bool; // anonymous local
 
+    check b := bool
     storage_live(_0)
-    _0 = ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_3)
+    _3 = ()
+    check _3 := ()
+    _0 = noretag move _3
+    check _3 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_3)
     storage_live(_2)
     _2 = copy b
-    assert(move _2 == false) else panic(core::panicking::panic)
-    ↳⚡ unwind_continue
-    _0 = ()
-    storage_dead(_2)
-    storage_dead(b)
-    return
+    check _2 := bool
+    storage_live(_4)
+    _4 = noretag move _2
+    check _2 := ∅
+    check _4 := bool
+    if move _4 {
+    } else {
+        check _4 := ∅
+        check _0 := ()
+        check b := bool
+        check _2 := ∅
+        storage_dead(_4)
+        check _0 := ()
+        check b := bool
+        check _2 := ∅
+        _0 = const ()
+        check _0 := ()
+        check _0 :< () (modulo loans and bottoms)
+        storage_dead(_2)
+        storage_dead(b)
+        return
+    }
+    check _4 := ∅
+    check _0 := ()
+    check b := bool
+    check _2 := ∅
+    storage_dead(_4)
+    check _0 := ()
+    check b := bool
+    check _2 := ∅
+    panic(core::panicking::panic)
+    ↳⚡ check _0 := ()
+        check b := bool
+        check _2 := ∅
+        storage_dead(b)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
 }
 
 // Full name: test_crate::is_cons
@@ -595,106 +1681,178 @@ where
     Outlives0: (T: '_0),
 {
     let mut _0: bool; // return
-    let l: &'1 List<T>[TraitClause0]; // arg #1
+        where _0 :< bool (modulo loans and bottoms);
+    let l: &'0 List<T>[TraitClause0]; // arg #1
+        where l :< &'_0 List<T>[TraitClause0] (modulo loans and bottoms);
 
+    check l := &'_0 List<T>[TraitClause0]
     storage_live(_0)
+    check _0 :< bool (modulo loans and bottoms)
     match (*l) {
         List::Cons => {
+            lifetime_start('1)
+            set '1: '_0
+            set '_0: '1
+            check l := &'_0 List<T>[TraitClause0]::Cons { .. }
+            check l :< &'1 List<T>[TraitClause0] (modulo loans and bottoms)
+            check _0 := ∅
+            _0 = const true
+            check _0 := bool
+            check _0 :< bool (modulo loans and bottoms)
+            lifetime_start('2)
+            set '2: '_0
+            set '_0: '2
+            set l :< &'_0 List<T>[TraitClause0]
+            check l :< &'2 List<T>[TraitClause0] (modulo loans and bottoms)
         },
         List::Nil => {
+            lifetime_start('3)
+            set '3: '_0
+            set '_0: '3
+            check l := &'_0 List<T>[TraitClause0]::Nil { .. }
+            check l :< &'3 List<T>[TraitClause0] (modulo loans and bottoms)
+            check _0 := ∅
             _0 = const false
-            storage_dead(l)
-            return
+            check _0 := bool
+            check _0 :< bool (modulo loans and bottoms)
+            lifetime_start('4)
+            set '4: '_0
+            set '_0: '4
+            set l :< &'_0 List<T>[TraitClause0]
+            check l :< &'4 List<T>[TraitClause0] (modulo loans and bottoms)
         },
     }
-    _0 = const true
+    check _0 := bool
+    check l := &'_0 List<T>[TraitClause0]
     storage_dead(l)
     return
 }
 
 // Full name: test_crate::split_list
+#[charon::borrow_check(should_pass, does_pass)]
 pub fn split_list<T>(l: List<T>[TraitClause0]) -> (T, List<T>[TraitClause0])
 where
     TraitClause0: (T: Sized),
 {
     let mut _0: (T, List<T>[TraitClause0]); // return
+        where _0 :< (T, List<T>[TraitClause0]) (modulo loans and bottoms);
     let l: List<T>[TraitClause0]; // arg #1
+        where l :< List<T>[TraitClause0] (modulo loans and bottoms);
     let hd: T; // local
-    let tl: Box<List<T>[TraitClause0]>[{built_in impl MetaSized for List<T>[TraitClause0]}, {built_in impl Sized for Global}]; // local
+    let tl: Box<List<T>[TraitClause0], Global>[{built_in impl MetaSized for List<T>[TraitClause0]}, {built_in impl Sized for Global}, impl_Allocator_for_Global]; // local
     let mut _4: T; // anonymous local
     let mut _5: List<T>[TraitClause0]; // anonymous local
+    let mut _6: bool; // anonymous local
+    let mut _7: T; // anonymous local
+    let mut _8: List<T>[TraitClause0]; // anonymous local
+    let mut _9: (T, List<T>[TraitClause0]); // anonymous local
 
+    check l := List<T>[TraitClause0]
     storage_live(_0)
+    check _0 :< (T, List<T>[TraitClause0]) (modulo loans and bottoms)
+    storage_live(_6)
+    _6 = const false
+    check _6 := bool
+    _6 = const true
     match l {
         List::Cons => {
         },
         _ => {
+            check l := List<T>[TraitClause0]::Nil { .. }
+            check l :< List<T>[TraitClause0] (modulo loans and bottoms)
+            check _0 := ∅
+            check _6 := bool
             panic(core::panicking::panic)
-            ↳⚡ conditional_drop[impl_Destruct_for_List::drop_glue<'3, T>[TraitClause0]] l
-                ↳⚡ storage_dead(l)
-                    unwind_terminate
+            ↳⚡ check _0 := ∅
+                check l := List<T>[TraitClause0]::Nil { .. }
+                check _6 := bool
+                set _0 :< (T, List<T>[TraitClause0])?
+                check _0 :< (T, List<T>[TraitClause0]) (modulo loans and bottoms)
+                set l :< ⊥
+                check l :< List<T>[TraitClause0] (modulo loans and bottoms)
+                set tl :< ⊥
+                check _0 := (T, List<T>[TraitClause0])?
+                check l := ⊥
+                check tl := ⊥
+                check _6 := bool
+                storage_dead(_6)
                 storage_dead(l)
+                storage_dead(tl)
+                storage_dead(_0)
                 unwind_continue
         },
     }
+    check l := List<T>[TraitClause0]::Cons { .. }
+    check l :< List<T>[TraitClause0] (modulo loans and bottoms)
+    check _0 := ∅
+    check _6 := bool
     storage_live(hd)
     hd = move (l as variant List::Cons)._0
+    check l := List<T>[TraitClause0]::Cons { _0: ∅, .. }
+    check l :< List<T>[TraitClause0] (modulo loans and bottoms)
+    check hd := T
     storage_live(tl)
     tl = move (l as variant List::Cons)._1
+    check l := List<T>[TraitClause0]::Cons { _0: ∅, _1: ∅, .. }
+    check l :< List<T>[TraitClause0] (modulo loans and bottoms)
+    check tl := Box<List<T>[TraitClause0], Global>[{built_in impl MetaSized for List<T>[TraitClause0]}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
     storage_live(_4)
     _4 = move hd
+    check hd := ∅
+    check _4 := T
     storage_live(_5)
     _5 = move (*tl)
-    _0 = (move _4, move _5)
-    conditional_drop[impl_Destruct_for_List::drop_glue<'2, T>[TraitClause0]] _5
-    ↳⚡ conditional_drop[{built_in impl Destruct for T}::drop_glue<'5>] _4
-        ↳⚡ storage_dead(l)
-            unwind_terminate
-        conditional_drop[impl_Destruct_for_Box::drop_glue<'7, List<T>[TraitClause0], Global>[{built_in impl MetaSized for List<T>[TraitClause0]}, {built_in impl Sized for Global}]] tl
-        ↳⚡ storage_dead(l)
-            unwind_terminate
-        conditional_drop[{built_in impl Destruct for T}::drop_glue<'9>] hd
-        ↳⚡ storage_dead(l)
-            unwind_terminate
-        conditional_drop[impl_Destruct_for_List::drop_glue<'3, T>[TraitClause0]] l
-        ↳⚡ storage_dead(l)
-            unwind_terminate
-        storage_dead(l)
-        unwind_continue
+    check tl := Box<List<T>[TraitClause0], Global>[{built_in impl MetaSized for List<T>[TraitClause0]}, {built_in impl Sized for Global}, impl_Allocator_for_Global] { 0: ∅, .. }
+    check _5 := List<T>[TraitClause0]
+    storage_live(_7)
+    _7 = noretag move _4
+    check _4 := ∅
+    check _7 := T
+    storage_live(_8)
+    _8 = noretag move _5
+    check _5 := ∅
+    check _8 := List<T>[TraitClause0]
+    storage_live(_9)
+    _9 = (move _7, move _8)
+    check _7 := ∅
+    check _8 := ∅
+    check _9 := (T, List<T>[TraitClause0])
+    storage_dead(_7)
+    storage_dead(_8)
+    _0 = noretag move _9
+    check _9 := ∅
+    check _0 := (T, List<T>[TraitClause0])
+    check _0 :< (T, List<T>[TraitClause0]) (modulo loans and bottoms)
+    storage_dead(_9)
     storage_dead(_5)
-    conditional_drop[{built_in impl Destruct for T}::drop_glue<'4>] _4
-    ↳⚡ conditional_drop[impl_Destruct_for_Box::drop_glue<'7, List<T>[TraitClause0], Global>[{built_in impl MetaSized for List<T>[TraitClause0]}, {built_in impl Sized for Global}]] tl
-        ↳⚡ storage_dead(l)
-            unwind_terminate
-        conditional_drop[{built_in impl Destruct for T}::drop_glue<'9>] hd
-        ↳⚡ storage_dead(l)
-            unwind_terminate
-        conditional_drop[impl_Destruct_for_List::drop_glue<'3, T>[TraitClause0]] l
-        ↳⚡ storage_dead(l)
-            unwind_terminate
-        storage_dead(l)
-        unwind_continue
     storage_dead(_4)
-    conditional_drop[impl_Destruct_for_Box::drop_glue<'6, List<T>[TraitClause0], Global>[{built_in impl MetaSized for List<T>[TraitClause0]}, {built_in impl Sized for Global}]] tl
-    ↳⚡ conditional_drop[{built_in impl Destruct for T}::drop_glue<'9>] hd
-        ↳⚡ storage_dead(l)
-            unwind_terminate
-        conditional_drop[impl_Destruct_for_List::drop_glue<'3, T>[TraitClause0]] l
-        ↳⚡ storage_dead(l)
-            unwind_terminate
+    drop_empty_box tl
+    ↳⚡ check tl := ⊥
+        check _0 := (T, List<T>[TraitClause0])
+        check l := List<T>[TraitClause0]::Cons { _0: ∅, _1: ∅, .. }
+        check hd := ∅
+        check _6 := bool
+        set _0 :< (T, List<T>[TraitClause0])?
+        check _0 :< (T, List<T>[TraitClause0]) (modulo loans and bottoms)
+        set l :< ⊥
+        check l :< List<T>[TraitClause0] (modulo loans and bottoms)
+        check _0 := (T, List<T>[TraitClause0])?
+        check l := ⊥
+        check tl := ⊥
+        check _6 := bool
+        storage_dead(_6)
         storage_dead(l)
+        storage_dead(tl)
+        storage_dead(_0)
         unwind_continue
+    check tl := ⊥
+    check _0 := (T, List<T>[TraitClause0])
+    check l := List<T>[TraitClause0]::Cons { _0: ∅, _1: ∅, .. }
+    check hd := ∅
+    check _6 := bool
     storage_dead(tl)
-    conditional_drop[{built_in impl Destruct for T}::drop_glue<'8>] hd
-    ↳⚡ conditional_drop[impl_Destruct_for_List::drop_glue<'3, T>[TraitClause0]] l
-        ↳⚡ storage_dead(l)
-            unwind_terminate
-        storage_dead(l)
-        unwind_continue
     storage_dead(hd)
-    conditional_drop[impl_Destruct_for_List::drop_glue<'10, T>[TraitClause0]] l
-    ↳⚡ storage_dead(l)
-        unwind_continue
+    storage_dead(_6)
     storage_dead(l)
     return
 }
@@ -703,9 +1861,13 @@ where
 pub fn test_char() -> char
 {
     let mut _0: char; // return
+        where _0 :< char (modulo loans and bottoms);
 
     storage_live(_0)
+    check _0 :< char (modulo loans and bottoms)
     _0 = const 'a'
+    check _0 := char
+    check _0 :< char (modulo loans and bottoms)
     return
 }
 
@@ -715,7 +1877,7 @@ where
     TraitClause0: (T: Sized),
 {
   Leaf { _0: T },
-  Node { _0: T, _1: NodeElem<T>[TraitClause0], _2: Box<Tree<T>[TraitClause0]>[{built_in impl MetaSized for Tree<T>[TraitClause0]}, {built_in impl Sized for Global}] },
+  Node { _0: T, _1: NodeElem<T>[TraitClause0], _2: Box<Tree<T>[TraitClause0], Global>[{built_in impl MetaSized for Tree<T>[TraitClause0]}, {built_in impl Sized for Global}, impl_Allocator_for_Global] },
 }
 
 // Full name: test_crate::NodeElem
@@ -723,7 +1885,7 @@ pub enum NodeElem<T>
 where
     TraitClause0: (T: Sized),
 {
-  Cons { _0: Box<Tree<T>[TraitClause0]>[{built_in impl MetaSized for Tree<T>[TraitClause0]}, {built_in impl Sized for Global}], _1: Box<NodeElem<T>[TraitClause0]>[{built_in impl MetaSized for NodeElem<T>[TraitClause0]}, {built_in impl Sized for Global}] },
+  Cons { _0: Box<Tree<T>[TraitClause0], Global>[{built_in impl MetaSized for Tree<T>[TraitClause0]}, {built_in impl Sized for Global}, impl_Allocator_for_Global], _1: Box<NodeElem<T>[TraitClause0], Global>[{built_in impl MetaSized for NodeElem<T>[TraitClause0]}, {built_in impl Sized for Global}, impl_Allocator_for_Global] },
   Nil,
 }
 
@@ -731,40 +1893,210 @@ where
 pub fn even(x: u32) -> bool
 {
     let mut _0: bool; // return
+        where _0 :< bool (modulo loans and bottoms);
     let x: u32; // arg #1
+        where x :< u32 (modulo loans and bottoms);
     let mut _2: bool; // anonymous local
     let mut _3: u32; // anonymous local
     let mut _4: u32; // anonymous local
     let mut _5: u32; // anonymous local
-    let mut _6: u32; // anonymous local
+    let mut _6: (u32, bool); // anonymous local
+    let mut _7: u32; // anonymous local
+    let mut _8: bool; // anonymous local
+    let mut _9: bool; // anonymous local
+    let mut _10: (u32, bool); // anonymous local
+    let mut _11: u32; // anonymous local
+    let mut _12: bool; // anonymous local
+    let mut _13: u32; // anonymous local
+    let mut _14: bool; // anonymous local
+    let mut _15: u32; // anonymous local
 
+    check x := u32
     storage_live(_0)
+    check _0 :< bool (modulo loans and bottoms)
     storage_live(_6)
     storage_live(_2)
     storage_live(_3)
     _3 = copy x
-    _2 = move _3 == const 0u32
-    if move _2 {
+    check _3 := u32
+    storage_live(_7)
+    _7 = noretag move _3
+    check _3 := ∅
+    check _7 := u32
+    storage_live(_8)
+    _8 = move _7 == const 0u32
+    check _7 := ∅
+    check _8 := bool
+    storage_dead(_7)
+    _2 = noretag move _8
+    check _8 := ∅
+    check _2 := bool
+    storage_dead(_8)
+    storage_live(_9)
+    _9 = noretag move _2
+    check _2 := ∅
+    check _9 := bool
+    if move _9 {
+        check _9 := ∅
+        check _0 := ∅
+        check x := u32
+        check _2 := ∅
+        check _3 := ∅
+        check _6 := ∅
+        storage_dead(_9)
+        check _0 := ∅
+        check x := u32
+        check _2 := ∅
+        check _3 := ∅
+        check _6 := ∅
+        storage_dead(_3)
+        _0 = const true
+        check _0 := bool
+        check _0 :< bool (modulo loans and bottoms)
+        set _6 :< (∅, ∅)?
     } else {
+        check _9 := ∅
+        check _0 := ∅
+        check x := u32
+        check _2 := ∅
+        check _3 := ∅
+        check _6 := ∅
+        storage_dead(_9)
+        check _0 := ∅
+        check x := u32
+        check _2 := ∅
+        check _3 := ∅
+        check _6 := ∅
         storage_dead(_3)
         storage_live(_4)
         storage_live(_5)
         _5 = copy x
-        _6 = copy _5 panic.- const 1u32
-        _4 = move _6
-        storage_dead(_5)
-        _0 = odd(move _4)
-        ↳⚡ storage_dead(_6)
+        check _5 := u32
+        storage_live(_10)
+        storage_live(_11)
+        _11 = noretag copy _5
+        check _11 := u32
+        _10 = sub_with_overflow<u32>[{built_in impl Sized for u32}, impl_Copy_for_u32](move _11, const 1u32)
+        ↳⚡ check _11 := ∅
+            check _0 := ∅
+            check x := u32
+            check _2 := ∅
+            check _4 := ∅
+            check _5 := u32
+            check _6 := ∅
+            check _10 := ∅
+            undefined_behavior
+        check _10 := (u32, bool)
+        check _11 := ∅
+        check _0 := ∅
+        check x := u32
+        check _2 := ∅
+        check _4 := ∅
+        check _5 := u32
+        check _6 := ∅
+        _6 = noretag move _10
+        check _10 := ∅
+        check _6 := (u32, bool)
+        storage_dead(_10)
+        storage_dead(_11)
+        check _0 := ∅
+        check x := u32
+        check _2 := ∅
+        check _4 := ∅
+        check _5 := u32
+        check _6 := (u32, bool)
+        storage_live(_12)
+        _12 = noretag move _6._1
+        check _6 := (u32, ∅)
+        check _12 := bool
+        storage_live(_13)
+        _13 = noretag move _5
+        check _5 := ∅
+        check _13 := u32
+        assert(move _12 == false) (overflow) else panic
+        ↳⚡ check _12 := ∅
+            check _13 := ∅
+            check _0 := ∅
+            check x := u32
+            check _2 := ∅
+            check _4 := ∅
+            check _5 := ∅
+            check _6 := (u32, ∅)
+            storage_dead(_6)
             storage_dead(x)
+            storage_dead(_13)
+            storage_dead(_12)
+            storage_dead(_5)
+            storage_dead(_4)
+            storage_dead(_2)
+            storage_dead(_0)
             unwind_continue
+        check _12 := ∅
+        check _13 := ∅
+        check _0 := ∅
+        check x := u32
+        check _2 := ∅
+        check _4 := ∅
+        check _5 := ∅
+        check _6 := (u32, ∅)
+        storage_dead(_12)
+        storage_dead(_13)
+        check _0 := ∅
+        check x := u32
+        check _2 := ∅
+        check _4 := ∅
+        check _5 := ∅
+        check _6 := (u32, ∅)
+        _4 = move _6._0
+        check _6 := (∅, ∅)
+        check _4 := u32
+        storage_dead(_5)
+        storage_live(_14)
+        storage_live(_15)
+        _15 = noretag move _4
+        check _4 := ∅
+        check _15 := u32
+        _14 = odd(move _15)
+        ↳⚡ check _15 := ∅
+            check _0 := ∅
+            check x := u32
+            check _2 := ∅
+            check _4 := ∅
+            check _6 := (∅, ∅)
+            check _14 := ∅
+            storage_dead(_6)
+            storage_dead(x)
+            storage_dead(_15)
+            storage_dead(_14)
+            storage_dead(_4)
+            storage_dead(_2)
+            storage_dead(_0)
+            unwind_continue
+        check _14 := bool
+        check _15 := ∅
+        check _0 := ∅
+        check x := u32
+        check _2 := ∅
+        check _4 := ∅
+        check _6 := (∅, ∅)
+        _0 = noretag move _14
+        check _14 := ∅
+        check _0 := bool
+        check _0 :< bool (modulo loans and bottoms)
+        storage_dead(_14)
+        storage_dead(_15)
+        check _0 := bool
+        check x := u32
+        check _2 := ∅
+        check _4 := ∅
+        check _6 := (∅, ∅)
         storage_dead(_4)
-        storage_dead(_2)
-        storage_dead(_6)
-        storage_dead(x)
-        return
+        set _6 :< (∅, ∅)?
     }
-    storage_dead(_3)
-    _0 = const true
+    check _0 := bool
+    check x := u32
+    check _2 := ∅
+    check _6 := (∅, ∅)?
     storage_dead(_2)
     storage_dead(_6)
     storage_dead(x)
@@ -775,40 +2107,210 @@ pub fn even(x: u32) -> bool
 pub fn odd(x: u32) -> bool
 {
     let mut _0: bool; // return
+        where _0 :< bool (modulo loans and bottoms);
     let x: u32; // arg #1
+        where x :< u32 (modulo loans and bottoms);
     let mut _2: bool; // anonymous local
     let mut _3: u32; // anonymous local
     let mut _4: u32; // anonymous local
     let mut _5: u32; // anonymous local
-    let mut _6: u32; // anonymous local
+    let mut _6: (u32, bool); // anonymous local
+    let mut _7: u32; // anonymous local
+    let mut _8: bool; // anonymous local
+    let mut _9: bool; // anonymous local
+    let mut _10: (u32, bool); // anonymous local
+    let mut _11: u32; // anonymous local
+    let mut _12: bool; // anonymous local
+    let mut _13: u32; // anonymous local
+    let mut _14: bool; // anonymous local
+    let mut _15: u32; // anonymous local
 
+    check x := u32
     storage_live(_0)
+    check _0 :< bool (modulo loans and bottoms)
     storage_live(_6)
     storage_live(_2)
     storage_live(_3)
     _3 = copy x
-    _2 = move _3 == const 0u32
-    if move _2 {
+    check _3 := u32
+    storage_live(_7)
+    _7 = noretag move _3
+    check _3 := ∅
+    check _7 := u32
+    storage_live(_8)
+    _8 = move _7 == const 0u32
+    check _7 := ∅
+    check _8 := bool
+    storage_dead(_7)
+    _2 = noretag move _8
+    check _8 := ∅
+    check _2 := bool
+    storage_dead(_8)
+    storage_live(_9)
+    _9 = noretag move _2
+    check _2 := ∅
+    check _9 := bool
+    if move _9 {
+        check _9 := ∅
+        check _0 := ∅
+        check x := u32
+        check _2 := ∅
+        check _3 := ∅
+        check _6 := ∅
+        storage_dead(_9)
+        check _0 := ∅
+        check x := u32
+        check _2 := ∅
+        check _3 := ∅
+        check _6 := ∅
+        storage_dead(_3)
+        _0 = const false
+        check _0 := bool
+        check _0 :< bool (modulo loans and bottoms)
+        set _6 :< (∅, ∅)?
     } else {
+        check _9 := ∅
+        check _0 := ∅
+        check x := u32
+        check _2 := ∅
+        check _3 := ∅
+        check _6 := ∅
+        storage_dead(_9)
+        check _0 := ∅
+        check x := u32
+        check _2 := ∅
+        check _3 := ∅
+        check _6 := ∅
         storage_dead(_3)
         storage_live(_4)
         storage_live(_5)
         _5 = copy x
-        _6 = copy _5 panic.- const 1u32
-        _4 = move _6
-        storage_dead(_5)
-        _0 = even(move _4)
-        ↳⚡ storage_dead(_6)
+        check _5 := u32
+        storage_live(_10)
+        storage_live(_11)
+        _11 = noretag copy _5
+        check _11 := u32
+        _10 = sub_with_overflow<u32>[{built_in impl Sized for u32}, impl_Copy_for_u32](move _11, const 1u32)
+        ↳⚡ check _11 := ∅
+            check _0 := ∅
+            check x := u32
+            check _2 := ∅
+            check _4 := ∅
+            check _5 := u32
+            check _6 := ∅
+            check _10 := ∅
+            undefined_behavior
+        check _10 := (u32, bool)
+        check _11 := ∅
+        check _0 := ∅
+        check x := u32
+        check _2 := ∅
+        check _4 := ∅
+        check _5 := u32
+        check _6 := ∅
+        _6 = noretag move _10
+        check _10 := ∅
+        check _6 := (u32, bool)
+        storage_dead(_10)
+        storage_dead(_11)
+        check _0 := ∅
+        check x := u32
+        check _2 := ∅
+        check _4 := ∅
+        check _5 := u32
+        check _6 := (u32, bool)
+        storage_live(_12)
+        _12 = noretag move _6._1
+        check _6 := (u32, ∅)
+        check _12 := bool
+        storage_live(_13)
+        _13 = noretag move _5
+        check _5 := ∅
+        check _13 := u32
+        assert(move _12 == false) (overflow) else panic
+        ↳⚡ check _12 := ∅
+            check _13 := ∅
+            check _0 := ∅
+            check x := u32
+            check _2 := ∅
+            check _4 := ∅
+            check _5 := ∅
+            check _6 := (u32, ∅)
+            storage_dead(_6)
             storage_dead(x)
+            storage_dead(_13)
+            storage_dead(_12)
+            storage_dead(_5)
+            storage_dead(_4)
+            storage_dead(_2)
+            storage_dead(_0)
             unwind_continue
+        check _12 := ∅
+        check _13 := ∅
+        check _0 := ∅
+        check x := u32
+        check _2 := ∅
+        check _4 := ∅
+        check _5 := ∅
+        check _6 := (u32, ∅)
+        storage_dead(_12)
+        storage_dead(_13)
+        check _0 := ∅
+        check x := u32
+        check _2 := ∅
+        check _4 := ∅
+        check _5 := ∅
+        check _6 := (u32, ∅)
+        _4 = move _6._0
+        check _6 := (∅, ∅)
+        check _4 := u32
+        storage_dead(_5)
+        storage_live(_14)
+        storage_live(_15)
+        _15 = noretag move _4
+        check _4 := ∅
+        check _15 := u32
+        _14 = even(move _15)
+        ↳⚡ check _15 := ∅
+            check _0 := ∅
+            check x := u32
+            check _2 := ∅
+            check _4 := ∅
+            check _6 := (∅, ∅)
+            check _14 := ∅
+            storage_dead(_6)
+            storage_dead(x)
+            storage_dead(_15)
+            storage_dead(_14)
+            storage_dead(_4)
+            storage_dead(_2)
+            storage_dead(_0)
+            unwind_continue
+        check _14 := bool
+        check _15 := ∅
+        check _0 := ∅
+        check x := u32
+        check _2 := ∅
+        check _4 := ∅
+        check _6 := (∅, ∅)
+        _0 = noretag move _14
+        check _14 := ∅
+        check _0 := bool
+        check _0 :< bool (modulo loans and bottoms)
+        storage_dead(_14)
+        storage_dead(_15)
+        check _0 := bool
+        check x := u32
+        check _2 := ∅
+        check _4 := ∅
+        check _6 := (∅, ∅)
         storage_dead(_4)
-        storage_dead(_2)
-        storage_dead(_6)
-        storage_dead(x)
-        return
+        set _6 :< (∅, ∅)?
     }
-    storage_dead(_3)
-    _0 = const false
+    check _0 := bool
+    check x := u32
+    check _2 := ∅
+    check _6 := (∅, ∅)?
     storage_dead(_2)
     storage_dead(_6)
     storage_dead(x)
@@ -819,38 +2321,274 @@ pub fn odd(x: u32) -> bool
 pub fn test_even_odd()
 {
     let mut _0: (); // return
-    let mut _1: bool; // anonymous local
+        where _0 :< () (modulo loans and bottoms);
+    let _1: (); // anonymous local
     let mut _2: bool; // anonymous local
-    let mut _3: bool; // anonymous local
+    let _3: (); // anonymous local
     let mut _4: bool; // anonymous local
+    let _5: (); // anonymous local
+    let mut _6: bool; // anonymous local
+    let _7: (); // anonymous local
+    let mut _8: bool; // anonymous local
+    let mut _9: (); // anonymous local
+    let mut _10: bool; // anonymous local
+    let mut _11: bool; // anonymous local
+    let mut _12: bool; // anonymous local
+    let mut _13: bool; // anonymous local
+    let mut _14: bool; // anonymous local
+    let mut _15: bool; // anonymous local
+    let mut _16: bool; // anonymous local
+    let mut _17: bool; // anonymous local
 
     storage_live(_0)
-    _0 = ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_9)
+    _9 = ()
+    check _9 := ()
+    _0 = noretag move _9
+    check _9 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_9)
     storage_live(_1)
-    _1 = even(const 0u32)
-    ↳⚡ unwind_continue
-    assert(move _1 == true) else panic(core::panicking::panic)
-    ↳⚡ unwind_continue
-    storage_dead(_1)
     storage_live(_2)
-    _2 = even(const 4u32)
-    ↳⚡ unwind_continue
-    assert(move _2 == true) else panic(core::panicking::panic)
-    ↳⚡ unwind_continue
+    storage_live(_10)
+    _10 = even(const 0u32)
+    ↳⚡ check _0 := ()
+        check _1 := ∅
+        check _2 := ∅
+        check _10 := ∅
+        storage_dead(_10)
+        storage_dead(_2)
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    check _10 := bool
+    check _0 := ()
+    check _1 := ∅
+    check _2 := ∅
+    _2 = noretag move _10
+    check _10 := ∅
+    check _2 := bool
+    storage_dead(_10)
+    check _0 := ()
+    check _1 := ∅
+    check _2 := bool
+    storage_live(_11)
+    _11 = noretag move _2
+    check _2 := ∅
+    check _11 := bool
+    if move _11 {
+    } else {
+        check _11 := ∅
+        check _0 := ()
+        check _1 := ∅
+        check _2 := ∅
+        storage_dead(_11)
+        check _0 := ()
+        check _1 := ∅
+        check _2 := ∅
+        panic(core::panicking::panic)
+        ↳⚡ check _0 := ()
+            check _1 := ∅
+            check _2 := ∅
+            storage_dead(_2)
+            storage_dead(_1)
+            storage_dead(_0)
+            unwind_continue
+    }
+    check _11 := ∅
+    check _0 := ()
+    check _1 := ∅
+    check _2 := ∅
+    storage_dead(_11)
+    check _0 := ()
+    check _1 := ∅
+    check _2 := ∅
+    _1 = const ()
+    check _1 := ()
     storage_dead(_2)
+    storage_dead(_1)
     storage_live(_3)
-    _3 = odd(const 1u32)
-    ↳⚡ unwind_continue
-    assert(move _3 == true) else panic(core::panicking::panic)
-    ↳⚡ unwind_continue
-    storage_dead(_3)
     storage_live(_4)
-    _4 = odd(const 5u32)
-    ↳⚡ unwind_continue
-    assert(move _4 == true) else panic(core::panicking::panic)
-    ↳⚡ unwind_continue
+    storage_live(_12)
+    _12 = even(const 4u32)
+    ↳⚡ check _0 := ()
+        check _3 := ∅
+        check _4 := ∅
+        check _12 := ∅
+        storage_dead(_12)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_0)
+        unwind_continue
+    check _12 := bool
+    check _0 := ()
+    check _3 := ∅
+    check _4 := ∅
+    _4 = noretag move _12
+    check _12 := ∅
+    check _4 := bool
+    storage_dead(_12)
+    check _0 := ()
+    check _3 := ∅
+    check _4 := bool
+    storage_live(_13)
+    _13 = noretag move _4
+    check _4 := ∅
+    check _13 := bool
+    if move _13 {
+    } else {
+        check _13 := ∅
+        check _0 := ()
+        check _3 := ∅
+        check _4 := ∅
+        storage_dead(_13)
+        check _0 := ()
+        check _3 := ∅
+        check _4 := ∅
+        panic(core::panicking::panic)
+        ↳⚡ check _0 := ()
+            check _3 := ∅
+            check _4 := ∅
+            storage_dead(_4)
+            storage_dead(_3)
+            storage_dead(_0)
+            unwind_continue
+    }
+    check _13 := ∅
+    check _0 := ()
+    check _3 := ∅
+    check _4 := ∅
+    storage_dead(_13)
+    check _0 := ()
+    check _3 := ∅
+    check _4 := ∅
+    _3 = const ()
+    check _3 := ()
     storage_dead(_4)
-    _0 = ()
+    storage_dead(_3)
+    storage_live(_5)
+    storage_live(_6)
+    storage_live(_14)
+    _14 = odd(const 1u32)
+    ↳⚡ check _0 := ()
+        check _5 := ∅
+        check _6 := ∅
+        check _14 := ∅
+        storage_dead(_14)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_0)
+        unwind_continue
+    check _14 := bool
+    check _0 := ()
+    check _5 := ∅
+    check _6 := ∅
+    _6 = noretag move _14
+    check _14 := ∅
+    check _6 := bool
+    storage_dead(_14)
+    check _0 := ()
+    check _5 := ∅
+    check _6 := bool
+    storage_live(_15)
+    _15 = noretag move _6
+    check _6 := ∅
+    check _15 := bool
+    if move _15 {
+    } else {
+        check _15 := ∅
+        check _0 := ()
+        check _5 := ∅
+        check _6 := ∅
+        storage_dead(_15)
+        check _0 := ()
+        check _5 := ∅
+        check _6 := ∅
+        panic(core::panicking::panic)
+        ↳⚡ check _0 := ()
+            check _5 := ∅
+            check _6 := ∅
+            storage_dead(_6)
+            storage_dead(_5)
+            storage_dead(_0)
+            unwind_continue
+    }
+    check _15 := ∅
+    check _0 := ()
+    check _5 := ∅
+    check _6 := ∅
+    storage_dead(_15)
+    check _0 := ()
+    check _5 := ∅
+    check _6 := ∅
+    _5 = const ()
+    check _5 := ()
+    storage_dead(_6)
+    storage_dead(_5)
+    storage_live(_7)
+    storage_live(_8)
+    storage_live(_16)
+    _16 = odd(const 5u32)
+    ↳⚡ check _0 := ()
+        check _7 := ∅
+        check _8 := ∅
+        check _16 := ∅
+        storage_dead(_16)
+        storage_dead(_8)
+        storage_dead(_7)
+        storage_dead(_0)
+        unwind_continue
+    check _16 := bool
+    check _0 := ()
+    check _7 := ∅
+    check _8 := ∅
+    _8 = noretag move _16
+    check _16 := ∅
+    check _8 := bool
+    storage_dead(_16)
+    check _0 := ()
+    check _7 := ∅
+    check _8 := bool
+    storage_live(_17)
+    _17 = noretag move _8
+    check _8 := ∅
+    check _17 := bool
+    if move _17 {
+    } else {
+        check _17 := ∅
+        check _0 := ()
+        check _7 := ∅
+        check _8 := ∅
+        storage_dead(_17)
+        check _0 := ()
+        check _7 := ∅
+        check _8 := ∅
+        panic(core::panicking::panic)
+        ↳⚡ check _0 := ()
+            check _7 := ∅
+            check _8 := ∅
+            storage_dead(_8)
+            storage_dead(_7)
+            storage_dead(_0)
+            unwind_continue
+    }
+    check _17 := ∅
+    check _0 := ()
+    check _7 := ∅
+    check _8 := ∅
+    storage_dead(_17)
+    check _0 := ()
+    check _7 := ∅
+    check _8 := ∅
+    _7 = const ()
+    check _7 := ()
+    storage_dead(_8)
+    storage_dead(_7)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
     return
 }
 
@@ -867,12 +2605,36 @@ where
 pub fn new_tuple1() -> StructWithTuple<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}]
 {
     let mut _0: StructWithTuple<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}]; // return
+        where _0 :< StructWithTuple<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}] (modulo loans and bottoms);
     let mut _1: (u32, u32); // anonymous local
+    let mut _2: (u32, u32); // anonymous local
+    let mut _3: (u32, u32); // anonymous local
+    let mut _4: StructWithTuple<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}]; // anonymous local
 
     storage_live(_0)
+    check _0 :< StructWithTuple<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}] (modulo loans and bottoms)
     storage_live(_1)
-    _1 = (const 1u32, const 2u32)
-    _0 = StructWithTuple { p: move _1 }
+    storage_live(_2)
+    _2 = (const 1u32, const 2u32)
+    check _2 := (u32, u32)
+    _1 = noretag move _2
+    check _2 := ∅
+    check _1 := (u32, u32)
+    storage_dead(_2)
+    storage_live(_3)
+    _3 = noretag move _1
+    check _1 := ∅
+    check _3 := (u32, u32)
+    storage_live(_4)
+    _4 = StructWithTuple { p: move _3 }
+    check _3 := ∅
+    check _4 := StructWithTuple<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}]
+    storage_dead(_3)
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := StructWithTuple<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}]
+    check _0 :< StructWithTuple<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}] (modulo loans and bottoms)
+    storage_dead(_4)
     storage_dead(_1)
     return
 }
@@ -881,12 +2643,36 @@ pub fn new_tuple1() -> StructWithTuple<u32, u32>[{built_in impl Sized for u32}, 
 pub fn new_tuple2() -> StructWithTuple<i16, i16>[{built_in impl Sized for i16}, {built_in impl Sized for i16}]
 {
     let mut _0: StructWithTuple<i16, i16>[{built_in impl Sized for i16}, {built_in impl Sized for i16}]; // return
+        where _0 :< StructWithTuple<i16, i16>[{built_in impl Sized for i16}, {built_in impl Sized for i16}] (modulo loans and bottoms);
     let mut _1: (i16, i16); // anonymous local
+    let mut _2: (i16, i16); // anonymous local
+    let mut _3: (i16, i16); // anonymous local
+    let mut _4: StructWithTuple<i16, i16>[{built_in impl Sized for i16}, {built_in impl Sized for i16}]; // anonymous local
 
     storage_live(_0)
+    check _0 :< StructWithTuple<i16, i16>[{built_in impl Sized for i16}, {built_in impl Sized for i16}] (modulo loans and bottoms)
     storage_live(_1)
-    _1 = (const 1i16, const 2i16)
-    _0 = StructWithTuple { p: move _1 }
+    storage_live(_2)
+    _2 = (const 1i16, const 2i16)
+    check _2 := (i16, i16)
+    _1 = noretag move _2
+    check _2 := ∅
+    check _1 := (i16, i16)
+    storage_dead(_2)
+    storage_live(_3)
+    _3 = noretag move _1
+    check _1 := ∅
+    check _3 := (i16, i16)
+    storage_live(_4)
+    _4 = StructWithTuple { p: move _3 }
+    check _3 := ∅
+    check _4 := StructWithTuple<i16, i16>[{built_in impl Sized for i16}, {built_in impl Sized for i16}]
+    storage_dead(_3)
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := StructWithTuple<i16, i16>[{built_in impl Sized for i16}, {built_in impl Sized for i16}]
+    check _0 :< StructWithTuple<i16, i16>[{built_in impl Sized for i16}, {built_in impl Sized for i16}] (modulo loans and bottoms)
+    storage_dead(_4)
     storage_dead(_1)
     return
 }
@@ -895,12 +2681,36 @@ pub fn new_tuple2() -> StructWithTuple<i16, i16>[{built_in impl Sized for i16}, 
 pub fn new_tuple3() -> StructWithTuple<u64, i64>[{built_in impl Sized for u64}, {built_in impl Sized for i64}]
 {
     let mut _0: StructWithTuple<u64, i64>[{built_in impl Sized for u64}, {built_in impl Sized for i64}]; // return
+        where _0 :< StructWithTuple<u64, i64>[{built_in impl Sized for u64}, {built_in impl Sized for i64}] (modulo loans and bottoms);
     let mut _1: (u64, i64); // anonymous local
+    let mut _2: (u64, i64); // anonymous local
+    let mut _3: (u64, i64); // anonymous local
+    let mut _4: StructWithTuple<u64, i64>[{built_in impl Sized for u64}, {built_in impl Sized for i64}]; // anonymous local
 
     storage_live(_0)
+    check _0 :< StructWithTuple<u64, i64>[{built_in impl Sized for u64}, {built_in impl Sized for i64}] (modulo loans and bottoms)
     storage_live(_1)
-    _1 = (const 1u64, const 2i64)
-    _0 = StructWithTuple { p: move _1 }
+    storage_live(_2)
+    _2 = (const 1u64, const 2i64)
+    check _2 := (u64, i64)
+    _1 = noretag move _2
+    check _2 := ∅
+    check _1 := (u64, i64)
+    storage_dead(_2)
+    storage_live(_3)
+    _3 = noretag move _1
+    check _1 := ∅
+    check _3 := (u64, i64)
+    storage_live(_4)
+    _4 = StructWithTuple { p: move _3 }
+    check _3 := ∅
+    check _4 := StructWithTuple<u64, i64>[{built_in impl Sized for u64}, {built_in impl Sized for i64}]
+    storage_dead(_3)
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := StructWithTuple<u64, i64>[{built_in impl Sized for u64}, {built_in impl Sized for i64}]
+    check _0 :< StructWithTuple<u64, i64>[{built_in impl Sized for u64}, {built_in impl Sized for i64}] (modulo loans and bottoms)
+    storage_dead(_4)
     storage_dead(_1)
     return
 }
@@ -918,14 +2728,38 @@ where
 pub fn new_pair1() -> StructWithPair<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}]
 {
     let mut _0: StructWithPair<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}]; // return
+        where _0 :< StructWithPair<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}] (modulo loans and bottoms);
     let mut _1: Pair<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}]; // anonymous local
+    let mut _2: Pair<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}]; // anonymous local
+    let mut _3: Pair<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}]; // anonymous local
+    let mut _4: StructWithPair<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}]; // anonymous local
 
     storage_live(_0)
-    storage_live(_1)
     // This actually doesn't make rustc generate a constant...
     // I guess it only happens for tuples.
-    _1 = Pair { x: const 1u32, y: const 2u32 }
-    _0 = StructWithPair { p: move _1 }
+    check _0 :< StructWithPair<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}] (modulo loans and bottoms)
+    storage_live(_1)
+    storage_live(_2)
+    _2 = Pair { x: const 1u32, y: const 2u32 }
+    check _2 := Pair<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}]
+    _1 = noretag move _2
+    check _2 := ∅
+    check _1 := Pair<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}]
+    storage_dead(_2)
+    storage_live(_3)
+    _3 = noretag move _1
+    check _1 := ∅
+    check _3 := Pair<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}]
+    storage_live(_4)
+    _4 = StructWithPair { p: move _3 }
+    check _3 := ∅
+    check _4 := StructWithPair<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}]
+    storage_dead(_3)
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := StructWithPair<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}]
+    check _0 :< StructWithPair<u32, u32>[{built_in impl Sized for u32}, {built_in impl Sized for u32}] (modulo loans and bottoms)
+    storage_dead(_4)
     storage_dead(_1)
     return
 }
@@ -934,15 +2768,93 @@ pub fn new_pair1() -> StructWithPair<u32, u32>[{built_in impl Sized for u32}, {b
 pub fn incr<'_0>(x: &'_0 mut u32)
 {
     let mut _0: (); // return
-    let x: &'1 mut u32; // arg #1
-    let mut _2: u32; // anonymous local
+        where _0 :< () (modulo loans and bottoms);
+    let x: &'0 mut u32; // arg #1
+        where x :< &'_0 mut u32 (modulo loans and bottoms);
+    let mut _2: (u32, bool); // anonymous local
+    let mut _3: (); // anonymous local
+    let mut _4: (u32, bool); // anonymous local
+    let mut _5: u32; // anonymous local
+    let mut _6: bool; // anonymous local
+    let mut _7: u32; // anonymous local
 
+    check x := &'_0 mut u32
     storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
     storage_live(_2)
-    _0 = ()
-    _2 = copy (*x) panic.+ const 1u32
-    (*x) = move _2
-    _0 = ()
+    storage_live(_3)
+    _3 = ()
+    check _3 := ()
+    _0 = noretag move _3
+    check _3 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_3)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('0)
+    _5 = noretag copy (*x)
+    check _5 := u32
+    _4 = add_with_overflow<u32>[{built_in impl Sized for u32}, impl_Copy_for_u32](move _5, const 1u32)
+    ↳⚡ check _5 := ∅
+        check _0 := ()
+        check x := &'_0 mut u32
+        check _2 := ∅
+        check _4 := ∅
+        undefined_behavior
+    check _4 := (u32, bool)
+    check _5 := ∅
+    check _0 := ()
+    check x := &'_0 mut u32
+    check _2 := ∅
+    _2 = noretag move _4
+    check _4 := ∅
+    check _2 := (u32, bool)
+    storage_dead(_4)
+    storage_dead(_5)
+    check _0 := ()
+    check x := &'_0 mut u32
+    check _2 := (u32, bool)
+    storage_live(_6)
+    _6 = noretag move _2._1
+    check _2 := (u32, ∅)
+    check _6 := bool
+    storage_live(_7)
+    lifetime_start('0)
+    _7 = noretag copy (*x)
+    check _7 := u32
+    assert(move _6 == false) (overflow) else panic
+    ↳⚡ check _6 := ∅
+        check _7 := ∅
+        check _0 := ()
+        check x := &'_0 mut u32
+        check _2 := (u32, ∅)
+        storage_dead(_2)
+        storage_dead(x)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_0)
+        unwind_continue
+    check _6 := ∅
+    check _7 := ∅
+    check _0 := ()
+    check x := &'_0 mut u32
+    check _2 := (u32, ∅)
+    storage_dead(_6)
+    storage_dead(_7)
+    check _0 := ()
+    check x := &'_0 mut u32
+    check _2 := (u32, ∅)
+    lifetime_start('1)
+    set '1: '_0
+    set '_0: '1
+    (*x) = move _2._0
+    check _2 := (∅, ∅)
+    check x := &'_0 mut u32
+    check x :< &'1 mut u32 (modulo loans and bottoms)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
     storage_dead(_2)
     storage_dead(x)
     return
@@ -952,18 +2864,97 @@ pub fn incr<'_0>(x: &'_0 mut u32)
 pub fn read_then_incr<'_0>(x: &'_0 mut u32) -> u32
 {
     let mut _0: u32; // return
-    let x: &'1 mut u32; // arg #1
+        where _0 :< u32 (modulo loans and bottoms);
+    let x: &'0 mut u32; // arg #1
+        where x :< &'_0 mut u32 (modulo loans and bottoms);
     let r: u32; // local
-    let mut _3: u32; // anonymous local
+    let mut _3: (u32, bool); // anonymous local
+    let mut _4: (u32, bool); // anonymous local
+    let mut _5: u32; // anonymous local
+    let mut _6: bool; // anonymous local
+    let mut _7: u32; // anonymous local
 
+    check x := &'_0 mut u32
     storage_live(_0)
+    check _0 :< u32 (modulo loans and bottoms)
     storage_live(_3)
     storage_live(r)
+    lifetime_start('0)
     r = copy (*x)
+    check r := u32
     fake_read(r)
-    _3 = copy (*x) panic.+ const 1u32
-    (*x) = move _3
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('0)
+    _5 = noretag copy (*x)
+    check _5 := u32
+    _4 = add_with_overflow<u32>[{built_in impl Sized for u32}, impl_Copy_for_u32](move _5, const 1u32)
+    ↳⚡ check _5 := ∅
+        check _0 := ∅
+        check x := &'_0 mut u32
+        check r := u32
+        check _3 := ∅
+        check _4 := ∅
+        undefined_behavior
+    check _4 := (u32, bool)
+    check _5 := ∅
+    check _0 := ∅
+    check x := &'_0 mut u32
+    check r := u32
+    check _3 := ∅
+    _3 = noretag move _4
+    check _4 := ∅
+    check _3 := (u32, bool)
+    storage_dead(_4)
+    storage_dead(_5)
+    check _0 := ∅
+    check x := &'_0 mut u32
+    check r := u32
+    check _3 := (u32, bool)
+    storage_live(_6)
+    _6 = noretag move _3._1
+    check _3 := (u32, ∅)
+    check _6 := bool
+    storage_live(_7)
+    lifetime_start('0)
+    _7 = noretag copy (*x)
+    check _7 := u32
+    assert(move _6 == false) (overflow) else panic
+    ↳⚡ check _6 := ∅
+        check _7 := ∅
+        check _0 := ∅
+        check x := &'_0 mut u32
+        check r := u32
+        check _3 := (u32, ∅)
+        storage_dead(_3)
+        storage_dead(x)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(r)
+        storage_dead(_0)
+        unwind_continue
+    check _6 := ∅
+    check _7 := ∅
+    check _0 := ∅
+    check x := &'_0 mut u32
+    check r := u32
+    check _3 := (u32, ∅)
+    storage_dead(_6)
+    storage_dead(_7)
+    check _0 := ∅
+    check x := &'_0 mut u32
+    check r := u32
+    check _3 := (u32, ∅)
+    lifetime_start('1)
+    set '1: '_0
+    set '_0: '1
+    (*x) = move _3._0
+    check _3 := (∅, ∅)
+    check x := &'_0 mut u32
+    check x :< &'1 mut u32 (modulo loans and bottoms)
     _0 = copy r
+    check _0 := u32
+    check _0 :< u32 (modulo loans and bottoms)
     storage_dead(r)
     storage_dead(_3)
     storage_dead(x)

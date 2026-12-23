@@ -156,11 +156,25 @@ and assertion = {
 (** Statements that only affect borrow-checking. They are no-ops at runtime. *)
 and borrowck_statement =
   | FakeRead of place  (** Acts like a read of the place. *)
-  | SetType of place_type_constraint
-      (** Apply a constraint to this place at this point in the function. For
-          example, [x = Option::<&'static u32>::None;] emits a
-          [tmp := Option::<&'static u32>] constraint. *)
-  | SetOutlives of outlives_pred  (** Require an outlives predicate to hold. *)
+  | SetPlaceSubtype of place * ty
+      (** Change the type of the place to be [ty], after checking that subtyping
+          allows this change. Used in the borrow-checking trace and for some
+          type annotations. For example, [x = Option::<&'static u32>::None;]
+          emits a [check tmp := Option::<&'static u32>] followed by a
+          [set tmp = Option::<&'static u32>]. *)
+  | CheckType of place_type_constraint
+      (** Requires a constraint on the current type of the place to hold. *)
+  | SetOutlives of outlives_pred
+      (** Record that this outlives predicate now holds. *)
+  | CheckOutlives of outlives_pred
+      (** Require an outlives predicate to hold. *)
+  | LifetimeStart of region
+      (** Start a body-local lifetime. If the lifetime was already live, this
+          forgets it then re-starts it. In particular, we forget any
+          relationships it may have had with other lifetimes. *)
+  | LifetimeEnd of region
+      (** End a body-local lifetime. This kills any borrows tied to that
+          lifetime. *)
 
 and branch_id = (BranchId.id[@visitors.opaque])
 
@@ -360,7 +374,14 @@ and locals = {
 
 (** Borrow-checking constraint that enforces a relation between the type of the
     given place and the provided type. *)
-and place_type_constraint = { place : place; ty : ty; variance : variance }
+and place_type_constraint = {
+  place : place;  (** The place in question. *)
+  ty : ty;  (** The type to be related to the place type. *)
+  variance : variance;  (** How the place type related to the provided type. *)
+  modulo_loans_and_bottoms : bool;
+      (** Ignore loans and bottoms when relating the types, as needed for type
+          annotations. *)
+}
 
 (** A branching operation. *)
 and switch_data = {

@@ -146,15 +146,15 @@ extern "rust-call" fn impl_Fn_for_closure::call<'_0>(_1: &'_0 test_crate::BAR::{
     let _18: &'10 i32; // anonymous local
     let mut _19: Option::<Arguments::<'_>>; // anonymous local
     let mut _20: &'11 i32; // anonymous local
-    let mut _21: &'12 i32; // anonymous local
-    let mut _22: &'31 i32; // anonymous local
+    let mut _21: &'13 i32; // anonymous local
+    let mut _22: &'37 i32; // anonymous local
     let mut _23: i32; // anonymous local
 
     storage_live(_21)
     storage_live(_22)
     storage_live(_23)
     _23 = const 43i32
-    _22 = &_23
+    _22 = &'38 _23
     _21 = move _22
     storage_live(_0)
     storage_live(a)
@@ -163,10 +163,10 @@ extern "rust-call" fn impl_Fn_for_closure::call<'_0>(_1: &'_0 test_crate::BAR::{
     a = noretag move tupled_args._0
     storage_live(_4)
     storage_live(_5)
-    _5 = &a
+    _5 = &'12 a
     storage_live(_6)
     _20 = move _21
-    _6 = &(*_20)
+    _6 = &'14 (*_20)
     _4 = (move _5, move _6)
     storage_dead(_6)
     storage_dead(_5)
@@ -216,15 +216,15 @@ extern "rust-call" fn impl_Fn_for_closure::call<'_0>(_1: &'_0 test_crate::BAR::{
     _14 = move kind
     storage_live(_15)
     storage_live(_16)
-    _16 = &(*left_val)
-    _15 = &(*_16)
+    _16 = &'21 (*left_val)
+    _15 = &'22 (*_16)
     storage_live(_17)
     storage_live(_18)
-    _18 = &(*right_val)
-    _17 = &(*_18)
+    _18 = &'23 (*right_val)
+    _17 = &'24 (*_18)
     storage_live(_19)
     _19 = Option::<Arguments::<'_>>::None {  }
-    _13 = assert_failed::<i32, i32><'28, '29, '30>(move _14, move _15, move _17, move _19)
+    _13 = assert_failed::<i32, i32><'34, '35, '36>(move _14, move _15, move _17, move _19)
     ↳⚡ storage_dead(_20)
         storage_dead(_19)
         storage_dead(_18)
@@ -251,8 +251,8 @@ extern "rust-call" fn call_mut<'_0>(state: &'_0 mut test_crate::BAR::{closure}, 
     storage_live(_0)
     _0 = ()
     storage_live(_3)
-    _3 = &(*state)
-    _0 = impl_Fn_for_closure::call<'2>(move _3, move args)
+    _3 = &'2 (*state)
+    _0 = impl_Fn_for_closure::call<'3>(move _3, move args)
     ↳⚡ storage_dead(_3)
         storage_dead(args)
         storage_dead(state)
@@ -274,8 +274,8 @@ extern "rust-call" fn call_once(_1: test_crate::BAR::{closure}, _2: (i32,))
     storage_live(_0)
     storage_live(_3)
     _0 = ()
-    _3 = &mut _1
-    _0 = call_mut<'5>(move _3, move _2)
+    _3 = &'2 mut _1
+    _0 = call_mut<'6>(move _3, move _2)
     ↳⚡ storage_dead(_3)
         storage_dead(_2)
         storage_dead(_1)
@@ -354,15 +354,15 @@ extern "rust-call" fn {impl Fn<(i32,)> for test_crate::foo::{closure}::<u8>}::ca
     let _18: &'10 i32; // anonymous local
     let mut _19: Option::<Arguments::<'_>>; // anonymous local
     let mut _20: &'11 i32; // anonymous local
-    let mut _21: &'12 i32; // anonymous local
-    let mut _22: &'31 i32; // anonymous local
+    let mut _21: &'13 i32; // anonymous local
+    let mut _22: &'37 i32; // anonymous local
     let mut _23: i32; // anonymous local
 
     storage_live(_21)
     storage_live(_22)
     storage_live(_23)
     _23 = const 43i32
-    _22 = &_23
+    _22 = &'38 _23
     _21 = move _22
     storage_live(_0)
     storage_live(a)
@@ -371,10 +371,10 @@ extern "rust-call" fn {impl Fn<(i32,)> for test_crate::foo::{closure}::<u8>}::ca
     a = noretag move tupled_args._0
     storage_live(_4)
     storage_live(_5)
-    _5 = &a
+    _5 = &'12 a
     storage_live(_6)
     _20 = move _21
-    _6 = &(*_20)
+    _6 = &'14 (*_20)
     _4 = (move _5, move _6)
     storage_dead(_6)
     storage_dead(_5)
@@ -424,15 +424,15 @@ extern "rust-call" fn {impl Fn<(i32,)> for test_crate::foo::{closure}::<u8>}::ca
     _14 = move kind
     storage_live(_15)
     storage_live(_16)
-    _16 = &(*left_val)
-    _15 = &(*_16)
+    _16 = &'21 (*left_val)
+    _15 = &'22 (*_16)
     storage_live(_17)
     storage_live(_18)
-    _18 = &(*right_val)
-    _17 = &(*_18)
+    _18 = &'23 (*right_val)
+    _17 = &'24 (*_18)
     storage_live(_19)
     _19 = Option::<Arguments::<'_>>::None {  }
-    _13 = assert_failed::<i32, i32><'28, '29, '30>(move _14, move _15, move _17, move _19)
+    _13 = assert_failed::<i32, i32><'34, '35, '36>(move _14, move _15, move _17, move _19)
     ↳⚡ storage_dead(_20)
         storage_dead(_19)
         storage_dead(_18)
@@ -464,10 +464,10 @@ fn foo::<u8>()
     fake_read(c)
     storage_live(_2)
     storage_live(_3)
-    _3 = &c
+    _3 = &'2 c
     storage_live(_4)
     _4 = (const 42i32,)
-    _2 = {impl Fn<(i32,)> for test_crate::foo::{closure}::<u8>}::call::<u8><'5>(move _3, move _4)
+    _2 = {impl Fn<(i32,)> for test_crate::foo::{closure}::<u8>}::call::<u8><'6>(move _3, move _4)
     ↳⚡ unwind_continue
     storage_dead(_4)
     storage_dead(_3)
@@ -482,8 +482,8 @@ fn main()
 {
     let mut _0: (); // return
     let boo: &'7 (dyn Fn<(i32,), ImpliedClause1::ImpliedClause1::Output = ()> + '8); // local
-        where boo :< &'0 (dyn Fn<(i32,), ImpliedClause1::ImpliedClause1::Output = ()> + '1);
-        where boo := &'2 (dyn Fn<(i32,), ImpliedClause1::ImpliedClause1::Output = ()> + '3);
+        where boo :< &'0 (dyn Fn<(i32,), ImpliedClause1::ImpliedClause1::Output = ()> + '1) (modulo loans and bottoms);
+        where boo := &'2 (dyn Fn<(i32,), ImpliedClause1::ImpliedClause1::Output = ()> + '3) (modulo loans and bottoms);
     let mut _2: &'10 fn(i32); // anonymous local
     let _3: &'11 fn(i32); // anonymous local
     let _4: (); // anonymous local
@@ -493,23 +493,23 @@ fn main()
 
     storage_live(_0)
     _0 = ()
-    set '1: '0
-    set '3: '2
+    check '1: '0
+    check '3: '2
     storage_live(boo)
     storage_live(_2)
     storage_live(_3)
-    _3 = &BAR
-    _2 = &(*_3)
-    boo = unsize_cast<&'16 (dyn Fn<(i32,), ImpliedClause1::ImpliedClause1::Output = ()> + '17), &{impl Fn<(i32,)> for fn(i32)}::{vtable}::<i32, ()>>(move _2)
+    _3 = &'16 BAR
+    _2 = &'17 (*_3)
+    boo = unsize_cast<&'18 (dyn Fn<(i32,), ImpliedClause1::ImpliedClause1::Output = ()> + '19), &{impl Fn<(i32,)> for fn(i32)}::{vtable}::<i32, ()>>(move _2)
     storage_dead(_2)
     fake_read(boo)
     storage_dead(_3)
     storage_live(_4)
     storage_live(_5)
-    _5 = &(*boo) with_metadata(read boo.metadata)
+    _5 = &'21 (*boo) with_metadata(read boo.metadata)
     storage_live(_6)
     _6 = (const 42i32,)
-    _4 = Fn<(dyn Fn<(i32,), ImpliedClause1::ImpliedClause1::Output = ()> + '21), (i32,)>::call<'25>(move _5, move _6)
+    _4 = Fn<(dyn Fn<(i32,), ImpliedClause1::ImpliedClause1::Output = ()> + '24), (i32,)>::call<'28>(move _5, move _6)
     ↳⚡ unwind_continue
     storage_dead(_6)
     storage_dead(_5)

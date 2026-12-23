@@ -3,6 +3,9 @@
 //! We turn `*_1` back into the static itself and remove the temporary.
 //! This is needed to reliably tell what static accesses are unsafe (see `HasSafety`), as rustc
 //! will lower safe static access to otherwise unsafe raw pointer accesses.
+use itertools::Itertools;
+use petgraph::algo::dominators;
+use petgraph::graphmap::DiGraphMap;
 use rustc_hash::FxHashMap as HashMap;
 
 use crate::transform::TransformCtx;
@@ -32,7 +35,8 @@ impl UllbcPass for Transform {
                 let (dest, rvalue) = &st.kind.as_assign()?;
                 let local = dest
                     .as_local()
-                    .filter(|l| !body.locals.is_return_or_arg(*l))?;
+                    .filter(|l| !body.locals.is_return_or_arg(*l))
+                    .filter(|l| body.locals.locals[*l].name.is_none())?;
                 let global = match rvalue {
                     // `Ref` for non-mut statics, `Ptr` for `static mut` and extern statics
                     Rvalue::Use(Operand::Const(c), _)
@@ -72,9 +76,19 @@ impl UllbcPass for Transform {
             return;
         }
 
-        // All desugared uses of a static go through its address, i.e. all its uses
-        // are `*_static_addr` except when it is assigned to.
-        body.body.dyn_visit_in_body(|place: &Place| {
+        // Compute the dominator tree of the body.
+        let mut cfg = DiGraphMap::<_, (), rustc_hash::FxBuildHasher>::default();
+        for (block_id, block) in body.body.iter_enumerated() {
+            cfg.add_node(block_id);
+            for target in block.targets() {
+                cfg.add_edge(block_id, target, ());
+            }
+        }
+        let dominators = dominators::simple_fast(&cfg, BlockId::ZERO);
+
+        // Check that all desugared uses of a static go through its address, i.e. that all its uses
+        // are of the form `*_static_addr` except when it is assigned to.
+        body.dyn_visit_with_stmt_loc(|loc, place: &Place| {
             if let Some(local) = place.as_local()
                 && let Some(info) = statics.get_mut(&local)
             {
@@ -83,10 +97,25 @@ impl UllbcPass for Transform {
                 && let Some(local) = sub.as_local()
                 && let Some(info) = statics.get_mut(&local)
             {
-                info.derefs += 1;
+                // The code may not be borrow-checked yet, so we only keep cases where the
+                // initialization dominates every dereference.
+                // FIXME: would be cleaner to run this after borrow-check.
+                let dominated = if info.assign_loc.block == loc.block {
+                    info.assign_loc.statement < loc.statement
+                } else {
+                    dominators
+                        .dominators(loc.block)
+                        .is_some_and(|mut doms| doms.contains(&info.assign_loc.block))
+                };
+                if dominated {
+                    info.derefs += 1;
+                } else {
+                    statics.remove(&local);
+                }
             }
         });
         statics.retain(|_, info| info.uses == info.derefs + 1);
+
         if statics.is_empty() {
             return;
         }

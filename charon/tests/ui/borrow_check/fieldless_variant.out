@@ -1,0 +1,241 @@
+# Final LLBC before serialization:
+
+// Full name: core::marker::PhantomData
+#[lang_item(PhantomData)]
+pub struct PhantomData<T> {}
+
+// Full name: core::option::Option
+#[lang_item(Option)]
+#[diagnostic_item("Option")]
+pub enum Option<T> {
+  None,
+  Some { _0: T },
+}
+
+struct () {}
+
+// Full name: test_crate::return_none
+fn return_none<'a>() -> Option<&'a u32>
+{
+    let mut _0: Option<&'0 u32>; // return
+        where _0 :< Option<&'a u32> (modulo loans and bottoms);
+    let mut _1: Option<&'0 u32>; // anonymous local
+
+    lifetime_start('1)
+    set '1: 'a
+    storage_live(_0)
+    check _0 :< Option<&'1 u32> (modulo loans and bottoms)
+    storage_live(_1)
+    lifetime_start('2)
+    _1 = Option::None {  }
+    check _1 := Option<&'2 u32>::None { .. }
+    lifetime_start('0)
+    lifetime_start('3)
+    set '3: 'a
+    set '2: '3
+    _0 = noretag move _1
+    check _1 := ∅
+    check _0 := Option<&'2 u32>::None { .. }
+    check _0 :< Option<&'3 u32> (modulo loans and bottoms)
+    storage_dead(_1)
+    lifetime_start('4)
+    set '4: 'a
+    set 'a: '4
+    set _0 :< Option<&'a u32>
+    check _0 :< Option<&'4 u32> (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::takes
+fn takes<'a>(x: Option<&'a u32>) -> Option<&'a u32>
+{
+    let mut _0: Option<&'0 u32>; // return
+        where _0 :< Option<&'a u32> (modulo loans and bottoms);
+    let x: Option<&'1 u32>; // arg #1
+        where x :< Option<&'a u32> (modulo loans and bottoms);
+
+    check x := Option<&'a u32>
+    lifetime_start('2)
+    set '2: 'a
+    storage_live(_0)
+    check _0 :< Option<&'2 u32> (modulo loans and bottoms)
+    lifetime_start('1)
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('5)
+    lifetime_start('6)
+    set '4: '5
+    set '5: '4
+    set '5: '3
+    set '3: '5
+    set '3: '6
+    set '6: '3
+    set 'a: '6
+    lifetime_start('7)
+    set '7: 'a
+    set 'a: '7
+    _0 = copy x
+    check _0 := Option<&'a u32>
+    check _0 :< Option<&'7 u32> (modulo loans and bottoms)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::pass_none
+fn pass_none()
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let _1: Option<&'0 u32>; // anonymous local
+    let mut _2: Option<&'1 u32>; // anonymous local
+    let mut _3: (); // anonymous local
+    let mut _4: Option<&'1 u32>; // anonymous local
+    let mut _5: Option<&'0 u32>; // anonymous local
+    let mut _6: Option<&'1 u32>; // anonymous local
+
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_3)
+    _3 = ()
+    check _3 := ()
+    _0 = noretag move _3
+    check _3 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_3)
+    storage_live(_1)
+    storage_live(_2)
+    storage_live(_4)
+    lifetime_start('2)
+    _4 = Option::None {  }
+    check _4 := Option<&'2 u32>::None { .. }
+    lifetime_start('1)
+    _2 = noretag move _4
+    check _4 := ∅
+    check _2 := Option<&'2 u32>::None { .. }
+    storage_dead(_4)
+    storage_live(_5)
+    storage_live(_6)
+    lifetime_start('1)
+    _6 = noretag move _2
+    check _2 := ∅
+    check _6 := Option<&'2 u32>::None { .. }
+    lifetime_start('3)
+    set '2: '3
+    _5 = takes<'3>(move _6)
+    ↳⚡ check _6 := ∅
+        check _0 := ()
+        check _1 := ∅
+        check _2 := ∅
+        check _5 := ∅
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_2)
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    check _5 := Option<&'3 u32>
+    check _6 := ∅
+    check _0 := ()
+    check _1 := ∅
+    check _2 := ∅
+    lifetime_start('0)
+    _1 = noretag move _5
+    check _5 := ∅
+    check _1 := Option<&'3 u32>
+    storage_dead(_5)
+    storage_dead(_6)
+    check _0 := ()
+    check _1 := Option<&'3 u32>
+    check _2 := ∅
+    storage_dead(_2)
+    storage_dead(_1)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::phantom_data
+fn phantom_data<'a>() -> PhantomData<&'a ()>
+{
+    let mut _0: PhantomData<&'0 ()>; // return
+        where _0 :< PhantomData<&'a ()> (modulo loans and bottoms);
+    let mut _1: PhantomData<&'0 ()>; // anonymous local
+
+    lifetime_start('1)
+    set '1: 'a
+    storage_live(_0)
+    check _0 :< PhantomData<&'1 ()> (modulo loans and bottoms)
+    storage_live(_1)
+    lifetime_start('2)
+    _1 = PhantomData {  }
+    check _1 := PhantomData<&'2 ()>
+    lifetime_start('0)
+    lifetime_start('3)
+    set '3: 'a
+    set '2: '3
+    _0 = noretag move _1
+    check _1 := ∅
+    check _0 := PhantomData<&'2 ()>
+    check _0 :< PhantomData<&'3 ()> (modulo loans and bottoms)
+    storage_dead(_1)
+    lifetime_start('4)
+    set '4: 'a
+    set 'a: '4
+    set _0 :< PhantomData<&'a ()>
+    check _0 :< PhantomData<&'4 ()> (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::empty_array
+fn empty_array<'a>() -> [&'a u32; 0usize]
+{
+    let mut _0: [&'0 u32; 0usize]; // return
+        where _0 :< [&'a u32; 0usize] (modulo loans and bottoms);
+    let mut _1: [&'0 u32; 0usize]; // anonymous local
+
+    lifetime_start('1)
+    set '1: 'a
+    storage_live(_0)
+    check _0 :< [&'1 u32; 0usize] (modulo loans and bottoms)
+    storage_live(_1)
+    lifetime_start('2)
+    _1 = []
+    check _1 := [&'2 u32; 0usize]
+    lifetime_start('0)
+    lifetime_start('3)
+    set '3: 'a
+    set '2: '3
+    _0 = noretag move _1
+    check _1 := ∅
+    check _0 := [&'2 u32; 0usize]
+    check _0 :< [&'3 u32; 0usize] (modulo loans and bottoms)
+    storage_dead(_1)
+    lifetime_start('4)
+    set '4: 'a
+    set 'a: '4
+    set _0 :< [&'a u32; 0usize]
+    check _0 :< [&'4 u32; 0usize] (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::empty_array::{const}
+fn {const}() -> usize
+{
+    let mut _0: usize; // return
+        where _0 :< usize (modulo loans and bottoms);
+
+    storage_live(_0)
+    check _0 :< usize (modulo loans and bottoms)
+    _0 = const 0usize
+    check _0 := usize
+    check _0 :< usize (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::empty_array::{const}
+const {const}: usize = {const}()
+
+
+

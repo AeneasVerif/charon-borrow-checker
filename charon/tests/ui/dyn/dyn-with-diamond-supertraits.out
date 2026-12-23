@@ -163,12 +163,12 @@ fn impl_Super_i32_for_i32::super_method::{vtable_method}<'_0>(_1: &'_0 (dyn Supe
     let mut _0: i32; // return
     let mut _1: &'_0 (dyn Super<i32> + '0); // arg #1
     let mut _2: i32; // arg #2
-    let mut _3: &'_0 i32; // anonymous local
+    let mut _3: &'1 i32; // anonymous local
 
     storage_live(_0)
     storage_live(_3)
-    _3 = concretize<&'_0 i32>(move _1)
-    _0 = super_method<'_0>(move _3, move _2)
+    _3 = concretize<&'3 i32>(move _1)
+    _0 = super_method<'5>(move _3, move _2)
     ↳⚡ storage_dead(_3)
         storage_dead(_2)
         storage_dead(_1)
@@ -231,12 +231,12 @@ fn impl_Internal_for_i32::internal_method::{vtable_method}<'_0>(_1: &'_0 (dyn In
 {
     let mut _0: i32; // return
     let mut _1: &'_0 (dyn Internal<Internal = i32> + '0); // arg #1
-    let mut _2: &'_0 i32; // anonymous local
+    let mut _2: &'1 i32; // anonymous local
 
     storage_live(_0)
     storage_live(_2)
-    _2 = concretize<&'_0 i32>(move _1)
-    _0 = internal_method<'_0>(move _2)
+    _2 = concretize<&'3 i32>(move _1)
+    _0 = internal_method<'5>(move _2)
     ↳⚡ storage_dead(_2)
         storage_dead(_1)
         unwind_continue
@@ -298,12 +298,12 @@ fn impl_Left_for_i32::left_method::{vtable_method}<'_0>(_1: &'_0 (dyn Left<Impli
 {
     let mut _0: i32; // return
     let mut _1: &'_0 (dyn Left<ImpliedClause1::Internal = i32, Left = i32> + '0); // arg #1
-    let mut _2: &'_0 i32; // anonymous local
+    let mut _2: &'1 i32; // anonymous local
 
     storage_live(_0)
     storage_live(_2)
-    _2 = concretize<&'_0 i32>(move _1)
-    _0 = left_method<'_0>(move _2)
+    _2 = concretize<&'3 i32>(move _1)
+    _0 = left_method<'5>(move _2)
     ↳⚡ storage_dead(_2)
         storage_dead(_1)
         unwind_continue
@@ -370,8 +370,8 @@ fn right_method<'_0>(self: &'_0 i32) -> i32
     storage_dead(_4)
     storage_live(_6)
     storage_live(_7)
-    _7 = &(*self)
-    _6 = internal_method<'7>(move _7)
+    _7 = &'4 (*self)
+    _6 = internal_method<'8>(move _7)
     ↳⚡ storage_dead(_11)
         storage_dead(_8)
         storage_dead(_5)
@@ -384,8 +384,8 @@ fn right_method<'_0>(self: &'_0 i32) -> i32
     storage_dead(_3)
     storage_live(_9)
     storage_live(_10)
-    _10 = &(*self)
-    _9 = super_method<'11>(move _10, const 10i32)
+    _10 = &'9 (*self)
+    _9 = super_method<'13>(move _10, const 10i32)
     ↳⚡ storage_dead(_11)
         storage_dead(_8)
         storage_dead(_5)
@@ -408,12 +408,12 @@ fn impl_Right_i32_for_i32::right_method::{vtable_method}<'_0>(_1: &'_0 (dyn Righ
 {
     let mut _0: i32; // return
     let mut _1: &'_0 (dyn Right<i32, ImpliedClause1::Internal = i32, Right = i32> + '0); // arg #1
-    let mut _2: &'_0 i32; // anonymous local
+    let mut _2: &'1 i32; // anonymous local
 
     storage_live(_0)
     storage_live(_2)
-    _2 = concretize<&'_0 i32>(move _1)
-    _0 = right_method<'_0>(move _2)
+    _2 = concretize<&'3 i32>(move _1)
+    _0 = right_method<'5>(move _2)
     ↳⚡ storage_dead(_2)
         storage_dead(_1)
         unwind_continue
@@ -466,15 +466,15 @@ fn join_method<'_0>(self: &'_0 i32) -> (i32, i32)
     storage_live(_0)
     storage_live(_2)
     storage_live(_3)
-    _3 = &(*self)
-    _2 = left_method<'7>(move _3)
+    _3 = &'4 (*self)
+    _2 = left_method<'8>(move _3)
     ↳⚡ storage_dead(self)
         unwind_continue
     storage_dead(_3)
     storage_live(_4)
     storage_live(_5)
-    _5 = &(*self)
-    _4 = right_method<'11>(move _5)
+    _5 = &'9 (*self)
+    _4 = right_method<'13>(move _5)
     ↳⚡ storage_dead(self)
         unwind_continue
     storage_dead(_5)
@@ -490,12 +490,12 @@ fn impl_Join_i32_for_i32::join_method::{vtable_method}<'_0>(_1: &'_0 (dyn Join<i
 {
     let mut _0: (i32, i32); // return
     let mut _1: &'_0 (dyn Join<i32, ImpliedClause1::ImpliedClause1::Internal = i32, ImpliedClause1::ImpliedClause1::Internal = i32, ImpliedClause1::Left = i32, ImpliedClause2::Right = i32> + '0); // arg #1
-    let mut _2: &'_0 i32; // anonymous local
+    let mut _2: &'1 i32; // anonymous local
 
     storage_live(_0)
     storage_live(_2)
-    _2 = concretize<&'_0 i32>(move _1)
-    _0 = join_method<'_0>(move _2)
+    _2 = concretize<&'3 i32>(move _1)
+    _0 = join_method<'5>(move _2)
     ↳⚡ storage_dead(_2)
         storage_dead(_1)
         unwind_continue
@@ -538,42 +538,42 @@ fn main()
 {
     let mut _0: (); // return
     let v: &'7 (dyn Join<i32, ImpliedClause1::ImpliedClause1::Internal = i32, ImpliedClause1::Left = i32, ImpliedClause2::Right = i32> + '8); // local
-        where v :< &'0 (dyn Join<i32, ImpliedClause1::ImpliedClause1::Internal = i32, ImpliedClause1::Left = i32, ImpliedClause2::Right = i32> + '1);
-        where v := &'2 (dyn Join<i32, ImpliedClause1::ImpliedClause1::Internal = i32, ImpliedClause1::Left = i32, ImpliedClause2::Right = i32> + '3);
+        where v :< &'0 (dyn Join<i32, ImpliedClause1::ImpliedClause1::Internal = i32, ImpliedClause1::Left = i32, ImpliedClause2::Right = i32> + '1) (modulo loans and bottoms);
+        where v := &'2 (dyn Join<i32, ImpliedClause1::ImpliedClause1::Internal = i32, ImpliedClause1::Left = i32, ImpliedClause2::Right = i32> + '3) (modulo loans and bottoms);
     let mut _2: &'10 i32; // anonymous local
     let _3: &'11 i32; // anonymous local
     let mut _4: (i32, i32); // anonymous local
     let mut _5: &'12 (dyn Join<i32, ImpliedClause1::ImpliedClause1::Internal = i32, ImpliedClause1::Left = i32, ImpliedClause2::Right = i32> + '13); // anonymous local
     let mut _6: &'14 i32; // anonymous local
     let mut _7: &'15 i32; // anonymous local
-    let mut _8: &'26 i32; // anonymous local
+    let mut _8: &'29 i32; // anonymous local
     let mut _9: i32; // anonymous local
 
     storage_live(_7)
     storage_live(_8)
     storage_live(_9)
     _9 = const 97i32
-    _8 = &_9
+    _8 = &'30 _9
     _7 = move _8
     storage_live(_0)
     storage_live(_6)
     _0 = ()
-    set '1: '0
-    set '3: '2
+    check '1: '0
+    check '3: '2
     storage_live(v)
     storage_live(_2)
     storage_live(_3)
     _6 = move _7
-    _3 = &(*_6)
-    _2 = &(*_3)
-    v = unsize_cast<&'16 (dyn Join<i32, ImpliedClause1::ImpliedClause1::Internal = i32, ImpliedClause1::Left = i32, ImpliedClause2::Right = i32> + '17), &impl_Join_i32_for_i32::{vtable}>(move _2)
+    _3 = &'16 (*_6)
+    _2 = &'17 (*_3)
+    v = unsize_cast<&'18 (dyn Join<i32, ImpliedClause1::ImpliedClause1::Internal = i32, ImpliedClause1::Left = i32, ImpliedClause2::Right = i32> + '19), &impl_Join_i32_for_i32::{vtable}>(move _2)
     storage_dead(_2)
     fake_read(v)
     storage_dead(_3)
     storage_live(_4)
     storage_live(_5)
-    _5 = &(*v) with_metadata(read v.metadata)
-    _4 = (read (*_5.metadata).method_join_method)<'25>(move _5)
+    _5 = &'21 (*v) with_metadata(read v.metadata)
+    _4 = (read (*_5.metadata).method_join_method)<'28>(move _5)
     ↳⚡ storage_dead(_6)
         unwind_continue
     storage_dead(_5)

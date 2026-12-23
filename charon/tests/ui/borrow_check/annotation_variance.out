@@ -1,0 +1,602 @@
+# Final LLBC before serialization:
+
+// Full name: core::alloc::layout::Layout
+#[lang_item(AllocLayout)]
+pub opaque type Layout
+
+// Full name: core::alloc::AllocError
+pub struct AllocError {}
+
+struct () {}
+
+opaque type core::marker::MetaSized::{vtable}
+
+// Full name: core::marker::MetaSized
+#[fundamental]
+#[lang_item(MetaSized)]
+pub trait MetaSized<Self>
+
+// Full name: core::marker::Sized
+#[fundamental]
+#[lang_item(Sized)]
+pub trait Sized<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+// Full name: core::result::Result
+#[diagnostic_item("Result")]
+pub enum Result<T, E>
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (E: Sized),
+{
+  Ok { _0: T },
+  Err { _0: E },
+}
+
+// Full name: core::ptr::non_null::NonNull
+#[lang_item(NonNull)]
+pub opaque type NonNull<T>
+
+// Full name: core::alloc::Allocator
+pub unsafe trait Allocator<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    fn allocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    fn deallocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::alloc::Allocator::{vtable}
+}
+
+// Full name: alloc::alloc::Global
+#[lang_item(GlobalAlloc)]
+pub struct Global {}
+
+// Full name: alloc::alloc::{impl Allocator for Global}::deallocate
+#[track_caller]
+pub unsafe fn deallocate<'_0>(_1: &'_0 Global, _2: NonNull<u8>, _3: Layout)
+= <opaque>
+
+// Full name: alloc::alloc::{impl Allocator for Global}::allocate
+#[track_caller]
+pub fn allocate<'_0>(_1: &'_0 Global, _2: Layout) -> Result<NonNull<[u8]>, AllocError>[{built_in impl Sized for NonNull<[u8]>}, {built_in impl Sized for AllocError}]
+= <opaque>
+
+// Full name: alloc::alloc::{impl Allocator for Global}
+unsafe impl "impl_Allocator_for_Global" Allocator for Global {
+    proof ImpliedClause0: (Global: MetaSized) = {built_in impl MetaSized for Global}
+    fn allocate<'_0_1> = allocate<'_0_1>
+    fn deallocate<'_0_1> = deallocate<'_0_1>
+    vtable: lazy
+}
+
+// Full name: alloc::boxed::Box
+#[fundamental]
+#[lang_item(OwnedBox)]
+pub opaque type Box<T, A>
+where
+    TraitClause0: (T: MetaSized),
+    TraitClause1: (A: Sized),
+    TraitClause2: (A: Allocator),
+
+// Full name: test_crate::shorten_box
+#[charon::borrow_check(should_pass, does_pass)]
+fn shorten_box<'a>(value: Box<&'static u32, Global>[{built_in impl MetaSized for &'static u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]) -> Box<&'a u32, Global>[{built_in impl MetaSized for &'a u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+{
+    let mut _0: Box<&'0 u32, Global>[{built_in impl MetaSized for &'2 u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]; // return
+        where _0 :< Box<&'a u32, Global>[{built_in impl MetaSized for &'a u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms);
+    let value: Box<&'3 u32, Global>[{built_in impl MetaSized for &'5 u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]; // arg #1
+        where value :< Box<&'static u32, Global>[{built_in impl MetaSized for &'static u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms);
+
+    check value := Box<&'static u32, Global>[{built_in impl MetaSized for &'static u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    set '8: '6
+    set '6: '8
+    set '6: 'a
+    storage_live(_0)
+    check _0 :< Box<&'6 u32, Global>[{built_in impl MetaSized for &'8 u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('5)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('11)
+    set '11: '9
+    set '9: '11
+    set '9: 'static
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('14)
+    set '14: '12
+    set '12: '14
+    set '12: 'a
+    _0 = move value
+    check value := ∅
+    check value :< Box<&'9 u32, Global>[{built_in impl MetaSized for &'11 u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+    check _0 := Box<&'static u32, Global>[{built_in impl MetaSized for &'static u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    check _0 :< Box<&'12 u32, Global>[{built_in impl MetaSized for &'14 u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+    storage_dead(value)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('17)
+    set '17: '15
+    set '15: '17
+    set '15: 'a
+    set 'a: '15
+    set _0 :< Box<&'a u32, Global>[{built_in impl MetaSized for &'a u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    check _0 :< Box<&'15 u32, Global>[{built_in impl MetaSized for &'17 u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::cannot_lengthen_box
+#[charon::borrow_check(should_fail, does_fail)]
+fn cannot_lengthen_box<'a>(value: Box<&'a u32, Global>[{built_in impl MetaSized for &'a u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]) -> Box<&'static u32, Global>[{built_in impl MetaSized for &'static u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+{
+    let mut _0: Box<&'6 u32, Global>[{built_in impl MetaSized for &'8 u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]; // return
+        where _0 :< Box<&'static u32, Global>[{built_in impl MetaSized for &'static u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms);
+    let value: Box<&'9 u32, Global>[{built_in impl MetaSized for &'11 u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]; // arg #1
+        where value :< Box<&'a u32, Global>[{built_in impl MetaSized for &'a u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms);
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    check value := Box<&'a u32, Global>[{built_in impl MetaSized for &'a u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    lifetime_start('27)
+    lifetime_start('28)
+    lifetime_start('29)
+    set '29: '27
+    set '27: '29
+    set '27: 'static
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< Box<&'27 u32, Global>[{built_in impl MetaSized for &'29 u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('11)
+    lifetime_start('30)
+    lifetime_start('31)
+    lifetime_start('32)
+    set '32: '30
+    set '30: '32
+    set '30: 'a
+    lifetime_start('33)
+    lifetime_start('34)
+    lifetime_start('35)
+    set '35: '33
+    set '33: '35
+    set '33: 'static
+    set 'a: '33
+    _0 = move value
+    check value := ∅
+    check value :< Box<&'30 u32, Global>[{built_in impl MetaSized for &'32 u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+    check _0 := Box<&'a u32, Global>[{built_in impl MetaSized for &'a u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    check _0 :< Box<&'33 u32, Global>[{built_in impl MetaSized for &'35 u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+    storage_dead(value)
+    lifetime_start('36)
+    lifetime_start('37)
+    lifetime_start('38)
+    set '38: '36
+    set '36: '38
+    set '36: 'static
+    set _0 :< Box<&'static u32, Global>[{built_in impl MetaSized for &'static u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    check _0 :< Box<&'36 u32, Global>[{built_in impl MetaSized for &'38 u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    return
+}
+
+// Full name: test_crate::Consumer
+struct Consumer<T>
+where
+    TraitClause0: (T: Sized),
+{
+  _0: fn(T),
+}
+
+// Full name: test_crate::lengthen_consumer
+#[charon::borrow_check(should_pass, does_pass)]
+fn lengthen_consumer<'short, 'long>(value: Consumer<&'short ()>[{built_in impl Sized for &'short ()}]) -> Consumer<&'long ()>[{built_in impl Sized for &'long ()}]
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: Consumer<&'0 ()>[{built_in impl Sized for &'3 ()}]; // return
+        where _0 :< Consumer<&'long ()>[{built_in impl Sized for &'long ()}] (modulo loans and bottoms);
+    let value: Consumer<&'4 ()>[{built_in impl Sized for &'7 ()}]; // arg #1
+        where value :< Consumer<&'short ()>[{built_in impl Sized for &'short ()}] (modulo loans and bottoms);
+
+    check value := Consumer<&'short ()>[{built_in impl Sized for &'short ()}]
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('11)
+    set '10: '11
+    set '11: '10
+    set '11: '8
+    set '8: '11
+    set 'long: '8
+    storage_live(_0)
+    check _0 :< Consumer<&'8 ()>[{built_in impl Sized for &'11 ()}] (modulo loans and bottoms)
+    lifetime_start('4)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('14)
+    lifetime_start('15)
+    set '14: '15
+    set '15: '14
+    set '15: '12
+    set '12: '15
+    set 'short: '12
+    lifetime_start('16)
+    lifetime_start('17)
+    lifetime_start('18)
+    lifetime_start('19)
+    set '18: '19
+    set '19: '18
+    set '19: '16
+    set '16: '19
+    set 'long: '16
+    set '16: 'short
+    _0 = move value
+    check value := ∅
+    check value :< Consumer<&'12 ()>[{built_in impl Sized for &'15 ()}] (modulo loans and bottoms)
+    check _0 := Consumer<&'short ()>[{built_in impl Sized for &'short ()}]
+    check _0 :< Consumer<&'16 ()>[{built_in impl Sized for &'19 ()}] (modulo loans and bottoms)
+    storage_dead(value)
+    lifetime_start('20)
+    lifetime_start('21)
+    lifetime_start('22)
+    lifetime_start('23)
+    set '22: '23
+    set '23: '22
+    set '23: '20
+    set '20: '23
+    set 'long: '20
+    set '20: 'long
+    set _0 :< Consumer<&'long ()>[{built_in impl Sized for &'long ()}]
+    check _0 :< Consumer<&'20 ()>[{built_in impl Sized for &'23 ()}] (modulo loans and bottoms)
+    return
+}
+
+struct test_crate::Trait::{vtable} {
+  size: usize,
+  align: usize,
+  drop: unsafe fn<'_0_1>(&'_0_1 mut (⊥ | (dyn Trait))),
+  super_trait_0: &'static core::marker::MetaSized::{vtable},
+}
+
+// Full name: test_crate::Trait
+trait Trait<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    vtable: test_crate::Trait::{vtable}
+}
+
+// Full name: test_crate::Object
+struct Object<'a>
+where
+    Outlives0: ('a: 'a),
+{
+  field: &'a Box<(dyn Trait + 'a), Global>[{built_in impl MetaSized for (dyn Trait + 'a)}, {built_in impl Sized for Global}, impl_Allocator_for_Global],
+}
+
+// Full name: test_crate::shorten_object
+#[charon::borrow_check(should_pass, does_pass)]
+fn shorten_object<'a>(value: &'a Box<(dyn Trait + 'static), Global>[{built_in impl MetaSized for (dyn Trait + 'static)}, {built_in impl Sized for Global}, impl_Allocator_for_Global], object: Object<'a>)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let value: &'0 Box<(dyn Trait + '1), Global>[{built_in impl MetaSized for (dyn Trait + '3)}, {built_in impl Sized for Global}, impl_Allocator_for_Global]; // arg #1
+        where value :< &'a Box<(dyn Trait + 'static), Global>[{built_in impl MetaSized for (dyn Trait + 'static)}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms);
+    let mut object: Object<'4>; // arg #2
+        where object :< Object<'a> (modulo loans and bottoms);
+    let mut _3: &'5 Box<(dyn Trait + '6), Global>[{built_in impl MetaSized for (dyn Trait + '8)}, {built_in impl Sized for Global}, impl_Allocator_for_Global]; // anonymous local
+    let mut _4: (); // anonymous local
+    let mut _5: &'5 Box<(dyn Trait + '6), Global>[{built_in impl MetaSized for (dyn Trait + '8)}, {built_in impl Sized for Global}, impl_Allocator_for_Global]; // anonymous local
+
+    check value := &'a Box<(dyn Trait + 'static), Global>[{built_in impl MetaSized for (dyn Trait + 'static)}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    check object := Object<'a>
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_4)
+    _4 = ()
+    check _4 := ()
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_4)
+    storage_live(_3)
+    storage_live(_5)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('11)
+    lifetime_start('12)
+    set 'a: '12
+    _5 = &'12 (*value)
+    check _5 := &'12 Box<(dyn Trait + 'static), Global>[{built_in impl MetaSized for (dyn Trait + 'static)}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    _3 = noretag move _5
+    check _5 := ∅
+    check _3 := &'12 Box<(dyn Trait + 'static), Global>[{built_in impl MetaSized for (dyn Trait + 'static)}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    storage_dead(_5)
+    lifetime_start('5)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('13)
+    set '13: 'a
+    set 'a: '13
+    set '12: '13
+    object.field = move _3
+    check _3 := ∅
+    check object := Object<'a> { field: &'12 Box<(dyn Trait + 'static), Global>[{built_in impl MetaSized for (dyn Trait + 'static)}, {built_in impl Sized for Global}, impl_Allocator_for_Global], .. }
+    check object :< Object<'13> (modulo loans and bottoms)
+    storage_dead(_3)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(object)
+    storage_dead(value)
+    return
+}
+
+// Full name: test_crate::Constant
+trait Constant<'a, Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    const VALUE : &'a u32
+    non-dyn-compatible
+}
+
+// Full name: test_crate::{impl Constant<'a> for ()}::VALUE::{promoted_const}
+fn {promoted_const}<'a>() -> &'static u32
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'static u32 (modulo loans and bottoms);
+    let mut _1: u32; // anonymous local
+    let mut _2: &'0 u32; // anonymous local
+
+    lifetime_start('1)
+    set '1: 'static
+    storage_live(_0)
+    check _0 :< &'1 u32 (modulo loans and bottoms)
+    storage_live(_1)
+    _1 = const 22u32
+    check _1 := u32
+    storage_live(_2)
+    lifetime_start('2)
+    _2 = &'2 _1
+    check _1 := shared_loan '2 u32
+    check _2 := &'2 u32
+    lifetime_start('0)
+    lifetime_start('3)
+    set '3: 'static
+    set '2: '3
+    _0 = noretag move _2
+    check _2 := ∅
+    check _0 := &'2 u32
+    check _0 :< &'3 u32 (modulo loans and bottoms)
+    storage_dead(_2)
+    lifetime_start('4)
+    set '4: 'static
+    set _0 :< &'static u32
+    check _0 :< &'4 u32 (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::{impl Constant<'a> for ()}::VALUE::{promoted_const}
+const {promoted_const}<'a>: &'static u32 = {promoted_const}<'a>()
+
+// Full name: test_crate::{impl Constant<'a> for ()}::VALUE
+fn VALUE<'a>() -> &'a u32
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32 (modulo loans and bottoms);
+    let _1: &'1 u32; // anonymous local
+    let mut _2: &'2 u32; // anonymous local
+    let mut _3: &'1 u32; // anonymous local
+    let mut _4: &'0 u32; // anonymous local
+
+    lifetime_start('3)
+    set '3: 'a
+    storage_live(_0)
+    check _0 :< &'3 u32 (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_1)
+    lifetime_start('4)
+    _2 = const {promoted_const}<'4>
+    check _2 := &'static u32
+    storage_live(_3)
+    lifetime_start('2)
+    lifetime_start('5)
+    _3 = &'5 (*_2)
+    check _3 := &'5 u32
+    lifetime_start('1)
+    _1 = noretag move _3
+    check _3 := ∅
+    check _1 := &'5 u32
+    storage_dead(_3)
+    storage_live(_4)
+    lifetime_start('1)
+    lifetime_start('6)
+    set '5: '6
+    _4 = &'6 (*_1)
+    check _4 := &'6 u32
+    lifetime_start('0)
+    lifetime_start('7)
+    set '7: 'a
+    set '6: '7
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := &'6 u32
+    check _0 :< &'7 u32 (modulo loans and bottoms)
+    storage_dead(_4)
+    storage_dead(_1)
+    lifetime_start('8)
+    set '8: 'a
+    set 'a: '8
+    set _0 :< &'a u32
+    check _0 :< &'8 u32 (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::{impl Constant<'a> for ()}::VALUE
+const VALUE<'a>: &'a u32 = VALUE<'a>()
+
+// Full name: test_crate::{impl Constant<'a> for ()}
+impl<'a> "impl_Constant_for_unit" Constant<'a> for () {
+    proof ImpliedClause0: ((): MetaSized) = {built_in impl MetaSized for ()}
+    const VALUE = VALUE<'a>
+    non-dyn-compatible
+}
+
+// Full name: test_crate::reference_constant_pattern
+#[charon::borrow_check(should_pass, does_pass)]
+fn reference_constant_pattern()
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let value: u32; // local
+    let mut _2: &'0 u32; // anonymous local
+        where _2 :> &'static u32 (modulo loans and bottoms);
+    let mut _3: (); // anonymous local
+    let mut _4: &'0 u32; // anonymous local
+    let mut _5: u32; // anonymous local
+
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_3)
+    _3 = ()
+    check _3 := ()
+    _0 = noretag move _3
+    check _3 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_3)
+    storage_live(value)
+    value = const 22u32
+    check value := u32
+    fake_read(value)
+    lifetime_start('1)
+    storage_live(_2)
+    check _2 :< &'1 u32 (modulo loans and bottoms)
+    storage_live(_4)
+    lifetime_start('2)
+    _4 = &'2 value
+    check value := shared_loan '2 u32
+    check _4 := &'2 u32
+    lifetime_start('0)
+    lifetime_start('3)
+    set '2: '3
+    _2 = noretag move _4
+    check _4 := ∅
+    check _2 := &'2 u32
+    check _2 :< &'3 u32 (modulo loans and bottoms)
+    storage_dead(_4)
+    storage_live(_5)
+    lifetime_start('0)
+    _5 = noretag copy (*_2)
+    check _5 := u32
+    switch move _5 {
+        22u32 => {
+            check _5 := ∅
+            check _0 := ()
+            check value := shared_loan '2 u32
+            check _2 := &'2 u32
+            storage_dead(_5)
+            check _0 := ()
+            check value := shared_loan '2 u32
+            check _2 := &'2 u32
+            _0 = const ()
+            check _0 := ()
+            check _0 :< () (modulo loans and bottoms)
+        },
+        _ => {
+            check _5 := ∅
+            check _0 := ()
+            check value := shared_loan '2 u32
+            check _2 := &'2 u32
+            storage_dead(_5)
+            check _0 := ()
+            check value := shared_loan '2 u32
+            check _2 := &'2 u32
+            _0 = const ()
+            check _0 := ()
+            check _0 :< () (modulo loans and bottoms)
+        },
+    }
+    check _0 := ()
+    check value := shared_loan '2 u32
+    check _2 := &'2 u32
+    lifetime_end('2)
+    set value :< u32
+    lifetime_start('4)
+    set _2 :< ⊥
+    check _2 :< &'4 u32 (modulo loans and bottoms)
+    storage_dead(value)
+    storage_dead(_2)
+    return
+}
+
+// Full name: test_crate::higher_ranked
+fn higher_ranked<'b>(value: Box<fn<'a>(&'a u32) -> &'static u32, Global>[{built_in impl MetaSized for fn<'a>(&'a u32) -> &'static u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]) -> Box<fn<'a>(&'a u32) -> &'b u32, Global>[{built_in impl MetaSized for fn<'a>(&'a u32) -> &'b u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+{
+    let mut _0: Box<fn<'_0_1>(&'_0_1 u32) -> &'0 u32, Global>[{built_in impl MetaSized for fn<'_0_2>(&'_0_2 u32) -> &'2 u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]; // return
+        where _0 :< Box<fn<'a>(&'a u32) -> &'b u32, Global>[{built_in impl MetaSized for fn<'a>(&'a u32) -> &'b u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms);
+    let value: Box<fn<'_0_1>(&'_0_1 u32) -> &'3 u32, Global>[{built_in impl MetaSized for fn<'_0_2>(&'_0_2 u32) -> &'5 u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]; // arg #1
+        where value :< Box<fn<'a>(&'a u32) -> &'static u32, Global>[{built_in impl MetaSized for fn<'a>(&'a u32) -> &'static u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms);
+
+    check value := Box<fn<'a>(&'a u32) -> &'static u32, Global>[{built_in impl MetaSized for fn<'a>(&'a u32) -> &'static u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    set '8: '6
+    set '6: '8
+    set '6: 'b
+    storage_live(_0)
+    check _0 :< Box<fn<'_0_1>(&'_0_1 u32) -> &'6 u32, Global>[{built_in impl MetaSized for fn<'_0_2>(&'_0_2 u32) -> &'8 u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('5)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('11)
+    set '11: '9
+    set '9: '11
+    set '9: 'static
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('14)
+    set '14: '12
+    set '12: '14
+    set '12: 'b
+    _0 = move value
+    check value := ∅
+    check value :< Box<fn<'_0_1>(&'_0_1 u32) -> &'9 u32, Global>[{built_in impl MetaSized for fn<'_0_2>(&'_0_2 u32) -> &'11 u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+    check _0 := Box<fn<'a>(&'a u32) -> &'static u32, Global>[{built_in impl MetaSized for fn<'a>(&'a u32) -> &'static u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    check _0 :< Box<fn<'_0_1>(&'_0_1 u32) -> &'12 u32, Global>[{built_in impl MetaSized for fn<'_0_2>(&'_0_2 u32) -> &'14 u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+    storage_dead(value)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('17)
+    set '17: '15
+    set '15: '17
+    set '15: 'b
+    set 'b: '15
+    set _0 :< Box<fn<'a>(&'a u32) -> &'b u32, Global>[{built_in impl MetaSized for fn<'a>(&'a u32) -> &'b u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global]
+    check _0 :< Box<fn<'_0_1>(&'_0_1 u32) -> &'15 u32, Global>[{built_in impl MetaSized for fn<'_0_2>(&'_0_2 u32) -> &'17 u32}, {built_in impl Sized for Global}, impl_Allocator_for_Global] (modulo loans and bottoms)
+    return
+}
+
+
+

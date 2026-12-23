@@ -1,0 +1,148 @@
+# Final LLBC before serialization:
+
+// Full name: test_crate::Tr
+trait Tr<Self>
+
+// Full name: test_crate::Sub
+trait Sub<'b, Self>
+{
+    proof ImpliedClause0: (Self: Tr)
+    vtable: test_crate::Sub::{vtable}<'b>
+}
+
+// Full name: test_crate::Holder
+struct Holder<T>
+where
+    TraitClause0: (T: Tr),
+{
+  _0: T,
+}
+
+// Full name: test_crate::Exploit
+trait Exploit<'b, Self>
+{
+    fn extend<'a, Outlives0: (Self: 'a)>;
+    vtable: test_crate::Exploit::{vtable}<'b>
+}
+
+// Full name: test_crate::{impl Exploit<'b> for Holder<T>[TraitClause0::ImpliedClause0]}::extend
+#[charon::borrow_check(should_fail, does_fail)]
+fn impl_Exploit_for_Holder::extend<'b, 'a, T>(self: &'a Holder<T>[TraitClause0::ImpliedClause0], y: &'b i32) -> &'a i32
+where
+    TraitClause0: (T: Sub<'b>),
+    Outlives0: (T: 'a),
+{
+    let mut _0: &'1 i32; // return
+        where _0 :< &'a i32 (modulo loans and bottoms);
+    let self: &'3 Holder<T>[TraitClause0::ImpliedClause0]; // arg #1
+        where self :< &'a Holder<T>[TraitClause0::ImpliedClause0] (modulo loans and bottoms);
+    let y: &'4 i32; // arg #2
+        where y :< &'b i32 (modulo loans and bottoms);
+    let mut _3: &'1 i32; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'b: 'a")
+    check self := &'a Holder<T>[TraitClause0::ImpliedClause0]
+    check y := &'b i32
+    lifetime_start('11)
+    set '11: 'a
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< &'11 i32 (modulo loans and bottoms)
+    storage_live(_3)
+    lifetime_start('4)
+    lifetime_start('5)
+    set 'b: '5
+    _3 = &'5 (*y)
+    check _3 := &'5 i32
+    lifetime_start('1)
+    lifetime_start('12)
+    set '12: 'a
+    set '5: '12
+    _0 = noretag move _3
+    check _3 := ∅
+    check _0 := &'5 i32
+    check _0 :< &'12 i32 (modulo loans and bottoms)
+    storage_dead(_3)
+    storage_dead(y)
+    storage_dead(self)
+    lifetime_start('13)
+    set '13: 'a
+    set 'a: '13
+    set _0 :< &'a i32
+    check _0 :< &'13 i32 (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'b: 'a")
+    return
+}
+
+// Full name: test_crate::{impl Exploit<'b> for Holder<T>[TraitClause0::ImpliedClause0]}
+impl<'b, T> "impl_Exploit_for_Holder" Exploit<'b> for Holder<T>[TraitClause0::ImpliedClause0]
+where
+    TraitClause0: (T: Sub<'b>),
+{
+    fn extend<'a> = impl_Exploit_for_Holder::extend<'b, 'a, T>[TraitClause0]
+    vtable: lazy
+}
+
+// Full name: test_crate::SubSized
+trait SubSized<'b, Self>
+
+// Full name: test_crate::{impl Exploit<'b> for [T]}::extend
+#[charon::borrow_check(should_fail, does_fail)]
+fn impl_Exploit_for_slice::extend<'b, 'a, T>(self: &'a [T], y: &'b i32) -> &'a i32
+where
+    TraitClause0: (T: SubSized<'b>),
+    Outlives0: (T: 'a),
+{
+    let mut _0: &'1 i32; // return
+        where _0 :< &'a i32 (modulo loans and bottoms);
+    let self: &'3 [T]; // arg #1
+        where self :< &'a [T] (modulo loans and bottoms);
+    let y: &'4 i32; // arg #2
+        where y :< &'b i32 (modulo loans and bottoms);
+    let mut _3: &'1 i32; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'b: 'a")
+    check self := &'a [T]
+    check y := &'b i32
+    lifetime_start('11)
+    set '11: 'a
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< &'11 i32 (modulo loans and bottoms)
+    storage_live(_3)
+    lifetime_start('4)
+    lifetime_start('5)
+    set 'b: '5
+    _3 = &'5 (*y)
+    check _3 := &'5 i32
+    lifetime_start('1)
+    lifetime_start('12)
+    set '12: 'a
+    set '5: '12
+    _0 = noretag move _3
+    check _3 := ∅
+    check _0 := &'5 i32
+    check _0 :< &'12 i32 (modulo loans and bottoms)
+    storage_dead(_3)
+    storage_dead(y)
+    storage_dead(self)
+    lifetime_start('13)
+    set '13: 'a
+    set 'a: '13
+    set _0 :< &'a i32
+    check _0 :< &'13 i32 (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'b: 'a")
+    return
+}
+
+// Full name: test_crate::{impl Exploit<'b> for [T]}
+impl<'b, T> "impl_Exploit_for_slice" Exploit<'b> for [T]
+where
+    TraitClause0: (T: SubSized<'b>),
+{
+    fn extend<'a> = impl_Exploit_for_slice::extend<'b, 'a, T>[TraitClause0]
+    vtable: lazy
+}
+
+
+

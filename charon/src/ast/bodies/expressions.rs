@@ -18,6 +18,14 @@ pub enum Rvalue {
     #[cfg_attr(feature = "charon_on_charon", charon::rename("RvRef"))]
     Ref {
         place: Place,
+        lifetime: Region,
+        /// For mutable borrows, this records the type that the borrowed place will have once the
+        /// borrow ends. None for shared borrows.
+        promised: Option<Ty>,
+        /// For two-phase borrows, this records the lifetime of the initial shared borrow. Once
+        /// that shared borrow ends, the two-phase borrow transitions to a normal mutable borrow
+        /// with lifetime `lifetime`.
+        shared_for: Option<Region>,
         #[serde_state(stateless)]
         kind: BorrowKind,
         ptr_metadata: Operand,
@@ -30,8 +38,12 @@ pub enum Rvalue {
         kind: RefKind,
         ptr_metadata: Operand,
     },
-    /// Binary operations.
-    BinaryOp(BinOp, Operand, Operand),
+    /// Binary operations. The type is the type used for the operation, which may differ from the
+    /// inputs because of lifetimes: two types like `*mut &'a mut u32` and `*mut &'b mut u32` may
+    /// be compared if they admit a common supertype; the recorded type is that common supertype.
+    /// For shifts, the types may differ, so this records the lhs type which is also the output
+    /// type.
+    BinaryOp(BinOp, Ty, Operand, Operand),
     /// Unary operation (e.g. not, neg)
     UnaryOp(UnOp, Operand),
     /// An operation with no inputs.
@@ -53,12 +65,7 @@ pub enum Rvalue {
     /// ```
     /// Because we may want to plug our translation mechanism at various
     /// places, we need to take both into accounts in the translation and in
-    /// our semantics. Aggregate value initialization is easy, you might want
-    /// to have a look at expansion of `Bottom` values for explanations about the
-    /// other case.
-    ///
-    /// Remark: in case of closures, the aggregated value groups the closure id
-    /// together with its state.
+    /// our semantics.
     Aggregate(AggregateKind, Vec<Operand>),
     /// `Repeat(x, n)` creates an array containing `n` copies of `x`.
     Repeat {
@@ -224,6 +231,7 @@ pub enum NullOp {
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]
 #[derive(Serialize, Deserialize, Drive, DriveMut, DriveTwo)]
+#[derive(Hash, Ord, PartialOrd)]
 #[cfg_attr(feature = "charon_on_charon", charon::variants_prefix("B"))]
 pub enum BorrowKind {
     Shared,
@@ -312,11 +320,8 @@ pub enum AggregateKind {
     /// and the aggregate uses that variant. The `FieldId`, if present, indicates this is a union
     /// and the aggregate writes into that field. Otherwise this is a struct.
     Adt(TypeDeclRef, Option<VariantId>, Option<FieldId>),
-    /// We don't put this with the ADT cas because this is the only built-in type
-    /// with aggregates, and it is a primitive type. In particular, it makes
-    /// sense to treat it differently because it has a variable number of fields.
-    /// The third field is the proof that the element type is `Sized`; it is absent with
-    /// `--hide-marker-traits`.
+    /// An array aggregate, of length given by the constant. The third field is the proof that the
+    /// element type is `Sized`; it is absent with `--hide-marker-traits`.
     Array(Ty, ConstantExpr, Option<TraitRef>),
     /// Construct a raw pointer from a pointer value, and its metadata (can be unit, if building
     /// a thin pointer). The type is the type of the pointee.
@@ -345,6 +350,14 @@ impl Operand {
         Operand::Const(ConstantExpr::mk_unit())
     }
 
+    /// The place read by this operand, if it is not a constant.
+    pub fn place(&self) -> Option<&Place> {
+        match self {
+            Operand::Copy(place, _) | Operand::Read(place) | Operand::Move(place) => Some(place),
+            Operand::Const(_) => None,
+        }
+    }
+
     pub fn ty(&self) -> &Ty {
         match self {
             Operand::Copy(place, _) | Operand::Read(place) | Operand::Move(place) => place.ty(),
@@ -357,9 +370,29 @@ impl BorrowKind {
     pub fn mutable(x: bool) -> Self {
         if x { Self::Mut } else { Self::Shared }
     }
-
     pub fn is_mut(self) -> bool {
         matches!(self, Self::Mut | Self::TwoPhaseMut | Self::UniqueImmutable)
+    }
+
+    /// Return the weakest of two comparable borrow kinds.
+    pub fn weakest(self, other: Self) -> Option<Self> {
+        if self == other || other.is_mut() {
+            Some(self)
+        } else if self.is_mut() {
+            Some(other)
+        } else {
+            None
+        }
+    }
+    /// Return the strongest of two comparable borrow kinds.
+    pub fn strongest(self, other: Self) -> Option<Self> {
+        if self == other {
+            Some(self)
+        } else if self.is_mut() || other.is_mut() {
+            Some(Self::Mut)
+        } else {
+            None
+        }
     }
 }
 

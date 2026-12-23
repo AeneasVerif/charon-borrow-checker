@@ -221,6 +221,20 @@ impl ExprBody {
             }
         }
     }
+
+    /// Calls `dyn_visit_in_body` on all statements and terminators of this body, passing also the
+    /// current location. The terminator's location is encoded by setting `statement` to
+    /// `block.statements.len()`.
+    pub fn dyn_visit_with_stmt_loc<T: BodyVisitable>(&self, mut f: impl FnMut(StmtLoc, &T)) {
+        for (block_id, block) in self.body.iter_enumerated() {
+            for (statement, st) in block.statements.iter().enumerate() {
+                let loc = StmtLoc::new(block_id, statement);
+                st.dyn_visit_in_body(|value| f(loc, value));
+            }
+            let loc = StmtLoc::new(block_id, block.statements.len());
+            block.terminator.dyn_visit_in_body(|value| f(loc, value));
+        }
+    }
 }
 
 impl BlockData {
@@ -532,6 +546,26 @@ impl Terminator {
             | TerminatorKind::UnwindResume => {
                 smallvec![]
             }
+        }
+    }
+    pub fn targets_ignoring_unwind_mut(&mut self) -> SmallVec<[&mut BlockId; 2]> {
+        match &mut self.kind {
+            TerminatorKind::Goto { target } => smallvec![target],
+            TerminatorKind::Switch { branches, .. } => branches.iter_mut().collect(),
+            TerminatorKind::InlineAsm {
+                fallthrough,
+                labels,
+                ..
+            } => fallthrough.iter_mut().chain(labels.iter_mut()).collect(),
+            TerminatorKind::Call { target, .. }
+            | TerminatorKind::Drop { target, .. }
+            | TerminatorKind::DropEmptyBox { target, .. }
+            | TerminatorKind::Assert { target, .. } => smallvec![target],
+            TerminatorKind::Panic { .. }
+            | TerminatorKind::UndefinedBehavior
+            | TerminatorKind::UnwindTerminate
+            | TerminatorKind::Return
+            | TerminatorKind::UnwindResume => smallvec![],
         }
     }
 }

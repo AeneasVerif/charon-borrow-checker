@@ -98,13 +98,13 @@ pub fn impl_PartialEq_Enum_for_Enum::eq<'_0, '_1>(self: &'_0 Enum, other: &'_1 E
     storage_live(_0)
     storage_live(__self_discr)
     storage_live(_4)
-    _4 = &(*self)
+    _4 = &'29 (*self)
     __self_discr = @discriminant((*_4))
     storage_dead(_4)
     fake_read(__self_discr)
     storage_live(__arg1_discr)
     storage_live(_6)
-    _6 = &(*other)
+    _6 = &'34 (*other)
     __arg1_discr = @discriminant((*_6))
     storage_dead(_6)
     fake_read(__arg1_discr)
@@ -141,14 +141,14 @@ pub fn impl_PartialEq_Enum_for_Enum::eq<'_0, '_1>(self: &'_0 Enum, other: &'_1 E
             match (*_10._1) {
                 Enum::Some => {
                     storage_live(__self_0)
-                    __self_0 = &((*_10._0) as variant Enum::Some)._0
+                    __self_0 = &'52 ((*_10._0) as variant Enum::Some)._0
                     storage_live(__arg1_0)
-                    __arg1_0 = &((*_10._1) as variant Enum::Some)._0
+                    __arg1_0 = &'54 ((*_10._1) as variant Enum::Some)._0
                     storage_live(_15)
-                    _15 = &__self_0
+                    _15 = &'55 __self_0
                     storage_live(_16)
-                    _16 = &__arg1_0
-                    _0 = {impl PartialEq<&'_0 B> for &'_1 A}::eq<'55, '56, '63, '64, u8, u8>[impl_PartialEq_u8_for_u8](move _15, move _16)
+                    _16 = &'56 __arg1_0
+                    _0 = {impl PartialEq<&'_0 B> for &'_1 A}::eq<'61, '62, '69, '70, u8, u8>[impl_PartialEq_u8_for_u8](move _15, move _16)
                     ↳⚡ storage_dead(other)
                         storage_dead(self)
                         unwind_continue

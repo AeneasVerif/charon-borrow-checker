@@ -420,9 +420,10 @@ impl<'tcx> ItemTransCtx<'tcx, '_> {
                         })?;
                     let vtbl_struct = self.erase_region_binder(vtbl_struct);
                     let ty = Ty::new(TyKind::Ref(
+                        RefKind::Shared,
                         Region::Static,
                         Ty::new(TyKind::Adt(vtbl_struct)),
-                        RefKind::Shared,
+                        None,
                     ));
                     let name = format!("super_trait_{}", supertrait_counter.next().unwrap());
                     (name, ty)
@@ -632,7 +633,7 @@ impl<'tcx> ItemTransCtx<'tcx, '_> {
             let vtbl_ty = self.erase_region_binder(vtbl_ty);
             TyKind::Adt(vtbl_ty).into_ty()
         };
-        let ty = TyKind::Ref(Region::Static, vtbl_ty.clone(), RefKind::Shared).into_ty();
+        let ty = TyKind::Ref(RefKind::Shared, Region::Static, vtbl_ty.clone(), None).into_ty();
 
         let fn_trait_impl = recognize_fn_trait_impl_proof(trait_proof);
         let kind = match &trait_proof.kind {
@@ -1277,21 +1278,15 @@ impl<'tcx> ItemTransCtx<'tcx, '_> {
         // `&mut dyn Trait -> ()`
         let signature = self.drop_glue_method_sig(dyn_self.clone(), borrow_region.clone());
 
-        // `&mut T` for `impl Trait for T`
-        let target_self_ref = {
+        let target_signature = {
             let impl_trait = self.translate_trait_ref(span, &trait_pred.trait_ref)?;
-            TyKind::Ref(
-                borrow_region,
-                impl_trait.generics.types[0].clone(),
-                RefKind::Mut,
-            )
-            .into_ty()
+            self.drop_glue_method_sig(impl_trait.generics.types[0].clone(), borrow_region)
         };
 
         let body: Body = self.translate_vtable_drop_shim_body(
             span,
             &signature.inputs[0],
-            &target_self_ref,
+            &target_signature.inputs[0],
             trait_pred,
         )?;
 
@@ -1355,7 +1350,7 @@ impl<'tcx> ItemTransCtx<'tcx, '_> {
                         let rid = self.the_only_binder().closure_call_method_region.unwrap();
                         let region = Region::Var(DeBruijnVar::new_at_zero(rid));
                         let mutability = RefKind::mutable(target_kind == ClosureKind::FnMut);
-                        TyKind::Ref(region, state_ty, mutability).into_ty()
+                        TyKind::Ref(mutability, region, state_ty, None).into_ty()
                     }
                 }
             };
@@ -1398,10 +1393,19 @@ impl<'tcx> ItemTransCtx<'tcx, '_> {
             Body::Opaque
         } else {
             let fun_id = self.register_item(span, def.this(), target_item);
-            let target_fn = FnPtr::new(
-                FnPtrKind::Fun(fun_id),
-                self.outermost_binder().params.identity_args(),
-            );
+            // Instantiate the call's late-bound regions independently of the shim's.
+            let call_args = {
+                let params = &self.outermost_binder().params;
+                let mut call_args = params.identity_args();
+                for (id, param) in params.regions.iter_enumerated() {
+                    if param.late_bound {
+                        call_args.regions[id] = Region::Erased;
+                    }
+                }
+                call_args
+            };
+            let target_fn = FnPtr::new(FnPtrKind::Fun(fun_id), call_args);
+            let target_receiver = target_receiver.substitute(&target_fn.generics);
             self.translate_vtable_shim_body(
                 span,
                 &target_receiver,

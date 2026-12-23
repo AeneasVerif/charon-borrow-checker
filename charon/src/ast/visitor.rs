@@ -72,6 +72,7 @@ use derive_generic_visitor::*;
         ReprOptions,
         RuntimeChecks,
         String,
+        SymbolicVal,
         Variance,
         WithRetag,
         bool,
@@ -100,6 +101,7 @@ use derive_generic_visitor::*;
     ),
     // Types that we unconditionally explore.
     drive(
+        AdtOverride,
         AsmOperand,
         AsmTemplatePiece,
         Assert,
@@ -108,14 +110,13 @@ use derive_generic_visitor::*;
         AssocItemNames,
         AssocTypeId,
         AttributeKind,
-        BinOp,
         BinderKind,
+        BinOp,
+        BorrowckTy,
         BorrowKind,
-        BorrowckStatement,
         BuiltinAdt,
         BuiltinAssertKind,
         Byte,
-        Call,
         CastKind,
         ClosureInfo,
         ClosureKind,
@@ -138,9 +139,9 @@ use derive_generic_visitor::*;
         Ident,
         InlineAsm,
         InlineAttr,
-        IntTy,
         IntegerTy,
         IntegerValue,
+        IntTy,
         ItemByVal,
         ItemId,
         Loc,
@@ -163,6 +164,7 @@ use derive_generic_visitor::*;
         ScalarTy,
         SerializedSpan,
         Size,
+        SliceOverride,
         SpanData,
         SwitchData,
         SwitchScrutinee,
@@ -176,11 +178,11 @@ use derive_generic_visitor::*;
         UIntTy,
         UnOp,
         UnsizingMetadata,
-        VTableDecl,
-        VTableField,
         Variant,
         VariantId,
         VariantLayout,
+        VTableDecl,
+        VTableField,
         from_rustc::InlineAttr,
         llbc_ast::ExprBody,
         llbc_ast::StatementKind,
@@ -208,6 +210,8 @@ use derive_generic_visitor::*;
         AttrInfo,
         Attribute,
         Body,
+        BorrowckStatement,
+        Call,
         ConstantExpr,
         ConstantExprKind,
         DeBruijnId,
@@ -398,6 +402,7 @@ impl<K: BodyVisitable + Hash + Eq, T: BodyVisitable> BodyVisitable for SeqHashMa
         ScalarTy,
         Span,
         String,
+        SymbolicVal,
         TraitRef,
         Ty,
         TypeDeclId,
@@ -424,7 +429,6 @@ impl<K: BodyVisitable + Hash + Eq, T: BodyVisitable> BodyVisitable for SeqHashMa
         PlaceTypeConstraint,
         SwitchData,
         SwitchScrutinee,
-        llbc_ast::StatementKind,
         ullbc_ast::StatementKind,
         ullbc_ast::TerminatorKind,
         for<A: BodyVisitable, B: BodyVisitable, C: BodyVisitable> (A, B, C),
@@ -455,6 +459,7 @@ impl<K: BodyVisitable + Hash + Eq, T: BodyVisitable> BodyVisitable for SeqHashMa
         Rvalue,
         llbc_block: llbc_ast::Block,
         llbc_statement: llbc_ast::Statement,
+        llbc_statement_kind: llbc_ast::StatementKind,
         ullbc_block: ullbc_ast::BlockData,
         ullbc_block_id: ullbc_ast::BlockId,
         ullbc_statement: ullbc_ast::Statement,
@@ -739,18 +744,42 @@ mod wrappers {
 
         fn visit_ty(&mut self, ty: &Ty) -> ControlFlow<Self::Break> {
             match ty.kind() {
-                TyKind::Ref(region, inner, kind) => {
+                TyKind::Ref(kind, region, current, promised) => {
                     self.visit(region)?;
-                    match kind {
-                        RefKind::Shared => self.visit(inner)?,
-                        RefKind::Mut => self.visit_with(Variance::Invariant, inner)?,
+                    self.visit(current)?;
+                    if *kind == RefKind::Mut {
+                        self.visit_with(
+                            Variance::Contravariant,
+                            promised.as_ref().unwrap_or(current),
+                        )?;
                     }
                 }
-                TyKind::RawPtr(inner, RefKind::Shared) => self.visit(inner)?,
+                TyKind::Borrowck(BorrowckTy::Loan(region, inner, _)) => {
+                    self.visit_with(Variance::Contravariant, region)?;
+                    self.visit(inner)?;
+                }
+                TyKind::Borrowck(BorrowckTy::TwoPhaseLoan {
+                    shared_for,
+                    current,
+                    promised,
+                    wrapped,
+                }) => {
+                    self.visit(shared_for)?;
+                    self.visit(current)?;
+                    self.visit_with(Variance::Contravariant, promised)?;
+                    self.visit(wrapped)?;
+                }
+                TyKind::Borrowck(BorrowckTy::Reserved(shared_for, inner)) => {
+                    self.visit_with(Variance::Contravariant, shared_for)?;
+                    self.visit(inner)?;
+                }
+                TyKind::RawPtr(inner, RefKind::Shared)
+                | TyKind::Borrowck(BorrowckTy::MaybeMovedOut(inner)) => self.visit(inner)?,
                 TyKind::RawPtr(inner, RefKind::Mut) => {
                     self.visit_with(Variance::Invariant, inner)?;
                 }
                 TyKind::FnPtr(..)
+                | TyKind::Borrowck(BorrowckTy::AdtOverride(..) | BorrowckTy::SliceOverride(..))
                 | TyKind::Adt(..)
                 | TyKind::Array(..)
                 | TyKind::Slice(..)
@@ -763,7 +792,12 @@ mod wrappers {
                 | TyKind::PtrMetadata(..) => {
                     self.visit_inner_with(Variance::Invariant, ty)?;
                 }
-                TyKind::TypeVar(..) | TyKind::Scalar(..) | TyKind::Never | TyKind::Error(..) => {}
+                TyKind::TypeVar(..)
+                | TyKind::Scalar(..)
+                | TyKind::Never
+                | TyKind::Borrowck(BorrowckTy::MovedOut)
+                | TyKind::Borrowck(BorrowckTy::Bottom)
+                | TyKind::Error(..) => {}
             }
             Continue(())
         }

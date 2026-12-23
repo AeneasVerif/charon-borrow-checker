@@ -134,9 +134,9 @@ where
     _0 = ()
     storage_live(_2)
     storage_live(_3)
-    _3 = &mut x
-    _2 = test_crate::identity::<&_ mut _><'27, A>[{built_in impl core::marker::Sized::<&_ mut _><'27> for A}](move _3)
-    ↳⚡ conditional_drop[{built_in impl Destruct for A}::drop_glue<'39>] x
+    _3 = &'19 mut x
+    _2 = test_crate::identity::<&_ mut _><'28, A>[{built_in impl core::marker::Sized::<&_ mut _><'28> for A}](move _3)
+    ↳⚡ conditional_drop[{built_in impl Destruct for A}::drop_glue<'40>] x
         ↳⚡ unwind_terminate
         unwind_continue
     storage_dead(_3)
@@ -144,17 +144,17 @@ where
     storage_live(_4)
     storage_live(_5)
     storage_live(_6)
-    _6 = &mut x
+    _6 = &'41 mut x
     _5 = Option::Some { _0: move _6 }
     storage_dead(_6)
-    _4 = test_crate::identity::<Option<&_ mut _>><'95, A>[{built_in impl core::marker::Sized::<Option<&_ mut _>><'95> for A}](move _5)
-    ↳⚡ conditional_drop[{built_in impl Destruct for A}::drop_glue<'39>] x
+    _4 = test_crate::identity::<Option<&_ mut _>><'97, A>[{built_in impl core::marker::Sized::<Option<&_ mut _>><'97> for A}](move _5)
+    ↳⚡ conditional_drop[{built_in impl Destruct for A}::drop_glue<'40>] x
         ↳⚡ unwind_terminate
         unwind_continue
     storage_dead(_5)
     storage_dead(_4)
     _0 = ()
-    conditional_drop[{built_in impl Destruct for A}::drop_glue<'159>] x
+    conditional_drop[{built_in impl Destruct for A}::drop_glue<'161>] x
     ↳⚡ unwind_continue
     return
 }

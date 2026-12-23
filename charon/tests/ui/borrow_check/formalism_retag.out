@@ -1,0 +1,78 @@
+# Final LLBC before serialization:
+
+// Full name: test_crate::move_parent_after_child_write
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn move_parent_after_child_write<'_0>(p0: &'_0 mut u32) -> &'_0 mut u32
+{
+    let mut _0: &'1 mut u32; // return
+        where _0 :< &'_0 mut u32 (modulo loans and bottoms);
+    let p0: &'2 mut u32; // arg #1
+        where p0 :< &'_0 mut u32 (modulo loans and bottoms);
+    let mut _2: &'3 mut u32; // anonymous local
+    let p1: &'4 mut u32; // local
+    let p2: &'5 mut u32; // local
+    let mut _5: &'4 mut u32; // anonymous local
+    let mut _6: &'3 mut u32; // anonymous local
+    let mut _7: &'1 mut u32; // anonymous local
+
+    // error: BorrowCheck("cannot project a bottom")
+    check p0 := &'_0 mut u32
+    lifetime_start('14)
+    set '14: '_0
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< &'14 mut u32 (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(p1)
+    storage_live(_5)
+    lifetime_start('2)
+    lifetime_start('6)
+    lifetime_start('15)
+    set '15: '_0
+    set '_0: '15
+    _5 = &'6 mut (*p0)
+    check p0 := &'_0 mut (u32 | mut_loan '6 u32)
+    check p0 :< &'15 mut u32 (modulo loans and bottoms)
+    check _5 := &'6 mut u32
+    lifetime_start('4)
+    p1 = noretag move _5
+    check _5 := ∅
+    check p1 := &'6 mut u32
+    storage_dead(_5)
+    fake_read(p1)
+    (*p1) = const 1u32
+    storage_live(p2)
+    lifetime_end('6)
+    lifetime_start('16)
+    set '16: '_0
+    set '_0: '16
+    set p0 :< &'_0 mut u32
+    check p0 :< &'16 mut u32 (modulo loans and bottoms)
+    set p1 :< ⊥
+    lifetime_start('2)
+    lifetime_start('17)
+    set '17: '_0
+    p2 = move p0
+    check p0 := ∅
+    check p0 :< &'17 mut u32 (modulo loans and bottoms)
+    check p2 := &'_0 mut u32
+    fake_read(p2)
+    (*p1) = const 2u32
+    // error: BorrowCheck("cannot project a bottom")
+    storage_live(_6)
+    _6 = &'7 mut (*p2)
+    _2 = noretag move _6
+    storage_dead(_6)
+    storage_dead(p2)
+    storage_dead(p1)
+    storage_live(_7)
+    _7 = &'8 mut (*_2)
+    _0 = noretag move _7
+    storage_dead(_7)
+    storage_dead(_2)
+    storage_dead(p0)
+    return
+}
+
+
+

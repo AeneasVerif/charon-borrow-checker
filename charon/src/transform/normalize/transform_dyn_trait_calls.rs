@@ -133,12 +133,10 @@ fn transform_dyn_trait_call(
     if call.args.is_empty() {
         raise_error!(ctx.ctx, ctx.span, "Dyn trait call has no arguments!");
     }
-    let mut dyn_trait_place = match &call.args[0] {
-        Operand::Copy(place, _) | Operand::Read(place) | Operand::Move(place) => place.clone(),
-        Operand::Const(_) => {
-            panic!("Unexpected constant as receiver for dyn trait method call")
-        }
-    };
+    let mut dyn_trait_place = call.args[0]
+        .place()
+        .expect("Unexpected constant as receiver for dyn trait method call")
+        .clone();
 
     // Rustc may move the unsized first argument of by-value dyn call into a temporary local,
     // e.g. for `StructWithTail<dyn T>>` and `b.field.by_value()`, we get `_15 = move (*b).field; by_value(move _15)`.
@@ -146,14 +144,14 @@ fn transform_dyn_trait_call(
     // place back into the call, giving us: `by_value(move (*b).field)`.
     if let TyKind::DynTrait(..) = dyn_trait_place.ty().kind()
         && let PlaceKind::Local(local) = dyn_trait_place.kind
-        && let Some(last) = ctx.statements.last()
+        && let Some(last) = ctx.before_statements.last()
         && let StatementKind::Assign(dest, Rvalue::Use(src, _)) = &last.kind
-        && let Operand::Copy(place, _) | Operand::Read(place) | Operand::Move(place) = src
+        && let Some(place) = src.place()
         && dest.local_id() == Some(local)
     {
         call.args[0] = src.clone();
         dyn_trait_place = place.clone();
-        ctx.statements.pop();
+        ctx.before_statements.pop();
     }
 
     // `dyn Trait` has a carveout for unsized `self` types. It works by calling the method on a place
@@ -177,10 +175,9 @@ fn transform_dyn_trait_call(
             "Dyn trait receiver does not have vtable metadata"
         );
     };
-
     let receiver_vtable_ty = TyKind::Adt(receiver_vtable_ref).into_ty();
     let ptr_to_vtable_ty = Ty::new(TyKind::RawPtr(receiver_vtable_ty.clone(), RefKind::Shared));
-    let Some(receiver_ptr) = receiver_path.iter().try_fold(dyn_trait_place, |p, field| {
+    let Ok(receiver_ptr) = receiver_path.iter().try_fold(dyn_trait_place, |p, field| {
         p.project_auto_ty(&ctx.ctx.translated, ProjectionElem::Field(None, *field))
     }) else {
         raise_error!(ctx.ctx, ctx.span, "Could not project into dyn receiver");

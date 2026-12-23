@@ -170,12 +170,12 @@ fn impl_Super_i32_for_i32::super_method::{vtable_method}<'_0>(_1: &'_0 (dyn Supe
     let mut _0: i32; // return
     let mut _1: &'_0 (dyn Super<i32> + '0); // arg #1
     let mut _2: i32; // arg #2
-    let mut _3: &'_0 i32; // anonymous local
+    let mut _3: &'1 i32; // anonymous local
 
     storage_live(_0)
     storage_live(_3)
-    _3 = concretize<&'_0 i32>(move _1)
-    _0 = super_method<'_0>(move _3, move _2)
+    _3 = concretize<&'3 i32>(move _1)
+    _0 = super_method<'5>(move _3, move _2)
     ↳⚡ storage_dead(_3)
         storage_dead(_2)
         storage_dead(_1)
@@ -224,8 +224,8 @@ fn check<'_0>(self: &'_0 i32) -> bool
     storage_live(_0)
     storage_live(_2)
     storage_live(_3)
-    _3 = &(*self)
-    _2 = super_method<'6>(move _3, const 10i32)
+    _3 = &'3 (*self)
+    _2 = super_method<'7>(move _3, const 10i32)
     ↳⚡ storage_dead(self)
         unwind_continue
     storage_dead(_3)
@@ -240,12 +240,12 @@ fn impl_Checkable_i32_for_i32::check::{vtable_method}<'_0>(_1: &'_0 (dyn Checkab
 {
     let mut _0: bool; // return
     let mut _1: &'_0 (dyn Checkable<i32> + '0); // arg #1
-    let mut _2: &'_0 i32; // anonymous local
+    let mut _2: &'1 i32; // anonymous local
 
     storage_live(_0)
     storage_live(_2)
-    _2 = concretize<&'_0 i32>(move _1)
-    _0 = check<'_0>(move _2)
+    _2 = concretize<&'3 i32>(move _1)
+    _0 = check<'5>(move _2)
     ↳⚡ storage_dead(_2)
         storage_dead(_1)
         unwind_continue
@@ -345,11 +345,11 @@ where
     storage_live(_2)
     storage_live(_3)
     storage_live(_4)
-    _4 = &(*arg)
-    _3 = unsize_cast<&'12 (dyn NoParam + '13), &vtable_of(TraitClause1)>(move _4)
+    _4 = &'12 (*arg)
+    _3 = unsize_cast<&'13 (dyn NoParam + '14), &vtable_of(TraitClause1)>(move _4)
     storage_dead(_4)
-    _2 = &(*_3) with_metadata(read _3.metadata)
-    _0 = unsize_cast<&'15 (dyn NoParam + '16),  at []>(move _2)
+    _2 = &'16 (*_3) with_metadata(read _3.metadata)
+    _0 = unsize_cast<&'17 (dyn NoParam + '18),  at []>(move _2)
     storage_dead(_3)
     storage_dead(_2)
     storage_dead(arg)
@@ -391,8 +391,8 @@ where
     _3 = copy (*self) panic.+ const 1i32
     (*self) = move _3
     storage_live(_4)
-    _4 = &(*arg)
-    _0 = TraitClause1::clone<'6>(move _4)
+    _4 = &'5 (*arg)
+    _0 = TraitClause1::clone<'7>(move _4)
     ↳⚡ storage_dead(_3)
         storage_dead(arg)
         storage_dead(self)
@@ -415,12 +415,12 @@ where
     let mut _0: T; // return
     let mut _1: &'_0 mut (dyn Modifiable<T> + '0); // arg #1
     let mut _2: &'_1 T; // arg #2
-    let mut _3: &'_0 mut i32; // anonymous local
+    let mut _3: &'1 mut i32; // anonymous local
 
     storage_live(_0)
     storage_live(_3)
-    _3 = concretize<&'_0 mut i32>(move _1)
-    _0 = modify<'_0, '_1, T>[TraitClause0, TraitClause1](move _3, move _2)
+    _3 = concretize<&'3 mut i32>(move _1)
+    _0 = modify<'5, '6, T>[TraitClause0, TraitClause1](move _3, move _2)
     ↳⚡ storage_dead(_3)
         storage_dead(_2)
         storage_dead(_1)
@@ -480,8 +480,8 @@ where
     let mut _0: T; // return
     let arg: &'5 T; // arg #1
     let x: &'9 mut (dyn Modifiable<T> + '10); // local
-        where x :< &'0 mut (dyn Modifiable<T> + '1);
-        where x := &'2 mut (dyn Modifiable<T> + '3);
+        where x :< &'0 mut (dyn Modifiable<T> + '1) (modulo loans and bottoms);
+        where x := &'2 mut (dyn Modifiable<T> + '3) (modulo loans and bottoms);
     let mut _3: &'12 mut i32; // anonymous local
     let mut _4: &'13 mut i32; // anonymous local
     let mut _5: i32; // anonymous local
@@ -489,26 +489,26 @@ where
     let mut _7: &'16 T; // anonymous local
 
     storage_live(_0)
-    set T: '0
-    set T: '2
-    set '1: '0
-    set '3: '2
+    check T: '0
+    check T: '2
+    check '1: '0
+    check '3: '2
     storage_live(x)
     storage_live(_3)
     storage_live(_4)
     storage_live(_5)
     _5 = const 199i32
-    _4 = &mut _5
-    _3 = &mut (*_4)
-    x = unsize_cast<&'17 mut (dyn Modifiable<T> + '18), &impl_Modifiable_for_i32::{vtable}<T>[TraitClause0, TraitClause1]>(move _3)
+    _4 = &'17 mut _5
+    _3 = &'18 mut (*_4)
+    x = unsize_cast<&'19 mut (dyn Modifiable<T> + '20), &impl_Modifiable_for_i32::{vtable}<T>[TraitClause0, TraitClause1]>(move _3)
     storage_dead(_3)
     fake_read(x)
     storage_dead(_4)
     storage_live(_6)
-    _6 = &two-phase-mut (*x) with_metadata(read x.metadata)
+    _6 = &'22 two-phase-mut (*x) with_metadata(read x.metadata)
     storage_live(_7)
-    _7 = &(*arg)
-    _0 = (read (*_6.metadata).method_modify)<'27, '28>(move _6, move _7)
+    _7 = &'24 (*arg)
+    _0 = (read (*_6.metadata).method_modify)<'32, '33>(move _6, move _7)
     ↳⚡ storage_dead(arg)
         unwind_continue
     storage_dead(_7)
@@ -576,10 +576,10 @@ where
     _0 = ()
     storage_live(_4)
     storage_live(_5)
-    _5 = &(*self) with_metadata(read self.metadata)
+    _5 = &'10 (*self) with_metadata(read self.metadata)
     storage_live(_6)
-    _6 = &(*t32)
-    _4 = TraitClause0::ImpliedClause1::operate_on<'12, '13>(move _5, move _6)
+    _6 = &'11 (*t32)
+    _4 = TraitClause0::ImpliedClause1::operate_on<'14, '15>(move _5, move _6)
     ↳⚡ storage_dead(t64)
         storage_dead(t32)
         storage_dead(self)
@@ -589,10 +589,10 @@ where
     storage_dead(_4)
     storage_live(_7)
     storage_live(_8)
-    _8 = &(*self) with_metadata(read self.metadata)
+    _8 = &'16 (*self) with_metadata(read self.metadata)
     storage_live(_9)
-    _9 = &(*t64)
-    _7 = TraitClause0::ImpliedClause2::operate_on<'16, '17>(move _8, move _9)
+    _9 = &'17 (*t64)
+    _7 = TraitClause0::ImpliedClause2::operate_on<'20, '21>(move _8, move _9)
     ↳⚡ storage_dead(t64)
         storage_dead(t32)
         storage_dead(self)
@@ -615,13 +615,13 @@ where
     let mut _1: &'_0 (dyn Both32And64 + '0); // arg #1
     let mut _2: &'_1 i32; // arg #2
     let mut _3: &'_2 i64; // arg #3
-    let mut _4: &'_0 Self; // anonymous local
+    let mut _4: &'1 Self; // anonymous local
 
     storage_live(_0)
     _0 = ()
     storage_live(_4)
-    _4 = concretize<&'_0 Self>(move _1)
-    _0 = test_crate::Both32And64::both_operate<'_0, '_1, '_2, Self>[TraitClause0](move _4, move _2, move _3)
+    _4 = concretize<&'3 Self>(move _1)
+    _0 = test_crate::Both32And64::both_operate<'5, '6, '7, Self>[TraitClause0](move _4, move _2, move _3)
     ↳⚡ storage_dead(_4)
         storage_dead(_3)
         storage_dead(_2)
@@ -669,13 +669,13 @@ fn impl_BaseOn_i32_for_i32::operate_on::{vtable_method}<'_0, '_1>(_1: &'_0 (dyn 
     let mut _0: (); // return
     let mut _1: &'_0 (dyn BaseOn<i32> + '0); // arg #1
     let mut _2: &'_1 i32; // arg #2
-    let mut _3: &'_0 i32; // anonymous local
+    let mut _3: &'1 i32; // anonymous local
 
     storage_live(_0)
     _0 = ()
     storage_live(_3)
-    _3 = concretize<&'_0 i32>(move _1)
-    _0 = impl_BaseOn_i32_for_i32::operate_on<'_0, '_1>(move _3, move _2)
+    _3 = concretize<&'3 i32>(move _1)
+    _0 = impl_BaseOn_i32_for_i32::operate_on<'5, '6>(move _3, move _2)
     ↳⚡ storage_dead(_3)
         storage_dead(_2)
         storage_dead(_1)
@@ -752,13 +752,13 @@ fn impl_BaseOn_i64_for_i32::operate_on::{vtable_method}<'_0, '_1>(_1: &'_0 (dyn 
     let mut _0: (); // return
     let mut _1: &'_0 (dyn BaseOn<i64> + '0); // arg #1
     let mut _2: &'_1 i64; // arg #2
-    let mut _3: &'_0 i32; // anonymous local
+    let mut _3: &'1 i32; // anonymous local
 
     storage_live(_0)
     _0 = ()
     storage_live(_3)
-    _3 = concretize<&'_0 i32>(move _1)
-    _0 = impl_BaseOn_i64_for_i32::operate_on<'_0, '_1>(move _3, move _2)
+    _3 = concretize<&'3 i32>(move _1)
+    _0 = impl_BaseOn_i64_for_i32::operate_on<'5, '6>(move _3, move _2)
     ↳⚡ storage_dead(_3)
         storage_dead(_2)
         storage_dead(_1)
@@ -814,10 +814,10 @@ fn impl_Both32And64_for_i32::both_operate<'_0, '_1, '_2>(self: &'_0 i32, t32: &'
     _0 = ()
     storage_live(_4)
     storage_live(_5)
-    _5 = &(*self)
+    _5 = &'10 (*self)
     storage_live(_6)
-    _6 = &(*t32)
-    _4 = impl_BaseOn_i32_for_i32::operate_on<'12, '13>(move _5, move _6)
+    _6 = &'11 (*t32)
+    _4 = impl_BaseOn_i32_for_i32::operate_on<'14, '15>(move _5, move _6)
     ↳⚡ storage_dead(t64)
         storage_dead(t32)
         storage_dead(self)
@@ -827,10 +827,10 @@ fn impl_Both32And64_for_i32::both_operate<'_0, '_1, '_2>(self: &'_0 i32, t32: &'
     storage_dead(_4)
     storage_live(_7)
     storage_live(_8)
-    _8 = &(*self)
+    _8 = &'16 (*self)
     storage_live(_9)
-    _9 = &(*t64)
-    _7 = impl_BaseOn_i64_for_i32::operate_on<'16, '17>(move _8, move _9)
+    _9 = &'17 (*t64)
+    _7 = impl_BaseOn_i64_for_i32::operate_on<'20, '21>(move _8, move _9)
     ↳⚡ storage_dead(t64)
         storage_dead(t32)
         storage_dead(self)
@@ -933,12 +933,12 @@ fn impl_LifetimeTrait_for_i32::lifetime_method::{vtable_method}<'a, '_1>(_1: &'_
     let mut _0: &'a i32; // return
     let mut _1: &'_1 (dyn LifetimeTrait<Ty = i32> + '0); // arg #1
     let mut _2: &'a i32; // arg #2
-    let mut _3: &'_1 i32; // anonymous local
+    let mut _3: &'1 i32; // anonymous local
 
     storage_live(_0)
     storage_live(_3)
-    _3 = concretize<&'_1 i32>(move _1)
-    _0 = lifetime_method<'a, '_1>(move _3, move _2)
+    _3 = concretize<&'3 i32>(move _1)
+    _0 = lifetime_method<'5, '6>(move _3, move _2)
     ↳⚡ storage_dead(_3)
         storage_dead(_2)
         storage_dead(_1)
@@ -990,14 +990,14 @@ fn use_lifetime_trait<'a, '_1>(x: &'_1 (dyn LifetimeTrait<Ty = i32> + '_1), y: &
     storage_live(_0)
     storage_live(_3)
     storage_live(_4)
-    _4 = &(*x) with_metadata(read x.metadata)
+    _4 = &'13 (*x) with_metadata(read x.metadata)
     storage_live(_5)
-    _5 = &(*y)
-    _3 = (read (*_4.metadata).method_lifetime_method)<'20, '21>(move _4, move _5)
+    _5 = &'14 (*y)
+    _3 = (read (*_4.metadata).method_lifetime_method)<'22, '23>(move _4, move _5)
     ↳⚡ storage_dead(y)
         storage_dead(x)
         unwind_continue
-    _0 = &(*_3)
+    _0 = &'24 (*_3)
     storage_dead(_5)
     storage_dead(_4)
     storage_dead(_3)
@@ -1019,24 +1019,24 @@ fn use_alias<'_0>(x: &'_0 (dyn Both32And64 + '_0))
     let _7: &'12 i64; // anonymous local
     let mut _8: &'13 i64; // anonymous local
     let mut _9: &'14 i32; // anonymous local
-    let mut _10: &'16 i32; // anonymous local
-    let mut _11: &'17 i64; // anonymous local
-    let mut _12: &'29 i32; // anonymous local
+    let mut _10: &'17 i32; // anonymous local
+    let mut _11: &'20 i64; // anonymous local
+    let mut _12: &'34 i32; // anonymous local
     let mut _13: i32; // anonymous local
-    let mut _14: &'30 i64; // anonymous local
+    let mut _14: &'36 i64; // anonymous local
     let mut _15: i64; // anonymous local
 
     storage_live(_11)
     storage_live(_14)
     storage_live(_15)
     _15 = const 200i64
-    _14 = &_15
+    _14 = &'37 _15
     _11 = move _14
     storage_live(_10)
     storage_live(_12)
     storage_live(_13)
     _13 = const 100i32
-    _12 = &_13
+    _12 = &'35 _13
     _10 = move _12
     storage_live(_0)
     storage_live(_8)
@@ -1044,18 +1044,18 @@ fn use_alias<'_0>(x: &'_0 (dyn Both32And64 + '_0))
     _0 = ()
     storage_live(_2)
     storage_live(_3)
-    _3 = &(*x) with_metadata(read x.metadata)
+    _3 = &'16 (*x) with_metadata(read x.metadata)
     storage_live(_4)
     storage_live(_5)
     _9 = move _10
-    _5 = &(*_9)
-    _4 = &(*_5)
+    _5 = &'18 (*_9)
+    _4 = &'19 (*_5)
     storage_live(_6)
     storage_live(_7)
     _8 = move _11
-    _7 = &(*_8)
-    _6 = &(*_7)
-    _2 = (read (*_3.metadata).method_both_operate)<'26, '27, '28>(move _3, move _4, move _6)
+    _7 = &'21 (*_8)
+    _6 = &'22 (*_7)
+    _2 = (read (*_3.metadata).method_both_operate)<'31, '32, '33>(move _3, move _4, move _6)
     ↳⚡ storage_dead(_9)
         storage_dead(_8)
         storage_dead(x)
@@ -1086,15 +1086,15 @@ fn main()
 {
     let mut _0: (); // return
     let x: &'23 (dyn Checkable<i32> + '24); // local
-        where x :< &'0 (dyn Checkable<i32> + '1);
-        where x := &'2 (dyn Checkable<i32> + '3);
+        where x :< &'0 (dyn Checkable<i32> + '1) (modulo loans and bottoms);
+        where x := &'2 (dyn Checkable<i32> + '3) (modulo loans and bottoms);
     let mut _2: &'26 i32; // anonymous local
     let _3: &'27 i32; // anonymous local
     let mut _4: bool; // anonymous local
     let mut _5: &'28 (dyn Checkable<i32> + '29); // anonymous local
     let y: &'33 mut (dyn Modifiable<i32> + '34); // local
-        where y :< &'4 mut (dyn Modifiable<i32> + '5);
-        where y := &'6 mut (dyn Modifiable<i32> + '7);
+        where y :< &'4 mut (dyn Modifiable<i32> + '5) (modulo loans and bottoms);
+        where y := &'6 mut (dyn Modifiable<i32> + '7) (modulo loans and bottoms);
     let mut _7: &'36 mut i32; // anonymous local
     let mut _8: &'37 mut i32; // anonymous local
     let mut _9: i32; // anonymous local
@@ -1127,8 +1127,8 @@ fn main()
     let _36: &'69 i32; // anonymous local
     let mut _37: Option<Arguments<'78>>[{built_in impl Sized for Arguments<'78>}]; // anonymous local
     let z: &'85 (dyn NoParam + '86); // local
-        where z :< &'8 (dyn NoParam + '9);
-        where z := &'10 (dyn NoParam + '11);
+        where z :< &'8 (dyn NoParam + '9) (modulo loans and bottoms);
+        where z := &'10 (dyn NoParam + '11) (modulo loans and bottoms);
     let mut _39: &'87 (dyn NoParam + '88); // anonymous local
     let _40: &'89 (dyn NoParam + '90); // anonymous local
     let mut _41: &'91 i32; // anonymous local
@@ -1136,8 +1136,8 @@ fn main()
     let _43: (); // anonymous local
     let mut _44: &'93 (dyn NoParam + '94); // anonymous local
     let a: &'98 (dyn Both32And64 + '99); // local
-        where a :< &'12 (dyn Both32And64 + '13);
-        where a := &'14 (dyn Both32And64 + '15);
+        where a :< &'12 (dyn Both32And64 + '13) (modulo loans and bottoms);
+        where a := &'14 (dyn Both32And64 + '15) (modulo loans and bottoms);
     let mut _46: &'100 i32; // anonymous local
     let _47: &'101 i32; // anonymous local
     let _48: (); // anonymous local
@@ -1147,8 +1147,8 @@ fn main()
     let mut _52: &'107 i64; // anonymous local
     let _53: &'108 i64; // anonymous local
     let b: &'112 (dyn LifetimeTrait<Ty = i32> + '113); // local
-        where b :< &'16 (dyn LifetimeTrait<Ty = i32> + '17);
-        where b := &'18 (dyn LifetimeTrait<Ty = i32> + '19);
+        where b :< &'16 (dyn LifetimeTrait<Ty = i32> + '17) (modulo loans and bottoms);
+        where b := &'18 (dyn LifetimeTrait<Ty = i32> + '19) (modulo loans and bottoms);
     let mut _55: &'114 i32; // anonymous local
     let _56: &'115 i32; // anonymous local
     let mut _57: (&'116 i32, &'117 i32); // anonymous local
@@ -1181,38 +1181,38 @@ fn main()
     let mut _84: &'147 i32; // anonymous local
     let mut _85: &'148 i32; // anonymous local
     let mut _86: &'149 i32; // anonymous local
-    let mut _87: &'193 i32; // anonymous local
-    let mut _88: &'207 i32; // anonymous local
-    let mut _89: &'242 i32; // anonymous local
-    let mut _90: &'246 i32; // anonymous local
-    let mut _91: &'247 i64; // anonymous local
-    let mut _92: &'259 i32; // anonymous local
-    let mut _93: &'265 i32; // anonymous local
-    let mut _94: &'274 i32; // anonymous local
-    let mut _95: &'304 i32; // anonymous local
+    let mut _87: &'207 i32; // anonymous local
+    let mut _88: &'222 i32; // anonymous local
+    let mut _89: &'265 i32; // anonymous local
+    let mut _90: &'272 i32; // anonymous local
+    let mut _91: &'275 i64; // anonymous local
+    let mut _92: &'289 i32; // anonymous local
+    let mut _93: &'298 i32; // anonymous local
+    let mut _94: &'310 i32; // anonymous local
+    let mut _95: &'345 i32; // anonymous local
     let mut _96: i32; // anonymous local
-    let mut _97: &'305 i32; // anonymous local
+    let mut _97: &'347 i32; // anonymous local
     let mut _98: i32; // anonymous local
-    let mut _99: &'306 i32; // anonymous local
+    let mut _99: &'349 i32; // anonymous local
     let mut _100: i32; // anonymous local
-    let mut _101: &'307 i32; // anonymous local
+    let mut _101: &'351 i32; // anonymous local
     let mut _102: i32; // anonymous local
-    let mut _103: &'308 i32; // anonymous local
+    let mut _103: &'353 i32; // anonymous local
     let mut _104: i32; // anonymous local
-    let mut _105: &'309 i64; // anonymous local
+    let mut _105: &'355 i64; // anonymous local
     let mut _106: i64; // anonymous local
-    let mut _107: &'310 i32; // anonymous local
+    let mut _107: &'357 i32; // anonymous local
     let mut _108: i32; // anonymous local
-    let mut _109: &'311 i32; // anonymous local
+    let mut _109: &'359 i32; // anonymous local
     let mut _110: i32; // anonymous local
-    let mut _111: &'312 i32; // anonymous local
+    let mut _111: &'361 i32; // anonymous local
     let mut _112: i32; // anonymous local
 
     storage_live(_86)
     storage_live(_95)
     storage_live(_96)
     _96 = const 42i32
-    _95 = &_96
+    _95 = &'346 _96
     _86 = move _95
     storage_live(_0)
     storage_live(_77)
@@ -1225,30 +1225,30 @@ fn main()
     storage_live(_84)
     storage_live(_85)
     _0 = ()
-    set '1: '0
-    set '3: '2
-    set '5: '4
-    set '7: '6
-    set '9: '8
-    set '11: '10
-    set '13: '12
-    set '15: '14
-    set '17: '16
-    set '19: '18
+    check '1: '0
+    check '3: '2
+    check '5: '4
+    check '7: '6
+    check '9: '8
+    check '11: '10
+    check '13: '12
+    check '15: '14
+    check '17: '16
+    check '19: '18
     storage_live(x)
     storage_live(_2)
     storage_live(_3)
     _85 = move _86
-    _3 = &(*_85)
-    _2 = &(*_3)
-    x = unsize_cast<&'150 (dyn Checkable<i32> + '151), &impl_Checkable_i32_for_i32::{vtable}>(move _2)
+    _3 = &'150 (*_85)
+    _2 = &'151 (*_3)
+    x = unsize_cast<&'152 (dyn Checkable<i32> + '153), &impl_Checkable_i32_for_i32::{vtable}>(move _2)
     storage_dead(_2)
     fake_read(x)
     storage_dead(_3)
     storage_live(_4)
     storage_live(_5)
-    _5 = &(*x) with_metadata(read x.metadata)
-    _4 = (read (*_5.metadata).method_check)<'159>(move _5)
+    _5 = &'155 (*x) with_metadata(read x.metadata)
+    _4 = (read (*_5.metadata).method_check)<'162>(move _5)
     ↳⚡ storage_dead(_85)
         storage_dead(_84)
         storage_dead(_83)
@@ -1282,9 +1282,9 @@ fn main()
     storage_live(_8)
     storage_live(_9)
     _9 = const 99i32
-    _8 = &mut _9
-    _7 = &mut (*_8)
-    y = unsize_cast<&'160 mut (dyn Modifiable<i32> + '161), &impl_Modifiable_for_i32::{vtable}<i32>[{built_in impl Sized for i32}, impl_Clone_for_i32]>(move _7)
+    _8 = &'163 mut _9
+    _7 = &'164 mut (*_8)
+    y = unsize_cast<&'165 mut (dyn Modifiable<i32> + '166), &impl_Modifiable_for_i32::{vtable}<i32>[{built_in impl Sized for i32}, impl_Clone_for_i32]>(move _7)
     storage_dead(_7)
     fake_read(y)
     storage_dead(_8)
@@ -1297,8 +1297,8 @@ fn main()
     storage_live(_16)
     storage_live(_17)
     _17 = &test_crate::main::{promoted_const#18} with_metadata(const 5usize)
-    _16 = &(*_17) with_metadata(read _17.metadata)
-    _15 = to_string<'166, str>[{built_in impl MetaSized for str}, {impl#16}](move _16)
+    _16 = &'168 (*_17) with_metadata(read _17.metadata)
+    _15 = to_string<'172, str>[{built_in impl MetaSized for str}, {impl#16}](move _16)
     ↳⚡ storage_dead(_85)
         storage_dead(_84)
         storage_dead(_83)
@@ -1324,10 +1324,10 @@ fn main()
         storage_dead(kind_31)
         unwind_continue
     storage_dead(_16)
-    _14 = &_15
-    _13 = &(*_14)
-    _12 = modify_trait_object<'171, String>[{built_in impl Sized for String}, impl_Clone_for_String](move _13)
-    ↳⚡ conditional_drop[drop_glue<'172>] _15
+    _14 = &'174 _15
+    _13 = &'175 (*_14)
+    _12 = modify_trait_object<'179, String>[{built_in impl Sized for String}, impl_Clone_for_String](move _13)
+    ↳⚡ conditional_drop[drop_glue<'180>] _15
         ↳⚡ storage_dead(_85)
             storage_dead(_84)
             storage_dead(_83)
@@ -1403,10 +1403,10 @@ fn main()
         storage_dead(_32)
         storage_dead(kind_31)
         unwind_continue
-    _11 = &_12
+    _11 = &'181 _12
     storage_dead(_13)
-    _10 = is_empty<'176>(move _11)
-    ↳⚡ conditional_drop[drop_glue<'177>] _12
+    _10 = is_empty<'185>(move _11)
+    ↳⚡ conditional_drop[drop_glue<'186>] _12
         ↳⚡ storage_dead(_85)
             storage_dead(_84)
             storage_dead(_83)
@@ -1458,7 +1458,7 @@ fn main()
             storage_dead(_87)
             storage_dead(_86)
             unwind_terminate
-        conditional_drop[drop_glue<'172>] _15
+        conditional_drop[drop_glue<'180>] _15
         ↳⚡ storage_dead(_85)
             storage_dead(_84)
             storage_dead(_83)
@@ -1537,8 +1537,8 @@ fn main()
     if move _10 {
     } else {
         storage_dead(_11)
-        conditional_drop[drop_glue<'179>] _12
-        ↳⚡ conditional_drop[drop_glue<'172>] _15
+        conditional_drop[drop_glue<'188>] _12
+        ↳⚡ conditional_drop[drop_glue<'180>] _15
             ↳⚡ storage_dead(_85)
                 storage_dead(_84)
                 storage_dead(_83)
@@ -1614,7 +1614,7 @@ fn main()
             storage_dead(_32)
             storage_dead(kind_31)
             unwind_continue
-        conditional_drop[drop_glue<'181>] _15
+        conditional_drop[drop_glue<'190>] _15
         ↳⚡ storage_dead(_85)
             storage_dead(_84)
             storage_dead(_83)
@@ -1648,14 +1648,14 @@ fn main()
         storage_live(_19)
         storage_live(_20)
         storage_live(_21)
-        _21 = &two-phase-mut (*y) with_metadata(read y.metadata)
+        _21 = &'193 two-phase-mut (*y) with_metadata(read y.metadata)
         storage_live(_22)
         storage_live(_23)
         storage_live(_24)
         _24 = const 100i32
-        _23 = &mut _24
-        _22 = &(*_23)
-        _20 = (read (*_21.metadata).method_modify)<'191, '192>(move _21, move _22)
+        _23 = &'195 mut _24
+        _22 = &'196 (*_23)
+        _20 = (read (*_21.metadata).method_modify)<'204, '205>(move _21, move _22)
         ↳⚡ storage_dead(_85)
             storage_dead(_84)
             storage_dead(_83)
@@ -1684,14 +1684,14 @@ fn main()
         storage_live(_97)
         storage_live(_98)
         _98 = const 100i32
-        _97 = &_98
+        _97 = &'348 _98
         _87 = move _97
         storage_dead(_22)
         storage_dead(_21)
-        _19 = &_20
+        _19 = &'206 _20
         storage_live(_25)
         _84 = move _87
-        _25 = &(*_84)
+        _25 = &'208 (*_84)
         _18 = (move _19, move _25)
         storage_dead(_25)
         storage_dead(_19)
@@ -1716,12 +1716,12 @@ fn main()
             _32 = move kind_31
             storage_live(_33)
             storage_live(_34)
-            _34 = &(*left_val_26)
-            _33 = &(*_34)
+            _34 = &'229 (*left_val_26)
+            _33 = &'230 (*_34)
             storage_live(_35)
             storage_live(_36)
-            _36 = &(*right_val_27)
-            _35 = &(*_36)
+            _36 = &'231 (*right_val_27)
+            _35 = &'232 (*_36)
             storage_live(_37)
             _37 = Option::None {  }
             storage_dead(_112)
@@ -1781,7 +1781,7 @@ fn main()
         storage_live(_99)
         storage_live(_100)
         _100 = const 42i32
-        _99 = &_100
+        _99 = &'350 _100
         _88 = move _99
         storage_dead(_30)
         storage_dead(_29)
@@ -1798,9 +1798,9 @@ fn main()
         storage_live(_41)
         storage_live(_42)
         _83 = move _88
-        _42 = &(*_83)
-        _41 = &(*_42)
-        _40 = to_dyn_obj<'211, i32>[{built_in impl Sized for i32}, impl_NoParam_for_i32](move _41)
+        _42 = &'223 (*_83)
+        _41 = &'224 (*_42)
+        _40 = to_dyn_obj<'228, i32>[{built_in impl Sized for i32}, impl_NoParam_for_i32](move _41)
         ↳⚡ storage_dead(_85)
             storage_dead(_84)
             storage_dead(_83)
@@ -1825,8 +1825,8 @@ fn main()
             storage_dead(_32)
             storage_dead(kind_31)
             unwind_continue
-        _39 = &(*_40) with_metadata(read _40.metadata)
-        z = unsize_cast<&'232 (dyn NoParam + '233),  at []>(move _39)
+        _39 = &'253 (*_40) with_metadata(read _40.metadata)
+        z = unsize_cast<&'254 (dyn NoParam + '255),  at []>(move _39)
         storage_dead(_41)
         storage_dead(_39)
         fake_read(z)
@@ -1834,8 +1834,8 @@ fn main()
         storage_dead(_40)
         storage_live(_43)
         storage_live(_44)
-        _44 = &(*z) with_metadata(read z.metadata)
-        _43 = (read (*_44.metadata).method_dummy)<'241>(move _44)
+        _44 = &'257 (*z) with_metadata(read z.metadata)
+        _43 = (read (*_44.metadata).method_dummy)<'264>(move _44)
         ↳⚡ storage_dead(_85)
             storage_dead(_84)
             storage_dead(_83)
@@ -1864,19 +1864,19 @@ fn main()
         storage_live(_105)
         storage_live(_106)
         _106 = const 200i64
-        _105 = &_106
+        _105 = &'356 _106
         _91 = move _105
         storage_live(_90)
         storage_live(_103)
         storage_live(_104)
         _104 = const 100i32
-        _103 = &_104
+        _103 = &'354 _104
         _90 = move _103
         storage_live(_89)
         storage_live(_101)
         storage_live(_102)
         _102 = const 42i32
-        _101 = &_102
+        _101 = &'352 _102
         _89 = move _101
         storage_dead(_44)
         storage_dead(_43)
@@ -1884,26 +1884,26 @@ fn main()
         storage_live(_46)
         storage_live(_47)
         _82 = move _89
-        _47 = &(*_82)
-        _46 = &(*_47)
-        a = unsize_cast<&'243 (dyn Both32And64 + '244), &impl_Both32And64_for_i32::{vtable}>(move _46)
+        _47 = &'266 (*_82)
+        _46 = &'267 (*_47)
+        a = unsize_cast<&'268 (dyn Both32And64 + '269), &impl_Both32And64_for_i32::{vtable}>(move _46)
         storage_dead(_46)
         fake_read(a)
         storage_dead(_47)
         storage_live(_48)
         storage_live(_49)
-        _49 = &(*a) with_metadata(read a.metadata)
+        _49 = &'271 (*a) with_metadata(read a.metadata)
         storage_live(_50)
         storage_live(_51)
         _81 = move _90
-        _51 = &(*_81)
-        _50 = &(*_51)
+        _51 = &'273 (*_81)
+        _50 = &'274 (*_51)
         storage_live(_52)
         storage_live(_53)
         _80 = move _91
-        _53 = &(*_80)
-        _52 = &(*_53)
-        _48 = (read (*_49.metadata).method_both_operate)<'256, '257, '258>(move _49, move _50, move _52)
+        _53 = &'276 (*_80)
+        _52 = &'277 (*_53)
+        _48 = (read (*_49.metadata).method_both_operate)<'286, '287, '288>(move _49, move _50, move _52)
         ↳⚡ storage_dead(_85)
             storage_dead(_84)
             storage_dead(_83)
@@ -1932,13 +1932,13 @@ fn main()
         storage_live(_109)
         storage_live(_110)
         _110 = const 10i32
-        _109 = &_110
+        _109 = &'360 _110
         _93 = move _109
         storage_live(_92)
         storage_live(_107)
         storage_live(_108)
         _108 = const 42i32
-        _107 = &_108
+        _107 = &'358 _108
         _92 = move _107
         storage_dead(_52)
         storage_dead(_50)
@@ -1950,9 +1950,9 @@ fn main()
         storage_live(_55)
         storage_live(_56)
         _79 = move _92
-        _56 = &(*_79)
-        _55 = &(*_56)
-        b = unsize_cast<&'260 (dyn LifetimeTrait<Ty = i32> + '261), &impl_LifetimeTrait_for_i32::{vtable}>(move _55)
+        _56 = &'290 (*_79)
+        _55 = &'291 (*_56)
+        b = unsize_cast<&'292 (dyn LifetimeTrait<Ty = i32> + '293), &impl_LifetimeTrait_for_i32::{vtable}>(move _55)
         storage_dead(_55)
         fake_read(b)
         storage_dead(_56)
@@ -1961,15 +1961,15 @@ fn main()
         storage_live(_59)
         storage_live(_60)
         storage_live(_61)
-        _61 = &(*b) with_metadata(read b.metadata)
-        _60 = unsize_cast<&'263 (dyn LifetimeTrait<Ty = i32> + '264),  at []>(move _61)
+        _61 = &'295 (*b) with_metadata(read b.metadata)
+        _60 = unsize_cast<&'296 (dyn LifetimeTrait<Ty = i32> + '297),  at []>(move _61)
         storage_dead(_61)
         storage_live(_62)
         storage_live(_63)
         _78 = move _93
-        _63 = &(*_78)
-        _62 = &(*_63)
-        _59 = use_lifetime_trait<'272, '273>(move _60, move _62)
+        _63 = &'299 (*_78)
+        _62 = &'300 (*_63)
+        _59 = use_lifetime_trait<'307, '308>(move _60, move _62)
         ↳⚡ storage_dead(_85)
             storage_dead(_84)
             storage_dead(_83)
@@ -1998,14 +1998,14 @@ fn main()
         storage_live(_111)
         storage_live(_112)
         _112 = const 10i32
-        _111 = &_112
+        _111 = &'362 _112
         _94 = move _111
         storage_dead(_62)
         storage_dead(_60)
-        _58 = &(*_59)
+        _58 = &'309 (*_59)
         storage_live(_64)
         _77 = move _94
-        _64 = &(*_77)
+        _64 = &'311 (*_77)
         _57 = (move _58, move _64)
         storage_dead(_64)
         storage_dead(_58)
@@ -2030,12 +2030,12 @@ fn main()
             _71 = move kind_70
             storage_live(_72)
             storage_live(_73)
-            _73 = &(*left_val_65)
-            _72 = &(*_73)
+            _73 = &'325 (*left_val_65)
+            _72 = &'326 (*_73)
             storage_live(_74)
             storage_live(_75)
-            _75 = &(*right_val_66)
-            _74 = &(*_75)
+            _75 = &'327 (*right_val_66)
+            _74 = &'328 (*_75)
             storage_live(_76)
             _76 = Option::None {  }
             storage_dead(_112)
@@ -2159,8 +2159,8 @@ fn main()
         return
     }
     storage_dead(_11)
-    conditional_drop[drop_glue<'178>] _12
-    ↳⚡ conditional_drop[drop_glue<'172>] _15
+    conditional_drop[drop_glue<'187>] _12
+    ↳⚡ conditional_drop[drop_glue<'180>] _15
         ↳⚡ storage_dead(_85)
             storage_dead(_84)
             storage_dead(_83)
@@ -2236,7 +2236,7 @@ fn main()
         storage_dead(_32)
         storage_dead(kind_31)
         unwind_continue
-    conditional_drop[drop_glue<'180>] _15
+    conditional_drop[drop_glue<'189>] _15
     ↳⚡ storage_dead(_85)
         storage_dead(_84)
         storage_dead(_83)

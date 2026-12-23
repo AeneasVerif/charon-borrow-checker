@@ -1,0 +1,2082 @@
+# Final LLBC before serialization:
+
+// Full name: core::clone::Clone
+#[lang_item(Clone)]
+#[diagnostic_item("Clone")]
+pub trait Clone<Self>
+{
+    fn clone<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::clone::impls::{impl Clone for u32}::clone
+pub fn impl_Clone_for_u32::clone<'_0>(_1: &'_0 u32) -> u32
+= <opaque>
+
+// Full name: core::clone::impls::{impl Clone for u32}
+impl "impl_Clone_for_u32" Clone for u32 {
+    fn clone<'_0_1> = impl_Clone_for_u32::clone<'_0_1>
+    non-dyn-compatible
+}
+
+struct (_, _)<A, B> {
+  _0: A,
+  _1: B,
+}
+
+// Full name: core::marker::Copy
+#[lang_item(Copy)]
+#[diagnostic_item("Copy")]
+pub trait Copy<Self>
+{
+    proof ImpliedClause0: (Self: Clone)
+    non-dyn-compatible
+}
+
+// Full name: core::intrinsics::add_with_overflow
+#[rustc_intrinsic]
+pub fn add_with_overflow<T>(x_1: T, y_2: T) -> (T, bool)
+where
+    TraitClause0: (T: Copy),
+= <intrinsic:add_with_overflow>
+
+// Full name: core::marker::{impl Copy for u32}
+impl "impl_Copy_for_u32" Copy for u32 {
+    proof ImpliedClause0: (u32: Clone) = impl_Clone_for_u32
+    non-dyn-compatible
+}
+
+struct () {}
+
+// Full name: test_crate::Counter
+struct Counter {
+  _0: u32,
+}
+
+// Full name: test_crate::{Counter}::get
+fn get<'_0>(self: &'_0 Counter) -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32 (modulo loans and bottoms);
+    let self: &'0 Counter; // arg #1
+        where self :< &'_0 Counter (modulo loans and bottoms);
+
+    check self := &'_0 Counter
+    storage_live(_0)
+    check _0 :< u32 (modulo loans and bottoms)
+    lifetime_start('0)
+    _0 = copy (*self)._0
+    check _0 := u32
+    check _0 :< u32 (modulo loans and bottoms)
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::{Counter}::add
+fn add<'_0>(self: &'_0 mut Counter, n: u32)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let self: &'0 mut Counter; // arg #1
+        where self :< &'_0 mut Counter (modulo loans and bottoms);
+    let n: u32; // arg #2
+        where n :< u32 (modulo loans and bottoms);
+    let mut _3: u32; // anonymous local
+    let mut _4: (u32, bool); // anonymous local
+    let mut _5: (); // anonymous local
+    let mut _6: (u32, bool); // anonymous local
+    let mut _7: u32; // anonymous local
+    let mut _8: u32; // anonymous local
+    let mut _9: bool; // anonymous local
+    let mut _10: u32; // anonymous local
+    let mut _11: u32; // anonymous local
+
+    check self := &'_0 mut Counter
+    check n := u32
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_4)
+    storage_live(_5)
+    _5 = ()
+    check _5 := ()
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_live(_3)
+    _3 = copy n
+    check _3 := u32
+    storage_live(_6)
+    storage_live(_7)
+    lifetime_start('0)
+    _7 = noretag copy (*self)._0
+    check _7 := u32
+    storage_live(_8)
+    _8 = noretag copy _3
+    check _8 := u32
+    _6 = add_with_overflow<u32>[impl_Copy_for_u32](move _7, move _8)
+    ↳⚡ check _7 := ∅
+        check _8 := ∅
+        check _0 := ()
+        check self := &'_0 mut Counter
+        check n := u32
+        check _3 := u32
+        check _4 := ∅
+        check _6 := ∅
+        undefined_behavior
+    check _6 := (u32, bool)
+    check _7 := ∅
+    check _8 := ∅
+    check _0 := ()
+    check self := &'_0 mut Counter
+    check n := u32
+    check _3 := u32
+    check _4 := ∅
+    _4 = noretag move _6
+    check _6 := ∅
+    check _4 := (u32, bool)
+    storage_dead(_6)
+    storage_dead(_7)
+    storage_dead(_8)
+    check _0 := ()
+    check self := &'_0 mut Counter
+    check n := u32
+    check _3 := u32
+    check _4 := (u32, bool)
+    storage_live(_9)
+    _9 = noretag move _4._1
+    check _4 := (u32, ∅)
+    check _9 := bool
+    storage_live(_10)
+    lifetime_start('0)
+    _10 = noretag copy (*self)._0
+    check _10 := u32
+    storage_live(_11)
+    _11 = noretag move _3
+    check _3 := ∅
+    check _11 := u32
+    assert(move _9 == false) (overflow) else panic
+    ↳⚡ check _9 := ∅
+        check _10 := ∅
+        check _11 := ∅
+        check _0 := ()
+        check self := &'_0 mut Counter
+        check n := u32
+        check _3 := ∅
+        check _4 := (u32, ∅)
+        storage_dead(_4)
+        storage_dead(n)
+        storage_dead(self)
+        storage_dead(_11)
+        storage_dead(_10)
+        storage_dead(_9)
+        storage_dead(_3)
+        storage_dead(_0)
+        unwind_continue
+    check _9 := ∅
+    check _10 := ∅
+    check _11 := ∅
+    check _0 := ()
+    check self := &'_0 mut Counter
+    check n := u32
+    check _3 := ∅
+    check _4 := (u32, ∅)
+    storage_dead(_9)
+    storage_dead(_10)
+    storage_dead(_11)
+    check _0 := ()
+    check self := &'_0 mut Counter
+    check n := u32
+    check _3 := ∅
+    check _4 := (u32, ∅)
+    lifetime_start('1)
+    set '1: '_0
+    set '_0: '1
+    (*self)._0 = move _4._0
+    check _4 := (∅, ∅)
+    check self := &'_0 mut (Counter | Counter { _0: u32, .. })
+    check self :< &'1 mut Counter (modulo loans and bottoms)
+    storage_dead(_3)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_4)
+    storage_dead(n)
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::{Counter}::add_ref
+fn add_ref<'_0, '_1>(self: &'_0 mut Counter, n: &'_1 u32)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let self: &'0 mut Counter; // arg #1
+        where self :< &'_0 mut Counter (modulo loans and bottoms);
+    let n: &'1 u32; // arg #2
+        where n :< &'_1 u32 (modulo loans and bottoms);
+    let mut _3: u32; // anonymous local
+    let mut _4: (u32, bool); // anonymous local
+    let mut _5: (); // anonymous local
+    let mut _6: (u32, bool); // anonymous local
+    let mut _7: u32; // anonymous local
+    let mut _8: u32; // anonymous local
+    let mut _9: bool; // anonymous local
+    let mut _10: u32; // anonymous local
+    let mut _11: u32; // anonymous local
+
+    check self := &'_0 mut Counter
+    check n := &'_1 u32
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_4)
+    storage_live(_5)
+    _5 = ()
+    check _5 := ()
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_live(_3)
+    lifetime_start('1)
+    _3 = copy (*n)
+    check _3 := u32
+    storage_live(_6)
+    storage_live(_7)
+    lifetime_start('0)
+    _7 = noretag copy (*self)._0
+    check _7 := u32
+    storage_live(_8)
+    _8 = noretag copy _3
+    check _8 := u32
+    _6 = add_with_overflow<u32>[impl_Copy_for_u32](move _7, move _8)
+    ↳⚡ check _7 := ∅
+        check _8 := ∅
+        check _0 := ()
+        check self := &'_0 mut Counter
+        check n := &'_1 u32
+        check _3 := u32
+        check _4 := ∅
+        check _6 := ∅
+        undefined_behavior
+    check _6 := (u32, bool)
+    check _7 := ∅
+    check _8 := ∅
+    check _0 := ()
+    check self := &'_0 mut Counter
+    check n := &'_1 u32
+    check _3 := u32
+    check _4 := ∅
+    _4 = noretag move _6
+    check _6 := ∅
+    check _4 := (u32, bool)
+    storage_dead(_6)
+    storage_dead(_7)
+    storage_dead(_8)
+    check _0 := ()
+    check self := &'_0 mut Counter
+    check n := &'_1 u32
+    check _3 := u32
+    check _4 := (u32, bool)
+    storage_live(_9)
+    _9 = noretag move _4._1
+    check _4 := (u32, ∅)
+    check _9 := bool
+    storage_live(_10)
+    lifetime_start('0)
+    _10 = noretag copy (*self)._0
+    check _10 := u32
+    storage_live(_11)
+    _11 = noretag move _3
+    check _3 := ∅
+    check _11 := u32
+    assert(move _9 == false) (overflow) else panic
+    ↳⚡ check _9 := ∅
+        check _10 := ∅
+        check _11 := ∅
+        check _0 := ()
+        check self := &'_0 mut Counter
+        check n := &'_1 u32
+        check _3 := ∅
+        check _4 := (u32, ∅)
+        storage_dead(_4)
+        storage_dead(n)
+        storage_dead(self)
+        storage_dead(_11)
+        storage_dead(_10)
+        storage_dead(_9)
+        storage_dead(_3)
+        storage_dead(_0)
+        unwind_continue
+    check _9 := ∅
+    check _10 := ∅
+    check _11 := ∅
+    check _0 := ()
+    check self := &'_0 mut Counter
+    check n := &'_1 u32
+    check _3 := ∅
+    check _4 := (u32, ∅)
+    storage_dead(_9)
+    storage_dead(_10)
+    storage_dead(_11)
+    check _0 := ()
+    check self := &'_0 mut Counter
+    check n := &'_1 u32
+    check _3 := ∅
+    check _4 := (u32, ∅)
+    lifetime_start('2)
+    set '2: '_0
+    set '_0: '2
+    (*self)._0 = move _4._0
+    check _4 := (∅, ∅)
+    check self := &'_0 mut (Counter | Counter { _0: u32, .. })
+    check self :< &'2 mut Counter (modulo loans and bottoms)
+    storage_dead(_3)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_4)
+    storage_dead(n)
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::read_during_reservation
+fn read_during_reservation()
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let mut counter: Counter; // local
+    let _2: (); // anonymous local
+    let mut _3: &'0 mut Counter; // anonymous local
+    let mut _4: u32; // anonymous local
+    let mut _5: &'1 Counter; // anonymous local
+    let _6: (); // anonymous local
+    let mut _7: &'2 mut Counter; // anonymous local
+    let mut _8: u32; // anonymous local
+    let mut _9: (); // anonymous local
+    let mut _10: Counter; // anonymous local
+    let mut _11: &'0 mut Counter; // anonymous local
+    let mut _12: &'1 Counter; // anonymous local
+    let mut _13: &'2 mut Counter; // anonymous local
+    let mut _14: u32; // anonymous local
+    let mut _15: &'1 Counter; // anonymous local
+    let mut _16: (); // anonymous local
+    let mut _17: &'0 mut Counter; // anonymous local
+    let mut _18: u32; // anonymous local
+    let mut _19: (); // anonymous local
+    let mut _20: &'2 mut Counter; // anonymous local
+    let mut _21: u32; // anonymous local
+
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_9)
+    _9 = ()
+    check _9 := ()
+    _0 = noretag move _9
+    check _9 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_9)
+    storage_live(counter)
+    storage_live(_10)
+    _10 = Counter { _0: const 1u32 }
+    check _10 := Counter
+    counter = noretag move _10
+    check _10 := ∅
+    check counter := Counter
+    storage_dead(_10)
+    fake_read(counter)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_11)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '3: '4
+    _11 = &'3 two-phase-mut counter
+    check counter := two_phase_loan '4 (Counter | Counter) (mut_loan '3 Counter)
+    check _11 := reserved '4 (&'3 mut Counter)
+    lifetime_start('0)
+    _3 = noretag move _11
+    check _11 := ∅
+    check _3 := reserved '4 (&'3 mut Counter)
+    storage_dead(_11)
+    storage_live(_4)
+    storage_live(_5)
+    storage_live(_12)
+    lifetime_start('5)
+    set '4: '5
+    _12 = &'5 counter
+    check _12 := &'5 Counter
+    lifetime_start('1)
+    _5 = noretag move _12
+    check _12 := ∅
+    check _5 := &'5 Counter
+    storage_dead(_12)
+    storage_live(_14)
+    storage_live(_15)
+    lifetime_start('1)
+    _15 = noretag move _5
+    check _5 := ∅
+    check _15 := &'5 Counter
+    lifetime_start('6)
+    set '5: '6
+    _14 = get<'6>(move _15)
+    ↳⚡ check _15 := ∅
+        check _0 := ()
+        check counter := two_phase_loan '4 (Counter | Counter) (mut_loan '3 Counter)
+        check _2 := ∅
+        check _3 := reserved '4 (&'3 mut Counter)
+        check _4 := ∅
+        check _5 := ∅
+        check _14 := ∅
+        check '3: '4
+        storage_dead(_15)
+        storage_dead(_14)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_2)
+        lifetime_end('3)
+        lifetime_end('4)
+        set counter :< Counter
+        storage_dead(counter)
+        storage_dead(_0)
+        unwind_continue
+    check _14 := u32
+    check _15 := ∅
+    check _0 := ()
+    check counter := two_phase_loan '4 (Counter | Counter) (mut_loan '3 Counter)
+    check _2 := ∅
+    check _3 := reserved '4 (&'3 mut Counter)
+    check _4 := ∅
+    check _5 := ∅
+    check '3: '4
+    _4 = noretag move _14
+    check _14 := ∅
+    check _4 := u32
+    storage_dead(_14)
+    storage_dead(_15)
+    check _0 := ()
+    check counter := two_phase_loan '4 (Counter | Counter) (mut_loan '3 Counter)
+    check _2 := ∅
+    check _3 := reserved '4 (&'3 mut Counter)
+    check _4 := u32
+    check _5 := ∅
+    check '3: '4
+    storage_dead(_5)
+    storage_live(_16)
+    storage_live(_17)
+    lifetime_start('0)
+    _17 = noretag move _3
+    check _3 := ∅
+    check _17 := reserved '4 (&'3 mut Counter)
+    storage_live(_18)
+    _18 = noretag move _4
+    check _4 := ∅
+    check _18 := u32
+    lifetime_start('7)
+    lifetime_end('4)
+    set counter :< mut_loan '3 Counter
+    set _17 :< &'3 mut Counter
+    set '3: '7
+    _16 = add<'7>(move _17, move _18)
+    ↳⚡ check _17 := ∅
+        check _18 := ∅
+        check _0 := ()
+        check counter := mut_loan '3 Counter
+        check _2 := ∅
+        check _3 := ∅
+        check _4 := ∅
+        check _16 := ∅
+        storage_dead(_18)
+        storage_dead(_17)
+        storage_dead(_16)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_2)
+        lifetime_end('3)
+        set counter :< Counter
+        storage_dead(counter)
+        storage_dead(_0)
+        unwind_continue
+    check _16 := ()
+    check _17 := ∅
+    check _18 := ∅
+    check _0 := ()
+    check counter := mut_loan '3 Counter
+    check _2 := ∅
+    check _3 := ∅
+    check _4 := ∅
+    _2 = noretag move _16
+    check _16 := ∅
+    check _2 := ()
+    storage_dead(_16)
+    storage_dead(_17)
+    storage_dead(_18)
+    check _0 := ()
+    check counter := mut_loan '3 Counter
+    check _2 := ()
+    check _3 := ∅
+    check _4 := ∅
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_live(_6)
+    storage_live(_7)
+    storage_live(_13)
+    lifetime_end('3)
+    set counter :< Counter
+    lifetime_start('8)
+    lifetime_start('9)
+    set '8: '9
+    _13 = &'8 two-phase-mut counter
+    check counter := two_phase_loan '9 (Counter | Counter) (mut_loan '8 Counter)
+    check _13 := reserved '9 (&'8 mut Counter)
+    lifetime_start('2)
+    _7 = noretag move _13
+    check _13 := ∅
+    check _7 := reserved '9 (&'8 mut Counter)
+    storage_dead(_13)
+    storage_live(_8)
+    _8 = copy counter._0
+    check _8 := u32
+    storage_live(_19)
+    storage_live(_20)
+    lifetime_start('2)
+    _20 = noretag move _7
+    check _7 := ∅
+    check _20 := reserved '9 (&'8 mut Counter)
+    storage_live(_21)
+    _21 = noretag move _8
+    check _8 := ∅
+    check _21 := u32
+    lifetime_start('10)
+    lifetime_end('9)
+    set counter :< mut_loan '8 Counter
+    set _20 :< &'8 mut Counter
+    set '8: '10
+    _19 = add<'10>(move _20, move _21)
+    ↳⚡ check _20 := ∅
+        check _21 := ∅
+        check _0 := ()
+        check counter := mut_loan '8 Counter
+        check _6 := ∅
+        check _7 := ∅
+        check _8 := ∅
+        check _19 := ∅
+        storage_dead(_21)
+        storage_dead(_20)
+        storage_dead(_19)
+        storage_dead(_8)
+        storage_dead(_7)
+        storage_dead(_6)
+        lifetime_end('8)
+        set counter :< Counter
+        storage_dead(counter)
+        storage_dead(_0)
+        unwind_continue
+    check _19 := ()
+    check _20 := ∅
+    check _21 := ∅
+    check _0 := ()
+    check counter := mut_loan '8 Counter
+    check _6 := ∅
+    check _7 := ∅
+    check _8 := ∅
+    _6 = noretag move _19
+    check _19 := ∅
+    check _6 := ()
+    storage_dead(_19)
+    storage_dead(_20)
+    storage_dead(_21)
+    check _0 := ()
+    check counter := mut_loan '8 Counter
+    check _6 := ()
+    check _7 := ∅
+    check _8 := ∅
+    storage_dead(_8)
+    storage_dead(_7)
+    storage_dead(_6)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    lifetime_end('8)
+    set counter :< Counter
+    storage_dead(counter)
+    return
+}
+
+// Full name: test_crate::reservation_across_branches
+fn reservation_across_branches(choose: bool)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let choose: bool; // arg #1
+        where choose :< bool (modulo loans and bottoms);
+    let mut counter: Counter; // local
+    let _3: (); // anonymous local
+    let mut _4: &'0 mut Counter; // anonymous local
+    let mut _5: u32; // anonymous local
+    let mut _6: bool; // anonymous local
+    let mut _7: &'1 Counter; // anonymous local
+    let mut _8: (); // anonymous local
+    let mut _9: Counter; // anonymous local
+    let mut _10: &'0 mut Counter; // anonymous local
+    let mut _11: &'1 Counter; // anonymous local
+    let mut _12: bool; // anonymous local
+    let mut _13: u32; // anonymous local
+    let mut _14: &'1 Counter; // anonymous local
+    let mut _15: (); // anonymous local
+    let mut _16: &'0 mut Counter; // anonymous local
+    let mut _17: u32; // anonymous local
+
+    check choose := bool
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_8)
+    _8 = ()
+    check _8 := ()
+    _0 = noretag move _8
+    check _8 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_8)
+    storage_live(counter)
+    storage_live(_9)
+    _9 = Counter { _0: const 1u32 }
+    check _9 := Counter
+    counter = noretag move _9
+    check _9 := ∅
+    check counter := Counter
+    storage_dead(_9)
+    fake_read(counter)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_10)
+    lifetime_start('2)
+    lifetime_start('3)
+    set '2: '3
+    _10 = &'2 two-phase-mut counter
+    check counter := two_phase_loan '3 (Counter | Counter) (mut_loan '2 Counter)
+    check _10 := reserved '3 (&'2 mut Counter)
+    lifetime_start('0)
+    _4 = noretag move _10
+    check _10 := ∅
+    check _4 := reserved '3 (&'2 mut Counter)
+    storage_dead(_10)
+    storage_live(_5)
+    storage_live(_6)
+    _6 = copy choose
+    check _6 := bool
+    storage_live(_12)
+    _12 = noretag move _6
+    check _6 := ∅
+    check _12 := bool
+    if move _12 {
+        check _12 := ∅
+        check _0 := ()
+        check choose := bool
+        check counter := two_phase_loan '3 (Counter | Counter) (mut_loan '2 Counter)
+        check _3 := ∅
+        check _4 := reserved '3 (&'2 mut Counter)
+        check _5 := ∅
+        check _6 := ∅
+        check '2: '3
+        storage_dead(_12)
+        check _0 := ()
+        check choose := bool
+        check counter := two_phase_loan '3 (Counter | Counter) (mut_loan '2 Counter)
+        check _3 := ∅
+        check _4 := reserved '3 (&'2 mut Counter)
+        check _5 := ∅
+        check _6 := ∅
+        check '2: '3
+        storage_live(_7)
+        storage_live(_11)
+        lifetime_start('4)
+        set '3: '4
+        _11 = &'4 counter
+        check _11 := &'4 Counter
+        lifetime_start('1)
+        _7 = noretag move _11
+        check _11 := ∅
+        check _7 := &'4 Counter
+        storage_dead(_11)
+        storage_live(_13)
+        storage_live(_14)
+        lifetime_start('1)
+        _14 = noretag move _7
+        check _7 := ∅
+        check _14 := &'4 Counter
+        lifetime_start('5)
+        set '4: '5
+        _13 = get<'5>(move _14)
+        ↳⚡ check _14 := ∅
+            check _0 := ()
+            check choose := bool
+            check counter := two_phase_loan '3 (Counter | Counter) (mut_loan '2 Counter)
+            check _3 := ∅
+            check _4 := reserved '3 (&'2 mut Counter)
+            check _5 := ∅
+            check _6 := ∅
+            check _7 := ∅
+            check _13 := ∅
+            check '2: '3
+            storage_dead(choose)
+            storage_dead(_14)
+            storage_dead(_13)
+            storage_dead(_7)
+            storage_dead(_6)
+            storage_dead(_5)
+            storage_dead(_4)
+            storage_dead(_3)
+            lifetime_end('2)
+            lifetime_end('3)
+            set counter :< Counter
+            storage_dead(counter)
+            storage_dead(_0)
+            unwind_continue
+        check _13 := u32
+        check _14 := ∅
+        check _0 := ()
+        check choose := bool
+        check counter := two_phase_loan '3 (Counter | Counter) (mut_loan '2 Counter)
+        check _3 := ∅
+        check _4 := reserved '3 (&'2 mut Counter)
+        check _5 := ∅
+        check _6 := ∅
+        check _7 := ∅
+        check '2: '3
+        _5 = noretag move _13
+        check _13 := ∅
+        check _5 := u32
+        storage_dead(_13)
+        storage_dead(_14)
+        check _0 := ()
+        check choose := bool
+        check counter := two_phase_loan '3 (Counter | Counter) (mut_loan '2 Counter)
+        check _3 := ∅
+        check _4 := reserved '3 (&'2 mut Counter)
+        check _5 := u32
+        check _6 := ∅
+        check _7 := ∅
+        check '2: '3
+        storage_dead(_7)
+    } else {
+        check _12 := ∅
+        check _0 := ()
+        check choose := bool
+        check counter := two_phase_loan '3 (Counter | Counter) (mut_loan '2 Counter)
+        check _3 := ∅
+        check _4 := reserved '3 (&'2 mut Counter)
+        check _5 := ∅
+        check _6 := ∅
+        check '2: '3
+        storage_dead(_12)
+        check _0 := ()
+        check choose := bool
+        check counter := two_phase_loan '3 (Counter | Counter) (mut_loan '2 Counter)
+        check _3 := ∅
+        check _4 := reserved '3 (&'2 mut Counter)
+        check _5 := ∅
+        check _6 := ∅
+        check '2: '3
+        _5 = const 2u32
+        check _5 := u32
+    }
+    check _0 := ()
+    check choose := bool
+    check counter := two_phase_loan '3 (Counter | Counter) (mut_loan '2 Counter)
+    check _3 := ∅
+    check _4 := reserved '3 (&'2 mut Counter)
+    check _5 := u32
+    check _6 := ∅
+    check '2: '3
+    storage_dead(_6)
+    storage_live(_15)
+    storage_live(_16)
+    lifetime_start('0)
+    _16 = noretag move _4
+    check _4 := ∅
+    check _16 := reserved '3 (&'2 mut Counter)
+    storage_live(_17)
+    _17 = noretag move _5
+    check _5 := ∅
+    check _17 := u32
+    lifetime_start('6)
+    lifetime_end('3)
+    set counter :< mut_loan '2 Counter
+    set _16 :< &'2 mut Counter
+    set '2: '6
+    _15 = add<'6>(move _16, move _17)
+    ↳⚡ check _16 := ∅
+        check _17 := ∅
+        check _0 := ()
+        check choose := bool
+        check counter := mut_loan '2 Counter
+        check _3 := ∅
+        check _4 := ∅
+        check _5 := ∅
+        check _15 := ∅
+        storage_dead(choose)
+        storage_dead(_17)
+        storage_dead(_16)
+        storage_dead(_15)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        lifetime_end('2)
+        set counter :< Counter
+        storage_dead(counter)
+        storage_dead(_0)
+        unwind_continue
+    check _15 := ()
+    check _16 := ∅
+    check _17 := ∅
+    check _0 := ()
+    check choose := bool
+    check counter := mut_loan '2 Counter
+    check _3 := ∅
+    check _4 := ∅
+    check _5 := ∅
+    _3 = noretag move _15
+    check _15 := ∅
+    check _3 := ()
+    storage_dead(_15)
+    storage_dead(_16)
+    storage_dead(_17)
+    check _0 := ()
+    check choose := bool
+    check counter := mut_loan '2 Counter
+    check _3 := ()
+    check _4 := ∅
+    check _5 := ∅
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    lifetime_end('2)
+    set counter :< Counter
+    storage_dead(counter)
+    storage_dead(choose)
+    return
+}
+
+// Full name: test_crate::reservation_across_loop
+fn reservation_across_loop(n: u32)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let n: u32; // arg #1
+        where n :< u32 (modulo loans and bottoms);
+    let mut counter: Counter; // local
+    let _3: (); // anonymous local
+    let mut _4: &'0 mut Counter; // anonymous local
+    let mut _5: u32; // anonymous local
+    let mut i: u32; // local
+    let _7: (); // anonymous local
+    let mut _8: (); // anonymous local
+    let mut _9: bool; // anonymous local
+    let mut _10: u32; // anonymous local
+    let mut _11: u32; // anonymous local
+    let mut _12: u32; // anonymous local
+    let mut _13: &'1 Counter; // anonymous local
+    let mut _14: (u32, bool); // anonymous local
+    let mut _15: (); // anonymous local
+    let mut _16: Counter; // anonymous local
+    let mut _17: &'0 mut Counter; // anonymous local
+    let mut _18: u32; // anonymous local
+    let mut _19: u32; // anonymous local
+    let mut _20: bool; // anonymous local
+    let mut _21: &'1 Counter; // anonymous local
+    let mut _22: bool; // anonymous local
+    let mut _23: u32; // anonymous local
+    let mut _24: &'1 Counter; // anonymous local
+    let mut _25: (); // anonymous local
+    let mut _26: &'0 mut Counter; // anonymous local
+    let mut _27: u32; // anonymous local
+    let mut _28: (u32, bool); // anonymous local
+    let mut _29: u32; // anonymous local
+    let mut _30: u32; // anonymous local
+    let mut _31: bool; // anonymous local
+    let mut _32: u32; // anonymous local
+    let mut _33: u32; // anonymous local
+
+    check n := u32
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_8)
+    storage_live(_14)
+    storage_live(_15)
+    _15 = ()
+    check _15 := ()
+    _0 = noretag move _15
+    check _15 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_15)
+    storage_live(counter)
+    storage_live(_16)
+    _16 = Counter { _0: const 1u32 }
+    check _16 := Counter
+    counter = noretag move _16
+    check _16 := ∅
+    check counter := Counter
+    storage_dead(_16)
+    fake_read(counter)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_17)
+    lifetime_start('2)
+    lifetime_start('3)
+    set '2: '3
+    _17 = &'2 two-phase-mut counter
+    check counter := two_phase_loan '3 (Counter | Counter) (mut_loan '2 Counter)
+    check _17 := reserved '3 (&'2 mut Counter)
+    lifetime_start('0)
+    _4 = noretag move _17
+    check _17 := ∅
+    check _4 := reserved '3 (&'2 mut Counter)
+    storage_dead(_17)
+    storage_live(_5)
+    storage_live(i)
+    i = const 0u32
+    check i := u32
+    fake_read(i)
+    storage_live(_7)
+    set _8 :< ()?
+    set _14 :< (∅, ∅)?
+    loop {
+        check _0 := ()
+        check n := u32
+        check counter := two_phase_loan '3 (Counter | Counter) (mut_loan '2 Counter)
+        check _3 := ∅
+        check _4 := reserved '3 (&'2 mut Counter)
+        check _5 := ∅
+        check i := u32
+        check _7 := ∅
+        check _8 := ()?
+        check _14 := (∅, ∅)?
+        check '2: '3
+        storage_live(_9)
+        storage_live(_10)
+        _10 = copy i
+        check _10 := u32
+        storage_live(_11)
+        _11 = copy n
+        check _11 := u32
+        storage_live(_18)
+        _18 = noretag move _10
+        check _10 := ∅
+        check _18 := u32
+        storage_live(_19)
+        _19 = noretag move _11
+        check _11 := ∅
+        check _19 := u32
+        storage_live(_20)
+        _20 = move _18 < move _19
+        check _18 := ∅
+        check _19 := ∅
+        check _20 := bool
+        storage_dead(_18)
+        storage_dead(_19)
+        _9 = noretag move _20
+        check _20 := ∅
+        check _9 := bool
+        storage_dead(_20)
+        storage_live(_22)
+        _22 = noretag move _9
+        check _9 := ∅
+        check _22 := bool
+        if move _22 {
+            check _22 := ∅
+            check _0 := ()
+            check n := u32
+            check counter := two_phase_loan '3 (Counter | Counter) (mut_loan '2 Counter)
+            check _3 := ∅
+            check _4 := reserved '3 (&'2 mut Counter)
+            check _5 := ∅
+            check i := u32
+            check _7 := ∅
+            check _8 := ()?
+            check _9 := ∅
+            check _10 := ∅
+            check _11 := ∅
+            check _14 := (∅, ∅)?
+            check '2: '3
+            storage_dead(_22)
+            check _0 := ()
+            check n := u32
+            check counter := two_phase_loan '3 (Counter | Counter) (mut_loan '2 Counter)
+            check _3 := ∅
+            check _4 := reserved '3 (&'2 mut Counter)
+            check _5 := ∅
+            check i := u32
+            check _7 := ∅
+            check _8 := ()?
+            check _9 := ∅
+            check _10 := ∅
+            check _11 := ∅
+            check _14 := (∅, ∅)?
+            check '2: '3
+            storage_dead(_11)
+            storage_dead(_10)
+            storage_live(_12)
+            storage_live(_13)
+            storage_live(_21)
+            lifetime_start('4)
+            set '3: '4
+            _21 = &'4 counter
+            check _21 := &'4 Counter
+            lifetime_start('1)
+            _13 = noretag move _21
+            check _21 := ∅
+            check _13 := &'4 Counter
+            storage_dead(_21)
+            storage_live(_23)
+            storage_live(_24)
+            lifetime_start('1)
+            _24 = noretag move _13
+            check _13 := ∅
+            check _24 := &'4 Counter
+            lifetime_start('5)
+            set '4: '5
+            _23 = get<'5>(move _24)
+            ↳⚡ check _24 := ∅
+                check _0 := ()
+                check n := u32
+                check counter := two_phase_loan '3 (Counter | Counter) (mut_loan '2 Counter)
+                check _3 := ∅
+                check _4 := reserved '3 (&'2 mut Counter)
+                check _5 := ∅
+                check i := u32
+                check _7 := ∅
+                check _8 := ()?
+                check _9 := ∅
+                check _12 := ∅
+                check _13 := ∅
+                check _14 := (∅, ∅)?
+                check _23 := ∅
+                check '2: '3
+                storage_dead(_14)
+                storage_dead(_8)
+                storage_dead(n)
+                storage_dead(_24)
+                storage_dead(_23)
+                storage_dead(_13)
+                storage_dead(_12)
+                storage_dead(_9)
+                storage_dead(_7)
+                storage_dead(i)
+                storage_dead(_5)
+                storage_dead(_4)
+                storage_dead(_3)
+                lifetime_end('2)
+                lifetime_end('3)
+                set counter :< Counter
+                storage_dead(counter)
+                storage_dead(_0)
+                unwind_continue
+            check _23 := u32
+            check _24 := ∅
+            check _0 := ()
+            check n := u32
+            check counter := two_phase_loan '3 (Counter | Counter) (mut_loan '2 Counter)
+            check _3 := ∅
+            check _4 := reserved '3 (&'2 mut Counter)
+            check _5 := ∅
+            check i := u32
+            check _7 := ∅
+            check _8 := ()?
+            check _9 := ∅
+            check _12 := ∅
+            check _13 := ∅
+            check _14 := (∅, ∅)?
+            check '2: '3
+            _12 = noretag move _23
+            check _23 := ∅
+            check _12 := u32
+            storage_dead(_23)
+            storage_dead(_24)
+            check _0 := ()
+            check n := u32
+            check counter := two_phase_loan '3 (Counter | Counter) (mut_loan '2 Counter)
+            check _3 := ∅
+            check _4 := reserved '3 (&'2 mut Counter)
+            check _5 := ∅
+            check i := u32
+            check _7 := ∅
+            check _8 := ()?
+            check _9 := ∅
+            check _12 := u32
+            check _13 := ∅
+            check _14 := (∅, ∅)?
+            check '2: '3
+            storage_dead(_13)
+            storage_live(_28)
+            storage_live(_29)
+            _29 = noretag copy i
+            check _29 := u32
+            storage_live(_30)
+            _30 = noretag copy _12
+            check _30 := u32
+            _28 = add_with_overflow<u32>[impl_Copy_for_u32](move _29, move _30)
+            ↳⚡ check _29 := ∅
+                check _30 := ∅
+                check _0 := ()
+                check n := u32
+                check counter := two_phase_loan '3 (Counter | Counter) (mut_loan '2 Counter)
+                check _3 := ∅
+                check _4 := reserved '3 (&'2 mut Counter)
+                check _5 := ∅
+                check i := u32
+                check _7 := ∅
+                check _8 := ()?
+                check _9 := ∅
+                check _12 := u32
+                check _14 := (∅, ∅)?
+                check _28 := ∅
+                check '2: '3
+                undefined_behavior
+            check _28 := (u32, bool)
+            check _29 := ∅
+            check _30 := ∅
+            check _0 := ()
+            check n := u32
+            check counter := two_phase_loan '3 (Counter | Counter) (mut_loan '2 Counter)
+            check _3 := ∅
+            check _4 := reserved '3 (&'2 mut Counter)
+            check _5 := ∅
+            check i := u32
+            check _7 := ∅
+            check _8 := ()?
+            check _9 := ∅
+            check _12 := u32
+            check _14 := (∅, ∅)?
+            check '2: '3
+            _14 = noretag move _28
+            check _28 := ∅
+            check _14 := (u32, bool)
+            storage_dead(_28)
+            storage_dead(_29)
+            storage_dead(_30)
+            check _0 := ()
+            check n := u32
+            check counter := two_phase_loan '3 (Counter | Counter) (mut_loan '2 Counter)
+            check _3 := ∅
+            check _4 := reserved '3 (&'2 mut Counter)
+            check _5 := ∅
+            check i := u32
+            check _7 := ∅
+            check _8 := ()?
+            check _9 := ∅
+            check _12 := u32
+            check _14 := (u32, bool)
+            check '2: '3
+            storage_live(_31)
+            _31 = noretag move _14._1
+            check _14 := (u32, ∅)
+            check _31 := bool
+            storage_live(_32)
+            _32 = noretag copy i
+            check _32 := u32
+            storage_live(_33)
+            _33 = noretag move _12
+            check _12 := ∅
+            check _33 := u32
+            assert(move _31 == false) (overflow) else panic
+            ↳⚡ check _31 := ∅
+                check _32 := ∅
+                check _33 := ∅
+                check _0 := ()
+                check n := u32
+                check counter := two_phase_loan '3 (Counter | Counter) (mut_loan '2 Counter)
+                check _3 := ∅
+                check _4 := reserved '3 (&'2 mut Counter)
+                check _5 := ∅
+                check i := u32
+                check _7 := ∅
+                check _8 := ()?
+                check _9 := ∅
+                check _12 := ∅
+                check _14 := (u32, ∅)
+                check '2: '3
+                storage_dead(_14)
+                storage_dead(_8)
+                storage_dead(n)
+                storage_dead(_33)
+                storage_dead(_32)
+                storage_dead(_31)
+                storage_dead(_12)
+                storage_dead(_9)
+                storage_dead(_7)
+                storage_dead(i)
+                storage_dead(_5)
+                storage_dead(_4)
+                storage_dead(_3)
+                lifetime_end('2)
+                lifetime_end('3)
+                set counter :< Counter
+                storage_dead(counter)
+                storage_dead(_0)
+                unwind_continue
+            check _31 := ∅
+            check _32 := ∅
+            check _33 := ∅
+            check _0 := ()
+            check n := u32
+            check counter := two_phase_loan '3 (Counter | Counter) (mut_loan '2 Counter)
+            check _3 := ∅
+            check _4 := reserved '3 (&'2 mut Counter)
+            check _5 := ∅
+            check i := u32
+            check _7 := ∅
+            check _8 := ()?
+            check _9 := ∅
+            check _12 := ∅
+            check _14 := (u32, ∅)
+            check '2: '3
+            storage_dead(_31)
+            storage_dead(_32)
+            storage_dead(_33)
+            check _0 := ()
+            check n := u32
+            check counter := two_phase_loan '3 (Counter | Counter) (mut_loan '2 Counter)
+            check _3 := ∅
+            check _4 := reserved '3 (&'2 mut Counter)
+            check _5 := ∅
+            check i := u32
+            check _7 := ∅
+            check _8 := ()?
+            check _9 := ∅
+            check _12 := ∅
+            check _14 := (u32, ∅)
+            check '2: '3
+            i = move _14._0
+            check _14 := (∅, ∅)
+            storage_dead(_12)
+            _8 = const ()
+            check _8 := ()
+            storage_dead(_9)
+            set _8 :< ()?
+            set _14 :< (∅, ∅)?
+            continue 0
+        } else {
+            break 0
+        }
+    }
+    check _22 := ∅
+    check _0 := ()
+    check n := u32
+    check counter := two_phase_loan '3 (Counter | Counter) (mut_loan '2 Counter)
+    check _3 := ∅
+    check _4 := reserved '3 (&'2 mut Counter)
+    check _5 := ∅
+    check i := u32
+    check _7 := ∅
+    check _8 := ()?
+    check _9 := ∅
+    check _10 := ∅
+    check _11 := ∅
+    check _14 := (∅, ∅)?
+    check '2: '3
+    storage_dead(_22)
+    check _0 := ()
+    check n := u32
+    check counter := two_phase_loan '3 (Counter | Counter) (mut_loan '2 Counter)
+    check _3 := ∅
+    check _4 := reserved '3 (&'2 mut Counter)
+    check _5 := ∅
+    check i := u32
+    check _7 := ∅
+    check _8 := ()?
+    check _9 := ∅
+    check _10 := ∅
+    check _11 := ∅
+    check _14 := (∅, ∅)?
+    check '2: '3
+    storage_dead(_11)
+    storage_dead(_10)
+    _7 = const ()
+    check _7 := ()
+    storage_dead(_9)
+    storage_dead(_7)
+    _5 = copy i
+    check _5 := u32
+    storage_dead(i)
+    storage_live(_25)
+    storage_live(_26)
+    lifetime_start('0)
+    _26 = noretag move _4
+    check _4 := ∅
+    check _26 := reserved '3 (&'2 mut Counter)
+    storage_live(_27)
+    _27 = noretag move _5
+    check _5 := ∅
+    check _27 := u32
+    lifetime_start('6)
+    lifetime_end('3)
+    set counter :< mut_loan '2 Counter
+    set _26 :< &'2 mut Counter
+    set '2: '6
+    _25 = add<'6>(move _26, move _27)
+    ↳⚡ check _26 := ∅
+        check _27 := ∅
+        check _0 := ()
+        check n := u32
+        check counter := mut_loan '2 Counter
+        check _3 := ∅
+        check _4 := ∅
+        check _5 := ∅
+        check _8 := ()?
+        check _14 := (∅, ∅)?
+        check _25 := ∅
+        storage_dead(_14)
+        storage_dead(_8)
+        storage_dead(n)
+        storage_dead(_27)
+        storage_dead(_26)
+        storage_dead(_25)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        lifetime_end('2)
+        set counter :< Counter
+        storage_dead(counter)
+        storage_dead(_0)
+        unwind_continue
+    check _25 := ()
+    check _26 := ∅
+    check _27 := ∅
+    check _0 := ()
+    check n := u32
+    check counter := mut_loan '2 Counter
+    check _3 := ∅
+    check _4 := ∅
+    check _5 := ∅
+    check _8 := ()?
+    check _14 := (∅, ∅)?
+    _3 = noretag move _25
+    check _25 := ∅
+    check _3 := ()
+    storage_dead(_25)
+    storage_dead(_26)
+    storage_dead(_27)
+    check _0 := ()
+    check n := u32
+    check counter := mut_loan '2 Counter
+    check _3 := ()
+    check _4 := ∅
+    check _5 := ∅
+    check _8 := ()?
+    check _14 := (∅, ∅)?
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    lifetime_end('2)
+    set counter :< Counter
+    storage_dead(counter)
+    storage_dead(_14)
+    storage_dead(_8)
+    storage_dead(n)
+    return
+}
+
+// Full name: test_crate::reservation_abandoned
+fn reservation_abandoned(leave: bool)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let leave: bool; // arg #1
+        where leave :< bool (modulo loans and bottoms);
+    let mut counter: Counter; // local
+    let _3: (); // anonymous local
+    let mut _4: &'0 mut Counter; // anonymous local
+    let mut _5: u32; // anonymous local
+    let mut _6: bool; // anonymous local
+    let mut _7: (); // anonymous local
+    let mut _8: Counter; // anonymous local
+    let mut _9: &'0 mut Counter; // anonymous local
+    let mut _10: bool; // anonymous local
+    let mut _11: (); // anonymous local
+    let mut _12: &'0 mut Counter; // anonymous local
+    let mut _13: u32; // anonymous local
+
+    check leave := bool
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_7)
+    _7 = ()
+    check _7 := ()
+    _0 = noretag move _7
+    check _7 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_7)
+    storage_live(counter)
+    storage_live(_8)
+    _8 = Counter { _0: const 1u32 }
+    check _8 := Counter
+    counter = noretag move _8
+    check _8 := ∅
+    check counter := Counter
+    storage_dead(_8)
+    fake_read(counter)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_9)
+    lifetime_start('1)
+    lifetime_start('2)
+    set '1: '2
+    _9 = &'1 two-phase-mut counter
+    check counter := two_phase_loan '2 (Counter | Counter) (mut_loan '1 Counter)
+    check _9 := reserved '2 (&'1 mut Counter)
+    lifetime_start('0)
+    _4 = noretag move _9
+    check _9 := ∅
+    check _4 := reserved '2 (&'1 mut Counter)
+    storage_dead(_9)
+    storage_live(_5)
+    storage_live(_6)
+    _6 = copy leave
+    check _6 := bool
+    storage_live(_10)
+    _10 = noretag move _6
+    check _6 := ∅
+    check _10 := bool
+    if move _10 {
+        check _10 := ∅
+        check _0 := ()
+        check leave := bool
+        check counter := two_phase_loan '2 (Counter | Counter) (mut_loan '1 Counter)
+        check _3 := ∅
+        check _4 := reserved '2 (&'1 mut Counter)
+        check _5 := ∅
+        check _6 := ∅
+        check '1: '2
+        storage_dead(_10)
+        check _0 := ()
+        check leave := bool
+        check counter := two_phase_loan '2 (Counter | Counter) (mut_loan '1 Counter)
+        check _3 := ∅
+        check _4 := reserved '2 (&'1 mut Counter)
+        check _5 := ∅
+        check _6 := ∅
+        check '1: '2
+        _0 = const ()
+        check _0 := ()
+        check _0 :< () (modulo loans and bottoms)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        lifetime_end('1)
+        lifetime_end('2)
+        set counter :< Counter
+        storage_dead(counter)
+    } else {
+        check _10 := ∅
+        check _0 := ()
+        check leave := bool
+        check counter := two_phase_loan '2 (Counter | Counter) (mut_loan '1 Counter)
+        check _3 := ∅
+        check _4 := reserved '2 (&'1 mut Counter)
+        check _5 := ∅
+        check _6 := ∅
+        check '1: '2
+        storage_dead(_10)
+        check _0 := ()
+        check leave := bool
+        check counter := two_phase_loan '2 (Counter | Counter) (mut_loan '1 Counter)
+        check _3 := ∅
+        check _4 := reserved '2 (&'1 mut Counter)
+        check _5 := ∅
+        check _6 := ∅
+        check '1: '2
+        _5 = const 2u32
+        check _5 := u32
+        storage_dead(_6)
+        storage_live(_11)
+        storage_live(_12)
+        lifetime_start('0)
+        _12 = noretag move _4
+        check _4 := ∅
+        check _12 := reserved '2 (&'1 mut Counter)
+        storage_live(_13)
+        _13 = noretag move _5
+        check _5 := ∅
+        check _13 := u32
+        lifetime_start('3)
+        lifetime_end('2)
+        set counter :< mut_loan '1 Counter
+        set _12 :< &'1 mut Counter
+        set '1: '3
+        _11 = add<'3>(move _12, move _13)
+        ↳⚡ check _12 := ∅
+            check _13 := ∅
+            check _0 := ()
+            check leave := bool
+            check counter := mut_loan '1 Counter
+            check _3 := ∅
+            check _4 := ∅
+            check _5 := ∅
+            check _11 := ∅
+            storage_dead(leave)
+            storage_dead(_13)
+            storage_dead(_12)
+            storage_dead(_11)
+            storage_dead(_5)
+            storage_dead(_4)
+            storage_dead(_3)
+            lifetime_end('1)
+            set counter :< Counter
+            storage_dead(counter)
+            storage_dead(_0)
+            unwind_continue
+        check _11 := ()
+        check _12 := ∅
+        check _13 := ∅
+        check _0 := ()
+        check leave := bool
+        check counter := mut_loan '1 Counter
+        check _3 := ∅
+        check _4 := ∅
+        check _5 := ∅
+        _3 = noretag move _11
+        check _11 := ∅
+        check _3 := ()
+        storage_dead(_11)
+        storage_dead(_12)
+        storage_dead(_13)
+        check _0 := ()
+        check leave := bool
+        check counter := mut_loan '1 Counter
+        check _3 := ()
+        check _4 := ∅
+        check _5 := ∅
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        _0 = const ()
+        check _0 := ()
+        check _0 :< () (modulo loans and bottoms)
+        lifetime_end('1)
+        set counter :< Counter
+        storage_dead(counter)
+    }
+    check _0 := ()
+    check leave := bool
+    storage_dead(leave)
+    return
+}
+
+// Full name: test_crate::reservation_unwind::fail
+fn fail() -> u32
+{
+    let mut _0: u32; // return
+        where _0 :< u32 (modulo loans and bottoms);
+
+    storage_live(_0)
+    check _0 :< u32 (modulo loans and bottoms)
+    panic(core::panicking::panic)
+    ↳⚡ check _0 := ∅
+        storage_dead(_0)
+        unwind_continue
+}
+
+// Full name: test_crate::reservation_unwind
+fn reservation_unwind()
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let mut counter: Counter; // local
+    let _2: (); // anonymous local
+    let mut _3: &'0 mut Counter; // anonymous local
+    let mut _4: u32; // anonymous local
+    let mut _5: (); // anonymous local
+    let mut _6: Counter; // anonymous local
+    let mut _7: &'0 mut Counter; // anonymous local
+    let mut _8: u32; // anonymous local
+    let mut _9: (); // anonymous local
+    let mut _10: &'0 mut Counter; // anonymous local
+    let mut _11: u32; // anonymous local
+
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_5)
+    _5 = ()
+    check _5 := ()
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_live(counter)
+    storage_live(_6)
+    _6 = Counter { _0: const 1u32 }
+    check _6 := Counter
+    counter = noretag move _6
+    check _6 := ∅
+    check counter := Counter
+    storage_dead(_6)
+    fake_read(counter)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_7)
+    lifetime_start('1)
+    lifetime_start('2)
+    set '1: '2
+    _7 = &'1 two-phase-mut counter
+    check counter := two_phase_loan '2 (Counter | Counter) (mut_loan '1 Counter)
+    check _7 := reserved '2 (&'1 mut Counter)
+    lifetime_start('0)
+    _3 = noretag move _7
+    check _7 := ∅
+    check _3 := reserved '2 (&'1 mut Counter)
+    storage_dead(_7)
+    storage_live(_4)
+    storage_live(_8)
+    _8 = fail()
+    ↳⚡ check _0 := ()
+        check counter := two_phase_loan '2 (Counter | Counter) (mut_loan '1 Counter)
+        check _2 := ∅
+        check _3 := reserved '2 (&'1 mut Counter)
+        check _4 := ∅
+        check _8 := ∅
+        check '1: '2
+        storage_dead(_8)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_2)
+        lifetime_end('1)
+        lifetime_end('2)
+        set counter :< Counter
+        storage_dead(counter)
+        storage_dead(_0)
+        unwind_continue
+    check _8 := u32
+    check _0 := ()
+    check counter := two_phase_loan '2 (Counter | Counter) (mut_loan '1 Counter)
+    check _2 := ∅
+    check _3 := reserved '2 (&'1 mut Counter)
+    check _4 := ∅
+    check '1: '2
+    _4 = noretag move _8
+    check _8 := ∅
+    check _4 := u32
+    storage_dead(_8)
+    check _0 := ()
+    check counter := two_phase_loan '2 (Counter | Counter) (mut_loan '1 Counter)
+    check _2 := ∅
+    check _3 := reserved '2 (&'1 mut Counter)
+    check _4 := u32
+    check '1: '2
+    storage_live(_9)
+    storage_live(_10)
+    lifetime_start('0)
+    _10 = noretag move _3
+    check _3 := ∅
+    check _10 := reserved '2 (&'1 mut Counter)
+    storage_live(_11)
+    _11 = noretag move _4
+    check _4 := ∅
+    check _11 := u32
+    lifetime_start('3)
+    lifetime_end('2)
+    set counter :< mut_loan '1 Counter
+    set _10 :< &'1 mut Counter
+    set '1: '3
+    _9 = add<'3>(move _10, move _11)
+    ↳⚡ check _10 := ∅
+        check _11 := ∅
+        check _0 := ()
+        check counter := mut_loan '1 Counter
+        check _2 := ∅
+        check _3 := ∅
+        check _4 := ∅
+        check _9 := ∅
+        storage_dead(_11)
+        storage_dead(_10)
+        storage_dead(_9)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_2)
+        lifetime_end('1)
+        set counter :< Counter
+        storage_dead(counter)
+        storage_dead(_0)
+        unwind_continue
+    check _9 := ()
+    check _10 := ∅
+    check _11 := ∅
+    check _0 := ()
+    check counter := mut_loan '1 Counter
+    check _2 := ∅
+    check _3 := ∅
+    check _4 := ∅
+    _2 = noretag move _9
+    check _9 := ∅
+    check _2 := ()
+    storage_dead(_9)
+    storage_dead(_10)
+    storage_dead(_11)
+    check _0 := ()
+    check counter := mut_loan '1 Counter
+    check _2 := ()
+    check _3 := ∅
+    check _4 := ∅
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(_2)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    lifetime_end('1)
+    set counter :< Counter
+    storage_dead(counter)
+    return
+}
+
+// Full name: test_crate::shared_argument_overlaps_activation
+#[charon::borrow_check(should_fail, does_fail)]
+fn shared_argument_overlaps_activation()
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let mut counter: Counter; // local
+    let _2: (); // anonymous local
+    let mut _3: &'1 mut Counter; // anonymous local
+    let mut _4: &'3 u32; // anonymous local
+    let _5: &'4 u32; // anonymous local
+    let mut _6: (); // anonymous local
+    let mut _7: Counter; // anonymous local
+    let mut _8: &'1 mut Counter; // anonymous local
+    let mut _9: &'4 u32; // anonymous local
+    let mut _10: &'3 u32; // anonymous local
+    let mut _11: (); // anonymous local
+    let mut _12: &'1 mut Counter; // anonymous local
+    let mut _13: &'3 u32; // anonymous local
+
+    // error: BorrowCheck("cannot end lifetime '16 required by the current operation")
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_6)
+    _6 = ()
+    check _6 := ()
+    _0 = noretag move _6
+    check _6 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_6)
+    storage_live(counter)
+    storage_live(_7)
+    _7 = Counter { _0: const 1u32 }
+    check _7 := Counter
+    counter = noretag move _7
+    check _7 := ∅
+    check counter := Counter
+    storage_dead(_7)
+    fake_read(counter)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_8)
+    lifetime_start('5)
+    lifetime_start('6)
+    set '5: '6
+    _8 = &'5 two-phase-mut counter
+    check counter := two_phase_loan '6 (Counter | Counter) (mut_loan '5 Counter)
+    check _8 := reserved '6 (&'5 mut Counter)
+    lifetime_start('1)
+    _3 = noretag move _8
+    check _8 := ∅
+    check _3 := reserved '6 (&'5 mut Counter)
+    storage_dead(_8)
+    storage_live(_4)
+    storage_live(_5)
+    storage_live(_9)
+    lifetime_start('7)
+    set '6: '7
+    _9 = &'7 counter._0
+    check _9 := &'7 u32
+    lifetime_start('4)
+    _5 = noretag move _9
+    check _9 := ∅
+    check _5 := &'7 u32
+    storage_dead(_9)
+    storage_live(_10)
+    lifetime_start('4)
+    lifetime_start('8)
+    set '7: '8
+    _10 = &'8 (*_5)
+    check _10 := &'8 u32
+    lifetime_start('3)
+    _4 = noretag move _10
+    check _10 := ∅
+    check _4 := &'8 u32
+    storage_dead(_10)
+    storage_live(_11)
+    storage_live(_12)
+    lifetime_start('1)
+    _12 = noretag move _3
+    check _3 := ∅
+    check _12 := reserved '6 (&'5 mut Counter)
+    storage_live(_13)
+    lifetime_start('3)
+    _13 = noretag move _4
+    check _4 := ∅
+    check _13 := &'8 u32
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_end('6)
+    lifetime_end('7)
+    lifetime_end('8)
+    set counter :< mut_loan '5 Counter
+    set _5 :< ⊥
+    set _12 :< &'5 mut Counter
+    set _13 :< ⊥
+    set '5: '15
+    // error: BorrowCheck("cannot end lifetime '16 required by the current operation")
+    _11 = add_ref<'15, '16>(move _12, move _13)
+    ↳⚡ unwind_continue
+    _2 = noretag move _11
+    storage_dead(_11)
+    storage_dead(_12)
+    storage_dead(_13)
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(_5)
+    storage_dead(_2)
+    _0 = const ()
+    storage_dead(counter)
+    return
+}
+
+// Full name: test_crate::nested_loan_overlaps_activation::Hold
+struct Hold<mut 'a> {
+  _0: &'a mut u32,
+}
+
+// Full name: test_crate::nested_loan_overlaps_activation::{Hold<'_0>}::update
+fn update<'_0, '_1, '_2>(self: &'_1 mut Hold<'_0>, _2: &'_2 u32)
+where
+    Outlives0: ('_0: '_1),
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let self: &'0 mut Hold<'1>; // arg #1
+        where self :< &'_1 mut Hold<'_0> (modulo loans and bottoms);
+    let mut _2: &'2 u32; // arg #2
+        where _2 :< &'_2 u32 (modulo loans and bottoms);
+    let mut _3: (); // anonymous local
+
+    check self := &'_1 mut Hold<'_0>
+    check _2 := &'_2 u32
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_3)
+    _3 = ()
+    check _3 := ()
+    _0 = noretag move _3
+    check _3 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_3)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_2)
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::nested_loan_overlaps_activation
+#[charon::borrow_check(should_fail, does_fail)]
+fn nested_loan_overlaps_activation()
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let mut n: u32; // local
+    let mut hold: Hold<'1>; // local
+    let mut _3: &'3 mut u32; // anonymous local
+    let mut _4: &'4 mut u32; // anonymous local
+    let _5: (); // anonymous local
+    let mut _6: &'7 mut Hold<'8>; // anonymous local
+    let mut _7: &'10 u32; // anonymous local
+    let _8: &'11 u32; // anonymous local
+    let mut _9: (); // anonymous local
+    let mut _10: &'4 mut u32; // anonymous local
+    let mut _11: &'3 mut u32; // anonymous local
+    let mut _12: &'3 mut u32; // anonymous local
+    let mut _13: Hold<'1>; // anonymous local
+    let mut _14: &'7 mut Hold<'8>; // anonymous local
+    let mut _15: &'11 u32; // anonymous local
+    let mut _16: &'10 u32; // anonymous local
+    let mut _17: (); // anonymous local
+    let mut _18: &'7 mut Hold<'8>; // anonymous local
+    let mut _19: &'10 u32; // anonymous local
+
+    // error: BorrowCheck("cannot end lifetime '32 required by the current operation")
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_9)
+    _9 = ()
+    check _9 := ()
+    _0 = noretag move _9
+    check _9 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_9)
+    storage_live(n)
+    n = const 0u32
+    check n := u32
+    fake_read(n)
+    storage_live(hold)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_10)
+    lifetime_start('13)
+    _10 = &'13 mut n
+    check n := mut_loan '13 u32
+    check _10 := &'13 mut u32
+    lifetime_start('4)
+    _4 = noretag move _10
+    check _10 := ∅
+    check _4 := &'13 mut u32
+    storage_dead(_10)
+    storage_live(_11)
+    lifetime_start('4)
+    lifetime_start('14)
+    lifetime_start('15)
+    set '14: '15
+    _11 = &'14 two-phase-mut (*_4)
+    check _4 := &'13 mut (u32 | two_phase_loan '15 (u32 | u32) (mut_loan '14 u32))
+    check _11 := reserved '15 (&'14 mut u32)
+    lifetime_start('3)
+    _3 = noretag move _11
+    check _11 := ∅
+    check _3 := reserved '15 (&'14 mut u32)
+    storage_dead(_11)
+    storage_live(_12)
+    lifetime_start('3)
+    _12 = noretag move _3
+    check _3 := ∅
+    check _12 := reserved '15 (&'14 mut u32)
+    storage_live(_13)
+    lifetime_start('16)
+    lifetime_start('3)
+    lifetime_end('15)
+    set _4 :< &'13 mut (u32 | mut_loan '14 u32)
+    set _12 :< &'14 mut u32
+    set '14: '16
+    _13 = Hold { _0: move _12 }
+    check _12 := ∅
+    check _13 := Hold<'16> { _0: &'14 mut u32, .. }
+    storage_dead(_12)
+    lifetime_start('1)
+    hold = noretag move _13
+    check _13 := ∅
+    check hold := Hold<'16> { _0: &'14 mut u32, .. }
+    storage_dead(_13)
+    storage_dead(_3)
+    fake_read(hold)
+    set '13: '14
+    storage_dead(_4)
+    storage_live(_5)
+    storage_live(_6)
+    storage_live(_14)
+    lifetime_start('34)
+    lifetime_start('1)
+    lifetime_start('17)
+    lifetime_start('18)
+    set '17: '18
+    _14 = &'17 two-phase-mut hold
+    check hold := two_phase_loan '18 (Hold<'34> | Hold<'16> { _0: &'14 mut u32, .. }) (mut_loan '17 Hold<'34>)
+    check _14 := reserved '18 (&'17 mut Hold<'34>)
+    lifetime_start('7)
+    lifetime_start('8)
+    _6 = noretag move _14
+    check _14 := ∅
+    check _6 := reserved '18 (&'17 mut Hold<'34>)
+    storage_dead(_14)
+    storage_live(_7)
+    storage_live(_8)
+    storage_live(_15)
+    lifetime_start('1)
+    lifetime_start('19)
+    lifetime_start('20)
+    set '18: '20
+    set '14: '20
+    _15 = &'20 (*hold._0)
+    check _15 := &'20 u32
+    lifetime_start('11)
+    _8 = noretag move _15
+    check _15 := ∅
+    check _8 := &'20 u32
+    storage_dead(_15)
+    storage_live(_16)
+    lifetime_start('11)
+    lifetime_start('21)
+    set '20: '21
+    _16 = &'21 (*_8)
+    check _16 := &'21 u32
+    lifetime_start('10)
+    _7 = noretag move _16
+    check _16 := ∅
+    check _7 := &'21 u32
+    storage_dead(_16)
+    storage_live(_17)
+    storage_live(_18)
+    lifetime_start('7)
+    lifetime_start('8)
+    _18 = noretag move _6
+    check _6 := ∅
+    check _18 := reserved '18 (&'17 mut Hold<'34>)
+    storage_live(_19)
+    lifetime_start('10)
+    _19 = noretag move _7
+    check _7 := ∅
+    check _19 := &'21 u32
+    lifetime_start('25)
+    lifetime_start('31)
+    lifetime_start('32)
+    set '25: '31
+    lifetime_end('18)
+    lifetime_end('20)
+    lifetime_end('21)
+    set '16: '34
+    set hold :< mut_loan '17 Hold<'34>
+    set _8 :< ⊥
+    set _18 :< &'17 mut Hold<'34>
+    set _19 :< ⊥
+    set '17: '31
+    set '34: '25
+    set '25: '34
+    // error: BorrowCheck("cannot end lifetime '32 required by the current operation")
+    _17 = update<'25, '31, '32>(move _18, move _19)
+    ↳⚡ unwind_continue
+    _5 = noretag move _17
+    storage_dead(_17)
+    storage_dead(_18)
+    storage_dead(_19)
+    storage_dead(_7)
+    storage_dead(_6)
+    storage_dead(_8)
+    storage_dead(_5)
+    _0 = const ()
+    storage_dead(hold)
+    storage_dead(n)
+    return
+}
+
+
+

@@ -152,16 +152,16 @@ where
         },
     }
     storage_live(item_2)
-    item_2 = &mut ((*self) as variant Option::Some)._0
+    item_2 = &'52 mut ((*self) as variant Option::Some)._0
     storage_live(item_3)
-    item_3 = &(*(*item_2))
+    item_3 = &'54 (*(*item_2))
     fake_read(item_3)
     storage_live(_4)
     _4 = Option::None {  }
     (*self) = move _4
     storage_dead(_4)
     storage_live(_5)
-    _5 = &(*item_3)
+    _5 = &'66 (*item_3)
     _0 = Option::Some { _0: move _5 }
     storage_dead(_5)
     storage_dead(item_3)
@@ -211,14 +211,14 @@ where
     loop {
         storage_live(_4)
         storage_live(_5)
-        _5 = &two-phase-mut iter
-        _4 = TraitClause2::next<'17>(move _5)
-        ↳⚡ conditional_drop[{built_in impl Destruct for T1}::drop_glue<'18>] f
+        _5 = &'16 two-phase-mut iter
+        _4 = TraitClause2::next<'19>(move _5)
+        ↳⚡ conditional_drop[{built_in impl Destruct for T1}::drop_glue<'20>] f
             ↳⚡ storage_dead(_3)
                 storage_dead(f)
                 storage_dead(iter)
                 unwind_terminate
-            conditional_drop[{built_in impl Destruct for I}::drop_glue<'19>] iter
+            conditional_drop[{built_in impl Destruct for I}::drop_glue<'21>] iter
             ↳⚡ storage_dead(_3)
                 storage_dead(f)
                 storage_dead(iter)
@@ -238,38 +238,38 @@ where
         storage_live(item)
         item = move (_4 as variant Option::Some)._0
         storage_live(_7)
-        _7 = &mut f
+        _7 = &'39 mut f
         storage_live(_8)
         storage_live(_9)
         _9 = move item
         _8 = (move _9,)
-        _3 = TraitClause3<'42>::call_mut<'49>(move _7, move _8)
-        ↳⚡ conditional_drop[impl_Destruct_for_tuple::drop_glue<'55, TraitClause2::Item<'54>>] _8
+        _3 = TraitClause3<'45>::call_mut<'52>(move _7, move _8)
+        ↳⚡ conditional_drop[impl_Destruct_for_tuple::drop_glue<'58, TraitClause2::Item<'57>>] _8
             ↳⚡ storage_dead(_3)
                 storage_dead(f)
                 storage_dead(iter)
                 unwind_terminate
-            conditional_drop[{built_in impl Destruct for TraitClause2::Item<'61>}::drop_glue<'62>] _9
+            conditional_drop[{built_in impl Destruct for TraitClause2::Item<'64>}::drop_glue<'65>] _9
             ↳⚡ storage_dead(_3)
                 storage_dead(f)
                 storage_dead(iter)
                 unwind_terminate
-            conditional_drop[{built_in impl Destruct for TraitClause2::Item<'67>}::drop_glue<'68>] item
+            conditional_drop[{built_in impl Destruct for TraitClause2::Item<'70>}::drop_glue<'71>] item
             ↳⚡ storage_dead(_3)
                 storage_dead(f)
                 storage_dead(iter)
                 unwind_terminate
-            conditional_drop[impl_Destruct_for_Option::drop_glue<'94, TraitClause2::Item<'90>>[TraitClause2::Item<'93>::ImpliedClause0]] _4
+            conditional_drop[impl_Destruct_for_Option::drop_glue<'97, TraitClause2::Item<'93>>[TraitClause2::Item<'96>::ImpliedClause0]] _4
             ↳⚡ storage_dead(_3)
                 storage_dead(f)
                 storage_dead(iter)
                 unwind_terminate
-            conditional_drop[{built_in impl Destruct for T1}::drop_glue<'18>] f
+            conditional_drop[{built_in impl Destruct for T1}::drop_glue<'20>] f
             ↳⚡ storage_dead(_3)
                 storage_dead(f)
                 storage_dead(iter)
                 unwind_terminate
-            conditional_drop[{built_in impl Destruct for I}::drop_glue<'19>] iter
+            conditional_drop[{built_in impl Destruct for I}::drop_glue<'21>] iter
             ↳⚡ storage_dead(_3)
                 storage_dead(f)
                 storage_dead(iter)
@@ -278,23 +278,23 @@ where
             storage_dead(f)
             storage_dead(iter)
             unwind_continue
-        conditional_drop[{built_in impl Destruct for TraitClause2::Item<'57>}::drop_glue<'58>] _9
-        ↳⚡ conditional_drop[{built_in impl Destruct for TraitClause2::Item<'67>}::drop_glue<'68>] item
+        conditional_drop[{built_in impl Destruct for TraitClause2::Item<'60>}::drop_glue<'61>] _9
+        ↳⚡ conditional_drop[{built_in impl Destruct for TraitClause2::Item<'70>}::drop_glue<'71>] item
             ↳⚡ storage_dead(_3)
                 storage_dead(f)
                 storage_dead(iter)
                 unwind_terminate
-            conditional_drop[impl_Destruct_for_Option::drop_glue<'94, TraitClause2::Item<'90>>[TraitClause2::Item<'93>::ImpliedClause0]] _4
+            conditional_drop[impl_Destruct_for_Option::drop_glue<'97, TraitClause2::Item<'93>>[TraitClause2::Item<'96>::ImpliedClause0]] _4
             ↳⚡ storage_dead(_3)
                 storage_dead(f)
                 storage_dead(iter)
                 unwind_terminate
-            conditional_drop[{built_in impl Destruct for T1}::drop_glue<'18>] f
+            conditional_drop[{built_in impl Destruct for T1}::drop_glue<'20>] f
             ↳⚡ storage_dead(_3)
                 storage_dead(f)
                 storage_dead(iter)
                 unwind_terminate
-            conditional_drop[{built_in impl Destruct for I}::drop_glue<'19>] iter
+            conditional_drop[{built_in impl Destruct for I}::drop_glue<'21>] iter
             ↳⚡ storage_dead(_3)
                 storage_dead(f)
                 storage_dead(iter)
@@ -306,18 +306,18 @@ where
         storage_dead(_9)
         storage_dead(_8)
         storage_dead(_7)
-        conditional_drop[{built_in impl Destruct for TraitClause2::Item<'64>}::drop_glue<'65>] item
-        ↳⚡ conditional_drop[impl_Destruct_for_Option::drop_glue<'94, TraitClause2::Item<'90>>[TraitClause2::Item<'93>::ImpliedClause0]] _4
+        conditional_drop[{built_in impl Destruct for TraitClause2::Item<'67>}::drop_glue<'68>] item
+        ↳⚡ conditional_drop[impl_Destruct_for_Option::drop_glue<'97, TraitClause2::Item<'93>>[TraitClause2::Item<'96>::ImpliedClause0]] _4
             ↳⚡ storage_dead(_3)
                 storage_dead(f)
                 storage_dead(iter)
                 unwind_terminate
-            conditional_drop[{built_in impl Destruct for T1}::drop_glue<'18>] f
+            conditional_drop[{built_in impl Destruct for T1}::drop_glue<'20>] f
             ↳⚡ storage_dead(_3)
                 storage_dead(f)
                 storage_dead(iter)
                 unwind_terminate
-            conditional_drop[{built_in impl Destruct for I}::drop_glue<'19>] iter
+            conditional_drop[{built_in impl Destruct for I}::drop_glue<'21>] iter
             ↳⚡ storage_dead(_3)
                 storage_dead(f)
                 storage_dead(iter)
@@ -327,13 +327,13 @@ where
             storage_dead(iter)
             unwind_continue
         storage_dead(item)
-        conditional_drop[impl_Destruct_for_Option::drop_glue<'81, TraitClause2::Item<'77>>[TraitClause2::Item<'80>::ImpliedClause0]] _4
-        ↳⚡ conditional_drop[{built_in impl Destruct for T1}::drop_glue<'18>] f
+        conditional_drop[impl_Destruct_for_Option::drop_glue<'84, TraitClause2::Item<'80>>[TraitClause2::Item<'83>::ImpliedClause0]] _4
+        ↳⚡ conditional_drop[{built_in impl Destruct for T1}::drop_glue<'20>] f
             ↳⚡ storage_dead(_3)
                 storage_dead(f)
                 storage_dead(iter)
                 unwind_terminate
-            conditional_drop[{built_in impl Destruct for I}::drop_glue<'19>] iter
+            conditional_drop[{built_in impl Destruct for I}::drop_glue<'21>] iter
             ↳⚡ storage_dead(_3)
                 storage_dead(f)
                 storage_dead(iter)
@@ -346,13 +346,13 @@ where
         continue 0
     }
     _0 = ()
-    conditional_drop[impl_Destruct_for_Option::drop_glue<'32, TraitClause2::Item<'28>>[TraitClause2::Item<'31>::ImpliedClause0]] _4
-    ↳⚡ conditional_drop[{built_in impl Destruct for T1}::drop_glue<'18>] f
+    conditional_drop[impl_Destruct_for_Option::drop_glue<'34, TraitClause2::Item<'30>>[TraitClause2::Item<'33>::ImpliedClause0]] _4
+    ↳⚡ conditional_drop[{built_in impl Destruct for T1}::drop_glue<'20>] f
         ↳⚡ storage_dead(_3)
             storage_dead(f)
             storage_dead(iter)
             unwind_terminate
-        conditional_drop[{built_in impl Destruct for I}::drop_glue<'19>] iter
+        conditional_drop[{built_in impl Destruct for I}::drop_glue<'21>] iter
         ↳⚡ storage_dead(_3)
             storage_dead(f)
             storage_dead(iter)
@@ -362,8 +362,8 @@ where
         storage_dead(iter)
         unwind_continue
     storage_dead(_4)
-    conditional_drop[{built_in impl Destruct for T1}::drop_glue<'50>] f
-    ↳⚡ conditional_drop[{built_in impl Destruct for I}::drop_glue<'19>] iter
+    conditional_drop[{built_in impl Destruct for T1}::drop_glue<'53>] f
+    ↳⚡ conditional_drop[{built_in impl Destruct for I}::drop_glue<'21>] iter
         ↳⚡ storage_dead(_3)
             storage_dead(f)
             storage_dead(iter)
@@ -372,7 +372,7 @@ where
         storage_dead(f)
         storage_dead(iter)
         unwind_continue
-    conditional_drop[{built_in impl Destruct for I}::drop_glue<'59>] iter
+    conditional_drop[{built_in impl Destruct for I}::drop_glue<'62>] iter
     ↳⚡ storage_dead(_3)
         storage_dead(f)
         storage_dead(iter)
@@ -429,8 +429,8 @@ extern "rust-call" fn call_once<'_0, '_1>(_1: {closure}<'_0>, _2: (&'_1 i32,))
     storage_live(_0)
     storage_live(_3)
     _0 = ()
-    _3 = &mut _1
-    _0 = call_mut<'_0, '_1, '31>(move _3, move _2)
+    _3 = &'9 mut _1
+    _0 = call_mut<'_0, '_1, '32>(move _3, move _2)
     ↳⚡ storage_dead(_3)
         storage_dead(_2)
         storage_dead(_1)
@@ -492,17 +492,17 @@ pub fn main()
     let mut _24: &'56 i32; // anonymous local
     let mut _25: &'57 i32; // anonymous local
     let mut _26: &'58 i32; // anonymous local
-    let mut _27: &'296 i32; // anonymous local
-    let mut _28: &'329 i32; // anonymous local
+    let mut _27: &'299 i32; // anonymous local
+    let mut _28: &'337 i32; // anonymous local
     let mut _29: i32; // anonymous local
-    let mut _30: &'330 i32; // anonymous local
+    let mut _30: &'339 i32; // anonymous local
     let mut _31: i32; // anonymous local
 
     storage_live(_26)
     storage_live(_28)
     storage_live(_29)
     _29 = const 42i32
-    _28 = &_29
+    _28 = &'338 _29
     _26 = move _28
     storage_live(_0)
     storage_live(_24)
@@ -514,7 +514,7 @@ pub fn main()
     storage_live(iter)
     storage_live(_3)
     _25 = move _26
-    _3 = &(*_25)
+    _3 = &'59 (*_25)
     iter = Option::Some { _0: move _3 }
     storage_dead(_3)
     fake_read(iter)
@@ -526,10 +526,10 @@ pub fn main()
     _6 = copy iter
     storage_live(_7)
     storage_live(_8)
-    _8 = &mut sum
+    _8 = &'89 mut sum
     _7 = {closure} { _0: move _8 }
     storage_dead(_8)
-    _5 = for_each<Option<&'182 i32>[{built_in impl Sized for &'182 i32}], {closure}<'183>>[{built_in impl Sized for Option<&'182 i32>[{built_in impl Sized for &'182 i32}]}, {built_in impl Sized for {closure}<'183>}, impl_LendingIterator_for_Option<'182, i32>[{built_in impl Sized for i32}], for<'a> impl_FnMut_tuple_for_closure<'183, '205>](move _6, move _7)
+    _5 = for_each<Option<&'184 i32>[{built_in impl Sized for &'184 i32}], {closure}<'185>>[{built_in impl Sized for Option<&'184 i32>[{built_in impl Sized for &'184 i32}]}, {built_in impl Sized for {closure}<'185>}, impl_LendingIterator_for_Option<'184, i32>[{built_in impl Sized for i32}], for<'a> impl_FnMut_tuple_for_closure<'185, '207>](move _6, move _7)
     ↳⚡ storage_dead(_25)
         storage_dead(_24)
         storage_dead(_23)
@@ -544,17 +544,17 @@ pub fn main()
     storage_live(_30)
     storage_live(_31)
     _31 = const 42i32
-    _30 = &_31
+    _30 = &'340 _31
     _27 = move _30
     storage_dead(_7)
     storage_dead(_6)
     storage_dead(_5)
     storage_live(_9)
     storage_live(_10)
-    _10 = &sum
+    _10 = &'298 sum
     storage_live(_11)
     _24 = move _27
-    _11 = &(*_24)
+    _11 = &'300 (*_24)
     _9 = (move _10, move _11)
     storage_dead(_11)
     storage_dead(_10)
@@ -579,12 +579,12 @@ pub fn main()
         _18 = move kind
         storage_live(_19)
         storage_live(_20)
-        _20 = &(*left_val)
-        _19 = &(*_20)
+        _20 = &'314 (*left_val)
+        _19 = &'315 (*_20)
         storage_live(_21)
         storage_live(_22)
-        _22 = &(*right_val)
-        _21 = &(*_22)
+        _22 = &'316 (*right_val)
+        _21 = &'317 (*_22)
         storage_live(_23)
         _23 = Option::None {  }
         storage_dead(_31)

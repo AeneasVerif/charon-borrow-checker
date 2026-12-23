@@ -309,12 +309,13 @@ impl<'a> PartialMonomorphizer<'a> {
     /// type and partially monomorphized any ADT references.
     fn is_infected(&self, ty: &Ty) -> bool {
         match ty.kind() {
-            TyKind::Ref(_, _, RefKind::Mut) => true,
-            TyKind::Ref(_, ty, _)
-            | TyKind::RawPtr(ty, _)
+            TyKind::Ref(RefKind::Mut, ..) => true,
+            TyKind::Ref(_, _, ty, _) => self.is_infected(ty),
+            TyKind::RawPtr(ty, _)
+            | TyKind::Borrowck(BorrowckTy::MaybeMovedOut(ty))
             | TyKind::Array(ty, ..)
             | TyKind::Pattern(ty, _)
-            | TyKind::Slice(ty, _) => self.is_infected(ty),
+            | TyKind::Slice(ty, ..) => self.is_infected(ty),
             TyKind::Adt(tref) => {
                 let ty_infected = self.infected_types.contains(&tref.id);
                 let args_infected = if self.specialize_adts {
@@ -343,6 +344,7 @@ impl<'a> PartialMonomorphizer<'a> {
             TyKind::TypeVar(..)
             | TyKind::Scalar(..)
             | TyKind::Never
+            | TyKind::Borrowck(_)
             | TyKind::TraitType(..)
             | TyKind::PtrMetadata(..)
             | TyKind::Error(_) => false,

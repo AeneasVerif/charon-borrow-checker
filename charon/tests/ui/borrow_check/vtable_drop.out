@@ -1,0 +1,9 @@
+warning: `--exclude` makes `--charon-borrow-check` unsound: missing declarations cannot participate in typechecking; use `--opaque` instead
+
+error: borrow checking unexpectedly failed: Unsupported("higher-ranked outlives predicates")
+ --> tests/ui/borrow_check/vtable_drop.rs:6:1
+  |
+6 | impl<T> Trait for T {}
+  | ^^^^^^^^^^^^^^^^^^^^^^
+
+ERROR Charon failed to translate this code (1 errors)

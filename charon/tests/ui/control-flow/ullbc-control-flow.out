@@ -319,7 +319,7 @@ pub fn nested_loops_enum(step_out: usize, step_in: usize) -> usize
         storage_live(_4);
         storage_live(_5);
         _5 = Range { start: const 0i32, end: const 128i32 };
-        _4 = into_iter<Range<i32>[{built_in impl Sized for i32}]>[{built_in impl Sized for Range<i32>[{built_in impl Sized for i32}]}, impl_Iterator_for_Range<i32>[{built_in impl Sized for i32}, impl_Step_for_i32, {built_in impl Destruct for i32}]](move _5) -> bb1 (unwind: bb16);
+        _4 = into_iter<Range<i32>[{built_in impl Sized for i32}]>[{built_in impl Sized for Range<i32>[{built_in impl Sized for i32}]}, impl_Iterator_for_Range<i32>[{built_in impl Sized for i32}, impl_Step_for_i32, {built_in impl Destruct for i32}]](move _5) -> bb1 (unwind: bb21);
     }
 
     bb1: {
@@ -333,14 +333,14 @@ pub fn nested_loops_enum(step_out: usize, step_in: usize) -> usize
         storage_live(_7);
         storage_live(_8);
         storage_live(_9);
-        _9 = &mut iter_6;
-        _8 = &two-phase-mut (*_9);
-        _7 = next<'11, i32>[{built_in impl Sized for i32}, impl_Step_for_i32, {built_in impl Destruct for i32}](move _8) -> bb3 (unwind: bb16);
+        _9 = &'8 mut iter_6;
+        _8 = &'9 two-phase-mut (*_9);
+        _7 = next<'14, i32>[{built_in impl Sized for i32}, impl_Step_for_i32, {built_in impl Destruct for i32}](move _8) -> bb3 (unwind: bb20);
     }
 
     bb3: {
         storage_dead(_8);
-        match _7 -> Option::None: bb4, Option::Some: bb15;
+        match _7 -> Option::None: bb4, Option::Some: bb19;
     }
 
     bb4: {
@@ -354,7 +354,7 @@ pub fn nested_loops_enum(step_out: usize, step_in: usize) -> usize
         _13 = copy step_out;
         _12 = Range { start: const 0usize, end: move _13 };
         storage_dead(_13);
-        _11 = into_iter<Range<usize>[{built_in impl Sized for usize}]>[{built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_Iterator_for_Range<usize>[{built_in impl Sized for usize}, impl_Step_for_usize, {built_in impl Destruct for usize}]](move _12) -> bb5 (unwind: bb16);
+        _11 = into_iter<Range<usize>[{built_in impl Sized for usize}]>[{built_in impl Sized for Range<usize>[{built_in impl Sized for usize}]}, impl_Iterator_for_Range<usize>[{built_in impl Sized for usize}, impl_Step_for_usize, {built_in impl Destruct for usize}]](move _12) -> bb5 (unwind: bb18);
     }
 
     bb5: {
@@ -368,9 +368,9 @@ pub fn nested_loops_enum(step_out: usize, step_in: usize) -> usize
         storage_live(_15);
         storage_live(_16);
         storage_live(_17);
-        _17 = &mut iter_14;
-        _16 = &two-phase-mut (*_17);
-        _15 = next<'15, usize>[{built_in impl Sized for usize}, impl_Step_for_usize, {built_in impl Destruct for usize}](move _16) -> bb7 (unwind: bb16);
+        _17 = &'15 mut iter_14;
+        _16 = &'16 two-phase-mut (*_17);
+        _15 = next<'21, usize>[{built_in impl Sized for usize}, impl_Step_for_usize, {built_in impl Destruct for usize}](move _16) -> bb7 (unwind: bb17);
     }
 
     bb7: {
@@ -414,9 +414,9 @@ pub fn nested_loops_enum(step_out: usize, step_in: usize) -> usize
         storage_live(_22);
         storage_live(_23);
         storage_live(_24);
-        _24 = &mut iter_21;
-        _23 = &two-phase-mut (*_24);
-        _22 = next<'18, usize>[{built_in impl Sized for usize}, impl_Step_for_usize, {built_in impl Destruct for usize}](move _23) -> bb12 (unwind: bb16);
+        _24 = &'22 mut iter_21;
+        _23 = &'23 two-phase-mut (*_24);
+        _22 = next<'27, usize>[{built_in impl Sized for usize}, impl_Step_for_usize, {built_in impl Destruct for usize}](move _23) -> bb12 (unwind: bb15);
     }
 
     bb12: {
@@ -449,7 +449,23 @@ pub fn nested_loops_enum(step_out: usize, step_in: usize) -> usize
         goto bb11;
     }
 
-    bb15: {
+    bb15 (cleanup): {
+        goto bb22;
+    }
+
+    bb16 (cleanup): {
+        goto bb22;
+    }
+
+    bb17 (cleanup): {
+        goto bb22;
+    }
+
+    bb18 (cleanup): {
+        goto bb22;
+    }
+
+    bb19: {
         _10 = copy s panic.+ const 1usize;
         s = move _10;
         storage_dead(_9);
@@ -457,7 +473,15 @@ pub fn nested_loops_enum(step_out: usize, step_in: usize) -> usize
         goto bb2;
     }
 
-    bb16 (cleanup): {
+    bb20 (cleanup): {
+        goto bb22;
+    }
+
+    bb21 (cleanup): {
+        goto bb22;
+    }
+
+    bb22 (cleanup): {
         storage_dead(_25);
         storage_dead(_10);
         storage_dead(step_in);

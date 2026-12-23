@@ -28,8 +28,8 @@ extern "rust-call" fn {impl FnMut<()> for test_crate::AS_FN::{closure}}::call_mu
 
     storage_live(_0)
     storage_live(_3)
-    _3 = &(*state)
-    _0 = {impl Fn<()> for test_crate::AS_FN::{closure}}::call<'2>(move _3, move args)
+    _3 = &'2 (*state)
+    _0 = {impl Fn<()> for test_crate::AS_FN::{closure}}::call<'3>(move _3, move args)
     ↳⚡ storage_dead(_3)
         storage_dead(args)
         storage_dead(state)
@@ -50,8 +50,8 @@ extern "rust-call" fn {impl FnOnce<()> for test_crate::AS_FN::{closure}}::call_o
 
     storage_live(_0)
     storage_live(_3)
-    _3 = &mut _1
-    _0 = {impl FnMut<()> for test_crate::AS_FN::{closure}}::call_mut<'3>(move _3, move _2)
+    _3 = &'2 mut _1
+    _0 = {impl FnMut<()> for test_crate::AS_FN::{closure}}::call_mut<'4>(move _3, move _2)
     ↳⚡ storage_dead(_3)
         storage_dead(_2)
         storage_dead(_1)
@@ -125,8 +125,8 @@ extern "rust-call" fn {impl FnMut<()> for test_crate::mk_closure::{closure}}::ca
 
     storage_live(_0)
     storage_live(_3)
-    _3 = &(*state)
-    _0 = {impl Fn<()> for test_crate::mk_closure::{closure}}::call<'2>(move _3, move args)
+    _3 = &'2 (*state)
+    _0 = {impl Fn<()> for test_crate::mk_closure::{closure}}::call<'3>(move _3, move args)
     ↳⚡ storage_dead(_3)
         storage_dead(args)
         storage_dead(state)
@@ -147,8 +147,8 @@ extern "rust-call" fn {impl FnOnce<()> for test_crate::mk_closure::{closure}}::c
 
     storage_live(_0)
     storage_live(_3)
-    _3 = &mut _1
-    _0 = {impl FnMut<()> for test_crate::mk_closure::{closure}}::call_mut<'3>(move _3, move _2)
+    _3 = &'2 mut _1
+    _0 = {impl FnMut<()> for test_crate::mk_closure::{closure}}::call_mut<'4>(move _3, move _2)
     ↳⚡ storage_dead(_3)
         storage_dead(_2)
         storage_dead(_1)

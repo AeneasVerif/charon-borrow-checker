@@ -1,0 +1,2529 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+// Full name: test_crate::LifetimeCovariant
+struct LifetimeCovariant<'a> {
+  _0: &'a u32,
+}
+
+// Full name: test_crate::LifetimeInvariant
+struct LifetimeInvariant<'a> {
+  _0: fn(&'a u32) -> &'a u32,
+}
+
+// Full name: test_crate::LifetimeContravariant
+struct LifetimeContravariant<'a> {
+  _0: fn(&'a u32),
+}
+
+// Full name: test_crate::static_shorten_positive
+fn static_shorten_positive<'a>(x: &'static u32) -> &'a u32
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32 (modulo loans and bottoms);
+    let x: &'1 u32; // arg #1
+        where x :< &'static u32 (modulo loans and bottoms);
+    let mut _2: &'0 u32; // anonymous local
+
+    check x := &'static u32
+    lifetime_start('2)
+    set '2: 'a
+    storage_live(_0)
+    check _0 :< &'2 u32 (modulo loans and bottoms)
+    storage_live(_2)
+    lifetime_start('1)
+    lifetime_start('3)
+    _2 = &'3 (*x)
+    check _2 := &'3 u32
+    lifetime_start('0)
+    lifetime_start('4)
+    set '4: 'a
+    set '3: '4
+    _0 = noretag move _2
+    check _2 := ∅
+    check _0 := &'3 u32
+    check _0 :< &'4 u32 (modulo loans and bottoms)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('5)
+    set '5: 'a
+    set 'a: '5
+    set _0 :< &'a u32
+    check _0 :< &'5 u32 (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::static_bound_positive
+fn static_bound_positive<'a>(x: &'a u32) -> &'static u32
+where
+    Outlives0: ('a: 'static),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'static u32 (modulo loans and bottoms);
+    let x: &'1 u32; // arg #1
+        where x :< &'a u32 (modulo loans and bottoms);
+    let mut _2: &'0 u32; // anonymous local
+
+    check x := &'a u32
+    lifetime_start('2)
+    set '2: 'static
+    storage_live(_0)
+    check _0 :< &'2 u32 (modulo loans and bottoms)
+    storage_live(_2)
+    lifetime_start('1)
+    lifetime_start('3)
+    set 'a: '3
+    _2 = &'3 (*x)
+    check _2 := &'3 u32
+    lifetime_start('0)
+    lifetime_start('4)
+    set '4: 'static
+    set '3: '4
+    _0 = noretag move _2
+    check _2 := ∅
+    check _0 := &'3 u32
+    check _0 :< &'4 u32 (modulo loans and bottoms)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('5)
+    set '5: 'static
+    set _0 :< &'static u32
+    check _0 :< &'5 u32 (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::static_bound_implies_outlives_positive
+fn static_bound_implies_outlives_positive<'a, 'b>(x: &'a u32) -> &'b u32
+where
+    Outlives0: ('a: 'static),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'b u32 (modulo loans and bottoms);
+    let x: &'1 u32; // arg #1
+        where x :< &'a u32 (modulo loans and bottoms);
+    let mut _2: &'0 u32; // anonymous local
+
+    check x := &'a u32
+    lifetime_start('2)
+    set '2: 'b
+    storage_live(_0)
+    check _0 :< &'2 u32 (modulo loans and bottoms)
+    storage_live(_2)
+    lifetime_start('1)
+    lifetime_start('3)
+    set 'a: '3
+    _2 = &'3 (*x)
+    check _2 := &'3 u32
+    lifetime_start('0)
+    lifetime_start('4)
+    set '4: 'b
+    set '3: '4
+    _0 = noretag move _2
+    check _2 := ∅
+    check _0 := &'3 u32
+    check _0 :< &'4 u32 (modulo loans and bottoms)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('5)
+    set '5: 'b
+    set 'b: '5
+    set _0 :< &'b u32
+    check _0 :< &'5 u32 (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::static_extend_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn static_extend_negative<'a>(x: &'a u32) -> &'static u32
+{
+    let mut _0: &'1 u32; // return
+        where _0 :< &'static u32 (modulo loans and bottoms);
+    let x: &'2 u32; // arg #1
+        where x :< &'a u32 (modulo loans and bottoms);
+    let mut _2: &'1 u32; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    check x := &'a u32
+    lifetime_start('8)
+    set '8: 'static
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< &'8 u32 (modulo loans and bottoms)
+    storage_live(_2)
+    lifetime_start('2)
+    lifetime_start('3)
+    set 'a: '3
+    _2 = &'3 (*x)
+    check _2 := &'3 u32
+    lifetime_start('1)
+    lifetime_start('9)
+    set '9: 'static
+    set '3: '9
+    _0 = noretag move _2
+    check _2 := ∅
+    check _0 := &'3 u32
+    check _0 :< &'9 u32 (modulo loans and bottoms)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('10)
+    set '10: 'static
+    set _0 :< &'static u32
+    check _0 :< &'10 u32 (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    return
+}
+
+// Full name: test_crate::requires_static
+fn requires_static(_1: &'static u32)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let mut _1: &'0 u32; // arg #1
+        where _1 :< &'static u32 (modulo loans and bottoms);
+    let mut _2: (); // anonymous local
+
+    check _1 := &'static u32
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_2)
+    _2 = ()
+    check _2 := ()
+    _0 = noretag move _2
+    check _2 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_2)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::static_extend_diverging_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn static_extend_diverging_negative<'a>(x: &'a u32)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let x: &'1 u32; // arg #1
+        where x :< &'a u32 (modulo loans and bottoms);
+    let _2: (); // anonymous local
+    let mut _3: &'2 u32; // anonymous local
+    let mut _4: (); // anonymous local
+    let mut _5: (); // anonymous local
+    let mut _6: &'2 u32; // anonymous local
+    let mut _7: (); // anonymous local
+    let mut _8: &'2 u32; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    check x := &'a u32
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_4)
+    storage_live(_5)
+    _5 = ()
+    check _5 := ()
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_6)
+    lifetime_start('1)
+    lifetime_start('3)
+    set 'a: '3
+    _6 = &'3 (*x)
+    check _6 := &'3 u32
+    lifetime_start('2)
+    _3 = noretag move _6
+    check _6 := ∅
+    check _3 := &'3 u32
+    storage_dead(_6)
+    storage_live(_7)
+    storage_live(_8)
+    lifetime_start('2)
+    _8 = noretag move _3
+    check _3 := ∅
+    check _8 := &'3 u32
+    set '3: 'static
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    _7 = requires_static(move _8)
+    ↳⚡ storage_dead(_4)
+        storage_dead(x)
+        unwind_continue
+    _2 = noretag move _7
+    storage_dead(_7)
+    storage_dead(_8)
+    storage_dead(_3)
+    storage_dead(_2)
+    loop {
+        _4 = const ()
+        continue 0
+    }
+}
+
+// Full name: test_crate::static_extend_panic_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn static_extend_panic_negative<'a>(x: &'a u32)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let x: &'1 u32; // arg #1
+        where x :< &'a u32 (modulo loans and bottoms);
+    let _2: (); // anonymous local
+    let mut _3: &'2 u32; // anonymous local
+    let mut _4: (); // anonymous local
+    let mut _5: &'2 u32; // anonymous local
+    let mut _6: (); // anonymous local
+    let mut _7: &'2 u32; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    check x := &'a u32
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_4)
+    _4 = ()
+    check _4 := ()
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_4)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_5)
+    lifetime_start('1)
+    lifetime_start('3)
+    set 'a: '3
+    _5 = &'3 (*x)
+    check _5 := &'3 u32
+    lifetime_start('2)
+    _3 = noretag move _5
+    check _5 := ∅
+    check _3 := &'3 u32
+    storage_dead(_5)
+    storage_live(_6)
+    storage_live(_7)
+    lifetime_start('2)
+    _7 = noretag move _3
+    check _3 := ∅
+    check _7 := &'3 u32
+    set '3: 'static
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    _6 = requires_static(move _7)
+    ↳⚡ storage_dead(x)
+        unwind_continue
+    _2 = noretag move _6
+    storage_dead(_6)
+    storage_dead(_7)
+    storage_dead(_3)
+    storage_dead(_2)
+    panic(core::panicking::panic)
+    ↳⚡ storage_dead(x)
+        unwind_continue
+}
+
+// Full name: test_crate::outlives_multiple_returns_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn outlives_multiple_returns_negative<'a, 'b>(x: &'a u32, y: &'b u32, choose: bool) -> &'b u32
+{
+    let mut _0: &'1 u32; // return
+        where _0 :< &'b u32 (modulo loans and bottoms);
+    let x: &'2 u32; // arg #1
+        where x :< &'a u32 (modulo loans and bottoms);
+    let y: &'3 u32; // arg #2
+        where y :< &'b u32 (modulo loans and bottoms);
+    let choose: bool; // arg #3
+        where choose :< bool (modulo loans and bottoms);
+    let _4: (); // anonymous local
+    let mut _5: bool; // anonymous local
+    let mut _6: &'1 u32; // anonymous local
+    let mut _7: bool; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    check x := &'a u32
+    check y := &'b u32
+    check choose := bool
+    lifetime_start('18)
+    set '18: 'b
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< &'18 u32 (modulo loans and bottoms)
+    storage_live(_4)
+    storage_live(_5)
+    _5 = copy choose
+    check _5 := bool
+    storage_live(_7)
+    _7 = noretag move _5
+    check _5 := ∅
+    check _7 := bool
+    if move _7 {
+    } else {
+        storage_dead(_7)
+        _4 = const ()
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_live(_6)
+        _6 = &'7 (*x)
+        _0 = noretag move _6
+        storage_dead(_6)
+        storage_dead(choose)
+        storage_dead(y)
+        storage_dead(x)
+        return
+    }
+    check _7 := ∅
+    check _0 := ∅
+    check x := &'a u32
+    check y := &'b u32
+    check choose := bool
+    check _4 := ∅
+    check _5 := ∅
+    check _7 := ∅
+    storage_dead(_7)
+    check _0 := ∅
+    check x := &'a u32
+    check y := &'b u32
+    check choose := bool
+    check _4 := ∅
+    check _5 := ∅
+    lifetime_start('3)
+    lifetime_start('6)
+    lifetime_start('5)
+    set '6: '5
+    set '5: '6
+    set 'b: '5
+    lifetime_start('19)
+    set '19: 'b
+    set 'b: '19
+    _0 = copy y
+    check _0 := &'b u32
+    check _0 :< &'19 u32 (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_dead(_4)
+    lifetime_start('14)
+    set 'b: '14
+    lifetime_start('20)
+    set '20: 'b
+    set '14: '20
+    set _0 :< &'14 u32
+    check _0 :< &'20 u32 (modulo loans and bottoms)
+    set 'a: 'b
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    storage_dead(choose)
+    storage_dead(y)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::lifetime_covariant_positive
+fn lifetime_covariant_positive<'long, 'short>(x: LifetimeCovariant<'long>) -> LifetimeCovariant<'short>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: LifetimeCovariant<'0>; // return
+        where _0 :< LifetimeCovariant<'short> (modulo loans and bottoms);
+    let x: LifetimeCovariant<'1>; // arg #1
+        where x :< LifetimeCovariant<'long> (modulo loans and bottoms);
+
+    check x := LifetimeCovariant<'long>
+    lifetime_start('2)
+    set '2: 'short
+    storage_live(_0)
+    check _0 :< LifetimeCovariant<'2> (modulo loans and bottoms)
+    lifetime_start('1)
+    lifetime_start('3)
+    set '3: 'long
+    lifetime_start('4)
+    set '4: 'short
+    set 'long: '4
+    _0 = move x
+    check x := ∅
+    check x :< LifetimeCovariant<'3> (modulo loans and bottoms)
+    check _0 := LifetimeCovariant<'long>
+    check _0 :< LifetimeCovariant<'4> (modulo loans and bottoms)
+    storage_dead(x)
+    lifetime_start('5)
+    set '5: 'short
+    set 'short: '5
+    set _0 :< LifetimeCovariant<'short>
+    check _0 :< LifetimeCovariant<'5> (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::lifetime_covariant_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn lifetime_covariant_negative<'long, 'short>(x: LifetimeCovariant<'short>) -> LifetimeCovariant<'long>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: LifetimeCovariant<'1>; // return
+        where _0 :< LifetimeCovariant<'long> (modulo loans and bottoms);
+    let x: LifetimeCovariant<'2>; // arg #1
+        where x :< LifetimeCovariant<'short> (modulo loans and bottoms);
+
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    check x := LifetimeCovariant<'short>
+    lifetime_start('8)
+    set '8: 'long
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< LifetimeCovariant<'8> (modulo loans and bottoms)
+    lifetime_start('2)
+    lifetime_start('9)
+    set '9: 'short
+    lifetime_start('10)
+    set '10: 'long
+    set 'short: '10
+    _0 = move x
+    check x := ∅
+    check x :< LifetimeCovariant<'9> (modulo loans and bottoms)
+    check _0 := LifetimeCovariant<'short>
+    check _0 :< LifetimeCovariant<'10> (modulo loans and bottoms)
+    storage_dead(x)
+    lifetime_start('11)
+    set '11: 'long
+    set 'long: '11
+    set _0 :< LifetimeCovariant<'long>
+    check _0 :< LifetimeCovariant<'11> (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    return
+}
+
+// Full name: test_crate::lifetime_invariant_identity
+fn lifetime_invariant_identity<'a>(x: LifetimeInvariant<'a>) -> LifetimeInvariant<'a>
+{
+    let mut _0: LifetimeInvariant<'0>; // return
+        where _0 :< LifetimeInvariant<'a> (modulo loans and bottoms);
+    let x: LifetimeInvariant<'1>; // arg #1
+        where x :< LifetimeInvariant<'a> (modulo loans and bottoms);
+
+    check x := LifetimeInvariant<'a>
+    lifetime_start('2)
+    set '2: 'a
+    set 'a: '2
+    storage_live(_0)
+    check _0 :< LifetimeInvariant<'2> (modulo loans and bottoms)
+    lifetime_start('1)
+    lifetime_start('3)
+    set '3: 'a
+    set 'a: '3
+    lifetime_start('4)
+    set '4: 'a
+    set 'a: '4
+    _0 = move x
+    check x := ∅
+    check x :< LifetimeInvariant<'3> (modulo loans and bottoms)
+    check _0 := LifetimeInvariant<'a>
+    check _0 :< LifetimeInvariant<'4> (modulo loans and bottoms)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::lifetime_invariant_shorten_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn lifetime_invariant_shorten_negative<'long, 'short>(x: LifetimeInvariant<'long>) -> LifetimeInvariant<'short>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: LifetimeInvariant<'1>; // return
+        where _0 :< LifetimeInvariant<'short> (modulo loans and bottoms);
+    let x: LifetimeInvariant<'2>; // arg #1
+        where x :< LifetimeInvariant<'long> (modulo loans and bottoms);
+
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    check x := LifetimeInvariant<'long>
+    lifetime_start('8)
+    set '8: 'short
+    set 'short: '8
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< LifetimeInvariant<'8> (modulo loans and bottoms)
+    lifetime_start('2)
+    lifetime_start('9)
+    set '9: 'long
+    set 'long: '9
+    lifetime_start('10)
+    set '10: 'short
+    set 'short: '10
+    set '10: 'long
+    _0 = move x
+    check x := ∅
+    check x :< LifetimeInvariant<'9> (modulo loans and bottoms)
+    check _0 := LifetimeInvariant<'long>
+    check _0 :< LifetimeInvariant<'10> (modulo loans and bottoms)
+    storage_dead(x)
+    lifetime_start('11)
+    set '11: 'short
+    set 'short: '11
+    set _0 :< LifetimeInvariant<'short>
+    check _0 :< LifetimeInvariant<'11> (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    return
+}
+
+// Full name: test_crate::lifetime_invariant_extend_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn lifetime_invariant_extend_negative<'long, 'short>(x: LifetimeInvariant<'short>) -> LifetimeInvariant<'long>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: LifetimeInvariant<'1>; // return
+        where _0 :< LifetimeInvariant<'long> (modulo loans and bottoms);
+    let x: LifetimeInvariant<'2>; // arg #1
+        where x :< LifetimeInvariant<'short> (modulo loans and bottoms);
+
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    check x := LifetimeInvariant<'short>
+    lifetime_start('8)
+    set '8: 'long
+    set 'long: '8
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< LifetimeInvariant<'8> (modulo loans and bottoms)
+    lifetime_start('2)
+    lifetime_start('9)
+    set '9: 'short
+    set 'short: '9
+    lifetime_start('10)
+    set '10: 'long
+    set 'long: '10
+    set 'short: '10
+    _0 = move x
+    check x := ∅
+    check x :< LifetimeInvariant<'9> (modulo loans and bottoms)
+    check _0 := LifetimeInvariant<'short>
+    check _0 :< LifetimeInvariant<'10> (modulo loans and bottoms)
+    storage_dead(x)
+    lifetime_start('11)
+    set '11: 'long
+    set 'long: '11
+    set _0 :< LifetimeInvariant<'long>
+    check _0 :< LifetimeInvariant<'11> (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    return
+}
+
+// Full name: test_crate::lifetime_contravariant_positive
+fn lifetime_contravariant_positive<'long, 'short>(x: LifetimeContravariant<'short>) -> LifetimeContravariant<'long>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: LifetimeContravariant<'0>; // return
+        where _0 :< LifetimeContravariant<'long> (modulo loans and bottoms);
+    let x: LifetimeContravariant<'1>; // arg #1
+        where x :< LifetimeContravariant<'short> (modulo loans and bottoms);
+
+    check x := LifetimeContravariant<'short>
+    lifetime_start('2)
+    set 'long: '2
+    storage_live(_0)
+    check _0 :< LifetimeContravariant<'2> (modulo loans and bottoms)
+    lifetime_start('1)
+    lifetime_start('3)
+    set 'short: '3
+    lifetime_start('4)
+    set 'long: '4
+    set '4: 'short
+    _0 = move x
+    check x := ∅
+    check x :< LifetimeContravariant<'3> (modulo loans and bottoms)
+    check _0 := LifetimeContravariant<'short>
+    check _0 :< LifetimeContravariant<'4> (modulo loans and bottoms)
+    storage_dead(x)
+    lifetime_start('5)
+    set 'long: '5
+    set '5: 'long
+    set _0 :< LifetimeContravariant<'long>
+    check _0 :< LifetimeContravariant<'5> (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::lifetime_contravariant_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn lifetime_contravariant_negative<'long, 'short>(x: LifetimeContravariant<'long>) -> LifetimeContravariant<'short>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: LifetimeContravariant<'1>; // return
+        where _0 :< LifetimeContravariant<'short> (modulo loans and bottoms);
+    let x: LifetimeContravariant<'2>; // arg #1
+        where x :< LifetimeContravariant<'long> (modulo loans and bottoms);
+
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    check x := LifetimeContravariant<'long>
+    lifetime_start('8)
+    set 'short: '8
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< LifetimeContravariant<'8> (modulo loans and bottoms)
+    lifetime_start('2)
+    lifetime_start('9)
+    set 'long: '9
+    lifetime_start('10)
+    set 'short: '10
+    set '10: 'long
+    _0 = move x
+    check x := ∅
+    check x :< LifetimeContravariant<'9> (modulo loans and bottoms)
+    check _0 := LifetimeContravariant<'long>
+    check _0 :< LifetimeContravariant<'10> (modulo loans and bottoms)
+    storage_dead(x)
+    lifetime_start('11)
+    set 'short: '11
+    set '11: 'short
+    set _0 :< LifetimeContravariant<'short>
+    check _0 :< LifetimeContravariant<'11> (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    return
+}
+
+// Full name: test_crate::TypeCovariant
+struct TypeCovariant<T> {
+  _0: T,
+}
+
+// Full name: test_crate::TypeInvariant
+struct TypeInvariant<T> {
+  _0: fn(T) -> T,
+}
+
+// Full name: test_crate::TypeContravariant
+struct TypeContravariant<T> {
+  _0: fn(T),
+}
+
+// Full name: test_crate::type_covariant_positive
+fn type_covariant_positive<'long, 'short>(x: TypeCovariant<&'long u32>) -> TypeCovariant<&'short u32>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: TypeCovariant<&'0 u32>; // return
+        where _0 :< TypeCovariant<&'short u32> (modulo loans and bottoms);
+    let x: TypeCovariant<&'1 u32>; // arg #1
+        where x :< TypeCovariant<&'long u32> (modulo loans and bottoms);
+
+    check x := TypeCovariant<&'long u32>
+    lifetime_start('2)
+    set '2: 'short
+    storage_live(_0)
+    check _0 :< TypeCovariant<&'2 u32> (modulo loans and bottoms)
+    lifetime_start('1)
+    lifetime_start('3)
+    set '3: 'long
+    lifetime_start('4)
+    set '4: 'short
+    set 'long: '4
+    _0 = move x
+    check x := ∅
+    check x :< TypeCovariant<&'3 u32> (modulo loans and bottoms)
+    check _0 := TypeCovariant<&'long u32>
+    check _0 :< TypeCovariant<&'4 u32> (modulo loans and bottoms)
+    storage_dead(x)
+    lifetime_start('5)
+    set '5: 'short
+    set 'short: '5
+    set _0 :< TypeCovariant<&'short u32>
+    check _0 :< TypeCovariant<&'5 u32> (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::type_covariant_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn type_covariant_negative<'long, 'short>(x: TypeCovariant<&'short u32>) -> TypeCovariant<&'long u32>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: TypeCovariant<&'2 u32>; // return
+        where _0 :< TypeCovariant<&'long u32> (modulo loans and bottoms);
+    let x: TypeCovariant<&'3 u32>; // arg #1
+        where x :< TypeCovariant<&'short u32> (modulo loans and bottoms);
+
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    check x := TypeCovariant<&'short u32>
+    lifetime_start('9)
+    set '9: 'long
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< TypeCovariant<&'9 u32> (modulo loans and bottoms)
+    lifetime_start('3)
+    lifetime_start('10)
+    set '10: 'short
+    lifetime_start('11)
+    set '11: 'long
+    set 'short: '11
+    _0 = move x
+    check x := ∅
+    check x :< TypeCovariant<&'10 u32> (modulo loans and bottoms)
+    check _0 := TypeCovariant<&'short u32>
+    check _0 :< TypeCovariant<&'11 u32> (modulo loans and bottoms)
+    storage_dead(x)
+    lifetime_start('12)
+    set '12: 'long
+    set 'long: '12
+    set _0 :< TypeCovariant<&'long u32>
+    check _0 :< TypeCovariant<&'12 u32> (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    return
+}
+
+// Full name: test_crate::type_invariant_identity
+fn type_invariant_identity<'a>(x: TypeInvariant<&'a u32>) -> TypeInvariant<&'a u32>
+{
+    let mut _0: TypeInvariant<&'0 u32>; // return
+        where _0 :< TypeInvariant<&'a u32> (modulo loans and bottoms);
+    let x: TypeInvariant<&'1 u32>; // arg #1
+        where x :< TypeInvariant<&'a u32> (modulo loans and bottoms);
+
+    check x := TypeInvariant<&'a u32>
+    lifetime_start('2)
+    set '2: 'a
+    set 'a: '2
+    storage_live(_0)
+    check _0 :< TypeInvariant<&'2 u32> (modulo loans and bottoms)
+    lifetime_start('1)
+    lifetime_start('3)
+    set '3: 'a
+    set 'a: '3
+    lifetime_start('4)
+    set '4: 'a
+    set 'a: '4
+    _0 = move x
+    check x := ∅
+    check x :< TypeInvariant<&'3 u32> (modulo loans and bottoms)
+    check _0 := TypeInvariant<&'a u32>
+    check _0 :< TypeInvariant<&'4 u32> (modulo loans and bottoms)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::type_invariant_shorten_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn type_invariant_shorten_negative<'long, 'short>(x: TypeInvariant<&'long u32>) -> TypeInvariant<&'short u32>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: TypeInvariant<&'2 u32>; // return
+        where _0 :< TypeInvariant<&'short u32> (modulo loans and bottoms);
+    let x: TypeInvariant<&'3 u32>; // arg #1
+        where x :< TypeInvariant<&'long u32> (modulo loans and bottoms);
+
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    check x := TypeInvariant<&'long u32>
+    lifetime_start('9)
+    set '9: 'short
+    set 'short: '9
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< TypeInvariant<&'9 u32> (modulo loans and bottoms)
+    lifetime_start('3)
+    lifetime_start('10)
+    set '10: 'long
+    set 'long: '10
+    lifetime_start('11)
+    set '11: 'short
+    set 'short: '11
+    set '11: 'long
+    _0 = move x
+    check x := ∅
+    check x :< TypeInvariant<&'10 u32> (modulo loans and bottoms)
+    check _0 := TypeInvariant<&'long u32>
+    check _0 :< TypeInvariant<&'11 u32> (modulo loans and bottoms)
+    storage_dead(x)
+    lifetime_start('12)
+    set '12: 'short
+    set 'short: '12
+    set _0 :< TypeInvariant<&'short u32>
+    check _0 :< TypeInvariant<&'12 u32> (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    return
+}
+
+// Full name: test_crate::type_invariant_extend_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn type_invariant_extend_negative<'long, 'short>(x: TypeInvariant<&'short u32>) -> TypeInvariant<&'long u32>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: TypeInvariant<&'2 u32>; // return
+        where _0 :< TypeInvariant<&'long u32> (modulo loans and bottoms);
+    let x: TypeInvariant<&'3 u32>; // arg #1
+        where x :< TypeInvariant<&'short u32> (modulo loans and bottoms);
+
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    check x := TypeInvariant<&'short u32>
+    lifetime_start('9)
+    set '9: 'long
+    set 'long: '9
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< TypeInvariant<&'9 u32> (modulo loans and bottoms)
+    lifetime_start('3)
+    lifetime_start('10)
+    set '10: 'short
+    set 'short: '10
+    lifetime_start('11)
+    set '11: 'long
+    set 'long: '11
+    set 'short: '11
+    _0 = move x
+    check x := ∅
+    check x :< TypeInvariant<&'10 u32> (modulo loans and bottoms)
+    check _0 := TypeInvariant<&'short u32>
+    check _0 :< TypeInvariant<&'11 u32> (modulo loans and bottoms)
+    storage_dead(x)
+    lifetime_start('12)
+    set '12: 'long
+    set 'long: '12
+    set _0 :< TypeInvariant<&'long u32>
+    check _0 :< TypeInvariant<&'12 u32> (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    return
+}
+
+// Full name: test_crate::type_contravariant_positive
+fn type_contravariant_positive<'long, 'short>(x: TypeContravariant<&'short u32>) -> TypeContravariant<&'long u32>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: TypeContravariant<&'0 u32>; // return
+        where _0 :< TypeContravariant<&'long u32> (modulo loans and bottoms);
+    let x: TypeContravariant<&'1 u32>; // arg #1
+        where x :< TypeContravariant<&'short u32> (modulo loans and bottoms);
+
+    check x := TypeContravariant<&'short u32>
+    lifetime_start('2)
+    set 'long: '2
+    storage_live(_0)
+    check _0 :< TypeContravariant<&'2 u32> (modulo loans and bottoms)
+    lifetime_start('1)
+    lifetime_start('3)
+    set 'short: '3
+    lifetime_start('4)
+    set 'long: '4
+    set '4: 'short
+    _0 = move x
+    check x := ∅
+    check x :< TypeContravariant<&'3 u32> (modulo loans and bottoms)
+    check _0 := TypeContravariant<&'short u32>
+    check _0 :< TypeContravariant<&'4 u32> (modulo loans and bottoms)
+    storage_dead(x)
+    lifetime_start('5)
+    set 'long: '5
+    set '5: 'long
+    set _0 :< TypeContravariant<&'long u32>
+    check _0 :< TypeContravariant<&'5 u32> (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::type_contravariant_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn type_contravariant_negative<'long, 'short>(x: TypeContravariant<&'long u32>) -> TypeContravariant<&'short u32>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: TypeContravariant<&'2 u32>; // return
+        where _0 :< TypeContravariant<&'short u32> (modulo loans and bottoms);
+    let x: TypeContravariant<&'3 u32>; // arg #1
+        where x :< TypeContravariant<&'long u32> (modulo loans and bottoms);
+
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    check x := TypeContravariant<&'long u32>
+    lifetime_start('9)
+    set 'short: '9
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< TypeContravariant<&'9 u32> (modulo loans and bottoms)
+    lifetime_start('3)
+    lifetime_start('10)
+    set 'long: '10
+    lifetime_start('11)
+    set 'short: '11
+    set '11: 'long
+    _0 = move x
+    check x := ∅
+    check x :< TypeContravariant<&'10 u32> (modulo loans and bottoms)
+    check _0 := TypeContravariant<&'long u32>
+    check _0 :< TypeContravariant<&'11 u32> (modulo loans and bottoms)
+    storage_dead(x)
+    lifetime_start('12)
+    set 'short: '12
+    set '12: 'short
+    set _0 :< TypeContravariant<&'short u32>
+    check _0 :< TypeContravariant<&'12 u32> (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    return
+}
+
+// Full name: test_crate::DoubleContravariant
+struct DoubleContravariant<T> {
+  _0: fn(TypeContravariant<T>),
+}
+
+// Full name: test_crate::double_contravariant_positive
+fn double_contravariant_positive<'long, 'short>(x: DoubleContravariant<&'long u32>) -> DoubleContravariant<&'short u32>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: DoubleContravariant<&'0 u32>; // return
+        where _0 :< DoubleContravariant<&'short u32> (modulo loans and bottoms);
+    let x: DoubleContravariant<&'1 u32>; // arg #1
+        where x :< DoubleContravariant<&'long u32> (modulo loans and bottoms);
+
+    check x := DoubleContravariant<&'long u32>
+    lifetime_start('2)
+    set '2: 'short
+    storage_live(_0)
+    check _0 :< DoubleContravariant<&'2 u32> (modulo loans and bottoms)
+    lifetime_start('1)
+    lifetime_start('3)
+    set '3: 'long
+    lifetime_start('4)
+    set '4: 'short
+    set 'long: '4
+    _0 = move x
+    check x := ∅
+    check x :< DoubleContravariant<&'3 u32> (modulo loans and bottoms)
+    check _0 := DoubleContravariant<&'long u32>
+    check _0 :< DoubleContravariant<&'4 u32> (modulo loans and bottoms)
+    storage_dead(x)
+    lifetime_start('5)
+    set '5: 'short
+    set 'short: '5
+    set _0 :< DoubleContravariant<&'short u32>
+    check _0 :< DoubleContravariant<&'5 u32> (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::double_contravariant_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn double_contravariant_negative<'long, 'short>(x: DoubleContravariant<&'short u32>) -> DoubleContravariant<&'long u32>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: DoubleContravariant<&'2 u32>; // return
+        where _0 :< DoubleContravariant<&'long u32> (modulo loans and bottoms);
+    let x: DoubleContravariant<&'3 u32>; // arg #1
+        where x :< DoubleContravariant<&'short u32> (modulo loans and bottoms);
+
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    check x := DoubleContravariant<&'short u32>
+    lifetime_start('9)
+    set '9: 'long
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< DoubleContravariant<&'9 u32> (modulo loans and bottoms)
+    lifetime_start('3)
+    lifetime_start('10)
+    set '10: 'short
+    lifetime_start('11)
+    set '11: 'long
+    set 'short: '11
+    _0 = move x
+    check x := ∅
+    check x :< DoubleContravariant<&'10 u32> (modulo loans and bottoms)
+    check _0 := DoubleContravariant<&'short u32>
+    check _0 :< DoubleContravariant<&'11 u32> (modulo loans and bottoms)
+    storage_dead(x)
+    lifetime_start('12)
+    set '12: 'long
+    set 'long: '12
+    set _0 :< DoubleContravariant<&'long u32>
+    check _0 :< DoubleContravariant<&'12 u32> (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    return
+}
+
+// Full name: test_crate::Mixed
+struct Mixed<'co, 'inv, 'contra> {
+  _0: &'co u32,
+  _1: fn(&'inv u32) -> &'inv u32,
+  _2: fn(&'contra u32),
+}
+
+// Full name: test_crate::mixed_positive
+fn mixed_positive<'long, 'short, 'same>(x: Mixed<'long, 'same, 'short>) -> Mixed<'short, 'same, 'long>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: Mixed<'0, '1, '2>; // return
+        where _0 :< Mixed<'short, 'same, 'long> (modulo loans and bottoms);
+    let x: Mixed<'3, '4, '5>; // arg #1
+        where x :< Mixed<'long, 'same, 'short> (modulo loans and bottoms);
+
+    check x := Mixed<'long, 'same, 'short>
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    set '6: 'short
+    set '7: 'same
+    set 'same: '7
+    set 'long: '8
+    storage_live(_0)
+    check _0 :< Mixed<'6, '7, '8> (modulo loans and bottoms)
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('5)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('11)
+    set '9: 'long
+    set '10: 'same
+    set 'same: '10
+    set 'short: '11
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('14)
+    set '12: 'short
+    set '13: 'same
+    set 'same: '13
+    set 'long: '14
+    set 'long: '12
+    set '14: 'short
+    _0 = move x
+    check x := ∅
+    check x :< Mixed<'9, '10, '11> (modulo loans and bottoms)
+    check _0 := Mixed<'long, 'same, 'short>
+    check _0 :< Mixed<'12, '13, '14> (modulo loans and bottoms)
+    storage_dead(x)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('17)
+    set '15: 'short
+    set '16: 'same
+    set 'same: '16
+    set 'long: '17
+    set 'short: '15
+    set '17: 'long
+    set _0 :< Mixed<'short, 'same, 'long>
+    check _0 :< Mixed<'15, '16, '17> (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::mixed_covariant_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn mixed_covariant_negative<'long, 'short, 'inv, 'contra>(x: Mixed<'short, 'inv, 'contra>) -> Mixed<'long, 'inv, 'contra>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: Mixed<'3, '4, '5>; // return
+        where _0 :< Mixed<'long, 'inv, 'contra> (modulo loans and bottoms);
+    let x: Mixed<'6, '7, '8>; // arg #1
+        where x :< Mixed<'short, 'inv, 'contra> (modulo loans and bottoms);
+
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    check x := Mixed<'short, 'inv, 'contra>
+    lifetime_start('24)
+    lifetime_start('25)
+    lifetime_start('26)
+    set '24: 'long
+    set '25: 'inv
+    set 'inv: '25
+    set 'contra: '26
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< Mixed<'24, '25, '26> (modulo loans and bottoms)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('27)
+    lifetime_start('28)
+    lifetime_start('29)
+    set '27: 'short
+    set '28: 'inv
+    set 'inv: '28
+    set 'contra: '29
+    lifetime_start('30)
+    lifetime_start('31)
+    lifetime_start('32)
+    set '30: 'long
+    set '31: 'inv
+    set 'inv: '31
+    set 'contra: '32
+    set 'short: '30
+    set '32: 'contra
+    _0 = move x
+    check x := ∅
+    check x :< Mixed<'27, '28, '29> (modulo loans and bottoms)
+    check _0 := Mixed<'short, 'inv, 'contra>
+    check _0 :< Mixed<'30, '31, '32> (modulo loans and bottoms)
+    storage_dead(x)
+    lifetime_start('33)
+    lifetime_start('34)
+    lifetime_start('35)
+    set '33: 'long
+    set '34: 'inv
+    set 'inv: '34
+    set 'contra: '35
+    set 'long: '33
+    set '35: 'contra
+    set _0 :< Mixed<'long, 'inv, 'contra>
+    check _0 :< Mixed<'33, '34, '35> (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    return
+}
+
+// Full name: test_crate::mixed_invariant_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn mixed_invariant_negative<'long, 'short, 'co, 'contra>(x: Mixed<'co, 'long, 'contra>) -> Mixed<'co, 'short, 'contra>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: Mixed<'3, '4, '5>; // return
+        where _0 :< Mixed<'co, 'short, 'contra> (modulo loans and bottoms);
+    let x: Mixed<'6, '7, '8>; // arg #1
+        where x :< Mixed<'co, 'long, 'contra> (modulo loans and bottoms);
+
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    check x := Mixed<'co, 'long, 'contra>
+    lifetime_start('24)
+    lifetime_start('25)
+    lifetime_start('26)
+    set '24: 'co
+    set '25: 'short
+    set 'short: '25
+    set 'contra: '26
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< Mixed<'24, '25, '26> (modulo loans and bottoms)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('27)
+    lifetime_start('28)
+    lifetime_start('29)
+    set '27: 'co
+    set '28: 'long
+    set 'long: '28
+    set 'contra: '29
+    lifetime_start('30)
+    lifetime_start('31)
+    lifetime_start('32)
+    set '30: 'co
+    set '31: 'short
+    set 'short: '31
+    set 'contra: '32
+    set 'co: '30
+    set '31: 'long
+    set '32: 'contra
+    _0 = move x
+    check x := ∅
+    check x :< Mixed<'27, '28, '29> (modulo loans and bottoms)
+    check _0 := Mixed<'co, 'long, 'contra>
+    check _0 :< Mixed<'30, '31, '32> (modulo loans and bottoms)
+    storage_dead(x)
+    lifetime_start('33)
+    lifetime_start('34)
+    lifetime_start('35)
+    set '33: 'co
+    set '34: 'short
+    set 'short: '34
+    set 'contra: '35
+    set 'co: '33
+    set '35: 'contra
+    set _0 :< Mixed<'co, 'short, 'contra>
+    check _0 :< Mixed<'33, '34, '35> (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    return
+}
+
+// Full name: test_crate::mixed_contravariant_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn mixed_contravariant_negative<'long, 'short, 'co, 'inv>(x: Mixed<'co, 'long, 'inv>) -> Mixed<'co, 'short, 'inv>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: Mixed<'3, '4, '5>; // return
+        where _0 :< Mixed<'co, 'short, 'inv> (modulo loans and bottoms);
+    let x: Mixed<'6, '7, '8>; // arg #1
+        where x :< Mixed<'co, 'long, 'inv> (modulo loans and bottoms);
+
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    check x := Mixed<'co, 'long, 'inv>
+    lifetime_start('24)
+    lifetime_start('25)
+    lifetime_start('26)
+    set '24: 'co
+    set '25: 'short
+    set 'short: '25
+    set 'inv: '26
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< Mixed<'24, '25, '26> (modulo loans and bottoms)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    lifetime_start('27)
+    lifetime_start('28)
+    lifetime_start('29)
+    set '27: 'co
+    set '28: 'long
+    set 'long: '28
+    set 'inv: '29
+    lifetime_start('30)
+    lifetime_start('31)
+    lifetime_start('32)
+    set '30: 'co
+    set '31: 'short
+    set 'short: '31
+    set 'inv: '32
+    set 'co: '30
+    set '31: 'long
+    set '32: 'inv
+    _0 = move x
+    check x := ∅
+    check x :< Mixed<'27, '28, '29> (modulo loans and bottoms)
+    check _0 := Mixed<'co, 'long, 'inv>
+    check _0 :< Mixed<'30, '31, '32> (modulo loans and bottoms)
+    storage_dead(x)
+    lifetime_start('33)
+    lifetime_start('34)
+    lifetime_start('35)
+    set '33: 'co
+    set '34: 'short
+    set 'short: '34
+    set 'inv: '35
+    set 'co: '33
+    set '35: 'inv
+    set _0 :< Mixed<'co, 'short, 'inv>
+    check _0 :< Mixed<'33, '34, '35> (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    return
+}
+
+// Full name: test_crate::join_lifetime_covariant_positive
+fn join_lifetime_covariant_positive<'long, 'short>(b: bool, x: LifetimeCovariant<'long>, y: LifetimeCovariant<'short>) -> LifetimeCovariant<'short>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: LifetimeCovariant<'0>; // return
+        where _0 :< LifetimeCovariant<'short> (modulo loans and bottoms);
+    let b: bool; // arg #1
+        where b :< bool (modulo loans and bottoms);
+    let x: LifetimeCovariant<'1>; // arg #2
+        where x :< LifetimeCovariant<'long> (modulo loans and bottoms);
+    let y: LifetimeCovariant<'2>; // arg #3
+        where y :< LifetimeCovariant<'short> (modulo loans and bottoms);
+    let z: LifetimeCovariant<'3>; // local
+    let _5: (); // anonymous local
+    let mut _6: bool; // anonymous local
+    let mut _7: LifetimeCovariant<'4>; // anonymous local
+    let mut _8: LifetimeCovariant<'5>; // anonymous local
+    let mut _9: bool; // anonymous local
+
+    check b := bool
+    check x := LifetimeCovariant<'long>
+    check y := LifetimeCovariant<'short>
+    lifetime_start('6)
+    set '6: 'short
+    storage_live(_0)
+    check _0 :< LifetimeCovariant<'6> (modulo loans and bottoms)
+    storage_live(z)
+    storage_live(_5)
+    storage_live(_6)
+    _6 = copy b
+    check _6 := bool
+    storage_live(_9)
+    _9 = noretag move _6
+    check _6 := ∅
+    check _9 := bool
+    if move _9 {
+        check _9 := ∅
+        check _0 := ∅
+        check b := bool
+        check x := LifetimeCovariant<'long>
+        check y := LifetimeCovariant<'short>
+        check z := ∅
+        check _5 := ∅
+        check _6 := ∅
+        storage_dead(_9)
+        check _0 := ∅
+        check b := bool
+        check x := LifetimeCovariant<'long>
+        check y := LifetimeCovariant<'short>
+        check z := ∅
+        check _5 := ∅
+        check _6 := ∅
+        storage_live(_7)
+        lifetime_start('1)
+        lifetime_start('7)
+        set '7: 'long
+        _7 = move x
+        check x := ∅
+        check x :< LifetimeCovariant<'7> (modulo loans and bottoms)
+        check _7 := LifetimeCovariant<'long>
+        lifetime_start('4)
+        z = move _7
+        check _7 := ∅
+        check z := LifetimeCovariant<'long>
+        storage_dead(_7)
+        _5 = const ()
+        check _5 := ()
+        lifetime_start('8)
+        lifetime_start('9)
+        set '9: 'long
+        set 'long: '9
+        set x :< LifetimeCovariant<'long>?
+        check x :< LifetimeCovariant<'9> (modulo loans and bottoms)
+        lifetime_start('10)
+        set '10: 'short
+        set 'short: '10
+        set y :< LifetimeCovariant<'short>?
+        check y :< LifetimeCovariant<'10> (modulo loans and bottoms)
+        set 'long: '8
+        set z :< LifetimeCovariant<'8>
+        set 'short: '8
+    } else {
+        check _9 := ∅
+        check _0 := ∅
+        check b := bool
+        check x := LifetimeCovariant<'long>
+        check y := LifetimeCovariant<'short>
+        check z := ∅
+        check _5 := ∅
+        check _6 := ∅
+        storage_dead(_9)
+        check _0 := ∅
+        check b := bool
+        check x := LifetimeCovariant<'long>
+        check y := LifetimeCovariant<'short>
+        check z := ∅
+        check _5 := ∅
+        check _6 := ∅
+        storage_live(_8)
+        lifetime_start('2)
+        lifetime_start('11)
+        set '11: 'short
+        _8 = move y
+        check y := ∅
+        check y :< LifetimeCovariant<'11> (modulo loans and bottoms)
+        check _8 := LifetimeCovariant<'short>
+        lifetime_start('5)
+        z = move _8
+        check _8 := ∅
+        check z := LifetimeCovariant<'short>
+        storage_dead(_8)
+        _5 = const ()
+        check _5 := ()
+        lifetime_start('8)
+        lifetime_start('12)
+        set '12: 'long
+        set 'long: '12
+        set x :< LifetimeCovariant<'long>?
+        check x :< LifetimeCovariant<'12> (modulo loans and bottoms)
+        lifetime_start('13)
+        set '13: 'short
+        set 'short: '13
+        set y :< LifetimeCovariant<'short>?
+        check y :< LifetimeCovariant<'13> (modulo loans and bottoms)
+        set 'short: '8
+        set z :< LifetimeCovariant<'8>
+    }
+    check _0 := ∅
+    check b := bool
+    check x := LifetimeCovariant<'long>?
+    check y := LifetimeCovariant<'short>?
+    check z := LifetimeCovariant<'8>
+    check _5 := ()
+    check _6 := ∅
+    check 'short: '8
+    storage_dead(_6)
+    storage_dead(_5)
+    lifetime_start('3)
+    lifetime_start('14)
+    set '14: 'short
+    set '8: '14
+    _0 = move z
+    check z := ∅
+    check _0 := LifetimeCovariant<'8>
+    check _0 :< LifetimeCovariant<'14> (modulo loans and bottoms)
+    storage_dead(z)
+    storage_dead(y)
+    storage_dead(x)
+    storage_dead(b)
+    lifetime_start('15)
+    set '15: 'short
+    set 'short: '15
+    set _0 :< LifetimeCovariant<'short>
+    check _0 :< LifetimeCovariant<'15> (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::join_lifetime_invariant_identity
+fn join_lifetime_invariant_identity<'a>(b: bool, x: LifetimeInvariant<'a>, y: LifetimeInvariant<'a>) -> LifetimeInvariant<'a>
+{
+    let mut _0: LifetimeInvariant<'0>; // return
+        where _0 :< LifetimeInvariant<'a> (modulo loans and bottoms);
+    let b: bool; // arg #1
+        where b :< bool (modulo loans and bottoms);
+    let x: LifetimeInvariant<'1>; // arg #2
+        where x :< LifetimeInvariant<'a> (modulo loans and bottoms);
+    let y: LifetimeInvariant<'2>; // arg #3
+        where y :< LifetimeInvariant<'a> (modulo loans and bottoms);
+    let z: LifetimeInvariant<'3>; // local
+    let _5: (); // anonymous local
+    let mut _6: bool; // anonymous local
+    let mut _7: LifetimeInvariant<'4>; // anonymous local
+    let mut _8: LifetimeInvariant<'5>; // anonymous local
+    let mut _9: bool; // anonymous local
+
+    check b := bool
+    check x := LifetimeInvariant<'a>
+    check y := LifetimeInvariant<'a>
+    lifetime_start('6)
+    set '6: 'a
+    set 'a: '6
+    storage_live(_0)
+    check _0 :< LifetimeInvariant<'6> (modulo loans and bottoms)
+    storage_live(z)
+    storage_live(_5)
+    storage_live(_6)
+    _6 = copy b
+    check _6 := bool
+    storage_live(_9)
+    _9 = noretag move _6
+    check _6 := ∅
+    check _9 := bool
+    if move _9 {
+        check _9 := ∅
+        check _0 := ∅
+        check b := bool
+        check x := LifetimeInvariant<'a>
+        check y := LifetimeInvariant<'a>
+        check z := ∅
+        check _5 := ∅
+        check _6 := ∅
+        storage_dead(_9)
+        check _0 := ∅
+        check b := bool
+        check x := LifetimeInvariant<'a>
+        check y := LifetimeInvariant<'a>
+        check z := ∅
+        check _5 := ∅
+        check _6 := ∅
+        storage_live(_7)
+        lifetime_start('1)
+        lifetime_start('7)
+        set '7: 'a
+        set 'a: '7
+        _7 = move x
+        check x := ∅
+        check x :< LifetimeInvariant<'7> (modulo loans and bottoms)
+        check _7 := LifetimeInvariant<'a>
+        lifetime_start('4)
+        z = move _7
+        check _7 := ∅
+        check z := LifetimeInvariant<'a>
+        storage_dead(_7)
+        _5 = const ()
+        check _5 := ()
+        lifetime_start('8)
+        set '8: 'a
+        set 'a: '8
+        set x :< LifetimeInvariant<'a>?
+        check x :< LifetimeInvariant<'8> (modulo loans and bottoms)
+        lifetime_start('9)
+        set '9: 'a
+        set 'a: '9
+        set y :< LifetimeInvariant<'a>?
+        check y :< LifetimeInvariant<'9> (modulo loans and bottoms)
+    } else {
+        check _9 := ∅
+        check _0 := ∅
+        check b := bool
+        check x := LifetimeInvariant<'a>
+        check y := LifetimeInvariant<'a>
+        check z := ∅
+        check _5 := ∅
+        check _6 := ∅
+        storage_dead(_9)
+        check _0 := ∅
+        check b := bool
+        check x := LifetimeInvariant<'a>
+        check y := LifetimeInvariant<'a>
+        check z := ∅
+        check _5 := ∅
+        check _6 := ∅
+        storage_live(_8)
+        lifetime_start('2)
+        lifetime_start('10)
+        set '10: 'a
+        set 'a: '10
+        _8 = move y
+        check y := ∅
+        check y :< LifetimeInvariant<'10> (modulo loans and bottoms)
+        check _8 := LifetimeInvariant<'a>
+        lifetime_start('5)
+        z = move _8
+        check _8 := ∅
+        check z := LifetimeInvariant<'a>
+        storage_dead(_8)
+        _5 = const ()
+        check _5 := ()
+        lifetime_start('11)
+        set '11: 'a
+        set 'a: '11
+        set x :< LifetimeInvariant<'a>?
+        check x :< LifetimeInvariant<'11> (modulo loans and bottoms)
+        lifetime_start('12)
+        set '12: 'a
+        set 'a: '12
+        set y :< LifetimeInvariant<'a>?
+        check y :< LifetimeInvariant<'12> (modulo loans and bottoms)
+    }
+    check _0 := ∅
+    check b := bool
+    check x := LifetimeInvariant<'a>?
+    check y := LifetimeInvariant<'a>?
+    check z := LifetimeInvariant<'a>
+    check _5 := ()
+    check _6 := ∅
+    storage_dead(_6)
+    storage_dead(_5)
+    lifetime_start('3)
+    lifetime_start('13)
+    set '13: 'a
+    set 'a: '13
+    _0 = move z
+    check z := ∅
+    check _0 := LifetimeInvariant<'a>
+    check _0 :< LifetimeInvariant<'13> (modulo loans and bottoms)
+    storage_dead(z)
+    storage_dead(y)
+    storage_dead(x)
+    storage_dead(b)
+    return
+}
+
+// Full name: test_crate::join_lifetime_invariant_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn join_lifetime_invariant_negative<'long, 'short>(b: bool, x: LifetimeInvariant<'long>, y: LifetimeInvariant<'short>) -> LifetimeInvariant<'short>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: LifetimeInvariant<'1>; // return
+        where _0 :< LifetimeInvariant<'short> (modulo loans and bottoms);
+    let b: bool; // arg #1
+        where b :< bool (modulo loans and bottoms);
+    let x: LifetimeInvariant<'2>; // arg #2
+        where x :< LifetimeInvariant<'long> (modulo loans and bottoms);
+    let y: LifetimeInvariant<'3>; // arg #3
+        where y :< LifetimeInvariant<'short> (modulo loans and bottoms);
+    let z: LifetimeInvariant<'4>; // local
+    let _5: (); // anonymous local
+    let mut _6: bool; // anonymous local
+    let mut _7: LifetimeInvariant<'5>; // anonymous local
+    let mut _8: LifetimeInvariant<'6>; // anonymous local
+    let mut _9: bool; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    check b := bool
+    check x := LifetimeInvariant<'long>
+    check y := LifetimeInvariant<'short>
+    lifetime_start('19)
+    set '19: 'short
+    set 'short: '19
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< LifetimeInvariant<'19> (modulo loans and bottoms)
+    storage_live(z)
+    storage_live(_5)
+    storage_live(_6)
+    _6 = copy b
+    check _6 := bool
+    storage_live(_9)
+    _9 = noretag move _6
+    check _6 := ∅
+    check _9 := bool
+    if move _9 {
+        check _9 := ∅
+        check _0 := ∅
+        check b := bool
+        check x := LifetimeInvariant<'long>
+        check y := LifetimeInvariant<'short>
+        check z := ∅
+        check _5 := ∅
+        check _6 := ∅
+        check _9 := ∅
+        storage_dead(_9)
+        check _0 := ∅
+        check b := bool
+        check x := LifetimeInvariant<'long>
+        check y := LifetimeInvariant<'short>
+        check z := ∅
+        check _5 := ∅
+        check _6 := ∅
+        storage_live(_7)
+        lifetime_start('2)
+        lifetime_start('20)
+        set '20: 'long
+        set 'long: '20
+        _7 = move x
+        check x := ∅
+        check x :< LifetimeInvariant<'20> (modulo loans and bottoms)
+        check _7 := LifetimeInvariant<'long>
+        lifetime_start('5)
+        z = move _7
+        check _7 := ∅
+        check z := LifetimeInvariant<'long>
+        storage_dead(_7)
+        _5 = const ()
+        check _5 := ()
+        lifetime_start('12)
+        lifetime_start('21)
+        set '21: 'long
+        set 'long: '21
+        set x :< LifetimeInvariant<'long>?
+        check x :< LifetimeInvariant<'21> (modulo loans and bottoms)
+        lifetime_start('22)
+        set '22: 'short
+        set 'short: '22
+        set y :< LifetimeInvariant<'short>?
+        check y :< LifetimeInvariant<'22> (modulo loans and bottoms)
+        set 'long: '12
+        set '12: 'long
+        set z :< LifetimeInvariant<'12>
+        set 'short: '12
+        // error: BorrowCheck("undeclared outlives relation 'short: 'long")
+    } else {
+        storage_dead(_9)
+        storage_live(_8)
+        _8 = move y
+        z = move _8
+        storage_dead(_8)
+        _5 = const ()
+    }
+    storage_dead(_6)
+    storage_dead(_5)
+    _0 = move z
+    storage_dead(z)
+    storage_dead(y)
+    storage_dead(x)
+    storage_dead(b)
+    return
+}
+
+// Full name: test_crate::join_lifetime_contravariant_positive
+fn join_lifetime_contravariant_positive<'long, 'short>(b: bool, x: LifetimeContravariant<'long>, y: LifetimeContravariant<'short>) -> LifetimeContravariant<'long>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: LifetimeContravariant<'0>; // return
+        where _0 :< LifetimeContravariant<'long> (modulo loans and bottoms);
+    let b: bool; // arg #1
+        where b :< bool (modulo loans and bottoms);
+    let x: LifetimeContravariant<'1>; // arg #2
+        where x :< LifetimeContravariant<'long> (modulo loans and bottoms);
+    let y: LifetimeContravariant<'2>; // arg #3
+        where y :< LifetimeContravariant<'short> (modulo loans and bottoms);
+    let z: LifetimeContravariant<'3>; // local
+    let _5: (); // anonymous local
+    let mut _6: bool; // anonymous local
+    let mut _7: LifetimeContravariant<'4>; // anonymous local
+    let mut _8: LifetimeContravariant<'5>; // anonymous local
+    let mut _9: bool; // anonymous local
+
+    check b := bool
+    check x := LifetimeContravariant<'long>
+    check y := LifetimeContravariant<'short>
+    lifetime_start('6)
+    set 'long: '6
+    storage_live(_0)
+    check _0 :< LifetimeContravariant<'6> (modulo loans and bottoms)
+    storage_live(z)
+    storage_live(_5)
+    storage_live(_6)
+    _6 = copy b
+    check _6 := bool
+    storage_live(_9)
+    _9 = noretag move _6
+    check _6 := ∅
+    check _9 := bool
+    if move _9 {
+        check _9 := ∅
+        check _0 := ∅
+        check b := bool
+        check x := LifetimeContravariant<'long>
+        check y := LifetimeContravariant<'short>
+        check z := ∅
+        check _5 := ∅
+        check _6 := ∅
+        storage_dead(_9)
+        check _0 := ∅
+        check b := bool
+        check x := LifetimeContravariant<'long>
+        check y := LifetimeContravariant<'short>
+        check z := ∅
+        check _5 := ∅
+        check _6 := ∅
+        storage_live(_7)
+        lifetime_start('1)
+        lifetime_start('7)
+        set 'long: '7
+        _7 = move x
+        check x := ∅
+        check x :< LifetimeContravariant<'7> (modulo loans and bottoms)
+        check _7 := LifetimeContravariant<'long>
+        lifetime_start('4)
+        z = move _7
+        check _7 := ∅
+        check z := LifetimeContravariant<'long>
+        storage_dead(_7)
+        _5 = const ()
+        check _5 := ()
+        lifetime_start('8)
+        lifetime_start('9)
+        set 'long: '9
+        set '9: 'long
+        set x :< LifetimeContravariant<'long>?
+        check x :< LifetimeContravariant<'9> (modulo loans and bottoms)
+        lifetime_start('10)
+        set 'short: '10
+        set '10: 'short
+        set y :< LifetimeContravariant<'short>?
+        check y :< LifetimeContravariant<'10> (modulo loans and bottoms)
+        set '8: 'long
+        set z :< LifetimeContravariant<'8>
+    } else {
+        check _9 := ∅
+        check _0 := ∅
+        check b := bool
+        check x := LifetimeContravariant<'long>
+        check y := LifetimeContravariant<'short>
+        check z := ∅
+        check _5 := ∅
+        check _6 := ∅
+        storage_dead(_9)
+        check _0 := ∅
+        check b := bool
+        check x := LifetimeContravariant<'long>
+        check y := LifetimeContravariant<'short>
+        check z := ∅
+        check _5 := ∅
+        check _6 := ∅
+        storage_live(_8)
+        lifetime_start('2)
+        lifetime_start('11)
+        set 'short: '11
+        _8 = move y
+        check y := ∅
+        check y :< LifetimeContravariant<'11> (modulo loans and bottoms)
+        check _8 := LifetimeContravariant<'short>
+        lifetime_start('5)
+        z = move _8
+        check _8 := ∅
+        check z := LifetimeContravariant<'short>
+        storage_dead(_8)
+        _5 = const ()
+        check _5 := ()
+        lifetime_start('8)
+        lifetime_start('12)
+        set 'long: '12
+        set '12: 'long
+        set x :< LifetimeContravariant<'long>?
+        check x :< LifetimeContravariant<'12> (modulo loans and bottoms)
+        lifetime_start('13)
+        set 'short: '13
+        set '13: 'short
+        set y :< LifetimeContravariant<'short>?
+        check y :< LifetimeContravariant<'13> (modulo loans and bottoms)
+        set '8: 'short
+        set z :< LifetimeContravariant<'8>
+        set '8: 'long
+    }
+    check _0 := ∅
+    check b := bool
+    check x := LifetimeContravariant<'long>?
+    check y := LifetimeContravariant<'short>?
+    check z := LifetimeContravariant<'8>
+    check _5 := ()
+    check _6 := ∅
+    check '8: 'long
+    storage_dead(_6)
+    storage_dead(_5)
+    lifetime_start('3)
+    lifetime_start('14)
+    set 'long: '14
+    set '14: '8
+    _0 = move z
+    check z := ∅
+    check _0 := LifetimeContravariant<'8>
+    check _0 :< LifetimeContravariant<'14> (modulo loans and bottoms)
+    storage_dead(z)
+    storage_dead(y)
+    storage_dead(x)
+    storage_dead(b)
+    lifetime_start('15)
+    set 'long: '15
+    set '15: 'long
+    set _0 :< LifetimeContravariant<'long>
+    check _0 :< LifetimeContravariant<'15> (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::join_type_contravariant_positive
+fn join_type_contravariant_positive<'long, 'short>(b: bool, x: TypeContravariant<&'long u32>, y: TypeContravariant<&'short u32>) -> TypeContravariant<&'long u32>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: TypeContravariant<&'0 u32>; // return
+        where _0 :< TypeContravariant<&'long u32> (modulo loans and bottoms);
+    let b: bool; // arg #1
+        where b :< bool (modulo loans and bottoms);
+    let x: TypeContravariant<&'1 u32>; // arg #2
+        where x :< TypeContravariant<&'long u32> (modulo loans and bottoms);
+    let y: TypeContravariant<&'2 u32>; // arg #3
+        where y :< TypeContravariant<&'short u32> (modulo loans and bottoms);
+    let z: TypeContravariant<&'3 u32>; // local
+    let _5: (); // anonymous local
+    let mut _6: bool; // anonymous local
+    let mut _7: TypeContravariant<&'4 u32>; // anonymous local
+    let mut _8: TypeContravariant<&'5 u32>; // anonymous local
+    let mut _9: bool; // anonymous local
+
+    check b := bool
+    check x := TypeContravariant<&'long u32>
+    check y := TypeContravariant<&'short u32>
+    lifetime_start('6)
+    set 'long: '6
+    storage_live(_0)
+    check _0 :< TypeContravariant<&'6 u32> (modulo loans and bottoms)
+    storage_live(z)
+    storage_live(_5)
+    storage_live(_6)
+    _6 = copy b
+    check _6 := bool
+    storage_live(_9)
+    _9 = noretag move _6
+    check _6 := ∅
+    check _9 := bool
+    if move _9 {
+        check _9 := ∅
+        check _0 := ∅
+        check b := bool
+        check x := TypeContravariant<&'long u32>
+        check y := TypeContravariant<&'short u32>
+        check z := ∅
+        check _5 := ∅
+        check _6 := ∅
+        storage_dead(_9)
+        check _0 := ∅
+        check b := bool
+        check x := TypeContravariant<&'long u32>
+        check y := TypeContravariant<&'short u32>
+        check z := ∅
+        check _5 := ∅
+        check _6 := ∅
+        storage_live(_7)
+        lifetime_start('1)
+        lifetime_start('7)
+        set 'long: '7
+        _7 = move x
+        check x := ∅
+        check x :< TypeContravariant<&'7 u32> (modulo loans and bottoms)
+        check _7 := TypeContravariant<&'long u32>
+        lifetime_start('4)
+        z = move _7
+        check _7 := ∅
+        check z := TypeContravariant<&'long u32>
+        storage_dead(_7)
+        _5 = const ()
+        check _5 := ()
+        lifetime_start('8)
+        lifetime_start('9)
+        set 'long: '9
+        set '9: 'long
+        set x :< TypeContravariant<&'long u32>?
+        check x :< TypeContravariant<&'9 u32> (modulo loans and bottoms)
+        lifetime_start('10)
+        set 'short: '10
+        set '10: 'short
+        set y :< TypeContravariant<&'short u32>?
+        check y :< TypeContravariant<&'10 u32> (modulo loans and bottoms)
+        set '8: 'long
+        set z :< TypeContravariant<&'8 u32>
+    } else {
+        check _9 := ∅
+        check _0 := ∅
+        check b := bool
+        check x := TypeContravariant<&'long u32>
+        check y := TypeContravariant<&'short u32>
+        check z := ∅
+        check _5 := ∅
+        check _6 := ∅
+        storage_dead(_9)
+        check _0 := ∅
+        check b := bool
+        check x := TypeContravariant<&'long u32>
+        check y := TypeContravariant<&'short u32>
+        check z := ∅
+        check _5 := ∅
+        check _6 := ∅
+        storage_live(_8)
+        lifetime_start('2)
+        lifetime_start('11)
+        set 'short: '11
+        _8 = move y
+        check y := ∅
+        check y :< TypeContravariant<&'11 u32> (modulo loans and bottoms)
+        check _8 := TypeContravariant<&'short u32>
+        lifetime_start('5)
+        z = move _8
+        check _8 := ∅
+        check z := TypeContravariant<&'short u32>
+        storage_dead(_8)
+        _5 = const ()
+        check _5 := ()
+        lifetime_start('8)
+        lifetime_start('12)
+        set 'long: '12
+        set '12: 'long
+        set x :< TypeContravariant<&'long u32>?
+        check x :< TypeContravariant<&'12 u32> (modulo loans and bottoms)
+        lifetime_start('13)
+        set 'short: '13
+        set '13: 'short
+        set y :< TypeContravariant<&'short u32>?
+        check y :< TypeContravariant<&'13 u32> (modulo loans and bottoms)
+        set '8: 'short
+        set z :< TypeContravariant<&'8 u32>
+        set '8: 'long
+    }
+    check _0 := ∅
+    check b := bool
+    check x := TypeContravariant<&'long u32>?
+    check y := TypeContravariant<&'short u32>?
+    check z := TypeContravariant<&'8 u32>
+    check _5 := ()
+    check _6 := ∅
+    check '8: 'long
+    storage_dead(_6)
+    storage_dead(_5)
+    lifetime_start('3)
+    lifetime_start('14)
+    set 'long: '14
+    set '14: '8
+    _0 = move z
+    check z := ∅
+    check _0 := TypeContravariant<&'8 u32>
+    check _0 :< TypeContravariant<&'14 u32> (modulo loans and bottoms)
+    storage_dead(z)
+    storage_dead(y)
+    storage_dead(x)
+    storage_dead(b)
+    lifetime_start('15)
+    set 'long: '15
+    set '15: 'long
+    set _0 :< TypeContravariant<&'long u32>
+    check _0 :< TypeContravariant<&'15 u32> (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::discard_function_pointer
+fn discard_function_pointer<'a>(f: fn(&'a u32))
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let f: fn(&'0 u32); // arg #1
+        where f :< fn(&'a u32) (modulo loans and bottoms);
+    let mut _2: (); // anonymous local
+
+    check f := fn(&'a u32)
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_2)
+    _2 = ()
+    check _2 := ()
+    _0 = noretag move _2
+    check _2 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_2)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(f)
+    return
+}
+
+// Full name: test_crate::function_pointer_contravariant_negative
+#[charon::borrow_check(should_fail, does_fail)]
+fn function_pointer_contravariant_negative<'long, 'short>(f: fn(&'short u32)) -> fn(&'long u32)
+{
+    let mut _0: fn(&'2 u32); // return
+        where _0 :< fn(&'long u32) (modulo loans and bottoms);
+    let f: fn(&'3 u32); // arg #1
+        where f :< fn(&'short u32) (modulo loans and bottoms);
+    let mut _2: fn(&'3 u32); // anonymous local
+    let mut _3: fn(&'2 u32); // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'long: 'short")
+    check f := fn(&'short u32)
+    lifetime_start('14)
+    set 'long: '14
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< fn(&'14 u32) (modulo loans and bottoms)
+    storage_live(_2)
+    lifetime_start('3)
+    lifetime_start('9)
+    lifetime_start('6)
+    set '6: '9
+    set '9: '6
+    set '6: 'short
+    _2 = noretag copy f
+    check _2 := fn(&'short u32)
+    storage_live(_3)
+    lifetime_start('2)
+    lifetime_start('3)
+    set '2: 'short
+    _3 = subtype<fn(&'2 u32)>(move _2)
+    check _2 := ∅
+    check _3 := fn(&'2 u32)
+    storage_dead(_2)
+    lifetime_start('15)
+    set 'long: '15
+    set '15: '2
+    _0 = noretag move _3
+    check _3 := ∅
+    check _0 := fn(&'2 u32)
+    check _0 :< fn(&'15 u32) (modulo loans and bottoms)
+    storage_dead(_3)
+    storage_dead(f)
+    lifetime_start('16)
+    set 'long: '16
+    set '16: 'long
+    set _0 :< fn(&'long u32)
+    check _0 :< fn(&'16 u32) (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'long: 'short")
+    return
+}
+
+// Full name: test_crate::function_pointer_contravariant_positive
+fn function_pointer_contravariant_positive<'long, 'short>(f: fn(&'short u32)) -> fn(&'long u32)
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: fn(&'0 u32); // return
+        where _0 :< fn(&'long u32) (modulo loans and bottoms);
+    let f: fn(&'1 u32); // arg #1
+        where f :< fn(&'short u32) (modulo loans and bottoms);
+    let mut _2: fn(&'1 u32); // anonymous local
+    let mut _3: fn(&'0 u32); // anonymous local
+
+    check f := fn(&'short u32)
+    lifetime_start('2)
+    set 'long: '2
+    storage_live(_0)
+    check _0 :< fn(&'2 u32) (modulo loans and bottoms)
+    storage_live(_2)
+    lifetime_start('1)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '4: '3
+    set '3: '4
+    set '4: 'short
+    _2 = noretag copy f
+    check _2 := fn(&'short u32)
+    storage_live(_3)
+    lifetime_start('0)
+    lifetime_start('1)
+    set '0: 'short
+    _3 = subtype<fn(&'0 u32)>(move _2)
+    check _2 := ∅
+    check _3 := fn(&'0 u32)
+    storage_dead(_2)
+    lifetime_start('5)
+    set 'long: '5
+    set '5: '0
+    _0 = noretag move _3
+    check _3 := ∅
+    check _0 := fn(&'0 u32)
+    check _0 :< fn(&'5 u32) (modulo loans and bottoms)
+    storage_dead(_3)
+    storage_dead(f)
+    lifetime_start('6)
+    set 'long: '6
+    set '6: 'long
+    set _0 :< fn(&'long u32)
+    check _0 :< fn(&'6 u32) (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::function_pointer_binder_positive
+fn function_pointer_binder_positive(f: fn<'a>(&'a u32)) -> fn<'b>(&'b u32)
+{
+    let mut _0: fn<'_0_1>(&'_0_1 u32); // return
+        where _0 :< fn<'b>(&'b u32) (modulo loans and bottoms);
+    let f: fn<'_0_1>(&'_0_1 u32); // arg #1
+        where f :< fn<'a>(&'a u32) (modulo loans and bottoms);
+
+    check f := fn<'a>(&'a u32)
+    storage_live(_0)
+    check _0 :< fn<'_0_1>(&'_0_1 u32) (modulo loans and bottoms)
+    _0 = copy f
+    check _0 := fn<'a>(&'a u32)
+    check _0 :< fn<'_0_1>(&'_0_1 u32) (modulo loans and bottoms)
+    storage_dead(f)
+    set _0 :< fn<'b>(&'b u32)
+    check _0 :< fn<'_0_1>(&'_0_1 u32) (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::function_pointer_binder_outer_positive
+fn function_pointer_binder_outer_positive<'long, 'short>(f: fn<'a>(&'short u32, &'a u32)) -> fn<'a>(&'long u32, &'a u32)
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: fn<'_0_1>(&'0 u32, &'_0_1 u32); // return
+        where _0 :< fn<'a>(&'long u32, &'a u32) (modulo loans and bottoms);
+    let f: fn<'_0_1>(&'1 u32, &'_0_1 u32); // arg #1
+        where f :< fn<'a>(&'short u32, &'a u32) (modulo loans and bottoms);
+    let mut _2: fn<'_0_1>(&'1 u32, &'_0_1 u32); // anonymous local
+    let mut _3: fn<'_0_1>(&'0 u32, &'_0_1 u32); // anonymous local
+
+    check f := fn<'a>(&'short u32, &'a u32)
+    lifetime_start('2)
+    set 'long: '2
+    storage_live(_0)
+    check _0 :< fn<'_0_1>(&'2 u32, &'_0_1 u32) (modulo loans and bottoms)
+    storage_live(_2)
+    lifetime_start('1)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '4: '3
+    set '3: '4
+    set '4: 'short
+    _2 = noretag copy f
+    check _2 := fn<'a>(&'short u32, &'a u32)
+    storage_live(_3)
+    lifetime_start('0)
+    lifetime_start('1)
+    set '0: 'short
+    _3 = subtype<fn<'_0_1>(&'0 u32, &'_0_1 u32)>(move _2)
+    check _2 := ∅
+    check _3 := fn<'_0_1>(&'0 u32, &'_0_1 u32)
+    storage_dead(_2)
+    lifetime_start('5)
+    set 'long: '5
+    set '5: '0
+    _0 = noretag move _3
+    check _3 := ∅
+    check _0 := fn<'_0_1>(&'0 u32, &'_0_1 u32)
+    check _0 :< fn<'_0_1>(&'5 u32, &'_0_1 u32) (modulo loans and bottoms)
+    storage_dead(_3)
+    storage_dead(f)
+    lifetime_start('6)
+    set 'long: '6
+    set '6: 'long
+    set _0 :< fn<'a>(&'long u32, &'a u32)
+    check _0 :< fn<'_0_1>(&'6 u32, &'_0_1 u32) (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::function_pointer_binder_to_outer_positive
+#[charon::borrow_check(should_pass, does_fail)]
+fn function_pointer_binder_to_outer_positive<'a>(f: fn<'b>(&'b u32)) -> fn(&'a u32)
+{
+    let mut _0: fn(&'2 u32); // return
+        where _0 :< fn(&'a u32) (modulo loans and bottoms);
+    let f: fn<'_0_1>(&'_0_1 u32); // arg #1
+        where f :< fn<'b>(&'b u32) (modulo loans and bottoms);
+    let mut _2: fn<'_0_1>(&'_0_1 u32); // anonymous local
+    let mut _3: fn<'_0_1>(&'_0_1 u32); // anonymous local
+    let mut _4: fn(&'2 u32); // anonymous local
+
+    // error: Unsupported("cannot compare binders that bind different variables")
+    check f := fn<'b>(&'b u32)
+    lifetime_start('5)
+    set 'a: '5
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< fn(&'5 u32) (modulo loans and bottoms)
+    storage_live(_2)
+    _2 = copy f
+    check _2 := fn<'b>(&'b u32)
+    storage_live(_3)
+    _3 = noretag move _2
+    check _2 := ∅
+    check _3 := fn<'b>(&'b u32)
+    storage_live(_4)
+    lifetime_start('3)
+    _4 = subtype<fn(&'3 u32)>(move _3)
+    // error: Unsupported("cannot compare binders that bind different variables")
+    storage_dead(_3)
+    _0 = noretag move _4
+    storage_dead(_4)
+    storage_dead(_2)
+    storage_dead(f)
+    return
+}
+
+// Full name: test_crate::function_pointer_binder_arity_positive
+#[charon::borrow_check(should_pass, does_fail)]
+fn function_pointer_binder_arity_positive(f: fn<'a>(&'a u32, &'a u32)) -> fn<'a, 'b>(&'a u32, &'b u32)
+{
+    let mut _0: fn<'_0_1, '_1_1>(&'_0_1 u32, &'_1_1 u32); // return
+        where _0 :< fn<'a, 'b>(&'a u32, &'b u32) (modulo loans and bottoms);
+    let f: fn<'_0_1>(&'_0_1 u32, &'_0_1 u32); // arg #1
+        where f :< fn<'a>(&'a u32, &'a u32) (modulo loans and bottoms);
+    let mut _2: fn<'_0_1>(&'_0_1 u32, &'_0_1 u32); // anonymous local
+    let mut _3: fn<'_0_1>(&'_0_1 u32, &'_0_1 u32); // anonymous local
+    let mut _4: fn<'_0_1, '_1_1>(&'_0_1 u32, &'_1_1 u32); // anonymous local
+
+    // error: Unsupported("cannot compare binders that bind different variables")
+    check f := fn<'a>(&'a u32, &'a u32)
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< fn<'_0_1, '_1_1>(&'_0_1 u32, &'_1_1 u32) (modulo loans and bottoms)
+    storage_live(_2)
+    _2 = copy f
+    check _2 := fn<'a>(&'a u32, &'a u32)
+    storage_live(_3)
+    _3 = noretag move _2
+    check _2 := ∅
+    check _3 := fn<'a>(&'a u32, &'a u32)
+    storage_live(_4)
+    _4 = subtype<fn<'_0_1, '_1_1>(&'_0_1 u32, &'_1_1 u32)>(move _3)
+    // error: Unsupported("cannot compare binders that bind different variables")
+    storage_dead(_3)
+    _0 = noretag move _4
+    storage_dead(_4)
+    storage_dead(_2)
+    storage_dead(f)
+    return
+}
+
+// Full name: test_crate::join_mixed_positive
+fn join_mixed_positive<'long, 'short, 'same>(b: bool, x: Mixed<'long, 'same, 'short>, y: Mixed<'short, 'same, 'long>) -> Mixed<'short, 'same, 'long>
+where
+    Outlives0: ('long: 'short),
+{
+    let mut _0: Mixed<'0, '1, '2>; // return
+        where _0 :< Mixed<'short, 'same, 'long> (modulo loans and bottoms);
+    let b: bool; // arg #1
+        where b :< bool (modulo loans and bottoms);
+    let x: Mixed<'3, '4, '5>; // arg #2
+        where x :< Mixed<'long, 'same, 'short> (modulo loans and bottoms);
+    let y: Mixed<'6, '7, '8>; // arg #3
+        where y :< Mixed<'short, 'same, 'long> (modulo loans and bottoms);
+    let z: Mixed<'9, '10, '11>; // local
+    let _5: (); // anonymous local
+    let mut _6: bool; // anonymous local
+    let mut _7: Mixed<'12, '13, '14>; // anonymous local
+    let mut _8: Mixed<'15, '16, '17>; // anonymous local
+    let mut _9: bool; // anonymous local
+
+    check b := bool
+    check x := Mixed<'long, 'same, 'short>
+    check y := Mixed<'short, 'same, 'long>
+    lifetime_start('18)
+    lifetime_start('19)
+    lifetime_start('20)
+    set '18: 'short
+    set '19: 'same
+    set 'same: '19
+    set 'long: '20
+    storage_live(_0)
+    check _0 :< Mixed<'18, '19, '20> (modulo loans and bottoms)
+    storage_live(z)
+    storage_live(_5)
+    storage_live(_6)
+    _6 = copy b
+    check _6 := bool
+    storage_live(_9)
+    _9 = noretag move _6
+    check _6 := ∅
+    check _9 := bool
+    if move _9 {
+        check _9 := ∅
+        check _0 := ∅
+        check b := bool
+        check x := Mixed<'long, 'same, 'short>
+        check y := Mixed<'short, 'same, 'long>
+        check z := ∅
+        check _5 := ∅
+        check _6 := ∅
+        storage_dead(_9)
+        check _0 := ∅
+        check b := bool
+        check x := Mixed<'long, 'same, 'short>
+        check y := Mixed<'short, 'same, 'long>
+        check z := ∅
+        check _5 := ∅
+        check _6 := ∅
+        storage_live(_7)
+        lifetime_start('3)
+        lifetime_start('4)
+        lifetime_start('5)
+        lifetime_start('21)
+        lifetime_start('22)
+        lifetime_start('23)
+        set '21: 'long
+        set '22: 'same
+        set 'same: '22
+        set 'short: '23
+        _7 = move x
+        check x := ∅
+        check x :< Mixed<'21, '22, '23> (modulo loans and bottoms)
+        check _7 := Mixed<'long, 'same, 'short>
+        lifetime_start('12)
+        lifetime_start('13)
+        lifetime_start('14)
+        z = move _7
+        check _7 := ∅
+        check z := Mixed<'long, 'same, 'short>
+        storage_dead(_7)
+        _5 = const ()
+        check _5 := ()
+        lifetime_start('24)
+        lifetime_start('25)
+        lifetime_start('26)
+        lifetime_start('27)
+        lifetime_start('28)
+        set '26: 'long
+        set '27: 'same
+        set 'same: '27
+        set 'short: '28
+        set 'long: '26
+        set '28: 'short
+        set x :< Mixed<'long, 'same, 'short>?
+        check x :< Mixed<'26, '27, '28> (modulo loans and bottoms)
+        lifetime_start('29)
+        lifetime_start('30)
+        lifetime_start('31)
+        set '29: 'short
+        set '30: 'same
+        set 'same: '30
+        set 'long: '31
+        set 'short: '29
+        set '31: 'long
+        set y :< Mixed<'short, 'same, 'long>?
+        check y :< Mixed<'29, '30, '31> (modulo loans and bottoms)
+        set 'long: '24
+        set '25: 'short
+        set z :< Mixed<'24, 'same, '25>
+        set 'short: '24
+        set '25: 'long
+    } else {
+        check _9 := ∅
+        check _0 := ∅
+        check b := bool
+        check x := Mixed<'long, 'same, 'short>
+        check y := Mixed<'short, 'same, 'long>
+        check z := ∅
+        check _5 := ∅
+        check _6 := ∅
+        storage_dead(_9)
+        check _0 := ∅
+        check b := bool
+        check x := Mixed<'long, 'same, 'short>
+        check y := Mixed<'short, 'same, 'long>
+        check z := ∅
+        check _5 := ∅
+        check _6 := ∅
+        storage_live(_8)
+        lifetime_start('6)
+        lifetime_start('7)
+        lifetime_start('8)
+        lifetime_start('32)
+        lifetime_start('33)
+        lifetime_start('34)
+        set '32: 'short
+        set '33: 'same
+        set 'same: '33
+        set 'long: '34
+        _8 = move y
+        check y := ∅
+        check y :< Mixed<'32, '33, '34> (modulo loans and bottoms)
+        check _8 := Mixed<'short, 'same, 'long>
+        lifetime_start('15)
+        lifetime_start('16)
+        lifetime_start('17)
+        z = move _8
+        check _8 := ∅
+        check z := Mixed<'short, 'same, 'long>
+        storage_dead(_8)
+        _5 = const ()
+        check _5 := ()
+        lifetime_start('24)
+        lifetime_start('25)
+        lifetime_start('35)
+        lifetime_start('36)
+        lifetime_start('37)
+        set '35: 'long
+        set '36: 'same
+        set 'same: '36
+        set 'short: '37
+        set 'long: '35
+        set '37: 'short
+        set x :< Mixed<'long, 'same, 'short>?
+        check x :< Mixed<'35, '36, '37> (modulo loans and bottoms)
+        lifetime_start('38)
+        lifetime_start('39)
+        lifetime_start('40)
+        set '38: 'short
+        set '39: 'same
+        set 'same: '39
+        set 'long: '40
+        set 'short: '38
+        set '40: 'long
+        set y :< Mixed<'short, 'same, 'long>?
+        check y :< Mixed<'38, '39, '40> (modulo loans and bottoms)
+        set 'short: '24
+        set '25: 'long
+        set z :< Mixed<'24, 'same, '25>
+    }
+    check _0 := ∅
+    check b := bool
+    check x := Mixed<'long, 'same, 'short>?
+    check y := Mixed<'short, 'same, 'long>?
+    check z := Mixed<'24, 'same, '25>
+    check _5 := ()
+    check _6 := ∅
+    check 'short: '24
+    check '25: 'long
+    storage_dead(_6)
+    storage_dead(_5)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('11)
+    lifetime_start('41)
+    lifetime_start('42)
+    lifetime_start('43)
+    set '41: 'short
+    set '42: 'same
+    set 'same: '42
+    set 'long: '43
+    set '24: '41
+    set '43: '25
+    _0 = move z
+    check z := ∅
+    check _0 := Mixed<'24, 'same, '25>
+    check _0 :< Mixed<'41, '42, '43> (modulo loans and bottoms)
+    storage_dead(z)
+    storage_dead(y)
+    storage_dead(x)
+    storage_dead(b)
+    lifetime_start('44)
+    lifetime_start('45)
+    lifetime_start('46)
+    set '44: 'short
+    set '45: 'same
+    set 'same: '45
+    set 'long: '46
+    set 'short: '44
+    set '46: 'long
+    set _0 :< Mixed<'short, 'same, 'long>
+    check _0 :< Mixed<'44, '45, '46> (modulo loans and bottoms)
+    return
+}
+
+
+

@@ -47,33 +47,33 @@ fn main()
 {
     let mut _0: (); // return
     let _x: &'7 (dyn Send + '8); // local
-        where _x :< &'0 (dyn Send + '1);
-        where _x := &'2 (dyn Send + '3);
+        where _x :< &'0 (dyn Send + '1) (modulo loans and bottoms);
+        where _x := &'2 (dyn Send + '3) (modulo loans and bottoms);
     let mut _2: &'10 i32; // anonymous local
     let _3: &'11 i32; // anonymous local
     let mut _4: &'12 i32; // anonymous local
     let mut _5: &'13 i32; // anonymous local
-    let mut _6: &'16 i32; // anonymous local
+    let mut _6: &'18 i32; // anonymous local
     let mut _7: i32; // anonymous local
 
     storage_live(_5)
     storage_live(_6)
     storage_live(_7)
     _7 = const 0i32
-    _6 = &_7
+    _6 = &'19 _7
     _5 = move _6
     storage_live(_0)
     storage_live(_4)
     _0 = ()
-    set '1: '0
-    set '3: '2
+    check '1: '0
+    check '3: '2
     storage_live(_x)
     storage_live(_2)
     storage_live(_3)
     _4 = move _5
-    _3 = &(*_4)
-    _2 = &(*_3)
-    _x = unsize_cast<&'14 (dyn Send + '15), &core::marker::Send::{vtable}<i32>>(move _2)
+    _3 = &'14 (*_4)
+    _2 = &'15 (*_3)
+    _x = unsize_cast<&'16 (dyn Send + '17), &core::marker::Send::{vtable}<i32>>(move _2)
     storage_dead(_2)
     fake_read(_x)
     storage_dead(_3)

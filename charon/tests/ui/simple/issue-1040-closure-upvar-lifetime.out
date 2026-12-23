@@ -19,7 +19,7 @@ pub fn foo<'_0>(s: &'_0 u8)
     _0 = ()
     storage_live(_2)
     storage_live(_3)
-    _3 = &(*s)
+    _3 = &'12 (*s)
     _2 = {closure} { _0: move _3 }
     storage_dead(_3)
     storage_dead(_2)
@@ -39,7 +39,7 @@ where
     let mut tupled_args: (); // arg #2
 
     storage_live(_0)
-    _0 = &(*(*_1)._0)
+    _0 = &'12 (*(*_1)._0)
     storage_dead(tupled_args)
     storage_dead(_1)
     return

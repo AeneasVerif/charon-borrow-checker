@@ -1,0 +1,2039 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn test_crate::unsize_extend::bad<'a>(x: &'a [u32; 1usize]) -> &'static [u32]
+{
+    let mut _0: &'1 [u32]; // return
+        where _0 :< &'static [u32] (modulo loans and bottoms);
+    let x: &'3 [u32; 1usize]; // arg #1
+        where x :< &'a [u32; 1usize] (modulo loans and bottoms);
+    let mut _2: &'4 [u32; 1usize]; // anonymous local
+    let mut _3: &'4 [u32; 1usize]; // anonymous local
+    let mut _4: &'4 [u32; 1usize]; // anonymous local
+    let mut _5: &'1 [u32]; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    check x := &'a [u32; 1usize]
+    lifetime_start('11)
+    set '11: 'static
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< &'11 [u32] (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('3)
+    lifetime_start('5)
+    set 'a: '5
+    _3 = &'5 (*x)
+    check _3 := &'5 [u32; 1usize]
+    lifetime_start('4)
+    _2 = noretag move _3
+    check _3 := ∅
+    check _2 := &'5 [u32; 1usize]
+    storage_dead(_3)
+    storage_live(_4)
+    lifetime_start('4)
+    _4 = noretag move _2
+    check _2 := ∅
+    check _4 := &'5 [u32; 1usize]
+    storage_live(_5)
+    lifetime_start('6)
+    lifetime_start('4)
+    set '5: '6
+    _5 = unsize_cast<&'6 [u32], 1usize>(move _4)
+    check _4 := ∅
+    check _5 := &'5 [u32]
+    storage_dead(_4)
+    lifetime_start('1)
+    lifetime_start('12)
+    set '12: 'static
+    set '5: '12
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := &'5 [u32]
+    check _0 :< &'12 [u32] (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('13)
+    set '13: 'static
+    set _0 :< &'static [u32]
+    check _0 :< &'13 [u32] (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    return
+}
+
+fn test_crate::unsize_extend::bad::{const}() -> usize
+{
+    let mut _0: usize; // return
+        where _0 :< usize (modulo loans and bottoms);
+
+    storage_live(_0)
+    check _0 :< usize (modulo loans and bottoms)
+    _0 = const 1usize
+    check _0 := usize
+    check _0 :< usize (modulo loans and bottoms)
+    return
+}
+
+const test_crate::unsize_extend::bad::{const}: usize = test_crate::unsize_extend::bad::{const}()
+
+#[charon::borrow_check(should_fail, does_fail)]
+pub fn test_crate::dangling_slice::bad(x: u32) -> &'static [u32]
+{
+    let mut _0: &'1 [u32]; // return
+        where _0 :< &'static [u32] (modulo loans and bottoms);
+    let x: u32; // arg #1
+        where x :< u32 (modulo loans and bottoms);
+    let mut _2: &'3 [u32; 1usize]; // anonymous local
+    let _3: &'4 [u32; 1usize]; // anonymous local
+    let _4: [u32; 1usize]; // anonymous local
+    let mut _5: u32; // anonymous local
+    let mut _6: u32; // anonymous local
+    let mut _7: [u32; 1usize]; // anonymous local
+    let mut _8: &'4 [u32; 1usize]; // anonymous local
+    let mut _9: &'3 [u32; 1usize]; // anonymous local
+    let mut _10: &'3 [u32; 1usize]; // anonymous local
+    let mut _11: &'1 [u32]; // anonymous local
+
+    // error: BorrowCheck("cannot end lifetime 'static")
+    check x := u32
+    lifetime_start('10)
+    set '10: 'static
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< &'10 [u32] (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    _5 = copy x
+    check _5 := u32
+    storage_live(_6)
+    _6 = noretag move _5
+    check _5 := ∅
+    check _6 := u32
+    storage_live(_7)
+    _7 = [move _6]
+    check _6 := ∅
+    check _7 := [u32; 1usize]
+    storage_dead(_6)
+    _4 = noretag move _7
+    check _7 := ∅
+    check _4 := [u32; 1usize]
+    storage_dead(_7)
+    storage_dead(_5)
+    storage_live(_8)
+    lifetime_start('5)
+    _8 = &'5 _4
+    check _4 := shared_loan '5 [u32; 1usize]
+    check _8 := &'5 [u32; 1usize]
+    lifetime_start('4)
+    _3 = noretag move _8
+    check _8 := ∅
+    check _3 := &'5 [u32; 1usize]
+    storage_dead(_8)
+    storage_live(_9)
+    lifetime_start('4)
+    lifetime_start('6)
+    set '5: '6
+    _9 = &'6 (*_3)
+    check _9 := &'6 [u32; 1usize]
+    lifetime_start('3)
+    _2 = noretag move _9
+    check _9 := ∅
+    check _2 := &'6 [u32; 1usize]
+    storage_dead(_9)
+    storage_live(_10)
+    lifetime_start('3)
+    _10 = noretag move _2
+    check _2 := ∅
+    check _10 := &'6 [u32; 1usize]
+    storage_live(_11)
+    lifetime_start('7)
+    lifetime_start('3)
+    set '6: '7
+    _11 = unsize_cast<&'7 [u32], 1usize>(move _10)
+    check _10 := ∅
+    check _11 := &'6 [u32]
+    storage_dead(_10)
+    lifetime_start('1)
+    lifetime_start('11)
+    set '11: 'static
+    set '6: '11
+    _0 = noretag move _11
+    check _11 := ∅
+    check _0 := &'6 [u32]
+    check _0 :< &'11 [u32] (modulo loans and bottoms)
+    storage_dead(_11)
+    storage_dead(_2)
+    storage_dead(_4)
+    // error: BorrowCheck("cannot end lifetime 'static")
+    storage_dead(_3)
+    storage_dead(x)
+    return
+}
+
+pub fn test_crate::unsize_valid_control::good<'_0>(x: &'_0 [u32; 1usize]) -> &'_0 [u32]
+{
+    let mut _0: &'0 [u32]; // return
+        where _0 :< &'_0 [u32] (modulo loans and bottoms);
+    let x: &'1 [u32; 1usize]; // arg #1
+        where x :< &'_0 [u32; 1usize] (modulo loans and bottoms);
+    let mut _2: &'2 [u32; 1usize]; // anonymous local
+    let mut _3: &'2 [u32; 1usize]; // anonymous local
+    let mut _4: &'2 [u32; 1usize]; // anonymous local
+    let mut _5: &'0 [u32]; // anonymous local
+
+    check x := &'_0 [u32; 1usize]
+    lifetime_start('3)
+    set '3: '_0
+    storage_live(_0)
+    check _0 :< &'3 [u32] (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('1)
+    lifetime_start('4)
+    set '_0: '4
+    _3 = &'4 (*x)
+    check _3 := &'4 [u32; 1usize]
+    lifetime_start('2)
+    _2 = noretag move _3
+    check _3 := ∅
+    check _2 := &'4 [u32; 1usize]
+    storage_dead(_3)
+    storage_live(_4)
+    lifetime_start('2)
+    _4 = noretag move _2
+    check _2 := ∅
+    check _4 := &'4 [u32; 1usize]
+    storage_live(_5)
+    lifetime_start('5)
+    lifetime_start('2)
+    set '4: '5
+    _5 = unsize_cast<&'5 [u32], 1usize>(move _4)
+    check _4 := ∅
+    check _5 := &'4 [u32]
+    storage_dead(_4)
+    lifetime_start('0)
+    lifetime_start('6)
+    set '6: '_0
+    set '4: '6
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := &'4 [u32]
+    check _0 :< &'6 [u32] (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('7)
+    set '7: '_0
+    set '_0: '7
+    set _0 :< &'_0 [u32]
+    check _0 :< &'7 [u32] (modulo loans and bottoms)
+    return
+}
+
+fn test_crate::unsize_valid_control::good::{const}() -> usize
+{
+    let mut _0: usize; // return
+        where _0 :< usize (modulo loans and bottoms);
+
+    storage_live(_0)
+    check _0 :< usize (modulo loans and bottoms)
+    _0 = const 1usize
+    check _0 := usize
+    check _0 :< usize (modulo loans and bottoms)
+    return
+}
+
+const test_crate::unsize_valid_control::good::{const}: usize = test_crate::unsize_valid_control::good::{const}()
+
+pub fn test_crate::dyn_unsize_outlives::good<'outer, 'inner>(x: &'outer &'inner u32) -> &'outer (dyn Debug + 'outer)
+where
+    Outlives0: ('inner: 'outer),
+{
+    let mut _0: &'0 (dyn Debug + '1); // return
+        where _0 :< &'outer (dyn Debug + 'outer) (modulo loans and bottoms);
+    let x: &'2 &'3 u32; // arg #1
+        where x :< &'outer &'inner u32 (modulo loans and bottoms);
+    let mut _2: &'4 (dyn Debug + '5); // anonymous local
+    let _3: &'6 (dyn Debug + '7); // anonymous local
+    let mut _4: &'8 &'9 u32; // anonymous local
+    let mut _5: &'8 &'9 u32; // anonymous local
+    let mut _6: &'8 &'9 u32; // anonymous local
+    let mut _7: &'6 (dyn Debug + '7); // anonymous local
+    let mut _8: PtrMetadata<(dyn Debug + '10)>; // anonymous local
+    let mut _9: &'4 (dyn Debug + '5); // anonymous local
+    let mut _10: &'4 (dyn Debug + '5); // anonymous local
+    let mut _11: &'0 (dyn Debug + '1); // anonymous local
+
+    check x := &'outer &'inner u32
+    lifetime_start('11)
+    lifetime_start('12)
+    set '11: 'outer
+    set '12: 'outer
+    storage_live(_0)
+    check _0 :< &'11 (dyn Debug + '12) (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('13)
+    lifetime_start('14)
+    set 'outer: '14
+    _5 = &'14 (*x)
+    check _5 := &'14 &'inner u32
+    lifetime_start('8)
+    lifetime_start('9)
+    _4 = noretag move _5
+    check _5 := ∅
+    check _4 := &'14 &'inner u32
+    storage_dead(_5)
+    storage_live(_6)
+    lifetime_start('8)
+    lifetime_start('9)
+    _6 = noretag move _4
+    check _4 := ∅
+    check _6 := &'14 &'inner u32
+    storage_live(_7)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('17)
+    lifetime_start('18)
+    lifetime_start('19)
+    lifetime_start('8)
+    lifetime_start('9)
+    set '18: 'inner
+    set 'inner: '18
+    set 'inner: '16
+    set '14: '15
+    _7 = unsize_cast<&'15 (dyn Debug + '16), &{impl#3}::{vtable}<'19, u32>[{impl#4}]>(move _6)
+    check _6 := ∅
+    check _7 := &'15 (dyn Debug + '16)
+    storage_dead(_6)
+    lifetime_start('6)
+    lifetime_start('7)
+    _3 = noretag move _7
+    check _7 := ∅
+    check _3 := &'15 (dyn Debug + '16)
+    storage_dead(_7)
+    storage_dead(_4)
+    storage_live(_8)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('10)
+    _8 = noretag read _3.metadata
+    check _8 := PtrMetadata<(dyn Debug + '16)>
+    storage_live(_9)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('10)
+    lifetime_start('20)
+    set '15: '20
+    _9 = &'20 (*_3) with_metadata(move _8)
+    check _8 := ∅
+    check _9 := &'20 (dyn Debug + '16)
+    storage_dead(_8)
+    lifetime_start('4)
+    lifetime_start('5)
+    _2 = noretag move _9
+    check _9 := ∅
+    check _2 := &'20 (dyn Debug + '16)
+    storage_dead(_9)
+    storage_live(_10)
+    lifetime_start('4)
+    lifetime_start('5)
+    _10 = noretag move _2
+    check _2 := ∅
+    check _10 := &'20 (dyn Debug + '16)
+    storage_live(_11)
+    lifetime_start('21)
+    lifetime_start('22)
+    lifetime_start('4)
+    lifetime_start('5)
+    set '20: '21
+    set '16: '22
+    _11 = unsize_cast<&'21 (dyn Debug + '22),  at []>(move _10)
+    check _10 := ∅
+    check _11 := &'21 (dyn Debug + '22)
+    storage_dead(_10)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('23)
+    lifetime_start('24)
+    set '23: 'outer
+    set '24: 'outer
+    set '21: '23
+    set '22: '24
+    _0 = noretag move _11
+    check _11 := ∅
+    check _0 := &'21 (dyn Debug + '22)
+    check _0 :< &'23 (dyn Debug + '24) (modulo loans and bottoms)
+    storage_dead(_11)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('25)
+    lifetime_start('26)
+    set '25: 'outer
+    set '26: 'outer
+    set 'outer: '25
+    set 'outer: '26
+    set _0 :< &'outer (dyn Debug + 'outer)
+    check _0 :< &'25 (dyn Debug + '26) (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::mutable_slice
+fn mutable_slice<'_0>(x: &'_0 mut [u32; 2usize]) -> &'_0 mut [u32]
+{
+    let mut _0: &'0 mut [u32]; // return
+        where _0 :< &'_0 mut [u32] (modulo loans and bottoms);
+    let x: &'1 mut [u32; 2usize]; // arg #1
+        where x :< &'_0 mut [u32; 2usize] (modulo loans and bottoms);
+    let mut _2: &'2 mut [u32]; // anonymous local
+    let mut _3: &'3 mut [u32; 2usize]; // anonymous local
+    let mut _4: &'3 mut [u32; 2usize]; // anonymous local
+    let mut _5: &'3 mut [u32; 2usize]; // anonymous local
+    let mut _6: &'2 mut [u32]; // anonymous local
+    let mut _7: usize; // anonymous local
+    let mut _8: &'0 mut [u32]; // anonymous local
+
+    check x := &'_0 mut [u32; 2usize]
+    lifetime_start('4)
+    set '4: '_0
+    storage_live(_0)
+    check _0 :< &'4 mut [u32] (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('1)
+    lifetime_start('5)
+    lifetime_start('6)
+    set '6: '_0
+    set '_0: '6
+    _4 = &'5 mut (*x)
+    check x := &'_0 mut ([u32; 2usize] | mut_loan '5 [u32; 2usize])
+    check x :< &'6 mut [u32; 2usize] (modulo loans and bottoms)
+    check _4 := &'5 mut [u32; 2usize]
+    lifetime_start('3)
+    _3 = noretag move _4
+    check _4 := ∅
+    check _3 := &'5 mut [u32; 2usize]
+    storage_dead(_4)
+    storage_live(_5)
+    lifetime_start('3)
+    _5 = noretag move _3
+    check _3 := ∅
+    check _5 := &'5 mut [u32; 2usize]
+    storage_live(_6)
+    lifetime_start('7)
+    lifetime_start('3)
+    set '5: '7
+    _6 = unsize_cast<&'7 mut [u32], 2usize>(move _5)
+    check _5 := ∅
+    check _6 := &'5 mut [u32]
+    storage_dead(_5)
+    lifetime_start('2)
+    _2 = noretag move _6
+    check _6 := ∅
+    check _2 := &'5 mut [u32]
+    storage_dead(_6)
+    storage_dead(_3)
+    storage_live(_7)
+    lifetime_start('2)
+    _7 = noretag read _2.metadata
+    check _7 := usize
+    storage_live(_8)
+    lifetime_start('2)
+    lifetime_start('8)
+    _8 = &'8 mut (*_2) with_metadata(move _7)
+    check _2 := &'5 mut ([u32] | mut_loan '8 [u32])
+    check _7 := ∅
+    check _8 := &'8 mut [u32]
+    storage_dead(_7)
+    lifetime_start('0)
+    lifetime_start('9)
+    set '9: '_0
+    set '8: '9
+    _0 = noretag move _8
+    check _8 := ∅
+    check _0 := &'8 mut [u32]
+    check _0 :< &'9 mut [u32] (modulo loans and bottoms)
+    storage_dead(_8)
+    set '5: '8
+    storage_dead(_2)
+    set '_0: '5
+    storage_dead(x)
+    lifetime_start('10)
+    set '10: '_0
+    set '_0: '10
+    set _0 :< &'_0 mut [u32]
+    check _0 :< &'10 mut [u32] (modulo loans and bottoms)
+    return
+}
+
+fn test_crate::mutable_slice::{const}() -> usize
+{
+    let mut _0: usize; // return
+        where _0 :< usize (modulo loans and bottoms);
+
+    storage_live(_0)
+    check _0 :< usize (modulo loans and bottoms)
+    _0 = const 2usize
+    check _0 := usize
+    check _0 :< usize (modulo loans and bottoms)
+    return
+}
+
+const test_crate::mutable_slice::{const}: usize = test_crate::mutable_slice::{const}()
+
+// Full name: test_crate::reference_elements
+fn reference_elements<'a>(x: &'a [&'a u32; 2usize]) -> &'a [&'a u32]
+{
+    let mut _0: &'0 [&'1 u32]; // return
+        where _0 :< &'a [&'a u32] (modulo loans and bottoms);
+    let x: &'2 [&'3 u32; 2usize]; // arg #1
+        where x :< &'a [&'a u32; 2usize] (modulo loans and bottoms);
+    let mut _2: &'4 [&'5 u32; 2usize]; // anonymous local
+    let mut _3: &'4 [&'5 u32; 2usize]; // anonymous local
+    let mut _4: &'4 [&'5 u32; 2usize]; // anonymous local
+    let mut _5: &'0 [&'1 u32]; // anonymous local
+
+    check x := &'a [&'a u32; 2usize]
+    lifetime_start('6)
+    lifetime_start('7)
+    set '6: 'a
+    set '7: 'a
+    storage_live(_0)
+    check _0 :< &'6 [&'7 u32] (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('8)
+    lifetime_start('9)
+    set 'a: '9
+    _3 = &'9 (*x)
+    check _3 := &'9 [&'a u32; 2usize]
+    lifetime_start('4)
+    lifetime_start('5)
+    _2 = noretag move _3
+    check _3 := ∅
+    check _2 := &'9 [&'a u32; 2usize]
+    storage_dead(_3)
+    storage_live(_4)
+    lifetime_start('4)
+    lifetime_start('5)
+    _4 = noretag move _2
+    check _2 := ∅
+    check _4 := &'9 [&'a u32; 2usize]
+    storage_live(_5)
+    lifetime_start('10)
+    lifetime_start('11)
+    lifetime_start('4)
+    lifetime_start('5)
+    set '9: '10
+    set 'a: '11
+    _5 = unsize_cast<&'10 [&'11 u32], 2usize>(move _4)
+    check _4 := ∅
+    check _5 := &'9 [&'a u32]
+    storage_dead(_4)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('12)
+    lifetime_start('13)
+    set '12: 'a
+    set '13: 'a
+    set '9: '12
+    set 'a: '13
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := &'9 [&'a u32]
+    check _0 :< &'12 [&'13 u32] (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('14)
+    lifetime_start('15)
+    set '14: 'a
+    set '15: 'a
+    set 'a: '14
+    set 'a: '15
+    set _0 :< &'a [&'a u32]
+    check _0 :< &'14 [&'15 u32] (modulo loans and bottoms)
+    return
+}
+
+fn test_crate::reference_elements::{const}() -> usize
+{
+    let mut _0: usize; // return
+        where _0 :< usize (modulo loans and bottoms);
+
+    storage_live(_0)
+    check _0 :< usize (modulo loans and bottoms)
+    _0 = const 2usize
+    check _0 := usize
+    check _0 :< usize (modulo loans and bottoms)
+    return
+}
+
+const test_crate::reference_elements::{const}: usize = test_crate::reference_elements::{const}()
+
+// Full name: test_crate::overwrite_borrowed_elements
+#[charon::borrow_check(should_fail, does_fail)]
+fn overwrite_borrowed_elements<'a, '_1>(x: &'_1 mut [&'a u32; 2usize])
+where
+    Outlives0: ('a: '_1),
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let x: &'8 mut [&'9 u32; 2usize]; // arg #1
+        where x :< &'_1 mut [&'a u32; 2usize] (modulo loans and bottoms);
+    let local: u32; // local
+    let slice: &'13 mut [&'14 u32]; // local
+        where slice :< &'0 mut [&'1 u32] (modulo loans and bottoms);
+        where slice := &'2 mut [&'3 u32] (modulo loans and bottoms);
+    let mut _4: &'15 mut [&'16 u32; 2usize]; // anonymous local
+    let mut _5: &'17 u32; // anonymous local
+    let _6: &'18 u32; // anonymous local
+    let _7: usize; // anonymous local
+    let mut _8: *const [&'20 u32]; // anonymous local
+    let mut _9: usize; // anonymous local
+    let mut _10: bool; // anonymous local
+    let mut _11: (); // anonymous local
+    let mut _12: &'15 mut [&'16 u32; 2usize]; // anonymous local
+    let mut _13: &'15 mut [&'16 u32; 2usize]; // anonymous local
+    let mut _14: &'13 mut [&'14 u32]; // anonymous local
+    let mut _15: &'18 u32; // anonymous local
+    let mut _16: &'17 u32; // anonymous local
+    let mut _17: usize; // anonymous local
+    let mut _18: *const [&'20 u32]; // anonymous local
+    let mut _19: usize; // anonymous local
+    let mut _20: usize; // anonymous local
+    let mut _21: bool; // anonymous local
+    let mut _22: bool; // anonymous local
+    let mut _23: usize; // anonymous local
+    let mut _24: usize; // anonymous local
+
+    // error: BorrowCheck("cannot end lifetime 'a which comes from the function signature")
+    check x := &'_1 mut [&'a u32; 2usize]
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_8)
+    storage_live(_9)
+    storage_live(_10)
+    storage_live(_11)
+    _11 = ()
+    check _11 := ()
+    _0 = noretag move _11
+    check _11 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_11)
+    lifetime_start('0)
+    lifetime_start('1)
+    set '1: '0
+    check '1: '0
+    lifetime_start('2)
+    lifetime_start('3)
+    set '3: '2
+    check '3: '2
+    storage_live(local)
+    local = const 0u32
+    check local := u32
+    fake_read(local)
+    lifetime_start('41)
+    lifetime_start('42)
+    lifetime_start('0)
+    set '41: '0
+    lifetime_start('1)
+    set '1: '0
+    set '42: '1
+    set '1: '42
+    lifetime_start('2)
+    set '41: '2
+    lifetime_start('3)
+    set '3: '2
+    set '42: '3
+    set '3: '42
+    set '2: '41
+    storage_live(slice)
+    check slice := ∅
+    check slice :< &'41 mut [&'42 u32] (modulo loans and bottoms)
+    storage_live(_4)
+    storage_live(_12)
+    lifetime_start('43)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('21)
+    lifetime_start('22)
+    lifetime_start('44)
+    lifetime_start('45)
+    set '44: '_1
+    set '45: 'a
+    set 'a: '45
+    set '_1: '44
+    set '43: '45
+    _12 = &'22 mut (*x)
+    check x := &'_1 mut ([&'a u32; 2usize] | mut_loan '22 [&'43 u32; 2usize])
+    check x :< &'44 mut [&'45 u32; 2usize] (modulo loans and bottoms)
+    check _12 := &'22 mut ([&'43 u32; 2usize] | [&'a u32; 2usize])
+    set 'a: '43
+    lifetime_start('15)
+    lifetime_start('16)
+    _4 = noretag move _12
+    check _12 := ∅
+    check _4 := &'22 mut ([&'43 u32; 2usize] | [&'a u32; 2usize])
+    storage_dead(_12)
+    storage_live(_13)
+    lifetime_start('15)
+    lifetime_start('16)
+    _13 = noretag move _4
+    check _4 := ∅
+    check _13 := &'22 mut ([&'43 u32; 2usize] | [&'a u32; 2usize])
+    storage_live(_14)
+    lifetime_start('23)
+    lifetime_start('24)
+    lifetime_start('15)
+    lifetime_start('16)
+    set '22: '23
+    set 'a: '24
+    set '24: '43
+    _14 = unsize_cast<&'23 mut [&'24 u32], 2usize>(move _13)
+    check _13 := ∅
+    check _14 := &'22 mut ([&'43 u32] | [&'a u32])
+    storage_dead(_13)
+    lifetime_start('13)
+    lifetime_start('14)
+    lifetime_start('46)
+    lifetime_start('47)
+    lifetime_start('0)
+    set '46: '0
+    lifetime_start('1)
+    set '1: '0
+    set '47: '1
+    set '1: '47
+    lifetime_start('2)
+    set '1: '2
+    set '2: '0
+    set '46: '2
+    lifetime_start('3)
+    set '1: '3
+    set '3: '47
+    set '2: '46
+    set '22: '46
+    set 'a: '47
+    set '47: '43
+    slice = noretag move _14
+    check _14 := ∅
+    check slice := &'22 mut ([&'43 u32] | [&'a u32])
+    check slice :< &'46 mut [&'47 u32] (modulo loans and bottoms)
+    storage_dead(_14)
+    storage_dead(_4)
+    fake_read(slice)
+    storage_live(_5)
+    storage_live(_6)
+    storage_live(_15)
+    lifetime_start('25)
+    _15 = &'25 local
+    check local := shared_loan '25 u32
+    check _15 := &'25 u32
+    lifetime_start('18)
+    _6 = noretag move _15
+    check _15 := ∅
+    check _6 := &'25 u32
+    storage_dead(_15)
+    storage_live(_16)
+    lifetime_start('18)
+    lifetime_start('26)
+    set '25: '26
+    _16 = &'26 (*_6)
+    check _16 := &'26 u32
+    lifetime_start('17)
+    _5 = noretag move _16
+    check _16 := ∅
+    check _5 := &'26 u32
+    storage_dead(_16)
+    storage_live(_7)
+    _7 = const 0usize
+    check _7 := usize
+    storage_live(_17)
+    lifetime_start('13)
+    lifetime_start('14)
+    _17 = noretag read slice.metadata
+    check _17 := usize
+    storage_live(_18)
+    lifetime_start('13)
+    lifetime_start('14)
+    lifetime_start('27)
+    _18 = &raw const (*slice) with_metadata(move _17)
+    check _17 := ∅
+    check _18 := *const [&'a u32]
+    storage_dead(_17)
+    lifetime_start('20)
+    _8 = noretag move _18
+    check _18 := ∅
+    check _8 := *const [&'a u32]
+    storage_dead(_18)
+    lifetime_start('20)
+    _9 = noretag copy _8.metadata
+    check _9 := usize
+    storage_live(_19)
+    _19 = noretag copy _7
+    check _19 := usize
+    storage_live(_20)
+    _20 = noretag copy _9
+    check _20 := usize
+    storage_live(_21)
+    _21 = move _19 < move _20
+    check _19 := ∅
+    check _20 := ∅
+    check _21 := bool
+    storage_dead(_19)
+    storage_dead(_20)
+    _10 = noretag move _21
+    check _21 := ∅
+    check _10 := bool
+    storage_dead(_21)
+    storage_live(_22)
+    _22 = noretag move _10
+    check _10 := ∅
+    check _22 := bool
+    storage_live(_23)
+    _23 = noretag move _9
+    check _9 := ∅
+    check _23 := usize
+    storage_live(_24)
+    _24 = noretag copy _7
+    check _24 := usize
+    assert(move _22 == true) (bounds_check) else panic
+    ↳⚡ storage_dead(_10)
+        storage_dead(_9)
+        storage_dead(_8)
+        storage_dead(x)
+        unwind_continue
+    check _22 := ∅
+    check _23 := ∅
+    check _24 := ∅
+    check _0 := ()
+    check x := &'_1 mut ([&'a u32; 2usize] | mut_loan '22 [&'43 u32; 2usize])
+    check local := shared_loan '25 u32
+    check slice := &'22 mut ([&'43 u32] | [&'a u32])
+    check _5 := &'26 u32
+    check _6 := &'25 u32
+    check _7 := usize
+    check _8 := *const [&'a u32]
+    check _9 := ∅
+    check _10 := ∅
+    check _22 := ∅
+    check _23 := ∅
+    check _24 := ∅
+    check 'a: '43
+    check '25: '26
+    check '43: 'a
+    storage_dead(_22)
+    storage_dead(_23)
+    storage_dead(_24)
+    check _0 := ()
+    check x := &'_1 mut ([&'a u32; 2usize] | mut_loan '22 [&'43 u32; 2usize])
+    check local := shared_loan '25 u32
+    check slice := &'22 mut ([&'43 u32] | [&'a u32])
+    check _5 := &'26 u32
+    check _6 := &'25 u32
+    check _7 := usize
+    check _8 := *const [&'a u32]
+    check _9 := ∅
+    check _10 := ∅
+    check 'a: '43
+    check '25: '26
+    check '43: 'a
+    lifetime_start('17)
+    lifetime_start('48)
+    lifetime_start('49)
+    lifetime_start('0)
+    set 'a: '0
+    set '22: '0
+    set '48: '0
+    lifetime_start('1)
+    set 'a: '1
+    set '1: '43
+    set '49: '1
+    set '1: '49
+    lifetime_start('2)
+    set 'a: '2
+    set '2: '0
+    set '22: '2
+    set '48: '2
+    lifetime_start('3)
+    set '1: '3
+    set '3: '43
+    set '2: '48
+    set '26: '49
+    (*slice)[copy _7 @ s0] = move _5
+    check _5 := ∅
+    check slice := &'22 mut ([&'43 u32] | [&'a u32] { [s0]: &'26 u32 })
+    check slice :< &'48 mut [&'49 u32] (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_dead(_7)
+    storage_dead(_6)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(slice)
+    storage_dead(local)
+    // error: BorrowCheck("cannot end lifetime 'a which comes from the function signature")
+    storage_dead(_10)
+    storage_dead(_9)
+    storage_dead(_8)
+    storage_dead(x)
+    return
+}
+
+fn test_crate::overwrite_borrowed_elements::{const}() -> usize
+{
+    let mut _0: usize; // return
+        where _0 :< usize (modulo loans and bottoms);
+
+    storage_live(_0)
+    check _0 :< usize (modulo loans and bottoms)
+    _0 = const 2usize
+    check _0 := usize
+    check _0 :< usize (modulo loans and bottoms)
+    return
+}
+
+const test_crate::overwrite_borrowed_elements::{const}: usize = test_crate::overwrite_borrowed_elements::{const}()
+
+// Full name: test_crate::Holder
+struct Holder<T> {
+  _0: T,
+}
+
+// Full name: test_crate::unsize_field_override
+fn unsize_field_override<'_0>(value: &'_0 mut u32)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let value: &'0 mut u32; // arg #1
+        where value :< &'_0 mut u32 (modulo loans and bottoms);
+    let holder: Holder<[&'1 mut u32; 1usize]>; // local
+    let mut _3: [&'2 mut u32; 1usize]; // anonymous local
+    let mut _4: &'3 mut u32; // anonymous local
+    let slice: &'4 Holder<[&'5 mut u32]>; // local
+        where slice :< &'6 Holder<[&'7 mut u32]> (modulo loans and bottoms);
+        where slice := &'8 Holder<[&'9 mut u32]> (modulo loans and bottoms);
+    let mut _6: &'10 Holder<[&'11 mut u32; 1usize]>; // anonymous local
+    let _7: &'12 Holder<[&'13 mut u32; 1usize]>; // anonymous local
+    let mut _8: (); // anonymous local
+    let mut _9: &'3 mut u32; // anonymous local
+    let mut _10: [&'2 mut u32; 1usize]; // anonymous local
+    let mut _11: [&'2 mut u32; 1usize]; // anonymous local
+    let mut _12: Holder<[&'1 mut u32; 1usize]>; // anonymous local
+    let mut _13: &'12 Holder<[&'13 mut u32; 1usize]>; // anonymous local
+    let mut _14: &'10 Holder<[&'11 mut u32; 1usize]>; // anonymous local
+    let mut _15: &'10 Holder<[&'11 mut u32; 1usize]>; // anonymous local
+    let mut _16: &'4 Holder<[&'5 mut u32]>; // anonymous local
+
+    check value := &'_0 mut u32
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_8)
+    _8 = ()
+    check _8 := ()
+    _0 = noretag move _8
+    check _8 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_8)
+    lifetime_start('6)
+    lifetime_start('7)
+    set '7: '6
+    lifetime_start('8)
+    lifetime_start('9)
+    set '9: '8
+    storage_live(holder)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('0)
+    lifetime_start('14)
+    set '14: '_0
+    _4 = move value
+    check value := ∅
+    check value :< &'14 mut u32 (modulo loans and bottoms)
+    check _4 := &'_0 mut u32
+    storage_live(_9)
+    lifetime_start('3)
+    _9 = noretag move _4
+    check _4 := ∅
+    check _9 := &'_0 mut u32
+    storage_live(_10)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('3)
+    set '_0: '15
+    _10 = [move _9]
+    check _9 := ∅
+    check _10 := [&'15 mut u32; 1usize]
+    storage_dead(_9)
+    lifetime_start('2)
+    _3 = noretag move _10
+    check _10 := ∅
+    check _3 := [&'15 mut u32; 1usize]
+    storage_dead(_10)
+    storage_dead(_4)
+    storage_live(_11)
+    lifetime_start('2)
+    _11 = noretag move _3
+    check _3 := ∅
+    check _11 := [&'15 mut u32; 1usize]
+    storage_live(_12)
+    lifetime_start('17)
+    lifetime_start('2)
+    set '15: '17
+    _12 = Holder { _0: move _11 }
+    check _11 := ∅
+    check _12 := Holder<[&'17 mut u32; 1usize]> { _0: [&'15 mut u32; 1usize], .. }
+    storage_dead(_11)
+    lifetime_start('1)
+    holder = noretag move _12
+    check _12 := ∅
+    check holder := Holder<[&'17 mut u32; 1usize]> { _0: [&'15 mut u32; 1usize], .. }
+    storage_dead(_12)
+    storage_dead(_3)
+    fake_read(holder)
+    lifetime_start('18)
+    lifetime_start('19)
+    lifetime_start('6)
+    set '18: '6
+    lifetime_start('7)
+    set '7: '6
+    set '19: '7
+    lifetime_start('8)
+    set '18: '8
+    lifetime_start('9)
+    set '9: '8
+    set '19: '9
+    set '8: '18
+    set '9: '19
+    storage_live(slice)
+    check slice :< &'18 Holder<[&'19 mut u32]> (modulo loans and bottoms)
+    storage_live(_6)
+    storage_live(_7)
+    storage_live(_13)
+    lifetime_start('1)
+    lifetime_start('20)
+    _13 = &'20 holder
+    check holder := shared_loan '20 Holder<[&'17 mut u32; 1usize]> { _0: [&'15 mut u32; 1usize], .. }
+    check _13 := &'20 Holder<[&'17 mut u32; 1usize]> { _0: [&'15 mut u32; 1usize], .. }
+    lifetime_start('12)
+    lifetime_start('13)
+    _7 = noretag move _13
+    check _13 := ∅
+    check _7 := &'20 Holder<[&'17 mut u32; 1usize]> { _0: [&'15 mut u32; 1usize], .. }
+    storage_dead(_13)
+    storage_live(_14)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('21)
+    lifetime_start('22)
+    set '20: '22
+    _14 = &'22 (*_7)
+    check _14 := &'22 Holder<[&'17 mut u32; 1usize]> { _0: [&'15 mut u32; 1usize], .. }
+    lifetime_start('10)
+    lifetime_start('11)
+    _6 = noretag move _14
+    check _14 := ∅
+    check _6 := &'22 Holder<[&'17 mut u32; 1usize]> { _0: [&'15 mut u32; 1usize], .. }
+    storage_dead(_14)
+    storage_live(_15)
+    lifetime_start('10)
+    lifetime_start('11)
+    _15 = noretag move _6
+    check _6 := ∅
+    check _15 := &'22 Holder<[&'17 mut u32; 1usize]> { _0: [&'15 mut u32; 1usize], .. }
+    storage_live(_16)
+    lifetime_start('23)
+    lifetime_start('24)
+    lifetime_start('10)
+    lifetime_start('11)
+    set '22: '23
+    set '17: '24
+    _16 = unsize_cast<&'23 Holder<[&'24 mut u32]>, 1usize>(move _15)
+    check _15 := ∅
+    check _16 := &'22 Holder<[&'17 mut u32]>
+    storage_dead(_15)
+    lifetime_start('4)
+    lifetime_start('5)
+    lifetime_start('25)
+    lifetime_start('26)
+    lifetime_start('6)
+    set '25: '6
+    lifetime_start('7)
+    set '7: '6
+    set '26: '7
+    lifetime_start('8)
+    set '8: '6
+    set '25: '8
+    lifetime_start('9)
+    set '9: '7
+    set '9: '8
+    set '26: '9
+    set '8: '25
+    set '9: '26
+    set '22: '25
+    set '17: '26
+    slice = noretag move _16
+    check _16 := ∅
+    check slice := &'22 Holder<[&'17 mut u32]>
+    check slice :< &'25 Holder<[&'26 mut u32]> (modulo loans and bottoms)
+    storage_dead(_16)
+    storage_dead(_6)
+    fake_read(slice)
+    storage_dead(_7)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(slice)
+    lifetime_end('20)
+    set holder :< Holder<[&'17 mut u32; 1usize]> { _0: [&'15 mut u32; 1usize], .. }
+    storage_dead(holder)
+    storage_dead(value)
+    return
+}
+
+// Full name: test_crate::unsize_borrowed_field
+#[charon::borrow_check(should_fail, does_fail)]
+fn unsize_borrowed_field<'_0>(value: &'_0 mut u32)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let value: &'5 mut u32; // arg #1
+        where value :< &'_0 mut u32 (modulo loans and bottoms);
+    let mut holder: Holder<[&'8 mut u32; 1usize]>; // local
+    let mut _3: [&'9 mut u32; 1usize]; // anonymous local
+    let mut _4: &'10 mut u32; // anonymous local
+    let field: &'13 mut [&'14 mut u32; 1usize]; // local
+    let slice: &'19 Holder<[&'20 mut u32]>; // local
+        where slice :< &'0 Holder<[&'1 mut u32]> (modulo loans and bottoms);
+        where slice := &'2 Holder<[&'3 mut u32]> (modulo loans and bottoms);
+    let mut _7: &'23 Holder<[&'24 mut u32; 1usize]>; // anonymous local
+    let _8: &'25 Holder<[&'26 mut u32; 1usize]>; // anonymous local
+    let _9: usize; // anonymous local
+    let mut _10: bool; // anonymous local
+    let mut _11: (); // anonymous local
+    let mut _12: &'10 mut u32; // anonymous local
+    let mut _13: [&'9 mut u32; 1usize]; // anonymous local
+    let mut _14: [&'9 mut u32; 1usize]; // anonymous local
+    let mut _15: Holder<[&'8 mut u32; 1usize]>; // anonymous local
+    let mut _16: &'13 mut [&'14 mut u32; 1usize]; // anonymous local
+    let mut _17: &'25 Holder<[&'26 mut u32; 1usize]>; // anonymous local
+    let mut _18: &'23 Holder<[&'24 mut u32; 1usize]>; // anonymous local
+    let mut _19: &'23 Holder<[&'24 mut u32; 1usize]>; // anonymous local
+    let mut _20: &'19 Holder<[&'20 mut u32]>; // anonymous local
+    let mut _21: usize; // anonymous local
+    let mut _22: bool; // anonymous local
+    let mut _23: bool; // anonymous local
+    let mut _24: usize; // anonymous local
+
+    // error: BorrowCheck("cannot project a bottom")
+    check value := &'_0 mut u32
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_10)
+    storage_live(_11)
+    _11 = ()
+    check _11 := ()
+    _0 = noretag move _11
+    check _11 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_11)
+    lifetime_start('0)
+    lifetime_start('1)
+    set '1: '0
+    check '1: '0
+    lifetime_start('2)
+    lifetime_start('3)
+    set '3: '2
+    check '3: '2
+    storage_live(holder)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('5)
+    lifetime_start('48)
+    set '48: '_0
+    _4 = move value
+    check value := ∅
+    check value :< &'48 mut u32 (modulo loans and bottoms)
+    check _4 := &'_0 mut u32
+    storage_live(_12)
+    lifetime_start('10)
+    _12 = noretag move _4
+    check _4 := ∅
+    check _12 := &'_0 mut u32
+    storage_live(_13)
+    lifetime_start('49)
+    lifetime_start('28)
+    lifetime_start('10)
+    set '_0: '49
+    _13 = [move _12]
+    check _12 := ∅
+    check _13 := [&'49 mut u32; 1usize]
+    storage_dead(_12)
+    lifetime_start('9)
+    _3 = noretag move _13
+    check _13 := ∅
+    check _3 := [&'49 mut u32; 1usize]
+    storage_dead(_13)
+    storage_dead(_4)
+    storage_live(_14)
+    lifetime_start('9)
+    _14 = noretag move _3
+    check _3 := ∅
+    check _14 := [&'49 mut u32; 1usize]
+    storage_live(_15)
+    lifetime_start('29)
+    lifetime_start('9)
+    set '49: '29
+    _15 = Holder { _0: move _14 }
+    check _14 := ∅
+    check _15 := Holder<[&'29 mut u32; 1usize]> { _0: [&'49 mut u32; 1usize], .. }
+    storage_dead(_14)
+    lifetime_start('8)
+    holder = noretag move _15
+    check _15 := ∅
+    check holder := Holder<[&'29 mut u32; 1usize]> { _0: [&'49 mut u32; 1usize], .. }
+    storage_dead(_15)
+    storage_dead(_3)
+    fake_read(holder)
+    storage_live(field)
+    storage_live(_16)
+    lifetime_start('50)
+    lifetime_start('8)
+    lifetime_start('30)
+    lifetime_start('31)
+    _16 = &'31 mut holder._0
+    check holder := Holder<[&'29 mut u32; 1usize]> { _0: mut_loan '31 [&'50 mut u32; 1usize], .. }
+    check _16 := &'31 mut ([&'50 mut u32; 1usize] | [&'49 mut u32; 1usize])
+    set '49: '50
+    lifetime_start('13)
+    lifetime_start('14)
+    field = noretag move _16
+    check _16 := ∅
+    check field := &'31 mut ([&'50 mut u32; 1usize] | [&'49 mut u32; 1usize])
+    storage_dead(_16)
+    fake_read(field)
+    lifetime_start('51)
+    lifetime_start('52)
+    lifetime_start('0)
+    set '51: '0
+    lifetime_start('1)
+    set '1: '0
+    set '52: '1
+    lifetime_start('2)
+    set '51: '2
+    lifetime_start('3)
+    set '3: '2
+    set '52: '3
+    set '2: '51
+    set '3: '52
+    storage_live(slice)
+    check slice := ∅
+    check slice :< &'51 Holder<[&'52 mut u32]> (modulo loans and bottoms)
+    storage_live(_7)
+    storage_live(_8)
+    storage_live(_17)
+    lifetime_end('31)
+    set holder :< Holder<[&'29 mut u32; 1usize]> { _0: [&'50 mut u32; 1usize], .. }
+    set field :< ⊥
+    lifetime_start('8)
+    lifetime_start('32)
+    _17 = &'32 holder
+    check holder := shared_loan '32 Holder<[&'29 mut u32; 1usize]> { _0: [&'50 mut u32; 1usize], .. }
+    check _17 := &'32 Holder<[&'29 mut u32; 1usize]> { _0: [&'50 mut u32; 1usize], .. }
+    lifetime_start('25)
+    lifetime_start('26)
+    _8 = noretag move _17
+    check _17 := ∅
+    check _8 := &'32 Holder<[&'29 mut u32; 1usize]> { _0: [&'50 mut u32; 1usize], .. }
+    storage_dead(_17)
+    storage_live(_18)
+    lifetime_start('25)
+    lifetime_start('26)
+    lifetime_start('33)
+    lifetime_start('34)
+    set '32: '34
+    _18 = &'34 (*_8)
+    check _18 := &'34 Holder<[&'29 mut u32; 1usize]> { _0: [&'50 mut u32; 1usize], .. }
+    lifetime_start('23)
+    lifetime_start('24)
+    _7 = noretag move _18
+    check _18 := ∅
+    check _7 := &'34 Holder<[&'29 mut u32; 1usize]> { _0: [&'50 mut u32; 1usize], .. }
+    storage_dead(_18)
+    storage_live(_19)
+    lifetime_start('23)
+    lifetime_start('24)
+    _19 = noretag move _7
+    check _7 := ∅
+    check _19 := &'34 Holder<[&'29 mut u32; 1usize]> { _0: [&'50 mut u32; 1usize], .. }
+    storage_live(_20)
+    lifetime_start('35)
+    lifetime_start('36)
+    lifetime_start('23)
+    lifetime_start('24)
+    set '50: '29
+    set '34: '35
+    set '29: '36
+    _20 = unsize_cast<&'35 Holder<[&'36 mut u32]>, 1usize>(move _19)
+    check _19 := ∅
+    check _20 := &'34 Holder<[&'29 mut u32]>
+    storage_dead(_19)
+    lifetime_start('19)
+    lifetime_start('20)
+    lifetime_start('53)
+    lifetime_start('54)
+    lifetime_start('0)
+    set '53: '0
+    lifetime_start('1)
+    set '1: '0
+    set '54: '1
+    lifetime_start('2)
+    set '2: '0
+    set '53: '2
+    lifetime_start('3)
+    set '3: '1
+    set '3: '2
+    set '54: '3
+    set '2: '53
+    set '3: '54
+    set '34: '53
+    set '29: '54
+    slice = noretag move _20
+    check _20 := ∅
+    check slice := &'34 Holder<[&'29 mut u32]>
+    check slice :< &'53 Holder<[&'54 mut u32]> (modulo loans and bottoms)
+    storage_dead(_20)
+    storage_dead(_7)
+    fake_read(slice)
+    storage_dead(_8)
+    storage_live(_9)
+    _9 = const 0usize
+    check _9 := usize
+    fake_read((*field))
+    // error: BorrowCheck("cannot project a bottom")
+    storage_live(_21)
+    _21 = noretag copy _9
+    storage_live(_22)
+    _22 = move _21 < const 1usize
+    storage_dead(_21)
+    _10 = noretag move _22
+    storage_dead(_22)
+    storage_live(_23)
+    _23 = noretag move _10
+    storage_live(_24)
+    _24 = noretag copy _9
+    assert(move _23 == true) (bounds_check) else panic
+    ↳⚡ storage_dead(_10)
+        storage_dead(value)
+        unwind_continue
+    storage_dead(_23)
+    storage_dead(_24)
+    (*(*field)[copy _9 @ s1]) = const 1u32
+    storage_dead(_9)
+    _0 = const ()
+    storage_dead(slice)
+    storage_dead(field)
+    storage_dead(holder)
+    storage_dead(_10)
+    storage_dead(value)
+    return
+}
+
+// Full name: test_crate::unsize_moved_field
+#[charon::borrow_check(should_fail, does_fail)]
+fn unsize_moved_field<'_0>(value: &'_0 mut u32)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let value: &'5 mut u32; // arg #1
+        where value :< &'_0 mut u32 (modulo loans and bottoms);
+    let holder: Holder<[&'8 mut u32; 1usize]>; // local
+    let mut _3: [&'9 mut u32; 1usize]; // anonymous local
+    let mut _4: &'10 mut u32; // anonymous local
+    let field: [&'11 mut u32; 1usize]; // local
+    let slice: &'16 Holder<[&'17 mut u32]>; // local
+        where slice :< &'0 Holder<[&'1 mut u32]> (modulo loans and bottoms);
+        where slice := &'2 Holder<[&'3 mut u32]> (modulo loans and bottoms);
+    let mut _7: &'20 Holder<[&'21 mut u32; 1usize]>; // anonymous local
+    let _8: &'22 Holder<[&'23 mut u32; 1usize]>; // anonymous local
+    let mut _9: (); // anonymous local
+    let mut _10: &'10 mut u32; // anonymous local
+    let mut _11: [&'9 mut u32; 1usize]; // anonymous local
+    let mut _12: [&'9 mut u32; 1usize]; // anonymous local
+    let mut _13: Holder<[&'8 mut u32; 1usize]>; // anonymous local
+    let mut _14: &'22 Holder<[&'23 mut u32; 1usize]>; // anonymous local
+    let mut _15: &'20 Holder<[&'21 mut u32; 1usize]>; // anonymous local
+    let mut _16: &'20 Holder<[&'21 mut u32; 1usize]>; // anonymous local
+    let mut _17: &'16 Holder<[&'17 mut u32]>; // anonymous local
+
+    // error: BorrowCheck("cannot use an uninitialized value")
+    check value := &'_0 mut u32
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_9)
+    _9 = ()
+    check _9 := ()
+    _0 = noretag move _9
+    check _9 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_9)
+    lifetime_start('0)
+    lifetime_start('1)
+    set '1: '0
+    check '1: '0
+    lifetime_start('2)
+    lifetime_start('3)
+    set '3: '2
+    check '3: '2
+    storage_live(holder)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('5)
+    lifetime_start('37)
+    set '37: '_0
+    _4 = move value
+    check value := ∅
+    check value :< &'37 mut u32 (modulo loans and bottoms)
+    check _4 := &'_0 mut u32
+    storage_live(_10)
+    lifetime_start('10)
+    _10 = noretag move _4
+    check _4 := ∅
+    check _10 := &'_0 mut u32
+    storage_live(_11)
+    lifetime_start('38)
+    lifetime_start('24)
+    lifetime_start('10)
+    set '_0: '38
+    _11 = [move _10]
+    check _10 := ∅
+    check _11 := [&'38 mut u32; 1usize]
+    storage_dead(_10)
+    lifetime_start('9)
+    _3 = noretag move _11
+    check _11 := ∅
+    check _3 := [&'38 mut u32; 1usize]
+    storage_dead(_11)
+    storage_dead(_4)
+    storage_live(_12)
+    lifetime_start('9)
+    _12 = noretag move _3
+    check _3 := ∅
+    check _12 := [&'38 mut u32; 1usize]
+    storage_live(_13)
+    lifetime_start('25)
+    lifetime_start('9)
+    set '38: '25
+    _13 = Holder { _0: move _12 }
+    check _12 := ∅
+    check _13 := Holder<[&'25 mut u32; 1usize]> { _0: [&'38 mut u32; 1usize], .. }
+    storage_dead(_12)
+    lifetime_start('8)
+    holder = noretag move _13
+    check _13 := ∅
+    check holder := Holder<[&'25 mut u32; 1usize]> { _0: [&'38 mut u32; 1usize], .. }
+    storage_dead(_13)
+    storage_dead(_3)
+    fake_read(holder)
+    storage_live(field)
+    lifetime_start('8)
+    lifetime_start('26)
+    field = move holder._0
+    check holder := Holder<[&'25 mut u32; 1usize]> { _0: ∅, .. }
+    check field := [&'38 mut u32; 1usize]
+    fake_read(field)
+    lifetime_start('39)
+    lifetime_start('40)
+    lifetime_start('0)
+    set '39: '0
+    lifetime_start('1)
+    set '1: '0
+    set '40: '1
+    lifetime_start('2)
+    set '39: '2
+    lifetime_start('3)
+    set '3: '2
+    set '40: '3
+    set '2: '39
+    set '3: '40
+    storage_live(slice)
+    check slice := ∅
+    check slice :< &'39 Holder<[&'40 mut u32]> (modulo loans and bottoms)
+    storage_live(_7)
+    storage_live(_8)
+    storage_live(_14)
+    _14 = &'27 holder
+    // error: BorrowCheck("cannot use an uninitialized value")
+    _8 = noretag move _14
+    storage_dead(_14)
+    storage_live(_15)
+    _15 = &'29 (*_8)
+    _7 = noretag move _15
+    storage_dead(_15)
+    storage_live(_16)
+    _16 = noretag move _7
+    storage_live(_17)
+    _17 = unsize_cast<&'30 Holder<[&'31 mut u32]>, 1usize>(move _16)
+    storage_dead(_16)
+    slice = noretag move _17
+    storage_dead(_17)
+    storage_dead(_7)
+    fake_read(slice)
+    storage_dead(_8)
+    _0 = const ()
+    storage_dead(slice)
+    storage_dead(field)
+    storage_dead(holder)
+    storage_dead(value)
+    return
+}
+
+// Full name: test_crate::unsize_overwrite_borrowed_field
+#[charon::borrow_check(should_fail, does_fail)]
+fn unsize_overwrite_borrowed_field<'a>(value: &'a u32)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let value: &'5 u32; // arg #1
+        where value :< &'a u32 (modulo loans and bottoms);
+    let mut holder: Holder<[&'8 u32; 1usize]>; // local
+    let mut _3: [&'9 u32; 1usize]; // anonymous local
+    let mut _4: &'10 u32; // anonymous local
+    let local: u32; // local
+    let slice: &'15 mut Holder<[&'16 u32]>; // local
+        where slice :< &'0 mut Holder<[&'1 u32]> (modulo loans and bottoms);
+        where slice := &'2 mut Holder<[&'3 u32]> (modulo loans and bottoms);
+    let mut _7: &'19 mut Holder<[&'20 u32; 1usize]>; // anonymous local
+    let mut _8: &'21 mut Holder<[&'22 u32; 1usize]>; // anonymous local
+    let mut _9: &'23 u32; // anonymous local
+    let _10: &'24 u32; // anonymous local
+    let _11: usize; // anonymous local
+    let mut _12: *const [&'26 u32]; // anonymous local
+    let mut _13: usize; // anonymous local
+    let mut _14: bool; // anonymous local
+    let original: &'27 u32; // local
+        where original :< &'a u32 (modulo loans and bottoms);
+        where original := &'a u32 (modulo loans and bottoms);
+    let _16: usize; // anonymous local
+    let mut _17: bool; // anonymous local
+    let mut _18: (); // anonymous local
+    let mut _19: &'10 u32; // anonymous local
+    let mut _20: [&'9 u32; 1usize]; // anonymous local
+    let mut _21: [&'9 u32; 1usize]; // anonymous local
+    let mut _22: Holder<[&'8 u32; 1usize]>; // anonymous local
+    let mut _23: &'21 mut Holder<[&'22 u32; 1usize]>; // anonymous local
+    let mut _24: &'19 mut Holder<[&'20 u32; 1usize]>; // anonymous local
+    let mut _25: &'19 mut Holder<[&'20 u32; 1usize]>; // anonymous local
+    let mut _26: &'15 mut Holder<[&'16 u32]>; // anonymous local
+    let mut _27: &'24 u32; // anonymous local
+    let mut _28: &'23 u32; // anonymous local
+    let mut _29: usize; // anonymous local
+    let mut _30: *const [&'26 u32]; // anonymous local
+    let mut _31: usize; // anonymous local
+    let mut _32: usize; // anonymous local
+    let mut _33: bool; // anonymous local
+    let mut _34: usize; // anonymous local
+    let mut _35: bool; // anonymous local
+    let mut _36: usize; // anonymous local
+    let mut _37: &'27 u32; // anonymous local
+    let mut _38: bool; // anonymous local
+    let mut _39: usize; // anonymous local
+    let mut _40: usize; // anonymous local
+    let mut _41: bool; // anonymous local
+    let mut _42: usize; // anonymous local
+
+    // error: BorrowCheck("cannot end lifetime 'a which comes from the function signature")
+    check value := &'a u32
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_12)
+    storage_live(_13)
+    storage_live(_14)
+    storage_live(_17)
+    storage_live(_18)
+    _18 = ()
+    check _18 := ()
+    _0 = noretag move _18
+    check _18 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_18)
+    lifetime_start('0)
+    lifetime_start('1)
+    set '1: '0
+    check '1: '0
+    lifetime_start('2)
+    lifetime_start('3)
+    set '3: '2
+    check '3: '2
+    storage_live(holder)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('5)
+    lifetime_start('31)
+    lifetime_start('30)
+    set '31: '30
+    set '30: '31
+    set 'a: '30
+    _4 = copy value
+    check _4 := &'a u32
+    storage_live(_19)
+    lifetime_start('10)
+    _19 = noretag move _4
+    check _4 := ∅
+    check _19 := &'a u32
+    storage_live(_20)
+    lifetime_start('67)
+    lifetime_start('32)
+    lifetime_start('10)
+    set 'a: '67
+    _20 = [move _19]
+    check _19 := ∅
+    check _20 := [&'67 u32; 1usize]
+    storage_dead(_19)
+    lifetime_start('9)
+    _3 = noretag move _20
+    check _20 := ∅
+    check _3 := [&'67 u32; 1usize]
+    storage_dead(_20)
+    storage_dead(_4)
+    storage_live(_21)
+    lifetime_start('9)
+    _21 = noretag move _3
+    check _3 := ∅
+    check _21 := [&'67 u32; 1usize]
+    storage_live(_22)
+    lifetime_start('33)
+    lifetime_start('9)
+    set '67: '33
+    _22 = Holder { _0: move _21 }
+    check _21 := ∅
+    check _22 := Holder<[&'33 u32; 1usize]> { _0: [&'67 u32; 1usize], .. }
+    storage_dead(_21)
+    lifetime_start('8)
+    holder = noretag move _22
+    check _22 := ∅
+    check holder := Holder<[&'33 u32; 1usize]> { _0: [&'67 u32; 1usize], .. }
+    storage_dead(_22)
+    storage_dead(_3)
+    fake_read(holder)
+    storage_live(local)
+    local = const 0u32
+    check local := u32
+    fake_read(local)
+    lifetime_start('68)
+    lifetime_start('69)
+    lifetime_start('0)
+    set '68: '0
+    lifetime_start('1)
+    set '1: '0
+    set '69: '1
+    set '1: '69
+    lifetime_start('2)
+    set '68: '2
+    lifetime_start('3)
+    set '3: '2
+    set '69: '3
+    set '3: '69
+    set '2: '68
+    storage_live(slice)
+    check slice := ∅
+    check slice :< &'68 mut Holder<[&'69 u32]> (modulo loans and bottoms)
+    storage_live(_7)
+    storage_live(_8)
+    storage_live(_23)
+    lifetime_start('70)
+    lifetime_start('8)
+    lifetime_start('34)
+    _23 = &'34 mut holder
+    check holder := mut_loan '34 Holder<[&'70 u32; 1usize]>
+    check _23 := &'34 mut (Holder<[&'70 u32; 1usize]> | Holder<[&'33 u32; 1usize]> { _0: [&'67 u32; 1usize], .. })
+    set '33: '70
+    lifetime_start('21)
+    lifetime_start('22)
+    _8 = noretag move _23
+    check _23 := ∅
+    check _8 := &'34 mut (Holder<[&'70 u32; 1usize]> | Holder<[&'33 u32; 1usize]> { _0: [&'67 u32; 1usize], .. })
+    storage_dead(_23)
+    storage_live(_24)
+    lifetime_start('71)
+    lifetime_start('21)
+    lifetime_start('22)
+    lifetime_start('35)
+    lifetime_start('36)
+    _24 = &'36 mut (*_8)
+    check _8 := &'34 mut (Holder<[&'70 u32; 1usize]> | mut_loan '36 Holder<[&'71 u32; 1usize]>)
+    check _24 := &'36 mut (Holder<[&'71 u32; 1usize]> | Holder<[&'33 u32; 1usize]> { _0: [&'67 u32; 1usize], .. })
+    set '33: '71
+    lifetime_start('19)
+    lifetime_start('20)
+    _7 = noretag move _24
+    check _24 := ∅
+    check _7 := &'36 mut (Holder<[&'71 u32; 1usize]> | Holder<[&'33 u32; 1usize]> { _0: [&'67 u32; 1usize], .. })
+    storage_dead(_24)
+    storage_live(_25)
+    lifetime_start('19)
+    lifetime_start('20)
+    _25 = noretag move _7
+    check _7 := ∅
+    check _25 := &'36 mut (Holder<[&'71 u32; 1usize]> | Holder<[&'33 u32; 1usize]> { _0: [&'67 u32; 1usize], .. })
+    storage_live(_26)
+    lifetime_start('37)
+    lifetime_start('38)
+    lifetime_start('19)
+    lifetime_start('20)
+    set '36: '37
+    set '33: '38
+    set '38: '71
+    _26 = unsize_cast<&'37 mut Holder<[&'38 u32]>, 1usize>(move _25)
+    check _25 := ∅
+    check _26 := &'36 mut (Holder<[&'71 u32]> | Holder<[&'33 u32]>)
+    storage_dead(_25)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('72)
+    lifetime_start('73)
+    lifetime_start('0)
+    set '72: '0
+    lifetime_start('1)
+    set '1: '0
+    set '73: '1
+    set '1: '73
+    lifetime_start('2)
+    set '1: '2
+    set '2: '0
+    set '72: '2
+    lifetime_start('3)
+    set '1: '3
+    set '3: '73
+    set '2: '72
+    set '36: '72
+    set '33: '73
+    set '73: '71
+    slice = noretag move _26
+    check _26 := ∅
+    check slice := &'36 mut (Holder<[&'71 u32]> | Holder<[&'33 u32]>)
+    check slice :< &'72 mut Holder<[&'73 u32]> (modulo loans and bottoms)
+    storage_dead(_26)
+    storage_dead(_7)
+    fake_read(slice)
+    set '34: '36
+    set '71: '70
+    storage_dead(_8)
+    storage_live(_9)
+    storage_live(_10)
+    storage_live(_27)
+    lifetime_start('39)
+    _27 = &'39 local
+    check local := shared_loan '39 u32
+    check _27 := &'39 u32
+    lifetime_start('24)
+    _10 = noretag move _27
+    check _27 := ∅
+    check _10 := &'39 u32
+    storage_dead(_27)
+    storage_live(_28)
+    lifetime_start('24)
+    lifetime_start('40)
+    set '39: '40
+    _28 = &'40 (*_10)
+    check _28 := &'40 u32
+    lifetime_start('23)
+    _9 = noretag move _28
+    check _28 := ∅
+    check _9 := &'40 u32
+    storage_dead(_28)
+    storage_live(_11)
+    _11 = const 0usize
+    check _11 := usize
+    storage_live(_29)
+    lifetime_start('15)
+    lifetime_start('16)
+    _29 = noretag read slice.metadata
+    check _29 := ()
+    storage_live(_30)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('41)
+    lifetime_start('42)
+    _30 = &raw const (*slice)._0
+    check _29 := ∅
+    check _30 := *const [&'33 u32]
+    storage_dead(_29)
+    lifetime_start('26)
+    _12 = noretag move _30
+    check _30 := ∅
+    check _12 := *const [&'33 u32]
+    storage_dead(_30)
+    lifetime_start('26)
+    _13 = noretag copy _12.metadata
+    check _13 := usize
+    storage_live(_31)
+    _31 = noretag copy _11
+    check _31 := usize
+    storage_live(_32)
+    _32 = noretag copy _13
+    check _32 := usize
+    storage_live(_33)
+    _33 = move _31 < move _32
+    check _31 := ∅
+    check _32 := ∅
+    check _33 := bool
+    storage_dead(_31)
+    storage_dead(_32)
+    _14 = noretag move _33
+    check _33 := ∅
+    check _14 := bool
+    storage_dead(_33)
+    storage_live(_38)
+    _38 = noretag move _14
+    check _14 := ∅
+    check _38 := bool
+    storage_live(_39)
+    _39 = noretag move _13
+    check _13 := ∅
+    check _39 := usize
+    storage_live(_40)
+    _40 = noretag copy _11
+    check _40 := usize
+    assert(move _38 == true) (bounds_check) else panic
+    ↳⚡ storage_dead(_17)
+        storage_dead(_14)
+        storage_dead(_13)
+        storage_dead(_12)
+        storage_dead(value)
+        unwind_continue
+    check _38 := ∅
+    check _39 := ∅
+    check _40 := ∅
+    check _0 := ()
+    check value := &'a u32
+    check holder := mut_loan '34 Holder<[&'70 u32; 1usize]>
+    check local := shared_loan '39 u32
+    check slice := &'36 mut (Holder<[&'71 u32]> | Holder<[&'33 u32]>)
+    check _9 := &'40 u32
+    check _10 := &'39 u32
+    check _11 := usize
+    check _12 := *const [&'33 u32]
+    check _13 := ∅
+    check _14 := ∅
+    check _17 := ∅
+    check _38 := ∅
+    check _39 := ∅
+    check _40 := ∅
+    check 'a: '33
+    check '33: '71
+    check '34: '36
+    check '39: '40
+    check '71: '70
+    storage_dead(_38)
+    storage_dead(_39)
+    storage_dead(_40)
+    check _0 := ()
+    check value := &'a u32
+    check holder := mut_loan '34 Holder<[&'70 u32; 1usize]>
+    check local := shared_loan '39 u32
+    check slice := &'36 mut (Holder<[&'71 u32]> | Holder<[&'33 u32]>)
+    check _9 := &'40 u32
+    check _10 := &'39 u32
+    check _11 := usize
+    check _12 := *const [&'33 u32]
+    check _13 := ∅
+    check _14 := ∅
+    check _17 := ∅
+    check 'a: '33
+    check '33: '71
+    check '34: '36
+    check '39: '40
+    check '71: '70
+    lifetime_start('23)
+    lifetime_start('74)
+    lifetime_start('75)
+    lifetime_start('0)
+    set '33: '0
+    set '36: '0
+    set '74: '0
+    lifetime_start('1)
+    set '1: '0
+    set '1: '71
+    set '33: '1
+    set '75: '1
+    set '1: '75
+    lifetime_start('2)
+    set '1: '2
+    set '2: '0
+    set '36: '2
+    set '74: '2
+    lifetime_start('3)
+    set '1: '3
+    set '3: '75
+    set '2: '74
+    set '40: '75
+    (*slice)._0[copy _11 @ s2] = move _9
+    check _9 := ∅
+    check slice := &'36 mut (Holder<[&'71 u32]> | Holder<[&'33 u32]> { _0: [&'33 u32] { [s2]: &'40 u32 }, .. })
+    check slice :< &'74 mut Holder<[&'75 u32]> (modulo loans and bottoms)
+    storage_dead(_9)
+    storage_dead(_11)
+    storage_dead(_10)
+    lifetime_start('76)
+    set '76: 'a
+    set 'a: '76
+    storage_live(original)
+    check original := ∅
+    check original :< &'76 u32 (modulo loans and bottoms)
+    storage_live(_16)
+    _16 = const 0usize
+    check _16 := usize
+    lifetime_end('34)
+    lifetime_end('36)
+    set holder :< Holder<[&'70 u32; 1usize]>
+    lifetime_start('77)
+    lifetime_start('78)
+    lifetime_start('0)
+    set '33: '0
+    set '40: '0
+    set '77: '0
+    lifetime_start('1)
+    set '1: '0
+    set '1: '71
+    set '33: '1
+    set '40: '1
+    set '78: '1
+    set '1: '78
+    lifetime_start('2)
+    set '1: '2
+    set '2: '0
+    set '77: '2
+    lifetime_start('3)
+    set '1: '3
+    set '3: '78
+    set '2: '77
+    set slice :< ⊥
+    check slice :< &'77 mut Holder<[&'78 u32]> (modulo loans and bottoms)
+    fake_read(holder._0)
+    storage_live(_34)
+    _34 = noretag copy _16
+    check _34 := usize
+    storage_live(_35)
+    _35 = move _34 < const 1usize
+    check _34 := ∅
+    check _35 := bool
+    storage_dead(_34)
+    _17 = noretag move _35
+    check _35 := ∅
+    check _17 := bool
+    storage_dead(_35)
+    storage_live(_41)
+    _41 = noretag move _17
+    check _17 := ∅
+    check _41 := bool
+    storage_live(_42)
+    _42 = noretag copy _16
+    check _42 := usize
+    assert(move _41 == true) (bounds_check) else panic
+    ↳⚡ storage_dead(_17)
+        storage_dead(_14)
+        storage_dead(_13)
+        storage_dead(_12)
+        storage_dead(value)
+        unwind_continue
+    check _41 := ∅
+    check _42 := ∅
+    check _0 := ()
+    check value := &'a u32
+    check holder := Holder<[&'70 u32; 1usize]>
+    check local := shared_loan '39 u32
+    check slice := ⊥
+    check _12 := *const [&'33 u32]
+    check _13 := ∅
+    check _14 := ∅
+    check original := ∅
+    check _16 := usize
+    check _17 := ∅
+    check _41 := ∅
+    check _42 := ∅
+    check 'a: '33
+    check '33: '70
+    check '39: '70
+    storage_dead(_41)
+    storage_dead(_42)
+    check _0 := ()
+    check value := &'a u32
+    check holder := Holder<[&'70 u32; 1usize]>
+    check local := shared_loan '39 u32
+    check slice := ⊥
+    check _12 := *const [&'33 u32]
+    check _13 := ∅
+    check _14 := ∅
+    check original := ∅
+    check _16 := usize
+    check _17 := ∅
+    check 'a: '33
+    check '33: '70
+    check '39: '70
+    storage_live(_36)
+    _36 = noretag copy _16
+    check _36 := usize
+    storage_live(_37)
+    lifetime_start('8)
+    lifetime_start('47)
+    lifetime_start('48)
+    lifetime_start('52)
+    set '70: '52
+    _37 = &'52 (*holder._0[move _36 @ s3])
+    check _36 := ∅
+    check _37 := &'52 u32
+    storage_dead(_36)
+    lifetime_start('27)
+    lifetime_start('79)
+    set '79: 'a
+    set 'a: '79
+    set '52: '79
+    original = noretag move _37
+    check _37 := ∅
+    check original := &'52 u32
+    check original :< &'79 u32 (modulo loans and bottoms)
+    storage_dead(_37)
+    fake_read(original)
+    storage_dead(_16)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(original)
+    storage_dead(slice)
+    storage_dead(local)
+    // error: BorrowCheck("cannot end lifetime 'a which comes from the function signature")
+    storage_dead(holder)
+    storage_dead(_17)
+    storage_dead(_14)
+    storage_dead(_13)
+    storage_dead(_12)
+    storage_dead(value)
+    return
+}
+
+
+

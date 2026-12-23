@@ -1330,9 +1330,9 @@ pub fn nested_loops_enum(step_out: usize, step_in: usize) -> usize
         storage_live(_7)
         storage_live(_8)
         storage_live(_9)
-        _9 = &mut iter_6
-        _8 = &two-phase-mut (*_9)
-        _7 = next<'11, i32>[{built_in impl Sized for i32}, impl_Step_for_i32, {built_in impl Destruct for i32}](move _8)
+        _9 = &'8 mut iter_6
+        _8 = &'9 two-phase-mut (*_9)
+        _7 = next<'14, i32>[{built_in impl Sized for i32}, impl_Step_for_i32, {built_in impl Destruct for i32}](move _8)
         ↳⚡ storage_dead(_25)
             storage_dead(_10)
             storage_dead(step_in)
@@ -1375,9 +1375,9 @@ pub fn nested_loops_enum(step_out: usize, step_in: usize) -> usize
         storage_live(_15)
         storage_live(_16)
         storage_live(_17)
-        _17 = &mut iter_14
-        _16 = &two-phase-mut (*_17)
-        _15 = next<'15, usize>[{built_in impl Sized for usize}, impl_Step_for_usize, {built_in impl Destruct for usize}](move _16)
+        _17 = &'15 mut iter_14
+        _16 = &'16 two-phase-mut (*_17)
+        _15 = next<'21, usize>[{built_in impl Sized for usize}, impl_Step_for_usize, {built_in impl Destruct for usize}](move _16)
         ↳⚡ storage_dead(_25)
             storage_dead(_10)
             storage_dead(step_in)
@@ -1410,9 +1410,9 @@ pub fn nested_loops_enum(step_out: usize, step_in: usize) -> usize
             storage_live(_22)
             storage_live(_23)
             storage_live(_24)
-            _24 = &mut iter_21
-            _23 = &two-phase-mut (*_24)
-            _22 = next<'18, usize>[{built_in impl Sized for usize}, impl_Step_for_usize, {built_in impl Destruct for usize}](move _23)
+            _24 = &'22 mut iter_21
+            _23 = &'23 two-phase-mut (*_24)
+            _22 = next<'27, usize>[{built_in impl Sized for usize}, impl_Step_for_usize, {built_in impl Destruct for usize}](move _23)
             ↳⚡ storage_dead(_25)
                 storage_dead(_10)
                 storage_dead(step_in)
@@ -1506,9 +1506,9 @@ pub fn loop_inside_if(b: bool, n: u32) -> u32
         storage_live(_9)
         storage_live(_10)
         storage_live(_11)
-        _11 = &mut iter
-        _10 = &two-phase-mut (*_11)
-        _9 = next<'6, u32>[{built_in impl Sized for u32}, impl_Step_for_u32, {built_in impl Destruct for u32}](move _10)
+        _11 = &'3 mut iter
+        _10 = &'4 two-phase-mut (*_11)
+        _9 = next<'9, u32>[{built_in impl Sized for u32}, impl_Step_for_u32, {built_in impl Destruct for u32}](move _10)
         ↳⚡ storage_dead(_14)
             storage_dead(n)
             storage_dead(b)
@@ -1702,8 +1702,8 @@ pub fn clear<'_0>(v: &'_0 mut Vec<u32>[{built_in impl Sized for u32}, {built_in 
         _4 = copy i
         storage_live(_5)
         storage_live(_6)
-        _6 = &(*v)
-        _5 = alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'10, u32, Global>[{built_in impl Sized for u32}, {built_in impl Sized for Global}](move _6)
+        _6 = &'7 (*v)
+        _5 = alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'11, u32, Global>[{built_in impl Sized for u32}, {built_in impl Sized for Global}](move _6)
         ↳⚡ storage_dead(_10)
             storage_dead(v)
             unwind_continue
@@ -1717,10 +1717,10 @@ pub fn clear<'_0>(v: &'_0 mut Vec<u32>[{built_in impl Sized for u32}, {built_in 
         storage_dead(_4)
         storage_live(_7)
         storage_live(_8)
-        _8 = &mut (*v)
+        _8 = &'12 mut (*v)
         storage_live(_9)
         _9 = copy i
-        _7 = impl_IndexMut_for_Vec::index_mut<'14, u32, usize, Global>[{built_in impl Sized for u32}, {built_in impl Sized for usize}, {built_in impl Sized for Global}, impl_SliceIndex_slice_for_usize<u32>[{built_in impl Sized for u32}]](move _8, move _9)
+        _7 = impl_IndexMut_for_Vec::index_mut<'16, u32, usize, Global>[{built_in impl Sized for u32}, {built_in impl Sized for usize}, {built_in impl Sized for Global}, impl_SliceIndex_slice_for_usize<u32>[{built_in impl Sized for u32}]](move _8, move _9)
         ↳⚡ storage_dead(_10)
             storage_dead(v)
             unwind_continue
@@ -1770,9 +1770,9 @@ pub fn get_elem_mut<'_0>(ls: &'_0 mut List<usize>[{built_in impl Sized for usize
         match (*ls) {
             List::Cons => {
                 storage_live(y)
-                y = &mut ((*ls) as variant List::Cons)._0
+                y = &'8 mut ((*ls) as variant List::Cons)._0
                 storage_live(tl)
-                tl = &mut ((*ls) as variant List::Cons)._1
+                tl = &'9 mut ((*ls) as variant List::Cons)._1
                 storage_live(_5)
                 storage_live(_6)
                 _6 = copy (*y)
@@ -1782,7 +1782,7 @@ pub fn get_elem_mut<'_0>(ls: &'_0 mut List<usize>[{built_in impl Sized for usize
                 if move _5 {
                     storage_dead(_7)
                     storage_dead(_6)
-                    _0 = &mut (*y)
+                    _0 = &'10 mut (*y)
                     storage_dead(_5)
                     storage_dead(tl)
                     storage_dead(y)
@@ -1794,7 +1794,7 @@ pub fn get_elem_mut<'_0>(ls: &'_0 mut List<usize>[{built_in impl Sized for usize
                 storage_dead(_7)
                 storage_dead(_6)
                 storage_live(_8)
-                _8 = &mut (*(*tl))
+                _8 = &'11 mut (*(*tl))
                 ls = move _8
                 storage_dead(_8)
                 storage_dead(_5)
@@ -1835,16 +1835,16 @@ where
         match (*ls) {
             List::Cons => {
                 storage_live(x)
-                x = &mut ((*ls) as variant List::Cons)._0
+                x = &'10 mut ((*ls) as variant List::Cons)._0
                 storage_live(tl)
-                tl = &mut ((*ls) as variant List::Cons)._1
+                tl = &'11 mut ((*ls) as variant List::Cons)._1
                 storage_live(_5)
                 storage_live(_6)
                 _6 = copy i
                 _5 = move _6 == const 0u32
                 if move _5 {
                     storage_dead(_6)
-                    _0 = &mut (*x)
+                    _0 = &'12 mut (*x)
                     storage_dead(_5)
                     storage_dead(tl)
                     storage_dead(x)
@@ -1856,7 +1856,7 @@ where
                 }
                 storage_dead(_6)
                 storage_live(_7)
-                _7 = &mut (*(*tl))
+                _7 = &'13 mut (*(*tl))
                 ls = move _7
                 storage_dead(_7)
                 _8 = copy i panic.- const 1u32

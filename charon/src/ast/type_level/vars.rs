@@ -98,6 +98,17 @@ pub enum Variance {
 }
 
 impl Variance {
+    /// Whether subtyping must be checked in the covariant direction. Unknown variance is
+    /// conservatively treated as invariant.
+    pub fn covariantly_constrained(&self) -> bool {
+        matches!(self, Self::Covariant | Self::Invariant | Self::Unknown)
+    }
+    /// Whether subtyping must be checked in the contravariant direction. Unknown variance is
+    /// conservatively treated as invariant.
+    pub fn contravariantly_constrained(&self) -> bool {
+        matches!(self, Self::Contravariant | Self::Invariant | Self::Unknown)
+    }
+
     pub fn compose(outer: Variance, inner: Variance) -> Variance {
         match (outer, inner) {
             (Variance::Unknown, _) | (_, Variance::Unknown) => Variance::Unknown,

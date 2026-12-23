@@ -9,6 +9,9 @@ use std::iter::Iterator;
 /// skipped, and all the seen De Bruijn indices will count from the outside of the value. The
 /// returned value, if any, will be put in place of the variable.
 pub trait VarsVisitor {
+    fn visit_static_region(&mut self) -> Option<Region> {
+        None
+    }
     fn visit_erased_region(&mut self) -> Option<Region> {
         None
     }
@@ -181,6 +184,9 @@ pub trait TyVisitable: Sized + AstVisitable {
 
             fn exit_region(&mut self, r: &mut Region) {
                 match r {
+                    Region::Static if let Some(new_r) = self.v.visit_static_region() => {
+                        *r = new_r.move_under_binders(self.depth);
+                    }
                     Region::Var(var)
                         if let Some(var) = var.move_out_from_depth(self.depth)
                             && let Some(new_r) = self.v.visit_region_var(var) =>
@@ -251,9 +257,7 @@ pub trait TyVisitable: Sized + AstVisitable {
     /// Note: if `self` is an item that comes from a `TraitDecl`, you must use
     /// `substitute_with_self` or `substitute_inner_binder`, otherwise you'll get panics.
     fn substitute(self, generics: &GenericArgs) -> Self {
-        SubstVisitor::new(generics, None, false)
-            .visit(self)
-            .unwrap()
+        self.try_substitute(generics).unwrap()
     }
     /// Substitute the generic variables inside `self` by replacing them with the provided values.
     /// This is appropriate when substituting an inner binder.

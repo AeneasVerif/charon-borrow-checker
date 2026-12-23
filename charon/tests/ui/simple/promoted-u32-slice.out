@@ -31,22 +31,22 @@ pub fn foo() -> &'static [u32]
     let _2: &'4 [u32; 4usize]; // anonymous local
     let mut _3: &'5 [u32; 4usize]; // anonymous local
     let mut _4: &'6 [u32; 4usize]; // anonymous local
-    let mut _5: &'8 [u32; 4usize]; // anonymous local
+    let mut _5: &'10 [u32; 4usize]; // anonymous local
     let mut _6: [u32; 4usize]; // anonymous local
 
     storage_live(_4)
     storage_live(_5)
     storage_live(_6)
     _6 = [const 0u32, const 1u32, const 2u32, const 3u32]
-    _5 = &_6
+    _5 = &'11 _6
     _4 = move _5
     storage_live(_0)
     storage_live(_3)
     storage_live(_1)
     storage_live(_2)
     _3 = move _4
-    _2 = &(*_3)
-    _1 = &(*_2)
+    _2 = &'7 (*_3)
+    _1 = &'8 (*_2)
     _0 = as_slice<'_, u32, 4usize>[{built_in impl Sized for u32}](move _1)
     ↳⚡ undefined_behavior
     storage_dead(_1)

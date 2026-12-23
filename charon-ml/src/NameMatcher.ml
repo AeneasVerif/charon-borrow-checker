@@ -569,7 +569,7 @@ and match_pattern_with_scalar_type (pty : pattern) (ty : T.scalar_type) : bool =
 
 and match_expr_with_ty (ctx : ctx) (c : match_config) (m : maps) (pty : expr)
     (ty : T.ty) : bool =
-  match (pty, ty) with
+  match (pty, TypesUtils.ty_skip_overrides ty) with
   | EComp pid, TAdt tref ->
       match_pattern_with_type_decl_id ctx c m pid tref.id tref.builtin
         tref.generics
@@ -601,7 +601,7 @@ and match_expr_with_ty (ctx : ctx) (c : match_config) (m : maps) (pty : expr)
             (Substitute.type_decl_ref_generics ctx.crate.type_decls tref)
       | _ -> false
     end
-  | ERef (pr, pty, prk), TRef (r, ty, rk) ->
+  | ERef (pr, pty, prk), TRef (rk, r, ty, _) ->
       match_region c m pr r
       && match_expr_with_ty ctx c m pty ty
       && match_ref_kind prk rk
@@ -967,7 +967,7 @@ and trait_decl_ref_to_pattern (ctx : ctx) (c : to_pat_config)
 
 and ty_to_pattern_aux (ctx : ctx) (c : to_pat_config) (m : constraints)
     (ty : T.ty) : expr =
-  match ty with
+  match TypesUtils.ty_skip_overrides ty with
   | TAdt tref -> (
       match tref.builtin with
       | None ->
@@ -991,7 +991,7 @@ and ty_to_pattern_aux (ctx : ctx) (c : to_pat_config) (m : constraints)
   | TVar v -> EVar (type_var_to_pattern m v)
   | TNever -> ENever
   | TScalar scalar -> scalar_type_to_pattern c scalar
-  | TRef (r, ty, rk) ->
+  | TRef (rk, r, ty, _) ->
       ERef
         ( region_to_pattern m r,
           ty_to_pattern_aux ctx c m ty,

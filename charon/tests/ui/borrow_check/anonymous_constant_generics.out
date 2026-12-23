@@ -1,0 +1,207 @@
+# Final LLBC before serialization:
+
+// Full name: core::marker::MetaSized
+#[fundamental]
+#[lang_item(MetaSized)]
+pub trait MetaSized<Self>
+
+// Full name: core::marker::Sized
+#[fundamental]
+#[lang_item(Sized)]
+pub trait Sized<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+// Full name: core::clone::Clone
+#[lang_item(Clone)]
+#[diagnostic_item("Clone")]
+pub trait Clone<Self>
+{
+    proof ImpliedClause0: (Self: Sized)
+    fn clone<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::marker::Copy
+#[lang_item(Copy)]
+#[diagnostic_item("Copy")]
+pub trait Copy<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self: Clone)
+    non-dyn-compatible
+}
+
+struct () {}
+
+// Full name: test_crate::array_length
+fn array_length<T>(_1: [T; 0usize])
+where
+    TraitClause0: (T: Sized),
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let mut _1: [T; 0usize]; // arg #1
+        where _1 :< [T; 0usize] (modulo loans and bottoms);
+    let mut _2: (); // anonymous local
+
+    check _1 := [T; 0usize]
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_2)
+    _2 = ()
+    check _2 := ()
+    _0 = noretag move _2
+    check _2 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_2)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_1)
+    return
+}
+
+fn test_crate::array_length::{const}() -> usize
+{
+    let mut _0: usize; // return
+        where _0 :< usize (modulo loans and bottoms);
+
+    storage_live(_0)
+    check _0 :< usize (modulo loans and bottoms)
+    _0 = const 0usize
+    check _0 := usize
+    check _0 :< usize (modulo loans and bottoms)
+    return
+}
+
+const test_crate::array_length::{const}: usize = test_crate::array_length::{const}()
+
+// Full name: test_crate::repeat
+fn repeat<T>(value: T) -> [T; 2usize]
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (T: Copy),
+{
+    let mut _0: [T; 2usize]; // return
+        where _0 :< [T; 2usize] (modulo loans and bottoms);
+    let value: T; // arg #1
+        where value :< T (modulo loans and bottoms);
+    let mut _2: T; // anonymous local
+    let mut _3: T; // anonymous local
+    let mut _4: [T; 2usize]; // anonymous local
+
+    check value := T
+    storage_live(_0)
+    check _0 :< [T; 2usize] (modulo loans and bottoms)
+    storage_live(_2)
+    _2 = copy value
+    check _2 := T
+    storage_live(_3)
+    _3 = noretag move _2
+    check _2 := ∅
+    check _3 := T
+    storage_live(_4)
+    _4 = [move _3; 2usize]
+    check _3 := ∅
+    check _4 := [T; 2usize]
+    storage_dead(_3)
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := [T; 2usize]
+    check _0 :< [T; 2usize] (modulo loans and bottoms)
+    storage_dead(_4)
+    storage_dead(_2)
+    storage_dead(value)
+    return
+}
+
+fn test_crate::repeat::{const}() -> usize
+{
+    let mut _0: usize; // return
+        where _0 :< usize (modulo loans and bottoms);
+
+    storage_live(_0)
+    check _0 :< usize (modulo loans and bottoms)
+    _0 = const 2usize
+    check _0 := usize
+    check _0 :< usize (modulo loans and bottoms)
+    return
+}
+
+const test_crate::repeat::{const}: usize = test_crate::repeat::{const}()
+
+fn test_crate::repeat::{const#1}<T>() -> usize
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (T: Copy),
+{
+    let mut _0: usize; // return
+        where _0 :< usize (modulo loans and bottoms);
+
+    storage_live(_0)
+    check _0 :< usize (modulo loans and bottoms)
+    _0 = const 2usize
+    check _0 := usize
+    check _0 :< usize (modulo loans and bottoms)
+    return
+}
+
+const test_crate::repeat::{const#1}<T>: usize
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (T: Copy),
+ = test_crate::repeat::{const#1}<T>[TraitClause0, TraitClause1]()
+
+// Full name: test_crate::Value
+trait Value<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    const VALUE : usize
+    non-dyn-compatible
+}
+
+fn test_crate::inline::{const}<T>() -> usize
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (T: Value),
+{
+    let mut _0: usize; // return
+        where _0 :< usize (modulo loans and bottoms);
+
+    storage_live(_0)
+    check _0 :< usize (modulo loans and bottoms)
+    _0 = const TraitClause1::VALUE
+    check _0 := usize
+    check _0 :< usize (modulo loans and bottoms)
+    return
+}
+
+const test_crate::inline::{const}<T>: usize
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (T: Value),
+ = test_crate::inline::{const}<T>[TraitClause0, TraitClause1]()
+
+// Full name: test_crate::inline
+fn inline<T>() -> usize
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (T: Value),
+{
+    let mut _0: usize; // return
+        where _0 :< usize (modulo loans and bottoms);
+
+    storage_live(_0)
+    check _0 :< usize (modulo loans and bottoms)
+    _0 = const test_crate::inline::{const}<T>[TraitClause0, TraitClause1]
+    check _0 := usize
+    check _0 :< usize (modulo loans and bottoms)
+    return
+}
+
+
+

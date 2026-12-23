@@ -132,16 +132,16 @@ fn main()
     storage_live(_0)
     _0 = ()
     storage_live(_1)
-    _1 = &END
+    _1 = &'12 END
     storage_dead(_1)
     storage_live(_2)
-    _2 = &BYTE
+    _2 = &'14 BYTE
     storage_dead(_2)
     storage_live(_3)
-    _3 = &OOB
+    _3 = &'16 OOB
     storage_dead(_3)
     storage_live(_4)
-    _4 = &FN_RAW
+    _4 = &'18 FN_RAW
     storage_dead(_4)
     _0 = ()
     return

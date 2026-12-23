@@ -1,0 +1,172 @@
+# Final LLBC before serialization:
+
+// Full name: core::marker::PhantomData
+#[lang_item(PhantomData)]
+pub struct PhantomData<T> {}
+
+// Full name: test_crate::Invariant
+struct Invariant<'a> {
+  _0: PhantomData<*mut &'a u32>,
+}
+
+// Full name: test_crate::unchanged
+#[charon::borrow_check(should_fail, does_fail)]
+fn unchanged<'a>(x: Invariant<'static>) -> Invariant<'a>
+{
+    let mut _0: Invariant<'1>; // return
+        where _0 :< Invariant<'a> (modulo loans and bottoms);
+    let x: Invariant<'2>; // arg #1
+        where x :< Invariant<'static> (modulo loans and bottoms);
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    check x := Invariant<'static>
+    lifetime_start('8)
+    set '8: 'a
+    set 'a: '8
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< Invariant<'8> (modulo loans and bottoms)
+    lifetime_start('2)
+    lifetime_start('9)
+    set '9: 'static
+    lifetime_start('10)
+    set '10: 'a
+    set 'a: '10
+    set '10: 'static
+    _0 = move x
+    check x := ∅
+    check x :< Invariant<'9> (modulo loans and bottoms)
+    check _0 := Invariant<'static>
+    check _0 :< Invariant<'10> (modulo loans and bottoms)
+    storage_dead(x)
+    lifetime_start('11)
+    set '11: 'a
+    set _0 :< Invariant<'a>
+    check _0 :< Invariant<'11> (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    return
+}
+
+// Full name: test_crate::replaced_marker
+#[charon::borrow_check(should_fail, does_fail)]
+fn replaced_marker<'a>(x: Invariant<'static>) -> Invariant<'a>
+{
+    let mut _0: Invariant<'1>; // return
+        where _0 :< Invariant<'a> (modulo loans and bottoms);
+    let mut x: Invariant<'2>; // arg #1
+        where x :< Invariant<'static> (modulo loans and bottoms);
+    let mut _2: PhantomData<*mut &'6 u32>; // anonymous local
+    let mut _3: PhantomData<*mut &'6 u32>; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    check x := Invariant<'static>
+    lifetime_start('15)
+    set '15: 'a
+    set 'a: '15
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< Invariant<'15> (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('7)
+    _3 = PhantomData {  }
+    check _3 := PhantomData<*mut &'7 u32>
+    lifetime_start('6)
+    _2 = noretag move _3
+    check _3 := ∅
+    check _2 := PhantomData<*mut &'7 u32>
+    storage_dead(_3)
+    lifetime_start('6)
+    lifetime_start('16)
+    set '16: 'static
+    set '7: '16
+    set '16: '7
+    x._0 = move _2
+    check _2 := ∅
+    check x := Invariant<'static> { _0: PhantomData<*mut &'7 u32>, .. }
+    check x :< Invariant<'16> (modulo loans and bottoms)
+    storage_dead(_2)
+    lifetime_start('2)
+    lifetime_start('17)
+    set '17: 'static
+    lifetime_start('18)
+    set '18: 'a
+    set 'a: '18
+    set '18: 'static
+    _0 = move x
+    check x := ∅
+    check x :< Invariant<'17> (modulo loans and bottoms)
+    check _0 := Invariant<'static> { _0: PhantomData<*mut &'7 u32>, .. }
+    check _0 :< Invariant<'18> (modulo loans and bottoms)
+    storage_dead(x)
+    lifetime_start('19)
+    set '19: 'a
+    set _0 :< Invariant<'a>
+    check _0 :< Invariant<'19> (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    return
+}
+
+// Full name: test_crate::annotated_marker
+#[charon::borrow_check(should_fail, does_fail)]
+fn annotated_marker<'a>() -> PhantomData<*mut &'static u32>
+{
+    let mut _0: PhantomData<*mut &'3 u32>; // return
+        where _0 :< PhantomData<*mut &'static u32> (modulo loans and bottoms);
+    let marker: PhantomData<*mut &'4 u32>; // local
+        where marker :< PhantomData<*mut &'a u32> (modulo loans and bottoms);
+        where marker := PhantomData<*mut &'a u32> (modulo loans and bottoms);
+    let mut _2: PhantomData<*mut &'4 u32>; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    lifetime_start('16)
+    set '16: 'static
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< PhantomData<*mut &'16 u32> (modulo loans and bottoms)
+    lifetime_start('17)
+    set '17: 'a
+    set 'a: '17
+    storage_live(marker)
+    check marker := ∅
+    check marker :< PhantomData<*mut &'17 u32> (modulo loans and bottoms)
+    storage_live(_2)
+    lifetime_start('5)
+    _2 = PhantomData {  }
+    check _2 := PhantomData<*mut &'5 u32>
+    lifetime_start('4)
+    lifetime_start('18)
+    set '18: 'a
+    set 'a: '18
+    set '5: '18
+    set '18: '5
+    marker = noretag move _2
+    check _2 := ∅
+    check marker := PhantomData<*mut &'5 u32>
+    check marker :< PhantomData<*mut &'18 u32> (modulo loans and bottoms)
+    storage_dead(_2)
+    fake_read(marker)
+    lifetime_start('4)
+    lifetime_start('10)
+    lifetime_start('9)
+    set '10: '9
+    set '9: '10
+    set '5: '9
+    set '9: '5
+    lifetime_start('19)
+    set '19: 'static
+    set '5: '19
+    _0 = copy marker
+    check _0 := PhantomData<*mut &'5 u32>
+    check _0 :< PhantomData<*mut &'19 u32> (modulo loans and bottoms)
+    storage_dead(marker)
+    lifetime_start('20)
+    set '20: 'static
+    set _0 :< PhantomData<*mut &'static u32>
+    check _0 :< PhantomData<*mut &'20 u32> (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'a: 'static")
+    return
+}
+
+
+

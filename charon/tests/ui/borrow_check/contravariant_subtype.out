@@ -1,0 +1,155 @@
+# Final LLBC before serialization:
+
+// Full name: core::marker::MetaSized
+#[fundamental]
+#[lang_item(MetaSized)]
+pub trait MetaSized<Self>
+
+// Full name: core::marker::Sized
+#[fundamental]
+#[lang_item(Sized)]
+pub trait Sized<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+struct () {}
+
+fn test_crate::LIMIT() -> i32
+{
+    let mut _0: i32; // return
+        where _0 :< i32 (modulo loans and bottoms);
+
+    storage_live(_0)
+    check _0 :< i32 (modulo loans and bottoms)
+    _0 = const 10i32
+    check _0 := i32
+    check _0 :< i32 (modulo loans and bottoms)
+    return
+}
+
+const test_crate::LIMIT: i32 = test_crate::LIMIT()
+
+// Full name: test_crate::constant_range
+fn constant_range(x: i32) -> bool
+{
+    let mut _0: bool; // return
+        where _0 :< bool (modulo loans and bottoms);
+    let x: i32; // arg #1
+        where x :< i32 (modulo loans and bottoms);
+    let mut _2: i32; // anonymous local
+
+    check x := i32
+    storage_live(_0)
+    check _0 :< bool (modulo loans and bottoms)
+    storage_live(_2)
+    _2 = noretag copy x
+    check _2 := i32
+    switch move _2 {
+        10i32 => {
+            check _2 := ∅
+            check _0 := ∅
+            check x := i32
+            storage_dead(_2)
+            check _0 := ∅
+            check x := i32
+            _0 = const true
+            check _0 := bool
+            check _0 :< bool (modulo loans and bottoms)
+        },
+        _ => {
+            check _2 := ∅
+            check _0 := ∅
+            check x := i32
+            storage_dead(_2)
+            check _0 := ∅
+            check x := i32
+            _0 = const false
+            check _0 := bool
+            check _0 :< bool (modulo loans and bottoms)
+        },
+    }
+    check _0 := bool
+    check x := i32
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::Limits
+struct Limits<T>
+where
+    TraitClause0: (T: Sized),
+{
+  _0: T,
+}
+
+fn test_crate::{Limits<T>[TraitClause0]}::LIMIT<T>() -> i32
+where
+    TraitClause0: (T: Sized),
+{
+    let mut _0: i32; // return
+        where _0 :< i32 (modulo loans and bottoms);
+
+    storage_live(_0)
+    check _0 :< i32 (modulo loans and bottoms)
+    _0 = const 10i32
+    check _0 := i32
+    check _0 :< i32 (modulo loans and bottoms)
+    return
+}
+
+const test_crate::{Limits<T>[TraitClause0]}::LIMIT<T>: i32
+where
+    TraitClause0: (T: Sized),
+ = test_crate::{Limits<T>[TraitClause0]}::LIMIT<T>[TraitClause0]()
+
+// Full name: test_crate::generic_constant_range
+fn generic_constant_range<'a>(x: i32) -> bool
+{
+    let mut _0: bool; // return
+        where _0 :< bool (modulo loans and bottoms);
+    let x: i32; // arg #1
+        where x :> i32 (modulo loans and bottoms);
+        where x :> i32 (modulo loans and bottoms);
+        where x :< i32 (modulo loans and bottoms);
+    let mut _2: i32; // anonymous local
+
+    check x := i32
+    storage_live(_0)
+    check _0 :< bool (modulo loans and bottoms)
+    storage_live(_2)
+    _2 = noretag copy x
+    check _2 := i32
+    switch move _2 {
+        10i32 => {
+            check _2 := ∅
+            check _0 := ∅
+            check x := i32
+            storage_dead(_2)
+            check _0 := ∅
+            check x := i32
+            _0 = const true
+            check _0 := bool
+            check _0 :< bool (modulo loans and bottoms)
+        },
+        _ => {
+            check _2 := ∅
+            check _0 := ∅
+            check x := i32
+            storage_dead(_2)
+            check _0 := ∅
+            check x := i32
+            _0 = const false
+            check _0 := bool
+            check _0 :< bool (modulo loans and bottoms)
+        },
+    }
+    check _0 := bool
+    check x := i32
+    storage_dead(x)
+    return
+}
+
+
+

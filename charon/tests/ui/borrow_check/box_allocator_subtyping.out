@@ -1,0 +1,653 @@
+# Final LLBC before serialization:
+
+// Full name: core::alloc::layout::Layout
+#[lang_item(AllocLayout)]
+pub opaque type Layout
+
+// Full name: core::alloc::AllocError
+pub struct AllocError {}
+
+struct () {}
+
+// Full name: core::result::Result
+#[diagnostic_item("Result")]
+pub enum Result<T, E> {
+  Ok { _0: T },
+  Err { _0: E },
+}
+
+// Full name: core::ptr::non_null::NonNull
+#[lang_item(NonNull)]
+pub opaque type NonNull<T>
+
+// Full name: core::alloc::Allocator
+pub unsafe trait Allocator<Self>
+{
+    fn allocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    fn deallocate<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::alloc::Allocator::{vtable}
+}
+
+// Full name: core::alloc::{impl Allocator for &'_0 A}::deallocate
+pub unsafe fn {impl Allocator for &'_0 A}::deallocate<'_0, '_1, A>(_1: &'_1 &'_0 A, _2: NonNull<u8>, _3: Layout)
+where
+    TraitClause0: (A: Allocator),
+    Outlives0: ('_0: '_1),
+    Outlives1: (A: '_0),
+= <opaque>
+
+// Full name: core::alloc::{impl Allocator for &'_0 A}::allocate
+pub fn {impl Allocator for &'_0 A}::allocate<'_0, '_1, A>(_1: &'_1 &'_0 A, _2: Layout) -> Result<NonNull<[u8]>, AllocError>
+where
+    TraitClause0: (A: Allocator),
+    Outlives0: ('_0: '_1),
+    Outlives1: (A: '_0),
+= <opaque>
+
+// Full name: core::alloc::{impl Allocator for &'_0 A}
+unsafe impl<'_0, A> Allocator for &'_0 A
+where
+    TraitClause0: (A: Allocator),
+    Outlives0: (A: '_0),
+{
+    fn allocate<'_0_1> = {impl Allocator for &'_0 A}::allocate<'_0, '_0_1, A>[TraitClause0]
+    fn deallocate<'_0_1> = {impl Allocator for &'_0 A}::deallocate<'_0, '_0_1, A>[TraitClause0]
+    vtable: lazy
+}
+
+// Full name: alloc::alloc::Global
+#[lang_item(GlobalAlloc)]
+pub struct Global {}
+
+// Full name: alloc::alloc::{impl Allocator for Global}::deallocate
+#[track_caller]
+pub unsafe fn impl_Allocator_for_Global::deallocate<'_0>(_1: &'_0 Global, _2: NonNull<u8>, _3: Layout)
+= <opaque>
+
+// Full name: alloc::alloc::{impl Allocator for Global}::allocate
+#[track_caller]
+pub fn impl_Allocator_for_Global::allocate<'_0>(_1: &'_0 Global, _2: Layout) -> Result<NonNull<[u8]>, AllocError>
+= <opaque>
+
+// Full name: alloc::alloc::{impl Allocator for Global}
+unsafe impl "impl_Allocator_for_Global" Allocator for Global {
+    fn allocate<'_0_1> = impl_Allocator_for_Global::allocate<'_0_1>
+    fn deallocate<'_0_1> = impl_Allocator_for_Global::deallocate<'_0_1>
+    vtable: lazy
+}
+
+// Full name: alloc::boxed::Box
+#[fundamental]
+#[lang_item(OwnedBox)]
+pub opaque type Box<T, A>
+where
+    TraitClause0: (A: Allocator),
+
+// Full name: alloc::boxed::Box::{impl Destruct for Box<T, A>[TraitClause0]}::drop_glue
+unsafe fn drop_glue<'_0, T, A>(_1: &'_0 mut (⊥ | Box<T, A>[TraitClause0]))
+where
+    TraitClause0: (A: Allocator),
+    Outlives0: (T: '_0),
+    Outlives1: (A: '_0),
+= <opaque>
+
+// Full name: alloc::boxed::{Box<T, A>[TraitClause0]}::new_in
+pub fn new_in<T, A>(_1: T, _2: A) -> Box<T, A>[TraitClause0]
+where
+    TraitClause0: (A: Allocator),
+= <opaque>
+
+// Full name: alloc::boxed::{Box<T, A>[TraitClause0]}::allocator
+pub fn allocator<'_0, T, A>(_1: &'_0 Box<T, A>[TraitClause0]) -> &'_0 A
+where
+    TraitClause0: (A: Allocator),
+    Outlives0: (T: '_0),
+    Outlives1: (A: '_0),
+= <opaque>
+
+// Full name: test_crate::extend
+#[charon::borrow_check(should_fail, does_fail)]
+fn extend<'_0>(a: &'_0 Global) -> &'static Global
+{
+    let mut _0: &'8 Global; // return
+        where _0 :< &'static Global (modulo loans and bottoms);
+    let a: &'9 Global; // arg #1
+        where a :< &'_0 Global (modulo loans and bottoms);
+    let mut b: Box<i32, &'14 Global>[{impl Allocator for &'_0 A}<'15, Global>[impl_Allocator_for_Global]]; // local
+    let mut _3: &'17 Global; // anonymous local
+    let _4: &'20 &'21 Global; // anonymous local
+    let mut _5: &'26 Box<i32, &'27 Global>[{impl Allocator for &'_0 A}<'28, Global>[impl_Allocator_for_Global]]; // anonymous local
+    let _6: &'30 Box<i32, &'31 Global>[{impl Allocator for &'_0 A}<'32, Global>[impl_Allocator_for_Global]]; // anonymous local
+    let mut _7: &'30 Box<i32, &'31 Global>[{impl Allocator for &'_0 A}<'32, Global>[impl_Allocator_for_Global]]; // anonymous local
+    let mut _8: &'26 Box<i32, &'27 Global>[{impl Allocator for &'_0 A}<'28, Global>[impl_Allocator_for_Global]]; // anonymous local
+    let mut _9: &'8 Global; // anonymous local
+    let mut _10: Box<i32, &'14 Global>[{impl Allocator for &'_0 A}<'15, Global>[impl_Allocator_for_Global]]; // anonymous local
+    let mut _11: &'17 Global; // anonymous local
+    let mut _12: &'20 &'21 Global; // anonymous local
+    let mut _13: &'26 Box<i32, &'27 Global>[{impl Allocator for &'_0 A}<'28, Global>[impl_Allocator_for_Global]]; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation '_0: 'static")
+    check a := &'_0 Global
+    lifetime_start('111)
+    set '111: 'static
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< &'111 Global (modulo loans and bottoms)
+    storage_live(b)
+    storage_live(_3)
+    lifetime_start('9)
+    lifetime_start('37)
+    lifetime_start('36)
+    set '37: '36
+    set '36: '37
+    set '_0: '36
+    _3 = copy a
+    check _3 := &'_0 Global
+    storage_live(_10)
+    storage_live(_11)
+    lifetime_start('17)
+    _11 = noretag move _3
+    check _3 := ∅
+    check _11 := &'_0 Global
+    lifetime_start('2)
+    lifetime_start('1)
+    set '1: '2
+    set '2: '1
+    set '_0: '2
+    _10 = new_in<i32, &'2 Global>[{impl Allocator for &'_0 A}<'1, Global>[impl_Allocator_for_Global]](const 1i32, move _11)
+    ↳⚡ storage_dead(a)
+        unwind_continue
+    check _10 := Box<i32, &'2 Global>[{impl Allocator for &'_0 A}<'1, Global>[impl_Allocator_for_Global]]
+    check _11 := ∅
+    check _0 := ∅
+    check a := &'_0 Global
+    check b := ∅
+    check _3 := ∅
+    check _10 := Box<i32, &'2 Global>[{impl Allocator for &'_0 A}<'1, Global>[impl_Allocator_for_Global]]
+    check _11 := ∅
+    check '_0: '2
+    check '1: '2
+    check '2: '1
+    lifetime_start('14)
+    lifetime_start('15)
+    lifetime_start('16)
+    b = noretag move _10
+    check _10 := ∅
+    check b := Box<i32, &'2 Global>[{impl Allocator for &'_0 A}<'1, Global>[impl_Allocator_for_Global]]
+    storage_dead(_10)
+    storage_dead(_11)
+    check _0 := ∅
+    check a := &'_0 Global
+    check b := Box<i32, &'2 Global>[{impl Allocator for &'_0 A}<'1, Global>[impl_Allocator_for_Global]]
+    check _3 := ∅
+    check '_0: '2
+    check '1: '2
+    check '2: '1
+    storage_dead(_3)
+    fake_read(b)
+    (*b) = const 2i32
+    storage_live(_4)
+    storage_live(_5)
+    storage_live(_6)
+    storage_live(_7)
+    lifetime_start('14)
+    lifetime_start('15)
+    lifetime_start('16)
+    lifetime_start('51)
+    _7 = &'51 b
+    check b := shared_loan '51 Box<i32, &'2 Global>[{impl Allocator for &'_0 A}<'1, Global>[impl_Allocator_for_Global]] { 0: i32, .. }
+    check _7 := &'51 Box<i32, &'2 Global>[{impl Allocator for &'_0 A}<'1, Global>[impl_Allocator_for_Global]] { 0: i32, .. }
+    lifetime_start('30)
+    lifetime_start('31)
+    lifetime_start('32)
+    lifetime_start('33)
+    _6 = noretag move _7
+    check _7 := ∅
+    check _6 := &'51 Box<i32, &'2 Global>[{impl Allocator for &'_0 A}<'1, Global>[impl_Allocator_for_Global]] { 0: i32, .. }
+    storage_dead(_7)
+    storage_live(_8)
+    lifetime_start('30)
+    lifetime_start('31)
+    lifetime_start('32)
+    lifetime_start('33)
+    lifetime_start('52)
+    lifetime_start('53)
+    lifetime_start('54)
+    lifetime_start('55)
+    set '51: '55
+    _8 = &'55 (*_6)
+    check _8 := &'55 Box<i32, &'2 Global>[{impl Allocator for &'_0 A}<'1, Global>[impl_Allocator_for_Global]] { 0: i32, .. }
+    lifetime_start('26)
+    lifetime_start('27)
+    lifetime_start('28)
+    lifetime_start('29)
+    _5 = noretag move _8
+    check _8 := ∅
+    check _5 := &'55 Box<i32, &'2 Global>[{impl Allocator for &'_0 A}<'1, Global>[impl_Allocator_for_Global]] { 0: i32, .. }
+    storage_dead(_8)
+    storage_live(_12)
+    storage_live(_13)
+    lifetime_start('26)
+    lifetime_start('27)
+    lifetime_start('28)
+    lifetime_start('29)
+    _13 = noretag move _5
+    check _5 := ∅
+    check _13 := &'55 Box<i32, &'2 Global>[{impl Allocator for &'_0 A}<'1, Global>[impl_Allocator_for_Global]] { 0: i32, .. }
+    lifetime_start('73)
+    lifetime_start('6)
+    lifetime_start('5)
+    set '5: '6
+    set '6: '5
+    set '6: '73
+    set '55: '73
+    set '2: '6
+    _12 = allocator<'73, i32, &'6 Global>[{impl Allocator for &'_0 A}<'5, Global>[impl_Allocator_for_Global]](move _13)
+    ↳⚡ drop[drop_glue<'86, i32, &'82 Global>[{impl Allocator for &'_0 A}<'85, Global>[impl_Allocator_for_Global]]] b
+        ↳⚡ storage_dead(a)
+            unwind_terminate
+        storage_dead(a)
+        unwind_continue
+    check _12 := &'73 &'6 Global
+    check _13 := ∅
+    check _0 := ∅
+    check a := &'_0 Global
+    check b := shared_loan '51 Box<i32, &'2 Global>[{impl Allocator for &'_0 A}<'1, Global>[impl_Allocator_for_Global]] { 0: i32, .. }
+    check _4 := ∅
+    check _5 := ∅
+    check _6 := &'51 Box<i32, &'2 Global>[{impl Allocator for &'_0 A}<'1, Global>[impl_Allocator_for_Global]] { 0: i32, .. }
+    check _12 := &'73 &'6 Global
+    check _13 := ∅
+    check '_0: '2
+    check '1: '2
+    check '2: '1
+    check '2: '6
+    check '6: '73
+    check '51: '73
+    lifetime_start('20)
+    lifetime_start('21)
+    _4 = noretag move _12
+    check _12 := ∅
+    check _4 := &'73 &'6 Global
+    storage_dead(_12)
+    storage_dead(_13)
+    check _0 := ∅
+    check a := &'_0 Global
+    check b := shared_loan '51 Box<i32, &'2 Global>[{impl Allocator for &'_0 A}<'1, Global>[impl_Allocator_for_Global]] { 0: i32, .. }
+    check _4 := &'73 &'6 Global
+    check _5 := ∅
+    check _6 := &'51 Box<i32, &'2 Global>[{impl Allocator for &'_0 A}<'1, Global>[impl_Allocator_for_Global]] { 0: i32, .. }
+    check '_0: '2
+    check '1: '2
+    check '2: '1
+    check '2: '6
+    check '6: '73
+    check '51: '73
+    storage_dead(_5)
+    storage_live(_9)
+    lifetime_start('20)
+    lifetime_start('21)
+    lifetime_start('87)
+    lifetime_start('91)
+    set '6: '91
+    _9 = &'91 (*(*_4))
+    check _9 := &'91 Global
+    lifetime_start('8)
+    lifetime_start('112)
+    set '112: 'static
+    set '91: '112
+    _0 = noretag move _9
+    check _9 := ∅
+    check _0 := &'91 Global
+    check _0 :< &'112 Global (modulo loans and bottoms)
+    storage_dead(_9)
+    lifetime_end('51)
+    lifetime_end('73)
+    set b :< Box<i32, &'2 Global>[{impl Allocator for &'_0 A}<'1, Global>[impl_Allocator_for_Global]] { 0: i32, .. }
+    set _4 :< ⊥
+    set _6 :< ⊥
+    lifetime_start('104)
+    lifetime_start('100)
+    lifetime_start('103)
+    set '103: '100
+    set '100: '103
+    set '100: '104
+    set '2: '100
+    // error: BorrowCheck("undeclared outlives relation '_0: 'static")
+    drop[drop_glue<'104, i32, &'100 Global>[{impl Allocator for &'_0 A}<'103, Global>[impl_Allocator_for_Global]]] b
+    ↳⚡ storage_dead(a)
+        unwind_continue
+    storage_dead(b)
+    storage_dead(_6)
+    storage_dead(_4)
+    storage_dead(a)
+    return
+}
+
+// Full name: test_crate::keep
+fn keep<'a>(a: &'a Global) -> &'a Global
+{
+    let mut _0: &'0 Global; // return
+        where _0 :< &'a Global (modulo loans and bottoms);
+    let a: &'1 Global; // arg #1
+        where a :< &'a Global (modulo loans and bottoms);
+    let mut b: Box<i32, &'2 Global>[{impl Allocator for &'_0 A}<'3, Global>[impl_Allocator_for_Global]]; // local
+    let mut _3: &'5 Global; // anonymous local
+    let _4: &'6 &'7 Global; // anonymous local
+    let mut _5: &'8 Box<i32, &'9 Global>[{impl Allocator for &'_0 A}<'10, Global>[impl_Allocator_for_Global]]; // anonymous local
+    let _6: &'12 Box<i32, &'13 Global>[{impl Allocator for &'_0 A}<'14, Global>[impl_Allocator_for_Global]]; // anonymous local
+    let mut _7: &'12 Box<i32, &'13 Global>[{impl Allocator for &'_0 A}<'14, Global>[impl_Allocator_for_Global]]; // anonymous local
+    let mut _8: &'8 Box<i32, &'9 Global>[{impl Allocator for &'_0 A}<'10, Global>[impl_Allocator_for_Global]]; // anonymous local
+    let mut _9: &'0 Global; // anonymous local
+    let mut _10: Box<i32, &'2 Global>[{impl Allocator for &'_0 A}<'3, Global>[impl_Allocator_for_Global]]; // anonymous local
+    let mut _11: &'5 Global; // anonymous local
+    let mut _12: &'6 &'7 Global; // anonymous local
+    let mut _13: &'8 Box<i32, &'9 Global>[{impl Allocator for &'_0 A}<'10, Global>[impl_Allocator_for_Global]]; // anonymous local
+
+    check a := &'a Global
+    lifetime_start('16)
+    set '16: 'a
+    storage_live(_0)
+    check _0 :< &'16 Global (modulo loans and bottoms)
+    storage_live(b)
+    storage_live(_3)
+    lifetime_start('1)
+    lifetime_start('17)
+    lifetime_start('18)
+    set '17: '18
+    set '18: '17
+    set 'a: '18
+    _3 = copy a
+    check _3 := &'a Global
+    storage_live(_10)
+    storage_live(_11)
+    lifetime_start('5)
+    _11 = noretag move _3
+    check _3 := ∅
+    check _11 := &'a Global
+    lifetime_start('19)
+    lifetime_start('20)
+    set '20: '19
+    set '19: '20
+    set 'a: '19
+    _10 = new_in<i32, &'19 Global>[{impl Allocator for &'_0 A}<'20, Global>[impl_Allocator_for_Global]](const 1i32, move _11)
+    ↳⚡ check _11 := ∅
+        check _0 := ∅
+        check a := &'a Global
+        check b := ∅
+        check _3 := ∅
+        check _10 := ∅
+        storage_dead(a)
+        storage_dead(_11)
+        storage_dead(_10)
+        storage_dead(_3)
+        storage_dead(b)
+        storage_dead(_0)
+        unwind_continue
+    check _10 := Box<i32, &'19 Global>[{impl Allocator for &'_0 A}<'20, Global>[impl_Allocator_for_Global]]
+    check _11 := ∅
+    check _0 := ∅
+    check a := &'a Global
+    check b := ∅
+    check _3 := ∅
+    check 'a: '19
+    check '20: '19
+    check '19: '20
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('4)
+    b = noretag move _10
+    check _10 := ∅
+    check b := Box<i32, &'19 Global>[{impl Allocator for &'_0 A}<'20, Global>[impl_Allocator_for_Global]]
+    storage_dead(_10)
+    storage_dead(_11)
+    check _0 := ∅
+    check a := &'a Global
+    check b := Box<i32, &'19 Global>[{impl Allocator for &'_0 A}<'20, Global>[impl_Allocator_for_Global]]
+    check _3 := ∅
+    check 'a: '19
+    check '20: '19
+    check '19: '20
+    storage_dead(_3)
+    fake_read(b)
+    (*b) = const 2i32
+    storage_live(_4)
+    storage_live(_5)
+    storage_live(_6)
+    storage_live(_7)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('4)
+    lifetime_start('21)
+    _7 = &'21 b
+    check b := shared_loan '21 Box<i32, &'19 Global>[{impl Allocator for &'_0 A}<'20, Global>[impl_Allocator_for_Global]] { 0: i32, .. }
+    check _7 := &'21 Box<i32, &'19 Global>[{impl Allocator for &'_0 A}<'20, Global>[impl_Allocator_for_Global]] { 0: i32, .. }
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('14)
+    lifetime_start('15)
+    _6 = noretag move _7
+    check _7 := ∅
+    check _6 := &'21 Box<i32, &'19 Global>[{impl Allocator for &'_0 A}<'20, Global>[impl_Allocator_for_Global]] { 0: i32, .. }
+    storage_dead(_7)
+    storage_live(_8)
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('14)
+    lifetime_start('15)
+    lifetime_start('22)
+    lifetime_start('23)
+    lifetime_start('24)
+    lifetime_start('25)
+    set '21: '25
+    _8 = &'25 (*_6)
+    check _8 := &'25 Box<i32, &'19 Global>[{impl Allocator for &'_0 A}<'20, Global>[impl_Allocator_for_Global]] { 0: i32, .. }
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('11)
+    _5 = noretag move _8
+    check _8 := ∅
+    check _5 := &'25 Box<i32, &'19 Global>[{impl Allocator for &'_0 A}<'20, Global>[impl_Allocator_for_Global]] { 0: i32, .. }
+    storage_dead(_8)
+    storage_live(_12)
+    storage_live(_13)
+    lifetime_start('8)
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('11)
+    _13 = noretag move _5
+    check _5 := ∅
+    check _13 := &'25 Box<i32, &'19 Global>[{impl Allocator for &'_0 A}<'20, Global>[impl_Allocator_for_Global]] { 0: i32, .. }
+    lifetime_start('26)
+    lifetime_start('27)
+    lifetime_start('28)
+    set '28: '27
+    set '27: '28
+    set '27: '26
+    set '25: '26
+    set '19: '27
+    _12 = allocator<'26, i32, &'27 Global>[{impl Allocator for &'_0 A}<'28, Global>[impl_Allocator_for_Global]](move _13)
+    ↳⚡ check _13 := ∅
+        check _0 := ∅
+        check a := &'a Global
+        check b := shared_loan '21 Box<i32, &'19 Global>[{impl Allocator for &'_0 A}<'20, Global>[impl_Allocator_for_Global]] { 0: i32, .. }
+        check _4 := ∅
+        check _5 := ∅
+        check _6 := &'21 Box<i32, &'19 Global>[{impl Allocator for &'_0 A}<'20, Global>[impl_Allocator_for_Global]] { 0: i32, .. }
+        check _12 := ∅
+        check 'a: '19
+        check '20: '19
+        check '19: '20
+        lifetime_end('21)
+        set b :< Box<i32, &'19 Global>[{impl Allocator for &'_0 A}<'20, Global>[impl_Allocator_for_Global]] { 0: i32, .. }
+        set _6 :< ⊥
+        lifetime_start('37)
+        lifetime_start('38)
+        lifetime_start('39)
+        set '39: '38
+        set '38: '39
+        set '38: '37
+        set '19: '38
+        drop[drop_glue<'37, i32, &'38 Global>[{impl Allocator for &'_0 A}<'39, Global>[impl_Allocator_for_Global]]] b
+        ↳⚡ check b := ⊥
+            check _0 := ∅
+            check a := &'a Global
+            check _4 := ∅
+            check _5 := ∅
+            check _6 := ⊥
+            check _12 := ∅
+            check _13 := ∅
+            storage_dead(a)
+            unwind_terminate
+        check b := ⊥
+        check _0 := ∅
+        check a := &'a Global
+        check _4 := ∅
+        check _5 := ∅
+        check _6 := ⊥
+        check _12 := ∅
+        check _13 := ∅
+        lifetime_start('30)
+        lifetime_start('40)
+        set '40: 'a
+        set '30: '40
+        set _0 :< (&'30 Global)?
+        check _0 :< &'40 Global (modulo loans and bottoms)
+        set _4 :< ⊥
+        set 'a: '30
+        check _0 := (&'30 Global)?
+        check a := &'a Global
+        check b := ⊥
+        check _4 := ⊥
+        check _5 := ∅
+        check _6 := ⊥
+        check _12 := ∅
+        check _13 := ∅
+        check 'a: '30
+        check '30: 'a
+        storage_dead(a)
+        storage_dead(_13)
+        storage_dead(_12)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(b)
+        storage_dead(_0)
+        unwind_continue
+    check _12 := &'26 &'27 Global
+    check _13 := ∅
+    check _0 := ∅
+    check a := &'a Global
+    check b := shared_loan '21 Box<i32, &'19 Global>[{impl Allocator for &'_0 A}<'20, Global>[impl_Allocator_for_Global]] { 0: i32, .. }
+    check _4 := ∅
+    check _5 := ∅
+    check _6 := &'21 Box<i32, &'19 Global>[{impl Allocator for &'_0 A}<'20, Global>[impl_Allocator_for_Global]] { 0: i32, .. }
+    check 'a: '19
+    check '20: '19
+    check '19: '20
+    check '19: '27
+    check '27: '26
+    check '21: '26
+    lifetime_start('6)
+    lifetime_start('7)
+    _4 = noretag move _12
+    check _12 := ∅
+    check _4 := &'26 &'27 Global
+    storage_dead(_12)
+    storage_dead(_13)
+    check _0 := ∅
+    check a := &'a Global
+    check b := shared_loan '21 Box<i32, &'19 Global>[{impl Allocator for &'_0 A}<'20, Global>[impl_Allocator_for_Global]] { 0: i32, .. }
+    check _4 := &'26 &'27 Global
+    check _5 := ∅
+    check _6 := &'21 Box<i32, &'19 Global>[{impl Allocator for &'_0 A}<'20, Global>[impl_Allocator_for_Global]] { 0: i32, .. }
+    check 'a: '19
+    check '20: '19
+    check '19: '20
+    check '19: '27
+    check '27: '26
+    check '21: '26
+    storage_dead(_5)
+    storage_live(_9)
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('29)
+    lifetime_start('30)
+    set '27: '30
+    _9 = &'30 (*(*_4))
+    check _9 := &'30 Global
+    lifetime_start('0)
+    lifetime_start('31)
+    set '31: 'a
+    set '30: '31
+    _0 = noretag move _9
+    check _9 := ∅
+    check _0 := &'30 Global
+    check _0 :< &'31 Global (modulo loans and bottoms)
+    storage_dead(_9)
+    lifetime_end('21)
+    lifetime_end('26)
+    set b :< Box<i32, &'19 Global>[{impl Allocator for &'_0 A}<'20, Global>[impl_Allocator_for_Global]] { 0: i32, .. }
+    set _4 :< ⊥
+    set _6 :< ⊥
+    lifetime_start('32)
+    lifetime_start('33)
+    lifetime_start('34)
+    set '34: '33
+    set '33: '34
+    set '33: '32
+    set '19: '33
+    drop[drop_glue<'32, i32, &'33 Global>[{impl Allocator for &'_0 A}<'34, Global>[impl_Allocator_for_Global]]] b
+    ↳⚡ check b := ⊥
+        check _0 := &'30 Global
+        check a := &'a Global
+        check _4 := ⊥
+        check _6 := ⊥
+        check 'a: '30
+        check '30: 'a
+        lifetime_start('36)
+        set '36: 'a
+        set '30: '36
+        set _0 :< (&'30 Global)?
+        check _0 :< &'36 Global (modulo loans and bottoms)
+        check _0 := (&'30 Global)?
+        check a := &'a Global
+        check b := ⊥
+        check _4 := ⊥
+        check _5 := ∅
+        check _6 := ⊥
+        check _12 := ∅
+        check _13 := ∅
+        check 'a: '30
+        check '30: 'a
+        storage_dead(a)
+        storage_dead(_13)
+        storage_dead(_12)
+        storage_dead(_6)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(b)
+        storage_dead(_0)
+        unwind_continue
+    check b := ⊥
+    check _0 := &'30 Global
+    check a := &'a Global
+    check _4 := ⊥
+    check _6 := ⊥
+    check 'a: '30
+    check '30: 'a
+    storage_dead(b)
+    storage_dead(_6)
+    storage_dead(_4)
+    storage_dead(a)
+    lifetime_start('35)
+    set '35: 'a
+    set 'a: '35
+    set _0 :< &'a Global
+    check _0 :< &'35 Global (modulo loans and bottoms)
+    return
+}
+
+
+

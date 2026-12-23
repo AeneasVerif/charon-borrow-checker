@@ -183,11 +183,11 @@ fn main()
 {
     let mut _0: (); // return
     let _x: (u8, bool); // local
-        where _x :< (u8, bool);
-        where _x := (u8, bool);
+        where _x :< (u8, bool) (modulo loans and bottoms);
+        where _x := (u8, bool) (modulo loans and bottoms);
     let _y: Struct<bool>[{built_in impl Sized for bool}]; // local
-        where _y :< Struct<bool>[{built_in impl Sized for bool}];
-        where _y := Struct<bool>[{built_in impl Sized for bool}];
+        where _y :< Struct<bool>[{built_in impl Sized for bool}] (modulo loans and bottoms);
+        where _y := Struct<bool>[{built_in impl Sized for bool}] (modulo loans and bottoms);
     let _3: (); // anonymous local
 
     storage_live(_0)

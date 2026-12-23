@@ -1655,14 +1655,16 @@ impl<C: AstFormatter> FmtWithCtx<C> for Place {
                     ProjectionElem::PtrMetadata => write!(f, "{sub}.metadata"),
                     ProjectionElem::Index {
                         offset,
-                        from_end: true,
-                        ..
-                    } => write!(f, "{sub}[-{}]", offset.with_ctx(ctx)),
-                    ProjectionElem::Index {
-                        offset,
-                        from_end: false,
-                        ..
-                    } => write!(f, "{sub}[{}]", offset.with_ctx(ctx)),
+                        from_end,
+                        symbolic_index,
+                    } => {
+                        let prefix = if *from_end { "-" } else { "" };
+                        write!(f, "{sub}[{prefix}{}", offset.with_ctx(ctx))?;
+                        if let Some(index) = symbolic_index {
+                            write!(f, " @ {index}")?;
+                        }
+                        write!(f, "]")
+                    }
                     ProjectionElem::Subslice {
                         from,
                         to,
@@ -1739,6 +1741,12 @@ fn fmt_field_projection<C: AstFormatter>(
     variant_id: Option<VariantId>,
     field_id: FieldId,
 ) -> fmt::Result {
+    let mut sub_ty = sub_ty;
+    while let TyKind::Borrowck(BorrowckTy::Loan(_, inner, _))
+    | TyKind::Borrowck(BorrowckTy::TwoPhaseLoan { current: inner, .. }) = sub_ty.kind()
+    {
+        sub_ty = inner;
+    }
     let Some(tref) = sub_ty.as_adt() else {
         return write!(f, "{sub}.{field_id}");
     };
@@ -1810,6 +1818,18 @@ impl Attribute {
                 write!(f, "#[charon::variants_suffix(\"{suffix}\")]")
             }
             Attribute::Transparent => write!(f, "#[charon::transparent]"),
+            Attribute::BorrowCheck {
+                should_pass,
+                does_pass,
+            } => {
+                let should = if *should_pass {
+                    "should_pass"
+                } else {
+                    "should_fail"
+                };
+                let does = if *does_pass { "does_pass" } else { "does_fail" };
+                write!(f, "#[charon::borrow_check({should}, {does})]")
+            }
             Attribute::IsContract { kind, target } => {
                 let target = target.with_ctx(ctx).to_string();
                 write!(f, "#[charon::contract(kind = {kind:?}, for = {target:?})]")
@@ -2321,15 +2341,21 @@ impl<C: AstFormatter> FmtWithCtx<C> for Rvalue {
             }
             Rvalue::Ref {
                 place,
+                lifetime,
                 kind: borrow_kind,
                 ptr_metadata,
+                ..
             } => {
+                let lifetime = match lifetime {
+                    Region::Erased => String::new(),
+                    lifetime => format!("{} ", lifetime.with_ctx(ctx)),
+                };
                 let borrow_kind = match borrow_kind {
-                    BorrowKind::Shared => "&",
-                    BorrowKind::Mut => "&mut ",
-                    BorrowKind::TwoPhaseMut => "&two-phase-mut ",
-                    BorrowKind::UniqueImmutable => "&uniq ",
-                    BorrowKind::Shallow => "&shallow ",
+                    BorrowKind::Shared => format!("&{lifetime}"),
+                    BorrowKind::Mut => format!("&{lifetime}mut "),
+                    BorrowKind::TwoPhaseMut => format!("&{lifetime}two-phase-mut "),
+                    BorrowKind::UniqueImmutable => format!("&{lifetime}uniq "),
+                    BorrowKind::Shallow => format!("&{lifetime}shallow "),
                 };
                 if ptr_metadata.ty().is_unit() {
                     // Hide unit metadata
@@ -2367,7 +2393,7 @@ impl<C: AstFormatter> FmtWithCtx<C> for Rvalue {
                 Ok(())
             }
 
-            Rvalue::BinaryOp(binop, x, y) => {
+            Rvalue::BinaryOp(binop, _, x, y) => {
                 write!(f, "{} {} {}", x.with_ctx(ctx), binop, y.with_ctx(ctx))
             }
             Rvalue::UnaryOp(unop, x) => {
@@ -2451,7 +2477,11 @@ impl<C: AstFormatter> FmtWithCtx<C> for PlaceTypeConstraint {
             "{} {relation} {}",
             self.place.with_ctx(ctx),
             self.ty.with_ctx(ctx)
-        )
+        )?;
+        if self.modulo_loans_and_bottoms {
+            write!(f, " (modulo loans and bottoms)")?;
+        }
+        Ok(())
     }
 }
 
@@ -2461,8 +2491,20 @@ impl<C: AstFormatter> FmtWithCtx<C> for BorrowckStatement {
             BorrowckStatement::FakeRead(place) => {
                 write!(f, "fake_read({})", place.with_ctx(ctx))
             }
-            BorrowckStatement::SetType(constraint) => {
-                write!(f, "set {}", constraint.with_ctx(ctx))
+            BorrowckStatement::SetPlaceSubtype(place, ty) => {
+                write!(f, "set {} :< {}", place.with_ctx(ctx), ty.with_ctx(ctx))
+            }
+            BorrowckStatement::CheckType(constraint) => {
+                write!(f, "check {}", constraint.with_ctx(ctx))
+            }
+            BorrowckStatement::CheckOutlives(pred) => {
+                write!(f, "check {}", pred.with_ctx(ctx))
+            }
+            BorrowckStatement::LifetimeStart(region) => {
+                write!(f, "lifetime_start({})", region.with_ctx(ctx))
+            }
+            BorrowckStatement::LifetimeEnd(region) => {
+                write!(f, "lifetime_end({})", region.with_ctx(ctx))
             }
             BorrowckStatement::SetOutlives(pred) => {
                 write!(f, "set {}", pred.with_ctx(ctx))
@@ -3200,7 +3242,7 @@ impl<C: AstFormatter> FmtWithCtx<C> for TraitTypeConstraint {
 
 impl<C: AstFormatter> FmtWithCtx<C> for Ty {
     fn fmt_with_ctx(&self, ctx: &C, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self.kind() {
+        match self.skip_overrides().kind() {
             // Print tuples as `(T1, T2, ...)` instead of `(_, _, ...)<T1, T2, ...>`.
             TyKind::Adt(tref)
                 if tref.is_tuple()
@@ -3208,21 +3250,94 @@ impl<C: AstFormatter> FmtWithCtx<C> for Ty {
             {
                 let fields = self.as_tuple_fields(krate);
                 let trailing_comma = if fields.len() == 1 { "," } else { "" };
-                let fields = fields.iter().map(|ty| ty.with_ctx(ctx)).format(", ");
+                let fields = fields
+                    .iter()
+                    .enumerate()
+                    .map(|(i, ty)| {
+                        self.adt_override()
+                            .and_then(|adt_override| adt_override.field_types.get(FieldId::new(i)))
+                            .unwrap_or(ty)
+                            .with_ctx(ctx)
+                    })
+                    .format(", ");
                 write!(f, "({fields}{trailing_comma})",)
             }
             TyKind::Adt(tref) if tref.is_str() => write!(f, "str"),
+            TyKind::Adt(tref) if let Some(adt_override) = self.adt_override() => {
+                write!(f, "{}", tref.with_ctx(ctx))?;
+                if let Some(variant_id) = adt_override.variant {
+                    f.write_str("::")?;
+                    ctx.format_enum_variant_name(f, tref.id, variant_id)?;
+                }
+                f.write_str(" { ")?;
+                for (field_id, ty) in adt_override.field_types.iter_enumerated() {
+                    ctx.format_field_name(f, tref.id, adt_override.variant, field_id)?;
+                    write!(f, ": {}, ", ty.with_ctx(ctx))?;
+                }
+                f.write_str(".. }")
+            }
             TyKind::Adt(tref) => write!(f, "{}", tref.with_ctx(ctx)),
+            TyKind::Borrowck(BorrowckTy::AdtOverride(..) | BorrowckTy::SliceOverride(..)) => {
+                unreachable!()
+            }
             TyKind::TypeVar(id) => write!(f, "{}", id.with_ctx(ctx)),
             TyKind::Scalar(kind) => write!(f, "{kind}"),
             TyKind::Never => write!(f, "!"),
+            TyKind::Borrowck(BorrowckTy::MovedOut) => write!(f, "∅"),
+            TyKind::Borrowck(BorrowckTy::MaybeMovedOut(ty)) => match ty.kind() {
+                TyKind::Ref(..)
+                | TyKind::RawPtr(..)
+                | TyKind::Borrowck(BorrowckTy::Loan(..))
+                | TyKind::Borrowck(BorrowckTy::Reserved(..))
+                | TyKind::Borrowck(BorrowckTy::TwoPhaseLoan { .. })
+                | TyKind::FnPtr(..)
+                | TyKind::FnDef(..)
+                | TyKind::Pattern(..) => write!(f, "({})?", ty.with_ctx(ctx)),
+                _ => write!(f, "{}?", ty.with_ctx(ctx)),
+            },
+            TyKind::Borrowck(BorrowckTy::Bottom) => write!(f, "⊥"),
             TyKind::Pattern(ty, pat) => write!(f, "{} is {}", ty.with_ctx(ctx), pat.with_ctx(ctx)),
-            TyKind::Ref(r, ty, kind) => {
+            TyKind::Ref(kind, r, current, promised) => {
                 write!(f, "&{} ", r.with_ctx(ctx))?;
                 if let RefKind::Mut = kind {
                     write!(f, "mut ")?;
                 }
-                write!(f, "{}", ty.with_ctx(ctx))
+                match promised {
+                    Some(promised) if promised != current => write!(
+                        f,
+                        "({} | {})",
+                        promised.with_ctx(ctx),
+                        current.with_ctx(ctx)
+                    ),
+                    _ => write!(f, "{}", current.with_ctx(ctx)),
+                }
+            }
+            TyKind::Borrowck(BorrowckTy::Loan(r, ty, kind)) => {
+                let kind = kind.to_string().to_lowercase();
+                write!(f, "{kind}_loan {} {}", r.with_ctx(ctx), ty.with_ctx(ctx))
+            }
+            TyKind::Borrowck(BorrowckTy::TwoPhaseLoan {
+                shared_for,
+                current,
+                promised,
+                wrapped,
+            }) => {
+                write!(
+                    f,
+                    "two_phase_loan {} ({} | {}) ({})",
+                    shared_for.with_ctx(ctx),
+                    promised.with_ctx(ctx),
+                    current.with_ctx(ctx),
+                    wrapped.with_ctx(ctx)
+                )
+            }
+            TyKind::Borrowck(BorrowckTy::Reserved(shared_for, inner)) => {
+                write!(
+                    f,
+                    "reserved {} ({})",
+                    shared_for.with_ctx(ctx),
+                    inner.with_ctx(ctx)
+                )
             }
             TyKind::RawPtr(ty, kind) => {
                 write!(f, "*")?;
@@ -3233,10 +3348,28 @@ impl<C: AstFormatter> FmtWithCtx<C> for Ty {
                 write!(f, " {}", ty.with_ctx(ctx))
             }
             TyKind::Array(ty, len, _) => {
-                write!(f, "[{}; {}]", ty.with_ctx(ctx), len.with_ctx(ctx))
+                write!(f, "[{}; {}]", ty.with_ctx(ctx), len.with_ctx(ctx))?;
+                if let Some(slice_override) = self.slice_override() {
+                    write!(
+                        f,
+                        " {{ [{}]: {} }}",
+                        slice_override.index,
+                        slice_override.value.with_ctx(ctx)
+                    )?;
+                }
+                Ok(())
             }
             TyKind::Slice(ty, _) => {
-                write!(f, "[{}]", ty.with_ctx(ctx))
+                write!(f, "[{}]", ty.with_ctx(ctx))?;
+                if let Some(slice_override) = self.slice_override() {
+                    write!(
+                        f,
+                        " {{ [{}]: {} }}",
+                        slice_override.index,
+                        slice_override.value.with_ctx(ctx)
+                    )?;
+                }
+                Ok(())
             }
             TyKind::TraitType(trait_ref, type_id, generics) => {
                 write!(f, "{}::", trait_ref.with_ctx(ctx))?;

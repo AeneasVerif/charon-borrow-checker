@@ -280,6 +280,11 @@ impl OutlivesPred {
                     VisitWithBinderDepth::new(self).visit(value)
                 }
 
+                fn visit_trait_ref(&mut self, _: &TraitRef) -> ControlFlow<Self::Break> {
+                    // Trait proofs don't contribute to implied outlives.
+                    ControlFlow::Continue(())
+                }
+
                 fn enter_region(&mut self, region: &Region) {
                     if let Some(region) = region.clone().move_from_under_binders(self.binder_depth)
                     {

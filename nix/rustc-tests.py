@@ -297,6 +297,7 @@ def unsupported_build_settings(test_file: TestFile, rev: str) -> bool:
         or test_file.has_revision_magic_comment(rev, "ignore-parallel-frontend")
         or test_file.has_revision_magic_comment(rev, "aux-build")
         or test_file.has_revision_magic_comment(rev, "aux-crate")
+        or test_file.has_revision_magic_comment(rev, "add-minicore")
         or test_file.has_revision_magic_comment(rev, "proc-macro")
         or test_file.has_revision_magic_comment(rev, "rustc-env")
         or has_unsupported_edition(test_file, rev)

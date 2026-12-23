@@ -180,9 +180,11 @@ pub fn boxed(arr: (Box<(Box<(u64,), Global>[{built_in impl MetaSized for (u64,)}
 pub fn f<'_0>(ctx: &'_0 mut [u64])
 {
     let mut _0: (); // return
-    let ctx: &'1 mut [u64]; // arg #1
-    let acc: (&'10 mut [u64], &'11 mut [u64]); // local
-    let mut _3: &'15 mut [u64]; // anonymous local
+    let ctx: &'5 mut [u64]; // arg #1
+    let acc: (&'14 mut [u64], &'15 mut [u64]); // local
+        where acc :< (&'0 mut [u64], &'1 mut [u64]) (modulo loans and bottoms);
+        where acc := (&'2 mut [u64], &'3 mut [u64]) (modulo loans and bottoms);
+    let mut _3: &'19 mut [u64]; // anonymous local
     let _4: usize; // anonymous local
     let mut _5: &'_ mut [u64]; // anonymous local
     let mut _6: &'_ mut u64; // anonymous local
@@ -191,10 +193,11 @@ pub fn f<'_0>(ctx: &'_0 mut [u64])
     _0 = ()
     storage_live(acc)
     storage_live(_3)
-    _3 = &two-phase-mut (*ctx) with_metadata(read ctx.metadata)
-    acc = split_at_mut<'21, u64>[{built_in impl Sized for u64}](move _3, const 0usize)
+    _3 = &'22 two-phase-mut (*ctx) with_metadata(read ctx.metadata)
+    acc = split_at_mut<'27, u64>[{built_in impl Sized for u64}](move _3, const 0usize)
     ↳⚡ unwind_continue
     storage_dead(_3)
+    fake_read(acc)
     storage_live(_4)
     _4 = const 0usize
     storage_live(_5)

@@ -82,12 +82,12 @@ fn addr_of()
     let mut _0: (); // return
     let mut x: u32; // local
     let mut _2: *const u32; // anonymous local
-        where _2 :< *const u32;
+        where _2 :< *const u32 (modulo loans and bottoms);
     let _3: &'1 u32; // anonymous local
     let mut _4: *const u32; // anonymous local
-        where _4 :< *const u32;
+        where _4 :< *const u32 (modulo loans and bottoms);
     let mut _5: *mut u32; // anonymous local
-        where _5 :< *mut u32;
+        where _5 :< *mut u32 (modulo loans and bottoms);
 
     storage_live(_0)
     _0 = ()
@@ -96,7 +96,7 @@ fn addr_of()
     fake_read(x)
     storage_live(_2)
     storage_live(_3)
-    _3 = &x
+    _3 = &'2 x
     _2 = &raw const (*_3)
     storage_dead(_3)
     storage_dead(_2)
@@ -157,15 +157,15 @@ fn ptr_casts()
 {
     let mut _0: (); // return
     let array_ptr: *const [u32; 64usize]; // local
-        where array_ptr :< *const [u32; 64usize];
-        where array_ptr := *const [u32; 64usize];
+        where array_ptr :< *const [u32; 64usize] (modulo loans and bottoms);
+        where array_ptr := *const [u32; 64usize] (modulo loans and bottoms);
     let _2: &'1 [u32; 64usize]; // anonymous local
     let mut _3: *const u32; // anonymous local
     let mut _4: *const [u32; 64usize]; // anonymous local
     let x_5: u8; // local
     let x_6: *const u8; // local
-        where x_6 :< *const u8;
-        where x_6 := *const u8;
+        where x_6 :< *const u8 (modulo loans and bottoms);
+        where x_6 := *const u8 (modulo loans and bottoms);
     let _7: &'3 u8; // anonymous local
     let mut _8: *const u8; // anonymous local
     let mut _9: *const u8; // anonymous local
@@ -184,7 +184,7 @@ fn ptr_casts()
     let mut _22: *const u8; // anonymous local
     let mut _23: &'4 [u32; 64usize]; // anonymous local
     let mut _24: &'5 [u32; 64usize]; // anonymous local
-    let mut _25: &'6 [u32; 64usize]; // anonymous local
+    let mut _25: &'8 [u32; 64usize]; // anonymous local
     let mut _26: [u32; 64usize]; // anonymous local
 
     storage_live(_24)
@@ -192,7 +192,7 @@ fn ptr_casts()
     storage_live(_26)
     _26 = repeat<u32, 64usize>[{built_in impl Sized for u32}, impl_Clone_for_u32](const 0u32)
     ↳⚡ undefined_behavior
-    _25 = &_26
+    _25 = &'9 _26
     _24 = move _25
     storage_live(_0)
     storage_live(_23)
@@ -200,7 +200,7 @@ fn ptr_casts()
     storage_live(array_ptr)
     storage_live(_2)
     _23 = move _24
-    _2 = &(*_23)
+    _2 = &'6 (*_23)
     array_ptr = &raw const (*_2)
     fake_read(array_ptr)
     storage_dead(_2)
@@ -215,7 +215,7 @@ fn ptr_casts()
     fake_read(x_5)
     storage_live(x_6)
     storage_live(_7)
-    _7 = &x_5
+    _7 = &'7 x_5
     x_6 = &raw const (*_7)
     fake_read(x_6)
     storage_dead(_7)
@@ -308,8 +308,8 @@ extern "rust-call" fn call_mut<'_0>(state: &'_0 mut {closure}, args: (u8,))
     storage_live(_0)
     _0 = ()
     storage_live(_3)
-    _3 = &(*state)
-    _0 = call<'2>(move _3, move args)
+    _3 = &'2 (*state)
+    _0 = call<'3>(move _3, move args)
     ↳⚡ storage_dead(_3)
         storage_dead(args)
         storage_dead(state)
@@ -331,8 +331,8 @@ extern "rust-call" fn call_once(_1: {closure}, _2: (u8,))
     storage_live(_0)
     storage_live(_3)
     _0 = ()
-    _3 = &mut _1
-    _0 = call_mut<'3>(move _3, move _2)
+    _3 = &'2 mut _1
+    _0 = call_mut<'4>(move _3, move _2)
     ↳⚡ storage_dead(_3)
         storage_dead(_2)
         storage_dead(_1)

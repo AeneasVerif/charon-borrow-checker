@@ -431,11 +431,3 @@ pub fn self_predicate<'tcx>(tcx: TyCtxt<'tcx>, def_id: DefId) -> PolyTraitRef<'t
     // Copied from the code of `tcx.predicates_of()`.
     Binder::dummy(TraitRef::identity(tcx, def_id))
 }
-
-pub fn inherits_parent_clauses<'tcx>(tcx: TyCtxt<'tcx>, def_id: DefId) -> bool {
-    use DefKind::*;
-    matches!(
-        tcx.def_kind(def_id),
-        AnonConst | AssocConst | AssocFn | AssocTy | Closure | Ctor(..) | Variant
-    )
-}

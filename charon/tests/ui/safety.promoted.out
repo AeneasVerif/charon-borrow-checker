@@ -1007,9 +1007,9 @@ fn unsafe_call_unsafe_dyn_method<'_0>(s: &'_0 (dyn DynTrait + '_0))
     storage_live(_0)
     _0 = ()
     storage_live(_2)
-    _2 = &(*s) with_metadata(read s.metadata)
+    _2 = &'8 (*s) with_metadata(read s.metadata)
     // unsafe
-    _0 = (read (*_2.metadata).method_unsafe_method)<'14>(move _2)
+    _0 = (read (*_2.metadata).method_unsafe_method)<'15>(move _2)
     ↳⚡ storage_dead(s)
         unwind_continue
     storage_dead(_2)
@@ -1080,10 +1080,10 @@ fn unsafe_builtins<'_0>(x: u32, p: *const u32, s: &'_0 [u32], i: usize)
     let s: &'2 [u32]; // arg #3
     let i: usize; // arg #4
     let mut _5: i32; // anonymous local
-        where _5 :< i32;
+        where _5 :< i32 (modulo loans and bottoms);
     let mut _6: u32; // anonymous local
     let mut _7: &'4 u32; // anonymous local
-        where _7 :< &'0 u32;
+        where _7 :< &'0 u32 (modulo loans and bottoms);
     let mut _8: &'5 [u32]; // anonymous local
     let mut _9: usize; // anonymous local
     let mut _10: u32; // anonymous local
@@ -1346,8 +1346,8 @@ fn safe_call_dyn_method<'_0>(s: &'_0 (dyn DynTrait + '_0))
     storage_live(_0)
     _0 = ()
     storage_live(_2)
-    _2 = &(*s) with_metadata(read s.metadata)
-    _0 = (read (*_2.metadata).method_safe_method)<'14>(move _2)
+    _2 = &'8 (*s) with_metadata(read s.metadata)
+    _0 = (read (*_2.metadata).method_safe_method)<'15>(move _2)
     ↳⚡ storage_dead(s)
         unwind_continue
     storage_dead(_2)
@@ -1468,24 +1468,24 @@ unsafe fn safe_call_target_feature_fn_in_closure()
     let mut _2: (); // anonymous local
     let mut _3: &'2 test_crate::safe_call_target_feature_fn_in_closure::{closure}; // anonymous local
     let mut _4: &'3 test_crate::safe_call_target_feature_fn_in_closure::{closure}; // anonymous local
-    let mut _5: &'6 test_crate::safe_call_target_feature_fn_in_closure::{closure}; // anonymous local
+    let mut _5: &'7 test_crate::safe_call_target_feature_fn_in_closure::{closure}; // anonymous local
     let mut _6: test_crate::safe_call_target_feature_fn_in_closure::{closure}; // anonymous local
 
     storage_live(_4)
     storage_live(_5)
     storage_live(_6)
     _6 = test_crate::safe_call_target_feature_fn_in_closure::{closure} {  }
-    _5 = &_6
+    _5 = &'8 _6
     _4 = move _5
     storage_live(_0)
     storage_live(_3)
     _0 = ()
     storage_live(_1)
     _3 = move _4
-    _1 = &(*_3)
+    _1 = &'4 (*_3)
     storage_live(_2)
     _2 = ()
-    _0 = {impl Fn<()> for test_crate::safe_call_target_feature_fn_in_closure::{closure}}::call<'5>(move _1, move _2)
+    _0 = {impl Fn<()> for test_crate::safe_call_target_feature_fn_in_closure::{closure}}::call<'6>(move _1, move _2)
     ↳⚡ storage_dead(_3)
         unwind_continue
     storage_dead(_2)
@@ -1529,24 +1529,24 @@ unsafe fn safe_call_target_feature_fn_in_inline_closure()
     let mut _2: (); // anonymous local
     let mut _3: &'2 test_crate::safe_call_target_feature_fn_in_inline_closure::{closure}; // anonymous local
     let mut _4: &'3 test_crate::safe_call_target_feature_fn_in_inline_closure::{closure}; // anonymous local
-    let mut _5: &'6 test_crate::safe_call_target_feature_fn_in_inline_closure::{closure}; // anonymous local
+    let mut _5: &'7 test_crate::safe_call_target_feature_fn_in_inline_closure::{closure}; // anonymous local
     let mut _6: test_crate::safe_call_target_feature_fn_in_inline_closure::{closure}; // anonymous local
 
     storage_live(_4)
     storage_live(_5)
     storage_live(_6)
     _6 = test_crate::safe_call_target_feature_fn_in_inline_closure::{closure} {  }
-    _5 = &_6
+    _5 = &'8 _6
     _4 = move _5
     storage_live(_0)
     storage_live(_3)
     _0 = ()
     storage_live(_1)
     _3 = move _4
-    _1 = &(*_3)
+    _1 = &'4 (*_3)
     storage_live(_2)
     _2 = ()
-    _0 = {impl Fn<()> for test_crate::safe_call_target_feature_fn_in_inline_closure::{closure}}::call<'5>(move _1, move _2)
+    _0 = {impl Fn<()> for test_crate::safe_call_target_feature_fn_in_inline_closure::{closure}}::call<'6>(move _1, move _2)
     ↳⚡ storage_dead(_3)
         unwind_continue
     storage_dead(_2)

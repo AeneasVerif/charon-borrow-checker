@@ -1,105 +1,77 @@
-<p><div style="text-align: center">
-<img src="static/Charon.jpg"
-     alt="Landscape with Charon crossing the Styx" title="Landscape with Charon crossing the Styx"
-     style=""/>
-<figcaption>
-Patinir, E., 1515-1524, <i>Landscape with Charon crossing the Styx</i> [Oil on wood].
-Museo del Prado, Madrid.
-<a href="https://en.wikipedia.org/wiki/Landscape_with_Charon_Crossing_the_Styx">Source</a>
-</figcaption>
-</div></p>
+# Charon-BC
 
-# Charon
+This is a fork of the [Charon](https://github.com/AeneasVerif/charon) framework,
+extended to include a borrow-checking pass based on the formalism of the
+[Borrow Calculus](https://arxiv.org/abs/2612.35978).
 
-Charon (pronounced "Ka-ron") extracts the complete contents of a Rust crate (and its dependencies) into a JSON file:
+This repo serves as a reference implementation and experimental evaluation for the paper. It is not
+accepting external contributions. We intend to merge this extension into upstream Charon over time.
 
-```json
-{
-  "crate_name": "...",
-  "type_decls": [ ... ],
-  "fun_decls": [ ... ],
-  "global_decls": [ ... ],
-  "trait_decls": [ ... ],
-  "trait_impls": [ ... ],
-}
-```
+The full diff of the changes made to the Charon base can be observed in a PR made for this purpose:
+https://github.com/AeneasVerif/llbc-borrow-checker/pull/3. Here is a breakdown:
 
-The output contains the types, functions and traits of the crate and its dependencies, the
-simplified MIR bodies of functions, source information for each item, and other semantic information described below.
+#### Changes to baseline Charon
 
-We are **open to contributions**! Please contact us so that we can coordinate ourselves, if you are
-willing to contribute. Discussions happen on [Zulip](https://aeneas-verif.zulipchat.com/).
+- We apply a small patch to the rustc toolchain, found in [`./nix/rustc-preserve-borrowck.patch`][file-rustc-preserve-borrowck.patch] and
+  applied in [`./nix/rustc-borrowck.nix`][file-rustc-borrowck.nix], which preserves type annotations, fake borrows and fake
+  reads until a later MIR phase so that our tool can use them. Building with the non-patched
+  toolchain works, but will cause borrow-checking to ignore all user-provided type annotations, and
+  accept some `match`es that rustc rejects.
+- We modify translation in a few places to preserve more type information and fix bugs. See e.g. the
+  diff in [`translate_bodies.rs`][diff-translate_bodies.rs] and `src/transform/`.
+- We add a [`split_merge_edges`][file-split_merge_edges.rs] transformation pass that simplifies the control-flow graph;
+- We add a [`resugar_slice_assignments`][file-resugar_slice_assignments.rs] transformation pass that recognizes a particular pattern to
+  make it easier to borrow-check;
+- We add a [`simplify_operands`][file-simplify_operands.rs] transformation pass that assigns every operand to a temporary
+  variable, in order to be able to trace reorganizations that happen in between the evaluation of
+  two operands.
 
-## Usage
+#### Changes to the representations
 
-Run `charon` inside the crate of interest, much like you would call `cargo build`. It will produce
-a `crate_name.llbc` file.
+- We modify function bodies to be able to record a trace of our borrow-checking inference. For this
+  we add a couple statements and alter e.g. `Rvalue` and `ProjectionElem`. The diff is in `ast`,
+  mostly in [`ast/bodies.rs`][diff-bodies.rs].
+- We modify `Ty` to represent the new types of the formalism: mutable references with promised
+  types, loans, bottom, etc. This includes extensions that are not part of the formalism, namely
+  slice overrides to handle slices/arrays. See [`ast/type_level/types.rs`][diff-types.rs]
+- We change the type of the `drop_glue` method to take `&mut (bottom | self)`.
 
-The `charon-lib` crate can read this file and let you manipulate its contents. Parse the file using
-`serde_json::from_reader::<charon_lib::export::CrateData>(file)`. OCaml bindings are also available
-in the `charon-ml` folder.
+#### The new borrow-checking logic and tests
+- We add a [`typecheck`][module-typecheck] module which contains logic for type- and subtype-checking of function
+  bodies, following the formalism (with custom extensions for things like slices and traits that it
+  doesn't cover).
+- We add a flag `--charon-borrow-check` to the `charon` cli which disables rustc's borrow-checking
+  and runs our own instead.
+- We add a [`transform/add_missing_info/borrow_check.rs`][file-borrow_check.rs] pass that runs when `--charon-borrow-check`
+  is passed, and borrow-checks every function using the formalism's rules restricted to apply to
+  Rust, as described in the paper. This is the heart of this work; see the file for more details.
+- We add a `#[charon::borrow_check(should_pass/fail, does_pass/fail)]` attribute that we use in our
+  tests to record the desired (`should_*`) and current (`does_*`) outcomes of Charon's
+  borrow-checker on this test. Look for `should_fail, does_pass` in the tests for examples of cases
+  where we accept code that we'd like not to.
+- We add a battery of borrow-checker tests, typically uncovered during bugfixing, under [`tests/ui/borrow_check`][tests-borrow_check].
 
-For more detailed usage instructions, see the [manual](https://aeneasverif.github.io/charon/manual/).
+#### Experimental evaluation
 
-## Why Charon?
+We ran an experimental evaluation of Charon-BC on ~4000 test cases from rustc's own test suite. The
+paper describes the overall setup and results. [./docs/borrow-check-evaluation.md](./docs/borrow-check-evaluation.md) describes the
+exact setup and more detailed results, including a breakdown of the "rustc rejects, charon accepts"
+cases. The "rustc accepts, charon rejects" cases are broken down in detail in
+[docs/borrow-check-precision-report.md](./docs/borrow-check-precision-report.md). Finally, a table of the exact per-test results can be found
+in [./docs/borrow-check-evaluation-results.tsv](./docs/borrow-check-evaluation-results.tsv).
 
-The output of Charon looks simple but constructing the relevant information is hard. The purpose of
-Charon is to centralize the efforts of extracting information from rustc internals and turning them
-into a uniform and usable shape. See the [documentation](./docs/what_charon_does_for_you.md) for an overview of what
-Charon has to do today.
+The evaluation can be reproduced on Linux using the
+[./nix/borrow-check-evaluation.py](./nix/borrow-check-evaluation.py) script. See the [reproduction
+instructions](./docs/borrow-check-evaluation.md#running-the-evaluation) for details.
 
-If you're writing a rustc driver, chances are you could use Charon instead. Charon is however geared
-towards semantic analyses; it likely won't help you for syntactic analyses like many lints.
-
-Charon is, in Greek mythology, an old man carrying the souls of the deceased accross the Styx,
-a river separating the world of the living from the world of the dead. In the present context,
-Charon allows us to cross the river of compiler internals to go from the world of Rust programs to
-the world of code analysis and verification.
-
-## Limitations
-
-Charon is beta software. It works quite well for a large number of crates, and the correctness of
-its translation is well-tested.
-That said, it is as of now poorly documented, has a number of open bugs, and a number of
-breaking changes in its API are planned. See the [limitations](./docs/limitations.md) for details.
-
-## Installation & Build
-
-If you use nix, you can directly run `nix run github:AeneasVerif/charon`. Otherwise, read on.
-
-You first need to install [`rustup`](https://www.rust-lang.org/tools/install) and uninstall any
-`rust` or `cargo` package previously installed in your system, e.g. via `brew`, as they sometimes
-conflict with `rustup`.
-
-As Charon is set up with cargo, rustup will automatically download and install the proper packages
-upon building the project. If you only want to build the Rust project (in `./charon`), run `make
-build-charon-rust` in the root directory. The resulting `charon` binary can be found in `bin/charon`,
-from where you can use it.
-
-If you also want to build the ML library (in `./charon-ml`), you will need to
-install OCaml and the proper dependencies.
-
-We suggest you to follow those [instructions](https://ocaml.org/docs/install.html),
-and install OPAM on the way (same instructions).
-
-For Charon-ML, we use **OCaml 4.14.0** (`opam switch create 4.14.0+options`) but any
-recent version will do. In particular, **OCaml 5** works.
-
-The dependencies can be installed with `opam install . --deps-only --with-test`.
-
-You can then run `make build-charon-ml` to build the ML library, or even simply
-`make` to build the whole project (Rust and OCaml). Finally, you can run the
-tests with `make test`.
-
-Alternatively, you can use Nix and do `nix develop` and all dependencies should be made available.
-
-## Documentation
-
-You can access the [Charon manual](https://aeneasverif.github.io/charon/manual/) and the
-[`charon-lib` Rust API documentation](https://aeneasverif.github.io/charon/charon_lib)
-online.
-
-You can also run `make doc` to generate the manual and API documentation locally. The manual is
-generated at `charon/target/doc/manual/index.html`. The API documentation is accessible from
-[`doc-rust.html`](./doc-rust.html) (for the Rust project) and
-[`doc-ml.html`](./doc-ml.html) (for the ML library).
+[file-rustc-preserve-borrowck.patch]: https://github.com/AeneasVerif/llbc-borrow-checker/blob/main/nix/rustc-preserve-borrowck.patch
+[file-rustc-borrowck.nix]: https://github.com/AeneasVerif/llbc-borrow-checker/blob/main/nix/rustc-borrowck.nix
+[diff-translate_bodies.rs]: https://github.com/AeneasVerif/llbc-borrow-checker/pull/3/files#diff-a46c93e258c83b2ef0669bc292ad7a76aacb63fa0683100ef5793ca2dedb5829
+[file-split_merge_edges.rs]: https://github.com/AeneasVerif/llbc-borrow-checker/blob/main/charon/src/transform/control_flow/split_merge_edges.rs
+[file-resugar_slice_assignments.rs]: https://github.com/AeneasVerif/llbc-borrow-checker/blob/main/charon/src/transform/normalize/resugar_slice_assignments.rs
+[file-simplify_operands.rs]: https://github.com/AeneasVerif/llbc-borrow-checker/blob/main/charon/src/transform/normalize/simplify_operands.rs
+[diff-bodies.rs]: https://github.com/AeneasVerif/llbc-borrow-checker/pull/3/files#diff-72ae50378473218ef4d5c8b51b89e144829d3f9d26d72e516ca9f5eca4093c05
+[diff-types.rs]: https://github.com/AeneasVerif/llbc-borrow-checker/pull/3/files#diff-b350360055e25f1a194f573133b7c4eaaf64119b8bc9b9c37b552099a8e95931
+[module-typecheck]: https://github.com/AeneasVerif/llbc-borrow-checker/tree/main/charon/src/typecheck
+[file-borrow_check.rs]: https://github.com/AeneasVerif/llbc-borrow-checker/blob/main/charon/src/transform/add_missing_info/borrow_check.rs
+[tests-borrow_check]: https://github.com/AeneasVerif/llbc-borrow-checker/tree/main/charon/tests/ui/borrow_check

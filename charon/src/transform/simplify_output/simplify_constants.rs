@@ -154,6 +154,7 @@ fn transform_constant_expr(
                     ConstProjectionElem::Index(i) => ProjectionElem::Index {
                         offset: op(i),
                         from_end: false,
+                        symbolic_index: None,
                     },
                     ConstProjectionElem::Subslice { from, to } => ProjectionElem::Subslice {
                         from: op(from),
@@ -216,7 +217,7 @@ fn transform_constant_expr(
                 .collect();
 
             // Build an `Aggregate` rvalue.
-            let tref = val.ty().kind().as_adt().unwrap();
+            let tref = val.ty().as_adt().unwrap();
             let aggregate_kind = AggregateKind::Adt(tref.clone(), *variant, None);
             Rvalue::Aggregate(aggregate_kind, fields)
         }
@@ -236,7 +237,7 @@ fn transform_constant_expr(
         }
         ConstantExprKind::Cast(value, kind) => {
             let value = transform_constant_expr(ctx, value.clone());
-            if let TyKind::Ref(_, pointee, rk) = val.ty().kind() {
+            if let TyKind::Ref(rk, _, pointee, _) = val.ty().kind() {
                 // Cast to the corresponding raw pointer, then reborrow it as a reference.
                 let raw_ty = TyKind::RawPtr(pointee.clone(), *rk).into_ty();
                 let mut kind = kind.clone();
@@ -252,7 +253,7 @@ fn transform_constant_expr(
         }
         ConstantExprKind::VTableRef(tref)
             if let Some(vtable_ref) = tref.vtable_ref(&ctx.ctx.translated)
-                && let TyKind::Ref(_, vtable_ty, _) = val.ty().kind() =>
+                && let TyKind::Ref(_, _, vtable_ty, _) = val.ty().kind() =>
         {
             let inner = GlobalPlace::new_global(vtable_ref.clone(), vtable_ty.clone());
             val.with_contents_mut(|kind, _| *kind = ConstantExprKind::Ref(inner, None));
@@ -278,7 +279,7 @@ fn transform_operand(ctx: &mut UllbcStatementTransformCtx<'_>, op: &mut Operand)
 pub struct Transform;
 impl UllbcPass for Transform {
     fn should_run(&self, options: &crate::options::TranslateOptions) -> bool {
-        !options.raw_consts
+        !options.raw_consts && !options.charon_borrow_check
     }
 
     fn transform_function(&self, ctx: &mut TransformCtx, fun_decl: &mut FunDecl) {
@@ -293,12 +294,12 @@ impl UllbcPass for Transform {
             if assigns_const
                 && let StatementKind::Assign(_, rval) = &mut st.kind
                 && let Rvalue::Use(Operand::Move(tmp), _) = rval
-                && let Some(last) = ctx.statements.last()
+                && let Some(last) = ctx.before_statements.last()
                 && let StatementKind::Assign(last_dest, last_rval) = &last.kind
                 && last_dest == tmp
             {
                 *rval = last_rval.clone();
-                ctx.statements.pop();
+                ctx.before_statements.pop();
             }
         });
         fun_decl.transform_ullbc_terminators(ctx, |ctx, term| {

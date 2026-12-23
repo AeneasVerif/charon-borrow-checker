@@ -57,7 +57,7 @@ pub(crate) struct BindingLevel<'tcx> {
     /// The map from rust const generic variables to translated const generic variable indices.
     pub const_generic_vars_map: HashMap<u32, ConstGenericVarId>,
     /// The map from trait predicates to the translated trait clause indices, and the number of
-    /// bound higher-kinded regions.
+    /// bound higher-ranked regions.
     pub trait_preds: HashMap<hax::GenericPredicateId, (TraitClauseId, usize)>,
     /// RPITIT can cause region names to be reused. To avoid clashes in our output, we rename
     /// duplicate names.

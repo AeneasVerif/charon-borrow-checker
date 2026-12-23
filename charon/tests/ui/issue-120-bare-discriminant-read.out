@@ -48,15 +48,15 @@ where
     _0 = ()
     match (*_1) {
         Option::None => {
+        },
+        _ => {
+            drop[{built_in impl Destruct for T}::drop_glue<'2>] ((*_1) as variant Option::Some)._0
+            ↳⚡ storage_dead(_1)
+                unwind_continue
             storage_dead(_1)
             return
         },
-        _ => {
-        },
     }
-    drop[{built_in impl Destruct for T}::drop_glue<'2>] ((*_1) as variant Option::Some)._0
-    ↳⚡ storage_dead(_1)
-        unwind_continue
     storage_dead(_1)
     return
 }
@@ -73,7 +73,7 @@ where
 
     storage_live(_0)
     storage_live(_2)
-    _2 = &(*opt)
+    _2 = &'3 (*opt)
     _0 = @discriminant((*_2))
     storage_dead(_2)
     storage_dead(opt)
@@ -95,10 +95,10 @@ where
     storage_live(_2)
     storage_live(_3)
     storage_live(_4)
-    _4 = &opt
-    _3 = &(*_4)
-    _2 = discriminant_value<'6, T>[TraitClause0](move _3)
-    ↳⚡ drop[drop_glue<'7, T>[TraitClause0]] opt
+    _4 = &'3 opt
+    _3 = &'4 (*_4)
+    _2 = discriminant_value<'8, T>[TraitClause0](move _3)
+    ↳⚡ drop[drop_glue<'9, T>[TraitClause0]] opt
         ↳⚡ storage_dead(opt)
             unwind_terminate
         storage_dead(opt)
@@ -107,7 +107,7 @@ where
     _0 = move _2 != const 0isize
     storage_dead(_2)
     storage_dead(_4)
-    drop[drop_glue<'8, T>[TraitClause0]] opt
+    drop[drop_glue<'10, T>[TraitClause0]] opt
     ↳⚡ storage_dead(opt)
         unwind_continue
     storage_dead(opt)

@@ -52,18 +52,18 @@ fn main()
 {
     let mut _0: (); // return
     let x: usize; // local
-        where x :< usize;
-        where x := usize;
+        where x :< usize (modulo loans and bottoms);
+        where x := usize (modulo loans and bottoms);
     let y: usize; // local
-        where y :< usize;
-        where y := usize;
+        where y :< usize (modulo loans and bottoms);
+        where y := usize (modulo loans and bottoms);
     let z: usize; // local
     let mut _4: usize; // anonymous local
     let mut _5: usize; // anonymous local
     let mut _6: usize; // anonymous local
     let a: u128; // local
-        where a :< u128;
-        where a := u128;
+        where a :< u128 (modulo loans and bottoms);
+        where a := u128 (modulo loans and bottoms);
     let b: HasBEDiscr; // local
 
     storage_live(_0)

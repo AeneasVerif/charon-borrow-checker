@@ -61,8 +61,8 @@ pub fn index<'_0>(self: &'_0 Wrap, i: usize) -> &'_0 u64
         storage_live(_4);
         _4 = copy i;
         fake_read((*self)._0);
-        _3 = &(*self)._0[copy _4];
-        _0 = &(*_3);
+        _3 = &'5 (*self)._0[copy _4];
+        _0 = &'6 (*_3);
         storage_dead(_4);
         storage_dead(_3);
         return;
@@ -96,9 +96,9 @@ pub fn index_mut<'_0>(self: &'_0 mut Wrap, i: usize) -> &'_0 mut u64
         storage_live(_5);
         _5 = copy i;
         fake_read((*self)._0);
-        _4 = &mut (*self)._0[copy _5];
-        _3 = &mut (*_4);
-        _0 = &mut (*_3);
+        _4 = &'6 mut (*self)._0[copy _5];
+        _3 = &'7 mut (*_4);
+        _0 = &'8 mut (*_3);
         storage_dead(_5);
         storage_dead(_4);
         storage_dead(_3);
@@ -135,8 +135,8 @@ pub fn shr_into_index<'_0>(x: u64, out: &'_0 mut Wrap)
         _6 = move _3 panic.>> const 20i32;
         storage_live(_4);
         storage_live(_5);
-        _5 = &mut (*out);
-        _4 = index_mut<'8>(move _5, const 0usize) -> bb1 (unwind: bb2);
+        _5 = &'5 mut (*out);
+        _4 = index_mut<'9>(move _5, const 0usize) -> bb1 (unwind: bb2);
     }
 
     bb1: {
@@ -177,8 +177,8 @@ pub fn shl_into_index_by_var<'_0>(x: u64, n: u32, out: &'_0 mut Wrap)
         _8 = move _4 panic.<< move _5;
         storage_live(_6);
         storage_live(_7);
-        _7 = &mut (*out);
-        _6 = index_mut<'8>(move _7, const 1usize) -> bb1 (unwind: bb2);
+        _7 = &'5 mut (*out);
+        _6 = index_mut<'9>(move _7, const 1usize) -> bb1 (unwind: bb2);
     }
 
     bb1: {

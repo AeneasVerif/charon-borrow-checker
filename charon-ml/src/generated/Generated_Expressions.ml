@@ -43,11 +43,9 @@ type aggregate_kind =
           [FieldId], if present, indicates this is a union and the aggregate
           writes into that field. Otherwise this is a struct. *)
   | AggregatedArray of ty * constant_expr * trait_ref option
-      (** We don't put this with the ADT cas because this is the only built-in
-          type with aggregates, and it is a primitive type. In particular, it
-          makes sense to treat it differently because it has a variable number
-          of fields. The third field is the proof that the element type is
-          [Sized]; it is absent with [--hide-marker-traits]. *)
+      (** An array aggregate, of length given by the constant. The third field
+          is the proof that the element type is [Sized]; it is absent with
+          [--hide-marker-traits]. *)
   | AggregatedRawPtr of ty * ref_kind
       (** Construct a raw pointer from a pointer value, and its metadata (can be
           unit, if building a thin pointer). The type is the type of the
@@ -76,40 +74,6 @@ and binop =
   | Cmp
       (** [BinOp(Cmp, a, b)] returns [-1u8] if [a < b], [0u8] if [a == b], and
           [1u8] if [a > b]. *)
-
-and borrow_kind =
-  | BShared
-  | BMut
-  | BTwoPhaseMut
-      (** See
-          <https://doc.rust-lang.org/beta/nightly-rustc/rustc_middle/mir/enum.MutBorrowKind.html#variant.TwoPhaseBorrow>
-          and
-          <https://rustc-dev-guide.rust-lang.org/borrow_check/two_phase_borrows.html>
-      *)
-  | BShallow
-      (** Those are typically introduced when using guards in matches, to make
-          sure guards don't change the variant of an enum value while me match
-          over it.
-
-          See
-          <https://doc.rust-lang.org/beta/nightly-rustc/rustc_middle/mir/enum.FakeBorrowKind.html#variant.Shallow>.
-      *)
-  | BUniqueImmutable
-      (** Data must be immutable but not aliasable. In other words you can't
-          mutate the data but you can mutate *through it*, e.g. if it points to
-          a [&mut T]. This is only used in closure captures, e.g.
-          {@rust[
-            let mut z = 3;
-            let x: &mut isize = &mut z;
-            let y = || *x += 5;
-          ]}
-          Here the captured variable can't be [&mut &mut x] since the [x]
-          binding is not mutable, yet we must be able to mutate what it points
-          to.
-
-          See
-          <https://doc.rust-lang.org/beta/nightly-rustc/rustc_middle/mir/enum.MutBorrowKind.html#variant.ClosureCapture>.
-      *)
 
 and local_id = (LocalId.id[@visitors.opaque])
 
@@ -170,7 +134,7 @@ and projection_elem =
 
           We consider such pointers to be like a struct with two fields; this
           represent access to the metadata "field". *)
-  | ProjIndex of operand * bool
+  | ProjIndex of operand * bool * symbolic_val option
       (** MIR imposes that the argument to an index projection be a local
           variable, meaning that even constant indices into arrays are let-bound
           as separate variables. We **eliminate** this variant in a micro-pass
@@ -178,7 +142,11 @@ and projection_elem =
 
           Fields:
           - [offset]
-          - [from_end] *)
+          - [from_end]
+          - [symbolic_index]: Symbolic index used to identify a given projection
+            during borrow-checking. This is recorded here to make
+            borrow-checking deterministic once inference is done. This is of
+            course not reused across loops. [None] before borrow-checking. *)
   | Subslice of operand * operand * bool
       (** Take a subslice of a slice or array. If [from_end] is [true] this is
           [slice[from..slice.len() - to]], otherwise this is [slice[from..to]].
@@ -212,12 +180,20 @@ and projection_elem =
 *)
 and rvalue =
   | Use of operand * with_retag  (** Lifts an operand as an rvalue. *)
-  | RvRef of place * borrow_kind * operand
+  | RvRef of place * region * ty option * region option * borrow_kind * operand
       (** Takes a reference to the given place. The [Operand] refers to the init
           value of the metadata, it is [()] if no metadata
 
           Fields:
           - [place]
+          - [lifetime]
+          - [promised]: For mutable borrows, this records the type that the
+            borrowed place will have once the borrow ends. None for shared
+            borrows.
+          - [shared_for]: For two-phase borrows, this records the lifetime of
+            the initial shared borrow. Once that shared borrow ends, the
+            two-phase borrow transitions to a normal mutable borrow with
+            lifetime [lifetime].
           - [kind]
           - [ptr_metadata] *)
   | RawPtr of place * ref_kind * operand
@@ -230,7 +206,13 @@ and rvalue =
           - [place]
           - [kind]
           - [ptr_metadata] *)
-  | BinaryOp of binop * operand * operand  (** Binary operations. *)
+  | BinaryOp of binop * ty * operand * operand
+      (** Binary operations. The type is the type used for the operation, which
+          may differ from the inputs because of lifetimes: two types like
+          [*mut &'a mut u32] and [*mut &'b mut u32] may be compared if they
+          admit a common supertype; the recorded type is that common supertype.
+          For shifts, the types may differ, so this records the lhs type which
+          is also the output type. *)
   | UnaryOp of unop * operand  (** Unary operation (e.g. not, neg) *)
   | NullaryOp of nullop  (** An operation with no inputs. *)
   | Discriminant of place
@@ -252,12 +234,7 @@ and rvalue =
           ]}
           Because we may want to plug our translation mechanism at various
           places, we need to take both into accounts in the translation and in
-          our semantics. Aggregate value initialization is easy, you might want
-          to have a look at expansion of [Bottom] values for explanations about
-          the other case.
-
-          Remark: in case of closures, the aggregated value groups the closure
-          id together with its state. *)
+          our semantics. *)
   | Repeat of operand * constant_expr * trait_ref * trait_ref option
       (** [Repeat(x, n)] creates an array containing [n] copies of [x].
 

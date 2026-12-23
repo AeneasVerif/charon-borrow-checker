@@ -203,7 +203,7 @@ impl HasSafety for Rvalue {
             Rvalue::Discriminant(place) => place.read_safety(krate),
             Rvalue::UnaryOp(unop, op) => unop.safety(krate).or_else(|| op.safety(krate)),
             Rvalue::Use(op, _) | Rvalue::Repeat { operand: op, .. } => op.safety(krate),
-            Rvalue::BinaryOp(binop, op1, op2) => binop
+            Rvalue::BinaryOp(binop, _, op1, op2) => binop
                 .safety(krate)
                 .or_else(|| op1.safety(krate).or_else(|| op2.safety(krate))),
             Rvalue::Aggregate(_, ops) => ops.safety(krate),
@@ -315,7 +315,12 @@ impl HasSafety for BorrowckStatement {
     fn safety(&self, krate: &TranslatedCrate) -> Safety {
         match self {
             BorrowckStatement::FakeRead(place) => place.read_safety(krate),
-            BorrowckStatement::SetType(..) | BorrowckStatement::SetOutlives(..) => Safety::Safe,
+            BorrowckStatement::SetPlaceSubtype(..)
+            | BorrowckStatement::CheckType(..)
+            | BorrowckStatement::CheckOutlives(..)
+            | BorrowckStatement::LifetimeStart(_)
+            | BorrowckStatement::LifetimeEnd(_)
+            | BorrowckStatement::SetOutlives(..) => Safety::Safe,
         }
     }
 }

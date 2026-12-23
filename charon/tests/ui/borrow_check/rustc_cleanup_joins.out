@@ -1,0 +1,829 @@
+# Final LLBC before serialization:
+
+// Full name: core::option::Option
+#[lang_item(Option)]
+#[diagnostic_item("Option")]
+pub enum Option<T> {
+  None,
+  Some { _0: T },
+}
+
+// Full name: core::panicking::AssertKind
+pub enum AssertKind {
+  Eq,
+  Ne,
+  Match,
+}
+
+struct () {}
+
+struct (_, _)<A, B> {
+  _0: A,
+  _1: B,
+}
+
+fn test_crate::two_assertions::{promoted_const}() -> &'static u32
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'static u32 (modulo loans and bottoms);
+    let mut _1: u32; // anonymous local
+    let mut _2: &'0 u32; // anonymous local
+
+    lifetime_start('1)
+    set '1: 'static
+    storage_live(_0)
+    check _0 :< &'1 u32 (modulo loans and bottoms)
+    storage_live(_1)
+    _1 = const 0u32
+    check _1 := u32
+    storage_live(_2)
+    lifetime_start('2)
+    _2 = &'2 _1
+    check _1 := shared_loan '2 u32
+    check _2 := &'2 u32
+    lifetime_start('0)
+    lifetime_start('3)
+    set '3: 'static
+    set '2: '3
+    _0 = noretag move _2
+    check _2 := ∅
+    check _0 := &'2 u32
+    check _0 :< &'3 u32 (modulo loans and bottoms)
+    storage_dead(_2)
+    lifetime_start('4)
+    set '4: 'static
+    set _0 :< &'static u32
+    check _0 :< &'4 u32 (modulo loans and bottoms)
+    return
+}
+
+const test_crate::two_assertions::{promoted_const}: &'static u32 = test_crate::two_assertions::{promoted_const}()
+
+fn test_crate::two_assertions::{promoted_const#1}() -> &'static u32
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'static u32 (modulo loans and bottoms);
+    let mut _1: u32; // anonymous local
+    let mut _2: &'0 u32; // anonymous local
+
+    lifetime_start('1)
+    set '1: 'static
+    storage_live(_0)
+    check _0 :< &'1 u32 (modulo loans and bottoms)
+    storage_live(_1)
+    _1 = const 0u32
+    check _1 := u32
+    storage_live(_2)
+    lifetime_start('2)
+    _2 = &'2 _1
+    check _1 := shared_loan '2 u32
+    check _2 := &'2 u32
+    lifetime_start('0)
+    lifetime_start('3)
+    set '3: 'static
+    set '2: '3
+    _0 = noretag move _2
+    check _2 := ∅
+    check _0 := &'2 u32
+    check _0 :< &'3 u32 (modulo loans and bottoms)
+    storage_dead(_2)
+    lifetime_start('4)
+    set '4: 'static
+    set _0 :< &'static u32
+    check _0 :< &'4 u32 (modulo loans and bottoms)
+    return
+}
+
+const test_crate::two_assertions::{promoted_const#1}: &'static u32 = test_crate::two_assertions::{promoted_const#1}()
+
+// Full name: test_crate::two_assertions
+pub fn two_assertions(x: u32)
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let x: u32; // arg #1
+        where x :< u32 (modulo loans and bottoms);
+    let _2: (); // anonymous local
+    let mut _3: (&'0 u32, &'1 u32); // anonymous local
+    let mut _4: &'2 u32; // anonymous local
+    let mut _5: &'3 u32; // anonymous local
+    let left_val_6: &'4 u32; // local
+    let right_val_7: &'5 u32; // local
+    let mut _8: bool; // anonymous local
+    let mut _9: u32; // anonymous local
+    let mut _10: u32; // anonymous local
+    let kind_11: AssertKind; // local
+    let mut _12: AssertKind; // anonymous local
+    let mut _13: &'6 u32; // anonymous local
+    let _14: &'7 u32; // anonymous local
+    let mut _15: &'8 u32; // anonymous local
+    let _16: &'9 u32; // anonymous local
+    let mut _17: Option<Arguments<'10>>; // anonymous local
+    let _18: (); // anonymous local
+    let mut _19: (&'11 u32, &'12 u32); // anonymous local
+    let mut _20: &'13 u32; // anonymous local
+    let mut _21: &'14 u32; // anonymous local
+    let left_val_22: &'15 u32; // local
+    let right_val_23: &'16 u32; // local
+    let mut _24: bool; // anonymous local
+    let mut _25: u32; // anonymous local
+    let mut _26: u32; // anonymous local
+    let kind_27: AssertKind; // local
+    let mut _28: AssertKind; // anonymous local
+    let mut _29: &'17 u32; // anonymous local
+    let _30: &'18 u32; // anonymous local
+    let mut _31: &'19 u32; // anonymous local
+    let _32: &'20 u32; // anonymous local
+    let mut _33: Option<Arguments<'21>>; // anonymous local
+    let mut _34: &'22 u32; // anonymous local
+    let mut _35: &'23 u32; // anonymous local
+    let mut _36: (); // anonymous local
+    let mut _37: &'2 u32; // anonymous local
+    let mut _38: &'3 u32; // anonymous local
+    let mut _39: &'2 u32; // anonymous local
+    let mut _40: &'3 u32; // anonymous local
+    let mut _41: (&'0 u32, &'1 u32); // anonymous local
+    let mut _42: u32; // anonymous local
+    let mut _43: u32; // anonymous local
+    let mut _44: bool; // anonymous local
+    let mut _45: &'13 u32; // anonymous local
+    let mut _46: &'14 u32; // anonymous local
+    let mut _47: &'13 u32; // anonymous local
+    let mut _48: &'14 u32; // anonymous local
+    let mut _49: (&'11 u32, &'12 u32); // anonymous local
+    let mut _50: u32; // anonymous local
+    let mut _51: u32; // anonymous local
+    let mut _52: bool; // anonymous local
+    let mut _53: AssertKind; // anonymous local
+    let mut _54: &'7 u32; // anonymous local
+    let mut _55: &'6 u32; // anonymous local
+    let mut _56: &'9 u32; // anonymous local
+    let mut _57: &'8 u32; // anonymous local
+    let mut _58: Option<Arguments<'10>>; // anonymous local
+    let mut _59: AssertKind; // anonymous local
+    let mut _60: &'18 u32; // anonymous local
+    let mut _61: &'17 u32; // anonymous local
+    let mut _62: &'20 u32; // anonymous local
+    let mut _63: &'19 u32; // anonymous local
+    let mut _64: Option<Arguments<'21>>; // anonymous local
+    let mut _65: bool; // anonymous local
+    let mut _66: bool; // anonymous local
+
+    check x := u32
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_34)
+    storage_live(_35)
+    storage_live(_36)
+    _36 = ()
+    check _36 := ()
+    _0 = noretag move _36
+    check _36 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_36)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_37)
+    lifetime_start('24)
+    _37 = &'24 x
+    check x := shared_loan '24 u32
+    check x :< u32 (modulo loans and bottoms)
+    check _37 := &'24 u32
+    lifetime_start('2)
+    _4 = noretag move _37
+    check _37 := ∅
+    check _4 := &'24 u32
+    storage_dead(_37)
+    storage_live(_5)
+    _35 = const test_crate::two_assertions::{promoted_const#1}
+    check _35 := &'static u32
+    storage_live(_38)
+    lifetime_start('23)
+    lifetime_start('25)
+    _38 = &'25 (*_35)
+    check _38 := &'25 u32
+    lifetime_start('3)
+    _5 = noretag move _38
+    check _38 := ∅
+    check _5 := &'25 u32
+    storage_dead(_38)
+    storage_live(_39)
+    lifetime_start('2)
+    _39 = noretag move _4
+    check _4 := ∅
+    check _39 := &'24 u32
+    storage_live(_40)
+    lifetime_start('3)
+    _40 = noretag move _5
+    check _5 := ∅
+    check _40 := &'25 u32
+    storage_live(_41)
+    lifetime_start('26)
+    lifetime_start('27)
+    lifetime_start('2)
+    lifetime_start('3)
+    set '24: '26
+    set '25: '27
+    _41 = (move _39, move _40)
+    check _39 := ∅
+    check _40 := ∅
+    check _41 := (&'24 u32, &'25 u32)
+    storage_dead(_39)
+    storage_dead(_40)
+    lifetime_start('0)
+    lifetime_start('1)
+    _3 = noretag move _41
+    check _41 := ∅
+    check _3 := (&'24 u32, &'25 u32)
+    storage_dead(_41)
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_live(left_val_6)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('28)
+    lifetime_start('29)
+    lifetime_start('30)
+    set '29: '30
+    set '30: '29
+    set '24: '30
+    left_val_6 = copy _3._0
+    check left_val_6 := &'24 u32
+    storage_live(right_val_7)
+    lifetime_start('0)
+    lifetime_start('1)
+    lifetime_start('31)
+    lifetime_start('32)
+    lifetime_start('33)
+    set '32: '33
+    set '33: '32
+    set '25: '33
+    right_val_7 = copy _3._1
+    check right_val_7 := &'25 u32
+    storage_live(_8)
+    storage_live(_9)
+    lifetime_start('4)
+    _9 = copy (*left_val_6)
+    check _9 := u32
+    storage_live(_10)
+    lifetime_start('5)
+    _10 = copy (*right_val_7)
+    check _10 := u32
+    storage_live(_42)
+    _42 = noretag move _9
+    check _9 := ∅
+    check _42 := u32
+    storage_live(_43)
+    _43 = noretag move _10
+    check _10 := ∅
+    check _43 := u32
+    storage_live(_44)
+    _44 = move _42 == move _43
+    check _42 := ∅
+    check _43 := ∅
+    check _44 := bool
+    storage_dead(_42)
+    storage_dead(_43)
+    _8 = noretag move _44
+    check _44 := ∅
+    check _8 := bool
+    storage_dead(_44)
+    storage_live(_65)
+    _65 = noretag move _8
+    check _8 := ∅
+    check _65 := bool
+    if move _65 {
+    } else {
+        check _65 := ∅
+        check _0 := ()
+        check x := shared_loan '24 u32
+        check _2 := ∅
+        check _3 := (&'24 u32, &'25 u32)
+        check left_val_6 := &'24 u32
+        check right_val_7 := &'25 u32
+        check _8 := ∅
+        check _9 := ∅
+        check _10 := ∅
+        check _34 := ∅
+        check _35 := &'static u32
+        check '24: '26
+        check '25: '27
+        storage_dead(_65)
+        check _0 := ()
+        check x := shared_loan '24 u32
+        check _2 := ∅
+        check _3 := (&'24 u32, &'25 u32)
+        check left_val_6 := &'24 u32
+        check right_val_7 := &'25 u32
+        check _8 := ∅
+        check _9 := ∅
+        check _10 := ∅
+        check _34 := ∅
+        check _35 := &'static u32
+        check '24: '26
+        check '25: '27
+        storage_dead(_10)
+        storage_dead(_9)
+        storage_live(kind_11)
+        storage_live(_53)
+        _53 = AssertKind::Eq {  }
+        check _53 := AssertKind::Eq { .. }
+        kind_11 = noretag move _53
+        check _53 := ∅
+        check kind_11 := AssertKind::Eq { .. }
+        storage_dead(_53)
+        fake_read(kind_11)
+        storage_live(_12)
+        _12 = move kind_11
+        check kind_11 := ∅
+        check _12 := AssertKind::Eq { .. }
+        storage_live(_13)
+        storage_live(_14)
+        storage_live(_54)
+        lifetime_start('4)
+        lifetime_start('49)
+        set '24: '49
+        _54 = &'49 (*left_val_6)
+        check _54 := &'49 u32
+        lifetime_start('7)
+        _14 = noretag move _54
+        check _54 := ∅
+        check _14 := &'49 u32
+        storage_dead(_54)
+        storage_live(_55)
+        lifetime_start('7)
+        lifetime_start('50)
+        set '49: '50
+        _55 = &'50 (*_14)
+        check _55 := &'50 u32
+        lifetime_start('6)
+        _13 = noretag move _55
+        check _55 := ∅
+        check _13 := &'50 u32
+        storage_dead(_55)
+        storage_live(_15)
+        storage_live(_16)
+        storage_live(_56)
+        lifetime_start('5)
+        lifetime_start('51)
+        set '25: '51
+        _56 = &'51 (*right_val_7)
+        check _56 := &'51 u32
+        lifetime_start('9)
+        _16 = noretag move _56
+        check _56 := ∅
+        check _16 := &'51 u32
+        storage_dead(_56)
+        storage_live(_57)
+        lifetime_start('9)
+        lifetime_start('52)
+        set '51: '52
+        _57 = &'52 (*_16)
+        check _57 := &'52 u32
+        lifetime_start('8)
+        _15 = noretag move _57
+        check _57 := ∅
+        check _15 := &'52 u32
+        storage_dead(_57)
+        storage_live(_17)
+        storage_live(_58)
+        lifetime_start('53)
+        _58 = Option::None {  }
+        check _58 := Option<Arguments<'53>>::None { .. }
+        lifetime_start('10)
+        _17 = noretag move _58
+        check _58 := ∅
+        check _17 := Option<Arguments<'53>>::None { .. }
+        storage_dead(_58)
+        panic(core::panicking::assert_failed)
+        ↳⚡ check _0 := ()
+            check x := shared_loan '24 u32
+            check _2 := ∅
+            check _3 := (&'24 u32, &'25 u32)
+            check left_val_6 := &'24 u32
+            check right_val_7 := &'25 u32
+            check _8 := ∅
+            check kind_11 := ∅
+            check _12 := AssertKind::Eq { .. }
+            check _13 := &'50 u32
+            check _14 := &'49 u32
+            check _15 := &'52 u32
+            check _16 := &'51 u32
+            check _17 := Option<Arguments<'53>>::None { .. }
+            check _34 := ∅
+            check _35 := &'static u32
+            check '24: '26
+            check '24: '49
+            check '25: '27
+            check '25: '51
+            check '49: '50
+            check '51: '52
+            storage_dead(_35)
+            storage_dead(_34)
+            storage_dead(_33)
+            storage_dead(_32)
+            storage_dead(_31)
+            storage_dead(_30)
+            storage_dead(_29)
+            storage_dead(_28)
+            storage_dead(kind_27)
+            storage_dead(_17)
+            storage_dead(_16)
+            storage_dead(_15)
+            storage_dead(_14)
+            storage_dead(_13)
+            storage_dead(_12)
+            storage_dead(kind_11)
+            lifetime_end('24)
+            lifetime_end('26)
+            set x :< u32
+            check x :< u32 (modulo loans and bottoms)
+            set _3 :< (⊥, &'25 u32)
+            set left_val_6 :< ⊥
+            storage_dead(x)
+            storage_dead(_8)
+            storage_dead(right_val_7)
+            storage_dead(left_val_6)
+            storage_dead(_3)
+            storage_dead(_2)
+            storage_dead(_0)
+            unwind_continue
+    }
+    check _65 := ∅
+    check _0 := ()
+    check x := shared_loan '24 u32
+    check _2 := ∅
+    check _3 := (&'24 u32, &'25 u32)
+    check left_val_6 := &'24 u32
+    check right_val_7 := &'25 u32
+    check _8 := ∅
+    check _9 := ∅
+    check _10 := ∅
+    check _34 := ∅
+    check _35 := &'static u32
+    check '24: '26
+    check '25: '27
+    storage_dead(_65)
+    check _0 := ()
+    check x := shared_loan '24 u32
+    check _2 := ∅
+    check _3 := (&'24 u32, &'25 u32)
+    check left_val_6 := &'24 u32
+    check right_val_7 := &'25 u32
+    check _8 := ∅
+    check _9 := ∅
+    check _10 := ∅
+    check _34 := ∅
+    check _35 := &'static u32
+    check '24: '26
+    check '25: '27
+    storage_dead(_10)
+    storage_dead(_9)
+    _2 = const ()
+    check _2 := ()
+    storage_dead(_8)
+    storage_dead(right_val_7)
+    storage_dead(left_val_6)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_live(_18)
+    storage_live(_19)
+    storage_live(_20)
+    storage_live(_45)
+    lifetime_start('34)
+    set '24: '34
+    _45 = &'34 x
+    check _45 := &'34 u32
+    lifetime_start('13)
+    _20 = noretag move _45
+    check _45 := ∅
+    check _20 := &'34 u32
+    storage_dead(_45)
+    storage_live(_21)
+    _34 = const test_crate::two_assertions::{promoted_const}
+    check _34 := &'static u32
+    storage_live(_46)
+    lifetime_start('22)
+    lifetime_start('35)
+    _46 = &'35 (*_34)
+    check _46 := &'35 u32
+    lifetime_start('14)
+    _21 = noretag move _46
+    check _46 := ∅
+    check _21 := &'35 u32
+    storage_dead(_46)
+    storage_live(_47)
+    lifetime_start('13)
+    _47 = noretag move _20
+    check _20 := ∅
+    check _47 := &'34 u32
+    storage_live(_48)
+    lifetime_start('14)
+    _48 = noretag move _21
+    check _21 := ∅
+    check _48 := &'35 u32
+    storage_live(_49)
+    lifetime_start('36)
+    lifetime_start('37)
+    lifetime_start('13)
+    lifetime_start('14)
+    set '34: '36
+    set '35: '37
+    _49 = (move _47, move _48)
+    check _47 := ∅
+    check _48 := ∅
+    check _49 := (&'34 u32, &'35 u32)
+    storage_dead(_47)
+    storage_dead(_48)
+    lifetime_start('11)
+    lifetime_start('12)
+    _19 = noretag move _49
+    check _49 := ∅
+    check _19 := (&'34 u32, &'35 u32)
+    storage_dead(_49)
+    storage_dead(_21)
+    storage_dead(_20)
+    storage_live(left_val_22)
+    lifetime_start('11)
+    lifetime_start('12)
+    lifetime_start('38)
+    lifetime_start('39)
+    lifetime_start('40)
+    set '39: '40
+    set '40: '39
+    set '34: '40
+    left_val_22 = copy _19._0
+    check left_val_22 := &'34 u32
+    storage_live(right_val_23)
+    lifetime_start('11)
+    lifetime_start('12)
+    lifetime_start('41)
+    lifetime_start('42)
+    lifetime_start('43)
+    set '42: '43
+    set '43: '42
+    set '35: '43
+    right_val_23 = copy _19._1
+    check right_val_23 := &'35 u32
+    storage_live(_24)
+    storage_live(_25)
+    lifetime_start('15)
+    _25 = copy (*left_val_22)
+    check _25 := u32
+    storage_live(_26)
+    lifetime_start('16)
+    _26 = copy (*right_val_23)
+    check _26 := u32
+    storage_live(_50)
+    _50 = noretag move _25
+    check _25 := ∅
+    check _50 := u32
+    storage_live(_51)
+    _51 = noretag move _26
+    check _26 := ∅
+    check _51 := u32
+    storage_live(_52)
+    _52 = move _50 == move _51
+    check _50 := ∅
+    check _51 := ∅
+    check _52 := bool
+    storage_dead(_50)
+    storage_dead(_51)
+    _24 = noretag move _52
+    check _52 := ∅
+    check _24 := bool
+    storage_dead(_52)
+    storage_live(_66)
+    _66 = noretag move _24
+    check _24 := ∅
+    check _66 := bool
+    if move _66 {
+    } else {
+        check _66 := ∅
+        check _0 := ()
+        check x := shared_loan '24 u32
+        check _18 := ∅
+        check _19 := (&'34 u32, &'35 u32)
+        check left_val_22 := &'34 u32
+        check right_val_23 := &'35 u32
+        check _24 := ∅
+        check _25 := ∅
+        check _26 := ∅
+        check _34 := &'static u32
+        check _35 := &'static u32
+        check '24: '34
+        check '34: '36
+        check '35: '37
+        storage_dead(_66)
+        check _0 := ()
+        check x := shared_loan '24 u32
+        check _18 := ∅
+        check _19 := (&'34 u32, &'35 u32)
+        check left_val_22 := &'34 u32
+        check right_val_23 := &'35 u32
+        check _24 := ∅
+        check _25 := ∅
+        check _26 := ∅
+        check _34 := &'static u32
+        check _35 := &'static u32
+        check '24: '34
+        check '34: '36
+        check '35: '37
+        storage_dead(_26)
+        storage_dead(_25)
+        storage_live(kind_27)
+        storage_live(_59)
+        _59 = AssertKind::Eq {  }
+        check _59 := AssertKind::Eq { .. }
+        kind_27 = noretag move _59
+        check _59 := ∅
+        check kind_27 := AssertKind::Eq { .. }
+        storage_dead(_59)
+        fake_read(kind_27)
+        storage_live(_28)
+        _28 = move kind_27
+        check kind_27 := ∅
+        check _28 := AssertKind::Eq { .. }
+        storage_live(_29)
+        storage_live(_30)
+        storage_live(_60)
+        lifetime_start('15)
+        lifetime_start('44)
+        set '34: '44
+        _60 = &'44 (*left_val_22)
+        check _60 := &'44 u32
+        lifetime_start('18)
+        _30 = noretag move _60
+        check _60 := ∅
+        check _30 := &'44 u32
+        storage_dead(_60)
+        storage_live(_61)
+        lifetime_start('18)
+        lifetime_start('45)
+        set '44: '45
+        _61 = &'45 (*_30)
+        check _61 := &'45 u32
+        lifetime_start('17)
+        _29 = noretag move _61
+        check _61 := ∅
+        check _29 := &'45 u32
+        storage_dead(_61)
+        storage_live(_31)
+        storage_live(_32)
+        storage_live(_62)
+        lifetime_start('16)
+        lifetime_start('46)
+        set '35: '46
+        _62 = &'46 (*right_val_23)
+        check _62 := &'46 u32
+        lifetime_start('20)
+        _32 = noretag move _62
+        check _62 := ∅
+        check _32 := &'46 u32
+        storage_dead(_62)
+        storage_live(_63)
+        lifetime_start('20)
+        lifetime_start('47)
+        set '46: '47
+        _63 = &'47 (*_32)
+        check _63 := &'47 u32
+        lifetime_start('19)
+        _31 = noretag move _63
+        check _63 := ∅
+        check _31 := &'47 u32
+        storage_dead(_63)
+        storage_live(_33)
+        storage_live(_64)
+        lifetime_start('48)
+        _64 = Option::None {  }
+        check _64 := Option<Arguments<'48>>::None { .. }
+        lifetime_start('21)
+        _33 = noretag move _64
+        check _64 := ∅
+        check _33 := Option<Arguments<'48>>::None { .. }
+        storage_dead(_64)
+        panic(core::panicking::assert_failed)
+        ↳⚡ check _0 := ()
+            check x := shared_loan '24 u32
+            check _18 := ∅
+            check _19 := (&'34 u32, &'35 u32)
+            check left_val_22 := &'34 u32
+            check right_val_23 := &'35 u32
+            check _24 := ∅
+            check kind_27 := ∅
+            check _28 := AssertKind::Eq { .. }
+            check _29 := &'45 u32
+            check _30 := &'44 u32
+            check _31 := &'47 u32
+            check _32 := &'46 u32
+            check _33 := Option<Arguments<'48>>::None { .. }
+            check _34 := &'static u32
+            check _35 := &'static u32
+            check '24: '34
+            check '34: '36
+            check '34: '44
+            check '35: '37
+            check '35: '46
+            check '44: '45
+            check '46: '47
+            storage_dead(_35)
+            storage_dead(_34)
+            storage_dead(_33)
+            storage_dead(_32)
+            storage_dead(_31)
+            storage_dead(_30)
+            storage_dead(_29)
+            storage_dead(_28)
+            storage_dead(kind_27)
+            storage_dead(_17)
+            storage_dead(_16)
+            storage_dead(_15)
+            storage_dead(_14)
+            storage_dead(_13)
+            storage_dead(_12)
+            storage_dead(kind_11)
+            lifetime_end('24)
+            lifetime_end('34)
+            lifetime_end('36)
+            set x :< u32
+            check x :< u32 (modulo loans and bottoms)
+            set _19 :< (⊥, &'35 u32)
+            set left_val_22 :< ⊥
+            storage_dead(x)
+            storage_dead(_24)
+            storage_dead(right_val_23)
+            storage_dead(left_val_22)
+            storage_dead(_19)
+            storage_dead(_18)
+            storage_dead(_0)
+            unwind_continue
+    }
+    check _66 := ∅
+    check _0 := ()
+    check x := shared_loan '24 u32
+    check _18 := ∅
+    check _19 := (&'34 u32, &'35 u32)
+    check left_val_22 := &'34 u32
+    check right_val_23 := &'35 u32
+    check _24 := ∅
+    check _25 := ∅
+    check _26 := ∅
+    check _34 := &'static u32
+    check _35 := &'static u32
+    check '24: '34
+    check '34: '36
+    check '35: '37
+    storage_dead(_66)
+    check _0 := ()
+    check x := shared_loan '24 u32
+    check _18 := ∅
+    check _19 := (&'34 u32, &'35 u32)
+    check left_val_22 := &'34 u32
+    check right_val_23 := &'35 u32
+    check _24 := ∅
+    check _25 := ∅
+    check _26 := ∅
+    check _34 := &'static u32
+    check _35 := &'static u32
+    check '24: '34
+    check '34: '36
+    check '35: '37
+    storage_dead(_26)
+    storage_dead(_25)
+    _18 = const ()
+    check _18 := ()
+    storage_dead(_24)
+    storage_dead(right_val_23)
+    storage_dead(left_val_22)
+    storage_dead(_19)
+    storage_dead(_18)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_35)
+    storage_dead(_34)
+    storage_dead(_33)
+    storage_dead(_32)
+    storage_dead(_31)
+    storage_dead(_30)
+    storage_dead(_29)
+    storage_dead(_28)
+    storage_dead(kind_27)
+    storage_dead(_17)
+    storage_dead(_16)
+    storage_dead(_15)
+    storage_dead(_14)
+    storage_dead(_13)
+    storage_dead(_12)
+    storage_dead(kind_11)
+    lifetime_end('24)
+    set x :< u32
+    check x :< u32 (modulo loans and bottoms)
+    storage_dead(x)
+    return
+}
+
+
+

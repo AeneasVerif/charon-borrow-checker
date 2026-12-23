@@ -145,20 +145,20 @@ fn main()
     let mut _12: &'8 (); // anonymous local
     let mut _13: &'9 u32; // anonymous local
     let mut _14: &'10 u32; // anonymous local
-    let mut _15: &'11 (); // anonymous local
-    let mut _16: &'12 (); // anonymous local
-    let mut _17: &'16 u32; // anonymous local
+    let mut _15: &'13 (); // anonymous local
+    let mut _16: &'15 (); // anonymous local
+    let mut _17: &'21 u32; // anonymous local
     let mut _18: u32; // anonymous local
-    let mut _19: &'17 (); // anonymous local
+    let mut _19: &'23 (); // anonymous local
     let mut _20: (); // anonymous local
-    let mut _21: &'18 (); // anonymous local
+    let mut _21: &'25 (); // anonymous local
     let mut _22: (); // anonymous local
 
     storage_live(_14)
     storage_live(_17)
     storage_live(_18)
     _18 = const 1u32
-    _17 = &_18
+    _17 = &'22 _18
     _14 = move _17
     storage_live(_0)
     storage_live(_11)
@@ -171,8 +171,8 @@ fn main()
     storage_live(_3)
     storage_live(_4)
     _13 = move _14
-    _4 = &(*_13)
-    _3 = &(*_4)
+    _4 = &'11 (*_13)
+    _3 = &'12 (*_4)
     _1 = method1(move _2, move _3)
     ↳⚡ storage_dead(_13)
         storage_dead(_12)
@@ -196,26 +196,26 @@ fn main()
     // Not allowed to use the more precise signature.
     // let _ = ().method2(String::new());
     _22 = ()
-    _21 = &_22
+    _21 = &'26 _22
     _16 = move _21
     storage_live(_15)
     storage_live(_19)
     storage_live(_20)
     _20 = ()
-    _19 = &_20
+    _19 = &'24 _20
     _15 = move _19
     storage_dead(_6)
     storage_dead(_5)
     storage_live(_7)
     storage_live(_8)
     _12 = move _15
-    _8 = &(*_12)
+    _8 = &'14 (*_12)
     storage_live(_9)
     storage_live(_10)
     _11 = move _16
-    _10 = &(*_11)
-    _9 = &(*_10)
-    _7 = compare<'14>(move _8, move _9)
+    _10 = &'16 (*_11)
+    _9 = &'17 (*_10)
+    _7 = compare<'19>(move _8, move _9)
     ↳⚡ storage_dead(_13)
         storage_dead(_12)
         storage_dead(_11)
@@ -279,8 +279,8 @@ fn call_foo<'e>(x: &'e ()) -> &'e ()
     let mut _4: &'5 (); // anonymous local
     let _5: &'6 (); // anonymous local
     let mut _6: &'7 (); // anonymous local
-    let mut _7: &'8 (); // anonymous local
-    let mut _8: &'17 (); // anonymous local
+    let mut _7: &'9 (); // anonymous local
+    let mut _8: &'21 (); // anonymous local
     let mut _9: (); // anonymous local
 
     storage_live(_7)
@@ -288,23 +288,23 @@ fn call_foo<'e>(x: &'e ()) -> &'e ()
     storage_live(_9)
     // Calls have erased lifetimes so we can't notice the discrepancy if there is one.
     _9 = ()
-    _8 = &_9
+    _8 = &'22 _9
     _7 = move _8
     storage_live(_0)
     storage_live(_6)
     storage_live(_2)
     storage_live(_3)
-    _3 = &(*x)
+    _3 = &'8 (*x)
     storage_live(_4)
     storage_live(_5)
     _6 = move _7
-    _5 = &(*_6)
-    _4 = &(*_5)
-    _2 = foo<'15, '16>(move _3, move _4)
+    _5 = &'10 (*_6)
+    _4 = &'11 (*_5)
+    _2 = foo<'18, '19>(move _3, move _4)
     ↳⚡ storage_dead(_6)
         storage_dead(x)
         unwind_continue
-    _0 = &(*_2)
+    _0 = &'20 (*_2)
     storage_dead(_4)
     storage_dead(_3)
     storage_dead(_5)

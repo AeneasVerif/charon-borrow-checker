@@ -1,0 +1,15 @@
+warning: `--exclude` makes `--charon-borrow-check` unsound: missing declarations cannot participate in typechecking; use `--opaque` instead
+
+error: borrow checking unexpectedly failed: Missing(Fun(4))
+  --> tests/ui/borrow_check/issue_84366.rs:37:1
+   |
+37 | / fn main() {
+38 | |     let d;
+39 | |     {
+40 | |         let x = "Hello World".to_string();
+...  |
+43 | |     println!("{}", d);
+44 | | }
+   | |_^
+
+ERROR Charon failed to translate this code (1 errors)

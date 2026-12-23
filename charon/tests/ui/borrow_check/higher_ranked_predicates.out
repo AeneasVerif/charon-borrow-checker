@@ -1,0 +1,1235 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+// Full name: test_crate::Trait
+trait Trait<'a, Self>
+{
+    fn get<'_0_1, Outlives0: (Self: '_0_1)>;
+    fn get_from<'_0_1, Outlives0: (Self: '_0_1)>;
+    vtable: test_crate::Trait::{vtable}<'a>
+}
+
+// Full name: test_crate::clause
+#[charon::borrow_check(should_pass, does_pass)]
+fn clause<'a, '_1, T>(x: &'_1 T) -> &'a u32
+where
+    TraitClause0: for<'b> (T: Trait<'b>),
+    Outlives0: (T: '_1),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32 (modulo loans and bottoms);
+    let x: &'1 T; // arg #1
+        where x :< &'_1 T (modulo loans and bottoms);
+    let _2: &'2 u32; // anonymous local
+    let mut _3: &'3 T; // anonymous local
+    let mut _4: &'3 T; // anonymous local
+    let mut _5: &'0 u32; // anonymous local
+    let mut _6: &'2 u32; // anonymous local
+    let mut _7: &'3 T; // anonymous local
+
+    check x := &'_1 T
+    lifetime_start('4)
+    set '4: 'a
+    storage_live(_0)
+    check _0 :< &'4 u32 (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('1)
+    lifetime_start('5)
+    set '_1: '5
+    _4 = &'5 (*x)
+    check _4 := &'5 T
+    lifetime_start('3)
+    _3 = noretag move _4
+    check _4 := ∅
+    check _3 := &'5 T
+    storage_dead(_4)
+    storage_live(_6)
+    storage_live(_7)
+    lifetime_start('3)
+    _7 = noretag move _3
+    check _3 := ∅
+    check _7 := &'5 T
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    set '6: '7
+    set '7: '6
+    set T: '8
+    set '5: '8
+    _6 = TraitClause0<'6>::get<'8>(move _7)
+    ↳⚡ check _7 := ∅
+        check _0 := ∅
+        check x := &'_1 T
+        check _2 := ∅
+        check _3 := ∅
+        check _6 := ∅
+        storage_dead(x)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check _6 := &'7 u32
+    check _7 := ∅
+    check _0 := ∅
+    check x := &'_1 T
+    check _2 := ∅
+    check _3 := ∅
+    lifetime_start('2)
+    _2 = noretag move _6
+    check _6 := ∅
+    check _2 := &'7 u32
+    storage_dead(_6)
+    storage_dead(_7)
+    check _0 := ∅
+    check x := &'_1 T
+    check _2 := &'7 u32
+    check _3 := ∅
+    storage_live(_5)
+    lifetime_start('2)
+    lifetime_start('9)
+    set '7: '9
+    _5 = &'9 (*_2)
+    check _5 := &'9 u32
+    lifetime_start('0)
+    lifetime_start('10)
+    set '10: 'a
+    set '9: '10
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := &'9 u32
+    check _0 :< &'10 u32 (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('11)
+    set '11: 'a
+    set 'a: '11
+    set _0 :< &'a u32
+    check _0 :< &'11 u32 (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::Parent
+trait Parent<Self>
+{
+    proof ImpliedClause0: for<'a> (Self: Trait<'a>)
+    vtable: test_crate::Parent::{vtable}
+}
+
+// Full name: test_crate::parent_clause
+#[charon::borrow_check(should_pass, does_pass)]
+fn parent_clause<'a, '_1, T>(x: &'_1 T) -> &'a u32
+where
+    TraitClause0: (T: Parent),
+    Outlives0: (T: '_1),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32 (modulo loans and bottoms);
+    let x: &'1 T; // arg #1
+        where x :< &'_1 T (modulo loans and bottoms);
+    let _2: &'2 u32; // anonymous local
+    let mut _3: &'3 T; // anonymous local
+    let mut _4: &'3 T; // anonymous local
+    let mut _5: &'0 u32; // anonymous local
+    let mut _6: &'2 u32; // anonymous local
+    let mut _7: &'3 T; // anonymous local
+
+    check x := &'_1 T
+    lifetime_start('4)
+    set '4: 'a
+    storage_live(_0)
+    check _0 :< &'4 u32 (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('1)
+    lifetime_start('5)
+    set '_1: '5
+    _4 = &'5 (*x)
+    check _4 := &'5 T
+    lifetime_start('3)
+    _3 = noretag move _4
+    check _4 := ∅
+    check _3 := &'5 T
+    storage_dead(_4)
+    storage_live(_6)
+    storage_live(_7)
+    lifetime_start('3)
+    _7 = noretag move _3
+    check _3 := ∅
+    check _7 := &'5 T
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    set '6: '7
+    set '7: '6
+    set T: '8
+    set '5: '8
+    _6 = TraitClause0::ImpliedClause0<'6>::get<'8>(move _7)
+    ↳⚡ check _7 := ∅
+        check _0 := ∅
+        check x := &'_1 T
+        check _2 := ∅
+        check _3 := ∅
+        check _6 := ∅
+        storage_dead(x)
+        storage_dead(_7)
+        storage_dead(_6)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check _6 := &'7 u32
+    check _7 := ∅
+    check _0 := ∅
+    check x := &'_1 T
+    check _2 := ∅
+    check _3 := ∅
+    lifetime_start('2)
+    _2 = noretag move _6
+    check _6 := ∅
+    check _2 := &'7 u32
+    storage_dead(_6)
+    storage_dead(_7)
+    check _0 := ∅
+    check x := &'_1 T
+    check _2 := &'7 u32
+    check _3 := ∅
+    storage_live(_5)
+    lifetime_start('2)
+    lifetime_start('9)
+    set '7: '9
+    _5 = &'9 (*_2)
+    check _5 := &'9 u32
+    lifetime_start('0)
+    lifetime_start('10)
+    set '10: 'a
+    set '9: '10
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := &'9 u32
+    check _0 :< &'10 u32 (modulo loans and bottoms)
+    storage_dead(_5)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('11)
+    set '11: 'a
+    set 'a: '11
+    set _0 :< &'a u32
+    check _0 :< &'11 u32 (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::HasItem
+trait HasItem<Self>
+{
+    type Item<U>
+    where
+        proof ImpliedClause0: for<'b> (Self::Item<U>: Trait<'b>);
+    non-dyn-compatible
+}
+
+// Full name: test_crate::item_clause
+#[charon::borrow_check(should_pass, does_pass)]
+fn item_clause<'a, '_1, T>(x: &'_1 TraitClause0::Item<()>) -> &'a u32
+where
+    TraitClause0: (T: HasItem),
+    Outlives0: (TraitClause0::Item<()>: '_1),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32 (modulo loans and bottoms);
+    let x: &'1 TraitClause0::Item<()>; // arg #1
+        where x :< &'_1 TraitClause0::Item<()> (modulo loans and bottoms);
+    let _2: &'2 u32; // anonymous local
+    let mut _3: &'3 TraitClause0::Item<()>; // anonymous local
+    let mut _4: PtrMetadata<TraitClause0::Item<()>>; // anonymous local
+    let mut _5: &'3 TraitClause0::Item<()>; // anonymous local
+    let mut _6: &'0 u32; // anonymous local
+    let mut _7: &'2 u32; // anonymous local
+    let mut _8: &'3 TraitClause0::Item<()>; // anonymous local
+
+    check x := &'_1 TraitClause0::Item<()>
+    lifetime_start('4)
+    set '4: 'a
+    storage_live(_0)
+    check _0 :< &'4 u32 (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('1)
+    _4 = noretag read x.metadata
+    check _4 := PtrMetadata<TraitClause0::Item<()>>
+    storage_live(_5)
+    lifetime_start('1)
+    lifetime_start('5)
+    set '_1: '5
+    _5 = &'5 (*x) with_metadata(move _4)
+    check _4 := ∅
+    check _5 := &'5 TraitClause0::Item<()>
+    storage_dead(_4)
+    lifetime_start('3)
+    _3 = noretag move _5
+    check _5 := ∅
+    check _3 := &'5 TraitClause0::Item<()>
+    storage_dead(_5)
+    storage_live(_7)
+    storage_live(_8)
+    lifetime_start('3)
+    _8 = noretag move _3
+    check _3 := ∅
+    check _8 := &'5 TraitClause0::Item<()>
+    lifetime_start('6)
+    lifetime_start('7)
+    lifetime_start('8)
+    set '6: '7
+    set '7: '6
+    set TraitClause0::Item<()>: '8
+    set '5: '8
+    _7 = TraitClause0::Item<()>::ImpliedClause0<'6>::get<'8>(move _8)
+    ↳⚡ check _8 := ∅
+        check _0 := ∅
+        check x := &'_1 TraitClause0::Item<()>
+        check _2 := ∅
+        check _3 := ∅
+        check _7 := ∅
+        storage_dead(x)
+        storage_dead(_8)
+        storage_dead(_7)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check _7 := &'7 u32
+    check _8 := ∅
+    check _0 := ∅
+    check x := &'_1 TraitClause0::Item<()>
+    check _2 := ∅
+    check _3 := ∅
+    lifetime_start('2)
+    _2 = noretag move _7
+    check _7 := ∅
+    check _2 := &'7 u32
+    storage_dead(_7)
+    storage_dead(_8)
+    check _0 := ∅
+    check x := &'_1 TraitClause0::Item<()>
+    check _2 := &'7 u32
+    check _3 := ∅
+    storage_live(_6)
+    lifetime_start('2)
+    lifetime_start('9)
+    set '7: '9
+    _6 = &'9 (*_2)
+    check _6 := &'9 u32
+    lifetime_start('0)
+    lifetime_start('10)
+    set '10: 'a
+    set '9: '10
+    _0 = noretag move _6
+    check _6 := ∅
+    check _0 := &'9 u32
+    check _0 :< &'10 u32 (modulo loans and bottoms)
+    storage_dead(_6)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('11)
+    set '11: 'a
+    set 'a: '11
+    set _0 :< &'a u32
+    check _0 :< &'11 u32 (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::clause_input
+#[charon::borrow_check(should_pass, does_pass)]
+fn clause_input<'a, '_1, T>(x: &'_1 T, value: &'a u32) -> &'a u32
+where
+    TraitClause0: for<'b> (T: Trait<'b>),
+    Outlives0: (T: '_1),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32 (modulo loans and bottoms);
+    let x: &'1 T; // arg #1
+        where x :< &'_1 T (modulo loans and bottoms);
+    let value: &'2 u32; // arg #2
+        where value :< &'a u32 (modulo loans and bottoms);
+    let _3: &'3 u32; // anonymous local
+    let mut _4: &'4 T; // anonymous local
+    let mut _5: &'5 u32; // anonymous local
+    let mut _6: &'4 T; // anonymous local
+    let mut _7: &'5 u32; // anonymous local
+    let mut _8: &'0 u32; // anonymous local
+    let mut _9: &'3 u32; // anonymous local
+    let mut _10: &'4 T; // anonymous local
+    let mut _11: &'5 u32; // anonymous local
+
+    check x := &'_1 T
+    check value := &'a u32
+    lifetime_start('6)
+    set '6: 'a
+    storage_live(_0)
+    check _0 :< &'6 u32 (modulo loans and bottoms)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_6)
+    lifetime_start('1)
+    lifetime_start('7)
+    set '_1: '7
+    _6 = &'7 (*x)
+    check _6 := &'7 T
+    lifetime_start('4)
+    _4 = noretag move _6
+    check _6 := ∅
+    check _4 := &'7 T
+    storage_dead(_6)
+    storage_live(_5)
+    storage_live(_7)
+    lifetime_start('2)
+    lifetime_start('8)
+    set 'a: '8
+    _7 = &'8 (*value)
+    check _7 := &'8 u32
+    lifetime_start('5)
+    _5 = noretag move _7
+    check _7 := ∅
+    check _5 := &'8 u32
+    storage_dead(_7)
+    storage_live(_9)
+    storage_live(_10)
+    lifetime_start('4)
+    _10 = noretag move _4
+    check _4 := ∅
+    check _10 := &'7 T
+    storage_live(_11)
+    lifetime_start('5)
+    _11 = noretag move _5
+    check _5 := ∅
+    check _11 := &'8 u32
+    lifetime_start('9)
+    lifetime_start('10)
+    lifetime_start('11)
+    set '9: '10
+    set '10: '9
+    set T: '11
+    set '7: '11
+    set '8: '10
+    _9 = TraitClause0<'9>::get_from<'11>(move _10, move _11)
+    ↳⚡ check _10 := ∅
+        check _11 := ∅
+        check _0 := ∅
+        check x := &'_1 T
+        check value := &'a u32
+        check _3 := ∅
+        check _4 := ∅
+        check _5 := ∅
+        check _9 := ∅
+        storage_dead(value)
+        storage_dead(x)
+        storage_dead(_11)
+        storage_dead(_10)
+        storage_dead(_9)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_0)
+        unwind_continue
+    check _9 := &'10 u32
+    check _10 := ∅
+    check _11 := ∅
+    check _0 := ∅
+    check x := &'_1 T
+    check value := &'a u32
+    check _3 := ∅
+    check _4 := ∅
+    check _5 := ∅
+    check 'a: '10
+    lifetime_start('3)
+    _3 = noretag move _9
+    check _9 := ∅
+    check _3 := &'10 u32
+    storage_dead(_9)
+    storage_dead(_10)
+    storage_dead(_11)
+    check _0 := ∅
+    check x := &'_1 T
+    check value := &'a u32
+    check _3 := &'10 u32
+    check _4 := ∅
+    check _5 := ∅
+    check 'a: '10
+    storage_live(_8)
+    lifetime_start('3)
+    lifetime_start('12)
+    set '10: '12
+    _8 = &'12 (*_3)
+    check _8 := &'12 u32
+    lifetime_start('0)
+    lifetime_start('13)
+    set '13: 'a
+    set '12: '13
+    _0 = noretag move _8
+    check _8 := ∅
+    check _0 := &'12 u32
+    check _0 :< &'13 u32 (modulo loans and bottoms)
+    storage_dead(_8)
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(value)
+    storage_dead(x)
+    lifetime_start('14)
+    set '14: 'a
+    set 'a: '14
+    set _0 :< &'a u32
+    check _0 :< &'14 u32 (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::clause_leak
+#[charon::borrow_check(should_fail, does_fail)]
+fn clause_leak<'b, 'a, '_2, T>(x: &'_2 T, value: &'a u32) -> &'b u32
+where
+    TraitClause0: for<'c> (T: Trait<'c>),
+    Outlives0: (T: '_2),
+{
+    let mut _0: &'1 u32; // return
+        where _0 :< &'b u32 (modulo loans and bottoms);
+    let x: &'3 T; // arg #1
+        where x :< &'_2 T (modulo loans and bottoms);
+    let value: &'4 u32; // arg #2
+        where value :< &'a u32 (modulo loans and bottoms);
+    let _3: &'5 u32; // anonymous local
+    let mut _4: &'6 T; // anonymous local
+    let mut _5: &'7 u32; // anonymous local
+    let mut _6: &'6 T; // anonymous local
+    let mut _7: &'7 u32; // anonymous local
+    let mut _8: &'1 u32; // anonymous local
+    let mut _9: &'5 u32; // anonymous local
+    let mut _10: &'6 T; // anonymous local
+    let mut _11: &'7 u32; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    check x := &'_2 T
+    check value := &'a u32
+    lifetime_start('24)
+    set '24: 'b
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< &'24 u32 (modulo loans and bottoms)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_6)
+    lifetime_start('3)
+    lifetime_start('8)
+    set '_2: '8
+    _6 = &'8 (*x)
+    check _6 := &'8 T
+    lifetime_start('6)
+    _4 = noretag move _6
+    check _6 := ∅
+    check _4 := &'8 T
+    storage_dead(_6)
+    storage_live(_5)
+    storage_live(_7)
+    lifetime_start('4)
+    lifetime_start('9)
+    set 'a: '9
+    _7 = &'9 (*value)
+    check _7 := &'9 u32
+    lifetime_start('7)
+    _5 = noretag move _7
+    check _7 := ∅
+    check _5 := &'9 u32
+    storage_dead(_7)
+    storage_live(_9)
+    storage_live(_10)
+    lifetime_start('6)
+    _10 = noretag move _4
+    check _4 := ∅
+    check _10 := &'8 T
+    storage_live(_11)
+    lifetime_start('7)
+    _11 = noretag move _5
+    check _5 := ∅
+    check _11 := &'9 u32
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('17)
+    set '12: '13
+    set '13: '12
+    set T: '17
+    set '8: '17
+    set '9: '13
+    _9 = TraitClause0<'12>::get_from<'17>(move _10, move _11)
+    ↳⚡ storage_dead(value)
+        storage_dead(x)
+        unwind_continue
+    check _9 := &'13 u32
+    check _10 := ∅
+    check _11 := ∅
+    check _0 := ∅
+    check x := &'_2 T
+    check value := &'a u32
+    check _3 := ∅
+    check _4 := ∅
+    check _5 := ∅
+    check _9 := &'13 u32
+    check _10 := ∅
+    check _11 := ∅
+    check 'a: '13
+    lifetime_start('5)
+    _3 = noretag move _9
+    check _9 := ∅
+    check _3 := &'13 u32
+    storage_dead(_9)
+    storage_dead(_10)
+    storage_dead(_11)
+    check _0 := ∅
+    check x := &'_2 T
+    check value := &'a u32
+    check _3 := &'13 u32
+    check _4 := ∅
+    check _5 := ∅
+    check 'a: '13
+    storage_live(_8)
+    lifetime_start('5)
+    lifetime_start('18)
+    set '13: '18
+    _8 = &'18 (*_3)
+    check _8 := &'18 u32
+    lifetime_start('1)
+    lifetime_start('25)
+    set '25: 'b
+    set '18: '25
+    _0 = noretag move _8
+    check _8 := ∅
+    check _0 := &'18 u32
+    check _0 :< &'25 u32 (modulo loans and bottoms)
+    storage_dead(_8)
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(value)
+    storage_dead(x)
+    lifetime_start('26)
+    set '26: 'b
+    set 'b: '26
+    set _0 :< &'b u32
+    check _0 :< &'26 u32 (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    return
+}
+
+// Full name: test_crate::parent_clause_leak
+#[charon::borrow_check(should_fail, does_fail)]
+fn parent_clause_leak<'b, 'a, '_2, T>(x: &'_2 T, value: &'a u32) -> &'b u32
+where
+    TraitClause0: (T: Parent),
+    Outlives0: (T: '_2),
+{
+    let mut _0: &'1 u32; // return
+        where _0 :< &'b u32 (modulo loans and bottoms);
+    let x: &'3 T; // arg #1
+        where x :< &'_2 T (modulo loans and bottoms);
+    let value: &'4 u32; // arg #2
+        where value :< &'a u32 (modulo loans and bottoms);
+    let _3: &'5 u32; // anonymous local
+    let mut _4: &'6 T; // anonymous local
+    let mut _5: &'7 u32; // anonymous local
+    let mut _6: &'6 T; // anonymous local
+    let mut _7: &'7 u32; // anonymous local
+    let mut _8: &'1 u32; // anonymous local
+    let mut _9: &'5 u32; // anonymous local
+    let mut _10: &'6 T; // anonymous local
+    let mut _11: &'7 u32; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    check x := &'_2 T
+    check value := &'a u32
+    lifetime_start('24)
+    set '24: 'b
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< &'24 u32 (modulo loans and bottoms)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_6)
+    lifetime_start('3)
+    lifetime_start('8)
+    set '_2: '8
+    _6 = &'8 (*x)
+    check _6 := &'8 T
+    lifetime_start('6)
+    _4 = noretag move _6
+    check _6 := ∅
+    check _4 := &'8 T
+    storage_dead(_6)
+    storage_live(_5)
+    storage_live(_7)
+    lifetime_start('4)
+    lifetime_start('9)
+    set 'a: '9
+    _7 = &'9 (*value)
+    check _7 := &'9 u32
+    lifetime_start('7)
+    _5 = noretag move _7
+    check _7 := ∅
+    check _5 := &'9 u32
+    storage_dead(_7)
+    storage_live(_9)
+    storage_live(_10)
+    lifetime_start('6)
+    _10 = noretag move _4
+    check _4 := ∅
+    check _10 := &'8 T
+    storage_live(_11)
+    lifetime_start('7)
+    _11 = noretag move _5
+    check _5 := ∅
+    check _11 := &'9 u32
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('17)
+    set '12: '13
+    set '13: '12
+    set T: '17
+    set '8: '17
+    set '9: '13
+    _9 = TraitClause0::ImpliedClause0<'12>::get_from<'17>(move _10, move _11)
+    ↳⚡ storage_dead(value)
+        storage_dead(x)
+        unwind_continue
+    check _9 := &'13 u32
+    check _10 := ∅
+    check _11 := ∅
+    check _0 := ∅
+    check x := &'_2 T
+    check value := &'a u32
+    check _3 := ∅
+    check _4 := ∅
+    check _5 := ∅
+    check _9 := &'13 u32
+    check _10 := ∅
+    check _11 := ∅
+    check 'a: '13
+    lifetime_start('5)
+    _3 = noretag move _9
+    check _9 := ∅
+    check _3 := &'13 u32
+    storage_dead(_9)
+    storage_dead(_10)
+    storage_dead(_11)
+    check _0 := ∅
+    check x := &'_2 T
+    check value := &'a u32
+    check _3 := &'13 u32
+    check _4 := ∅
+    check _5 := ∅
+    check 'a: '13
+    storage_live(_8)
+    lifetime_start('5)
+    lifetime_start('18)
+    set '13: '18
+    _8 = &'18 (*_3)
+    check _8 := &'18 u32
+    lifetime_start('1)
+    lifetime_start('25)
+    set '25: 'b
+    set '18: '25
+    _0 = noretag move _8
+    check _8 := ∅
+    check _0 := &'18 u32
+    check _0 :< &'25 u32 (modulo loans and bottoms)
+    storage_dead(_8)
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(value)
+    storage_dead(x)
+    lifetime_start('26)
+    set '26: 'b
+    set 'b: '26
+    set _0 :< &'b u32
+    check _0 :< &'26 u32 (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    return
+}
+
+// Full name: test_crate::item_clause_leak
+#[charon::borrow_check(should_fail, does_fail)]
+fn item_clause_leak<'b, 'a, '_2, T>(x: &'_2 TraitClause0::Item<()>, value: &'a u32) -> &'b u32
+where
+    TraitClause0: (T: HasItem),
+    Outlives0: (TraitClause0::Item<()>: '_2),
+{
+    let mut _0: &'1 u32; // return
+        where _0 :< &'b u32 (modulo loans and bottoms);
+    let x: &'3 TraitClause0::Item<()>; // arg #1
+        where x :< &'_2 TraitClause0::Item<()> (modulo loans and bottoms);
+    let value: &'4 u32; // arg #2
+        where value :< &'a u32 (modulo loans and bottoms);
+    let _3: &'5 u32; // anonymous local
+    let mut _4: &'6 TraitClause0::Item<()>; // anonymous local
+    let mut _5: &'7 u32; // anonymous local
+    let mut _6: PtrMetadata<TraitClause0::Item<()>>; // anonymous local
+    let mut _7: &'6 TraitClause0::Item<()>; // anonymous local
+    let mut _8: &'7 u32; // anonymous local
+    let mut _9: &'1 u32; // anonymous local
+    let mut _10: &'5 u32; // anonymous local
+    let mut _11: &'6 TraitClause0::Item<()>; // anonymous local
+    let mut _12: &'7 u32; // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    check x := &'_2 TraitClause0::Item<()>
+    check value := &'a u32
+    lifetime_start('24)
+    set '24: 'b
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< &'24 u32 (modulo loans and bottoms)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_6)
+    lifetime_start('3)
+    _6 = noretag read x.metadata
+    check _6 := PtrMetadata<TraitClause0::Item<()>>
+    storage_live(_7)
+    lifetime_start('3)
+    lifetime_start('8)
+    set '_2: '8
+    _7 = &'8 (*x) with_metadata(move _6)
+    check _6 := ∅
+    check _7 := &'8 TraitClause0::Item<()>
+    storage_dead(_6)
+    lifetime_start('6)
+    _4 = noretag move _7
+    check _7 := ∅
+    check _4 := &'8 TraitClause0::Item<()>
+    storage_dead(_7)
+    storage_live(_5)
+    storage_live(_8)
+    lifetime_start('4)
+    lifetime_start('9)
+    set 'a: '9
+    _8 = &'9 (*value)
+    check _8 := &'9 u32
+    lifetime_start('7)
+    _5 = noretag move _8
+    check _8 := ∅
+    check _5 := &'9 u32
+    storage_dead(_8)
+    storage_live(_10)
+    storage_live(_11)
+    lifetime_start('6)
+    _11 = noretag move _4
+    check _4 := ∅
+    check _11 := &'8 TraitClause0::Item<()>
+    storage_live(_12)
+    lifetime_start('7)
+    _12 = noretag move _5
+    check _5 := ∅
+    check _12 := &'9 u32
+    lifetime_start('12)
+    lifetime_start('13)
+    lifetime_start('17)
+    set '12: '13
+    set '13: '12
+    set TraitClause0::Item<()>: '17
+    set '8: '17
+    set '9: '13
+    _10 = TraitClause0::Item<()>::ImpliedClause0<'12>::get_from<'17>(move _11, move _12)
+    ↳⚡ storage_dead(value)
+        storage_dead(x)
+        unwind_continue
+    check _10 := &'13 u32
+    check _11 := ∅
+    check _12 := ∅
+    check _0 := ∅
+    check x := &'_2 TraitClause0::Item<()>
+    check value := &'a u32
+    check _3 := ∅
+    check _4 := ∅
+    check _5 := ∅
+    check _10 := &'13 u32
+    check _11 := ∅
+    check _12 := ∅
+    check 'a: '13
+    lifetime_start('5)
+    _3 = noretag move _10
+    check _10 := ∅
+    check _3 := &'13 u32
+    storage_dead(_10)
+    storage_dead(_11)
+    storage_dead(_12)
+    check _0 := ∅
+    check x := &'_2 TraitClause0::Item<()>
+    check value := &'a u32
+    check _3 := &'13 u32
+    check _4 := ∅
+    check _5 := ∅
+    check 'a: '13
+    storage_live(_9)
+    lifetime_start('5)
+    lifetime_start('18)
+    set '13: '18
+    _9 = &'18 (*_3)
+    check _9 := &'18 u32
+    lifetime_start('1)
+    lifetime_start('25)
+    set '25: 'b
+    set '18: '25
+    _0 = noretag move _9
+    check _9 := ∅
+    check _0 := &'18 u32
+    check _0 :< &'25 u32 (modulo loans and bottoms)
+    storage_dead(_9)
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(value)
+    storage_dead(x)
+    lifetime_start('26)
+    set '26: 'b
+    set 'b: '26
+    set _0 :< &'b u32
+    check _0 :< &'26 u32 (modulo loans and bottoms)
+    // error: BorrowCheck("undeclared outlives relation 'a: 'b")
+    return
+}
+
+// Full name: test_crate::ordinary_clause
+fn ordinary_clause<'a, '_1, T>(x: &'_1 T) -> &'a u32
+where
+    TraitClause0: (T: Trait<'a>),
+    Outlives0: (T: '_1),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32 (modulo loans and bottoms);
+    let x: &'1 T; // arg #1
+        where x :< &'_1 T (modulo loans and bottoms);
+    let mut _2: &'2 T; // anonymous local
+    let mut _3: &'2 T; // anonymous local
+    let mut _4: &'0 u32; // anonymous local
+    let mut _5: &'2 T; // anonymous local
+
+    check x := &'_1 T
+    lifetime_start('3)
+    set '3: 'a
+    storage_live(_0)
+    check _0 :< &'3 u32 (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('1)
+    lifetime_start('4)
+    set '_1: '4
+    _3 = &'4 (*x)
+    check _3 := &'4 T
+    lifetime_start('2)
+    _2 = noretag move _3
+    check _3 := ∅
+    check _2 := &'4 T
+    storage_dead(_3)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('2)
+    _5 = noretag move _2
+    check _2 := ∅
+    check _5 := &'4 T
+    lifetime_start('5)
+    lifetime_start('6)
+    set 'a: '5
+    set '5: 'a
+    set T: '6
+    set '4: '6
+    _4 = TraitClause0::get<'6>(move _5)
+    ↳⚡ check _5 := ∅
+        check _0 := ∅
+        check x := &'_1 T
+        check _2 := ∅
+        check _4 := ∅
+        storage_dead(x)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check _4 := &'5 u32
+    check _5 := ∅
+    check _0 := ∅
+    check x := &'_1 T
+    check _2 := ∅
+    check 'a: '5
+    check '5: 'a
+    lifetime_start('0)
+    lifetime_start('7)
+    set '7: 'a
+    set '5: '7
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := &'5 u32
+    check _0 :< &'7 u32 (modulo loans and bottoms)
+    storage_dead(_4)
+    storage_dead(_5)
+    check _0 := &'5 u32
+    check x := &'_1 T
+    check _2 := ∅
+    check 'a: '5
+    check '5: 'a
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('8)
+    set '8: 'a
+    set 'a: '8
+    set _0 :< &'a u32
+    check _0 :< &'8 u32 (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::OrdinaryParent
+trait OrdinaryParent<'a, Self>
+{
+    proof ImpliedClause0: (Self: Trait<'a>)
+    vtable: test_crate::OrdinaryParent::{vtable}<'a>
+}
+
+// Full name: test_crate::ordinary_parent_clause
+fn ordinary_parent_clause<'a, '_1, T>(x: &'_1 T) -> &'a u32
+where
+    TraitClause0: (T: OrdinaryParent<'a>),
+    Outlives0: (T: '_1),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'a u32 (modulo loans and bottoms);
+    let x: &'1 T; // arg #1
+        where x :< &'_1 T (modulo loans and bottoms);
+    let mut _2: &'2 T; // anonymous local
+    let mut _3: &'2 T; // anonymous local
+    let mut _4: &'0 u32; // anonymous local
+    let mut _5: &'2 T; // anonymous local
+
+    check x := &'_1 T
+    lifetime_start('3)
+    set '3: 'a
+    storage_live(_0)
+    check _0 :< &'3 u32 (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    lifetime_start('1)
+    lifetime_start('4)
+    set '_1: '4
+    _3 = &'4 (*x)
+    check _3 := &'4 T
+    lifetime_start('2)
+    _2 = noretag move _3
+    check _3 := ∅
+    check _2 := &'4 T
+    storage_dead(_3)
+    storage_live(_4)
+    storage_live(_5)
+    lifetime_start('2)
+    _5 = noretag move _2
+    check _2 := ∅
+    check _5 := &'4 T
+    lifetime_start('5)
+    lifetime_start('6)
+    set 'a: '5
+    set '5: 'a
+    set T: '6
+    set '4: '6
+    _4 = TraitClause0::ImpliedClause0::get<'6>(move _5)
+    ↳⚡ check _5 := ∅
+        check _0 := ∅
+        check x := &'_1 T
+        check _2 := ∅
+        check _4 := ∅
+        storage_dead(x)
+        storage_dead(_5)
+        storage_dead(_4)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check _4 := &'5 u32
+    check _5 := ∅
+    check _0 := ∅
+    check x := &'_1 T
+    check _2 := ∅
+    check 'a: '5
+    check '5: 'a
+    lifetime_start('0)
+    lifetime_start('7)
+    set '7: 'a
+    set '5: '7
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := &'5 u32
+    check _0 :< &'7 u32 (modulo loans and bottoms)
+    storage_dead(_4)
+    storage_dead(_5)
+    check _0 := &'5 u32
+    check x := &'_1 T
+    check _2 := ∅
+    check 'a: '5
+    check '5: 'a
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('8)
+    set '8: 'a
+    set 'a: '8
+    set _0 :< &'a u32
+    check _0 :< &'8 u32 (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::OrdinaryItem
+trait OrdinaryItem<Self>
+{
+    type Item<U>
+    where
+        proof ImpliedClause0: (Self::Item<U>: Trait<'static>);
+    non-dyn-compatible
+}
+
+// Full name: test_crate::ordinary_item_clause
+fn ordinary_item_clause<'_0, T>(x: &'_0 TraitClause0::Item<()>) -> &'static u32
+where
+    TraitClause0: (T: OrdinaryItem),
+    Outlives0: (TraitClause0::Item<()>: '_0),
+{
+    let mut _0: &'0 u32; // return
+        where _0 :< &'static u32 (modulo loans and bottoms);
+    let x: &'1 TraitClause0::Item<()>; // arg #1
+        where x :< &'_0 TraitClause0::Item<()> (modulo loans and bottoms);
+    let _2: &'2 u32; // anonymous local
+    let mut _3: &'3 TraitClause0::Item<()>; // anonymous local
+    let mut _4: PtrMetadata<TraitClause0::Item<()>>; // anonymous local
+    let mut _5: &'3 TraitClause0::Item<()>; // anonymous local
+    let mut _6: &'0 u32; // anonymous local
+    let mut _7: &'2 u32; // anonymous local
+    let mut _8: &'3 TraitClause0::Item<()>; // anonymous local
+
+    check x := &'_0 TraitClause0::Item<()>
+    lifetime_start('4)
+    set '4: 'static
+    storage_live(_0)
+    check _0 :< &'4 u32 (modulo loans and bottoms)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    lifetime_start('1)
+    _4 = noretag read x.metadata
+    check _4 := PtrMetadata<TraitClause0::Item<()>>
+    storage_live(_5)
+    lifetime_start('1)
+    lifetime_start('5)
+    set '_0: '5
+    _5 = &'5 (*x) with_metadata(move _4)
+    check _4 := ∅
+    check _5 := &'5 TraitClause0::Item<()>
+    storage_dead(_4)
+    lifetime_start('3)
+    _3 = noretag move _5
+    check _5 := ∅
+    check _3 := &'5 TraitClause0::Item<()>
+    storage_dead(_5)
+    storage_live(_7)
+    storage_live(_8)
+    lifetime_start('3)
+    _8 = noretag move _3
+    check _3 := ∅
+    check _8 := &'5 TraitClause0::Item<()>
+    lifetime_start('6)
+    lifetime_start('7)
+    set '6: 'static
+    set TraitClause0::Item<()>: '7
+    set '5: '7
+    _7 = TraitClause0::Item<()>::ImpliedClause0::get<'7>(move _8)
+    ↳⚡ check _8 := ∅
+        check _0 := ∅
+        check x := &'_0 TraitClause0::Item<()>
+        check _2 := ∅
+        check _3 := ∅
+        check _7 := ∅
+        storage_dead(x)
+        storage_dead(_8)
+        storage_dead(_7)
+        storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_0)
+        unwind_continue
+    check _7 := &'6 u32
+    check _8 := ∅
+    check _0 := ∅
+    check x := &'_0 TraitClause0::Item<()>
+    check _2 := ∅
+    check _3 := ∅
+    check '6: 'static
+    lifetime_start('2)
+    _2 = noretag move _7
+    check _7 := ∅
+    check _2 := &'6 u32
+    storage_dead(_7)
+    storage_dead(_8)
+    check _0 := ∅
+    check x := &'_0 TraitClause0::Item<()>
+    check _2 := &'6 u32
+    check _3 := ∅
+    check '6: 'static
+    storage_live(_6)
+    lifetime_start('2)
+    lifetime_start('8)
+    set '6: '8
+    _6 = &'8 (*_2)
+    check _6 := &'8 u32
+    lifetime_start('0)
+    lifetime_start('9)
+    set '9: 'static
+    set '8: '9
+    _0 = noretag move _6
+    check _6 := ∅
+    check _0 := &'8 u32
+    check _0 :< &'9 u32 (modulo loans and bottoms)
+    storage_dead(_6)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(x)
+    lifetime_start('10)
+    set '10: 'static
+    set _0 :< &'static u32
+    check _0 :< &'10 u32 (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::Family
+trait Family<'a, Self>
+{
+    type Item
+    vtable: test_crate::Family::{vtable}<'a, Self::Item>
+}
+
+// Full name: test_crate::signature_projection
+#[charon::borrow_check(should_pass, does_fail)]
+fn signature_projection<'a, T>(x: TraitClause1<'_, '_>::Item) -> TraitClause1<'_, '_>::Item
+where
+    TraitClause0: (TraitClause1<'_, '_>::Item: Trait<'a>),
+    TraitClause1: for<'b, 'unused> (T: Family<'b>),
+{
+    let mut _0: TraitClause1<'3, '4>::Item; // return
+    let x: TraitClause1<'6, '7>::Item; // arg #1
+
+    // error: BorrowCheck("erased lifetime")
+    storage_live(_0)
+    _0 = move x
+    storage_dead(x)
+    return
+}
+
+
+

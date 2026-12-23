@@ -341,7 +341,7 @@ impl<'tcx> TranslateCtx<'tcx> {
         Some(match &def_id.kind {
             Enum | Struct | Union | TyAlias | ForeignTy => TransItemSourceKind::Type,
             Fn | AssocFn => TransItemSourceKind::Fun,
-            Const | Static { .. } | AssocConst => TransItemSourceKind::Global,
+            Const | Static { .. } | AssocConst | AnonConst => TransItemSourceKind::Global,
             Trait | TraitAlias => TransItemSourceKind::TraitDecl,
             Impl { of_trait: true } => TransItemSourceKind::TraitImpl(TransImplSource::Normal),
             Impl { of_trait: false } => TransItemSourceKind::InherentImpl,
@@ -353,8 +353,7 @@ impl<'tcx> TranslateCtx<'tcx> {
             // because their parents will already have been registered.
             Ctor { .. } | Variant => return None,
             // We cannot encounter these since they're not top-level items.
-            AnonConst
-            | AssocTy
+            AssocTy
             | Closure
             | ConstParam
             | Field
@@ -1316,6 +1315,20 @@ pub fn translate<'tcx>(
                         }
                     }
                 }
+            }
+        }
+    }
+
+    if ctx.options.charon_borrow_check {
+        // Constant evaluation may fold these bodies away before MIR translation sees them.
+        // Still translate their initializers so that they and their nested items get checked.
+        for &def_id in tcx.mir_keys(()) {
+            if matches!(
+                tcx.def_kind(def_id),
+                rustc_hir::def::DefKind::AnonConst | rustc_hir::def::DefKind::Const
+            ) {
+                let def_id = def_id.to_def_id().sinto(&ctx.hax_state);
+                ctx.enqueue_module_item(&def_id, ContainmentNode::Start);
             }
         }
     }

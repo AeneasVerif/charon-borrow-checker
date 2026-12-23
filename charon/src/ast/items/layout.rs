@@ -409,7 +409,7 @@ impl Ty {
     ) -> InhabitedPredicate {
         match self.kind() {
             TyKind::Never => InhabitedPredicate::mk_false(),
-            TyKind::Array(ty, len, _) => match len.as_usize_literal() {
+            TyKind::Array(ty, len, ..) => match len.as_usize_literal() {
                 Some(0) => InhabitedPredicate::mk_true(),
                 Some(_) => ty.inhabited_predicate(krate, for_target),
                 None => InhabitedPredicateKind::Or(vec![
@@ -428,12 +428,26 @@ impl Ty {
             {
                 layout.inhabited.clone().substitute(&ty_ref.generics)
             }
-            TyKind::TypeVar(_) | TyKind::TraitType(..) | TyKind::Adt(_) => {
+            TyKind::TypeVar(_) | TyKind::TraitType(..) | TyKind::Adt(..) => {
                 InhabitedPredicateKind::GenericType(self.clone()).into_pred()
+            }
+            TyKind::Borrowck(BorrowckTy::MovedOut)
+            | TyKind::Borrowck(BorrowckTy::Bottom)
+            | TyKind::Borrowck(BorrowckTy::MaybeMovedOut(..)) => {
+                panic!("The Bottom type does not have a well-defined inhabitedness")
+            }
+            TyKind::Borrowck(
+                BorrowckTy::Loan(_, ty, _)
+                | BorrowckTy::AdtOverride(ty, _)
+                | BorrowckTy::SliceOverride(ty, _),
+            ) => ty.inhabited_predicate(krate, for_target),
+            TyKind::Borrowck(BorrowckTy::TwoPhaseLoan { current, .. }) => {
+                current.inhabited_predicate(krate, for_target)
             }
             TyKind::Scalar(_)
             | TyKind::Slice(..)
             | TyKind::Ref(..)
+            | TyKind::Borrowck(BorrowckTy::Reserved(..))
             | TyKind::RawPtr(..)
             | TyKind::FnDef(..)
             | TyKind::FnPtr(..)

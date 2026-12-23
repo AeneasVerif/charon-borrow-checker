@@ -9,11 +9,25 @@ struct Rng {}
 fn next_u64<'_0>(self: &'_0 mut Rng)
 {
     let mut _0: (); // return
-    let self: &'1 mut Rng; // arg #1
+        where _0 :< () (modulo loans and bottoms);
+    let self: &'0 mut Rng; // arg #1
+        where self :< &'_0 mut Rng (modulo loans and bottoms);
+    let mut _2: (); // anonymous local
 
+    check self := &'_0 mut Rng
     storage_live(_0)
-    _0 = ()
-    _0 = ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_2)
+    _2 = ()
+    check _2 := ()
+    _0 = noretag move _2
+    check _2 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_2)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
     storage_dead(self)
     return
 }
@@ -27,19 +41,68 @@ struct {closure}<'_0> {
 fn new<'_0>(rng: &'_0 mut Rng)
 {
     let mut _0: (); // return
-    let rng: &'1 mut Rng; // arg #1
-    let mut _2: {closure}<'5>; // anonymous local
-    let mut _3: &'6 mut Rng; // anonymous local
+        where _0 :< () (modulo loans and bottoms);
+    let rng: &'0 mut Rng; // arg #1
+        where rng :< &'_0 mut Rng (modulo loans and bottoms);
+    let mut _2: {closure}<'1>; // anonymous local
+    let mut _3: &'2 mut Rng; // anonymous local
+    let mut _4: (); // anonymous local
+    let mut _5: &'2 mut Rng; // anonymous local
+    let mut _6: &'2 mut Rng; // anonymous local
+    let mut _7: {closure}<'1>; // anonymous local
 
+    check rng := &'_0 mut Rng
     storage_live(_0)
-    _0 = ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_4)
+    _4 = ()
+    check _4 := ()
+    _0 = noretag move _4
+    check _4 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_4)
     storage_live(_2)
     storage_live(_3)
-    _3 = &uniq (*rng)
-    _2 = {closure} { _0: move _3 }
+    storage_live(_5)
+    lifetime_start('0)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '4: '_0
+    set '_0: '4
+    _5 = &'3 uniq (*rng)
+    check rng := &'_0 mut (Rng | mut_loan '3 Rng)
+    check rng :< &'4 mut Rng (modulo loans and bottoms)
+    check _5 := &'3 mut Rng
+    lifetime_start('2)
+    _3 = noretag move _5
+    check _5 := ∅
+    check _3 := &'3 mut Rng
+    storage_dead(_5)
+    storage_live(_6)
+    lifetime_start('2)
+    _6 = noretag move _3
+    check _3 := ∅
+    check _6 := &'3 mut Rng
+    storage_live(_7)
+    lifetime_start('5)
+    lifetime_start('2)
+    set '3: '5
+    _7 = {closure} { _0: move _6 }
+    check _6 := ∅
+    check _7 := {closure}<'5> { _0: &'3 mut Rng, .. }
+    storage_dead(_6)
+    lifetime_start('1)
+    _2 = noretag move _7
+    check _7 := ∅
+    check _2 := {closure}<'5> { _0: &'3 mut Rng, .. }
+    storage_dead(_7)
     storage_dead(_3)
     storage_dead(_2)
-    _0 = ()
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    set '_0: '3
     storage_dead(rng)
     return
 }
@@ -50,24 +113,106 @@ where
     Outlives0: ('_0: '_1),
 {
     let mut _0: (); // return
-    let mut _1: &'5 mut {closure}<'_0>; // arg #1
+        where _0 :< () (modulo loans and bottoms);
+    let mut _1: &'0 mut {closure}<'_0>; // arg #1
+        where _1 :< &'_1 mut {closure}<'_0> (modulo loans and bottoms);
     let mut tupled_args: (); // arg #2
+        where tupled_args :< () (modulo loans and bottoms);
     let _3: (); // anonymous local
-    let mut _4: &'6 mut Rng; // anonymous local
+    let mut _4: &'1 mut Rng; // anonymous local
+    let mut _5: (); // anonymous local
+    let mut _6: &'1 mut Rng; // anonymous local
+    let mut _7: (); // anonymous local
+    let mut _8: &'1 mut Rng; // anonymous local
 
+    check _1 := &'_1 mut {closure}<'_0>
+    check tupled_args := ()
     storage_live(_0)
-    _0 = ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_5)
+    _5 = ()
+    check _5 := ()
+    _0 = noretag move _5
+    check _5 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_5)
     storage_live(_3)
     storage_live(_4)
-    _4 = &two-phase-mut (*(*_1)._0)
-    _3 = next_u64<'11>(move _4)
-    ↳⚡ storage_dead(tupled_args)
+    storage_live(_6)
+    lifetime_start('0)
+    lifetime_start('2)
+    lifetime_start('3)
+    lifetime_start('4)
+    set '3: '4
+    lifetime_start('5)
+    set '5: '_1
+    set '_1: '5
+    _6 = &'3 two-phase-mut (*(*_1)._0)
+    check _1 := &'_1 mut ({closure}<'_0> | {closure}<'_0> { _0: &'_0 mut (Rng | two_phase_loan '4 (Rng | Rng) (mut_loan '3 Rng)), .. })
+    check _1 :< &'5 mut {closure}<'_0> (modulo loans and bottoms)
+    check _6 := reserved '4 (&'3 mut Rng)
+    lifetime_start('1)
+    _4 = noretag move _6
+    check _6 := ∅
+    check _4 := reserved '4 (&'3 mut Rng)
+    storage_dead(_6)
+    storage_live(_7)
+    storage_live(_8)
+    lifetime_start('1)
+    _8 = noretag move _4
+    check _4 := ∅
+    check _8 := reserved '4 (&'3 mut Rng)
+    lifetime_start('6)
+    lifetime_end('4)
+    lifetime_start('7)
+    set '7: '_1
+    set '_1: '7
+    set _1 :< &'_1 mut ({closure}<'_0> | {closure}<'_0> { _0: &'_0 mut (Rng | mut_loan '3 Rng), .. })
+    check _1 :< &'7 mut {closure}<'_0> (modulo loans and bottoms)
+    set _8 :< &'3 mut Rng
+    set '3: '6
+    _7 = next_u64<'6>(move _8)
+    ↳⚡ check _8 := ∅
+        check _0 := ()
+        check _1 := &'_1 mut ({closure}<'_0> | {closure}<'_0> { _0: &'_0 mut (Rng | mut_loan '3 Rng), .. })
+        check tupled_args := ()
+        check _3 := ∅
+        check _4 := ∅
+        check _7 := ∅
+        storage_dead(tupled_args)
+        set '_1: '3
         storage_dead(_1)
+        storage_dead(_8)
+        storage_dead(_7)
+        storage_dead(_4)
+        storage_dead(_3)
+        storage_dead(_0)
         unwind_continue
+    check _7 := ()
+    check _8 := ∅
+    check _0 := ()
+    check _1 := &'_1 mut ({closure}<'_0> | {closure}<'_0> { _0: &'_0 mut (Rng | mut_loan '3 Rng), .. })
+    check tupled_args := ()
+    check _3 := ∅
+    check _4 := ∅
+    _3 = noretag move _7
+    check _7 := ∅
+    check _3 := ()
+    storage_dead(_7)
+    storage_dead(_8)
+    check _0 := ()
+    check _1 := &'_1 mut ({closure}<'_0> | {closure}<'_0> { _0: &'_0 mut (Rng | mut_loan '3 Rng), .. })
+    check tupled_args := ()
+    check _3 := ()
+    check _4 := ∅
     storage_dead(_4)
     storage_dead(_3)
-    _0 = ()
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
     storage_dead(tupled_args)
+    set '_1: '3
     storage_dead(_1)
     return
 }

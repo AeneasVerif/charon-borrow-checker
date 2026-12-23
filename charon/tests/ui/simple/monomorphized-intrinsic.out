@@ -27,10 +27,10 @@ fn main()
     let mut _7: &'6 E2; // anonymous local
     let mut _8: &'7 E1; // anonymous local
     let mut _9: &'8 E1; // anonymous local
-    let mut _10: &'13 E2; // anonymous local
-    let mut _11: &'18 E1; // anonymous local
+    let mut _10: &'15 E2; // anonymous local
+    let mut _11: &'22 E1; // anonymous local
     let mut _12: E1; // anonymous local
-    let mut _13: &'19 E2; // anonymous local
+    let mut _13: &'24 E2; // anonymous local
     let mut _14: E2; // anonymous local
 
     storage_live(_9)
@@ -39,7 +39,7 @@ fn main()
     // We detect these in a pass; this test makes sure we don't mess up the generics in `--mono`
     // mode.
     _12 = E1::A {  }
-    _11 = &_12
+    _11 = &'23 _12
     _9 = move _11
     storage_live(_0)
     storage_live(_7)
@@ -49,14 +49,14 @@ fn main()
     storage_live(_2)
     storage_live(_3)
     _8 = move _9
-    _3 = &(*_8)
-    _2 = &(*_3)
+    _3 = &'9 (*_8)
+    _2 = &'10 (*_3)
     _1 = @discriminant((*_2))
     storage_live(_10)
     storage_live(_13)
     storage_live(_14)
     _14 = E2::A {  }
-    _13 = &_14
+    _13 = &'25 _14
     _10 = move _13
     storage_dead(_2)
     storage_dead(_3)
@@ -65,8 +65,8 @@ fn main()
     storage_live(_5)
     storage_live(_6)
     _7 = move _10
-    _6 = &(*_7)
-    _5 = &(*_6)
+    _6 = &'16 (*_7)
+    _5 = &'17 (*_6)
     _4 = @discriminant((*_5))
     storage_dead(_5)
     storage_dead(_6)

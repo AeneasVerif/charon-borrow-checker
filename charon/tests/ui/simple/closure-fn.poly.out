@@ -96,10 +96,10 @@ where
 
     storage_live(_0)
     storage_live(_2)
-    _2 = &(*f)
+    _2 = &'3 (*f)
     storage_live(_3)
     _3 = (const 10u8, const 20u8)
-    _0 = TraitClause1::call<'4>(move _2, move _3)
+    _0 = TraitClause1::call<'5>(move _2, move _3)
     ↳⚡ storage_dead(f)
         unwind_continue
     storage_dead(_3)
@@ -123,10 +123,10 @@ where
 
     storage_live(_0)
     storage_live(_2)
-    _2 = &mut (*f)
+    _2 = &'3 mut (*f)
     storage_live(_3)
     _3 = (const 10u8, const 20u8)
-    _0 = TraitClause1::call_mut<'4>(move _2, move _3)
+    _0 = TraitClause1::call_mut<'5>(move _2, move _3)
     ↳⚡ storage_dead(f)
         unwind_continue
     storage_dead(_3)
@@ -250,8 +250,8 @@ where
 
     storage_live(_0)
     storage_live(_3)
-    _3 = &(*state)
-    _0 = call<'_0, '_1, '2>(move _3, move args)
+    _3 = &'2 (*state)
+    _0 = call<'_0, '_1, '3>(move _3, move args)
     ↳⚡ storage_dead(_3)
         storage_dead(args)
         storage_dead(state)
@@ -272,8 +272,8 @@ extern "rust-call" fn call_once<'_0, '_1>(_1: {closure}<'_0, '_1>, _2: (u8, u8))
 
     storage_live(_0)
     storage_live(_3)
-    _3 = &mut _1
-    _0 = call_mut<'_0, '_1, '65>(move _3, move _2)
+    _3 = &'18 mut _1
+    _0 = call_mut<'_0, '_1, '66>(move _3, move _2)
     ↳⚡ storage_dead(_3)
         storage_dead(_2)
         storage_dead(_1)
@@ -346,19 +346,19 @@ fn main()
     fake_read(z)
     storage_live(f)
     storage_live(_4)
-    _4 = &v
+    _4 = &'43 v
     storage_live(_5)
-    _5 = &z
+    _5 = &'44 z
     f = {closure} { _0: move _4, _1: move _5 }
     storage_dead(_5)
     storage_dead(_4)
     fake_read(f)
     storage_live(_6)
     storage_live(_7)
-    _7 = &f
+    _7 = &'52 f
     storage_live(_8)
     _8 = (const 10u8, const 20u8)
-    _6 = call<'75, '76, '105>(move _7, move _8)
+    _6 = call<'78, '79, '108>(move _7, move _8)
     ↳⚡ unwind_continue
     storage_dead(_8)
     storage_dead(_7)
@@ -366,9 +366,9 @@ fn main()
     storage_live(_9)
     storage_live(_10)
     storage_live(_11)
-    _11 = &f
-    _10 = &(*_11)
-    _9 = apply_to<'317, {closure}<'206, '207>>[{built_in impl Sized for {closure}<'206, '207>}, impl_Fn_tuple_for_closure<'206, '207>](move _10)
+    _11 = &'109 f
+    _10 = &'112 (*_11)
+    _9 = apply_to<'322, {closure}<'211, '212>>[{built_in impl Sized for {closure}<'211, '212>}, impl_Fn_tuple_for_closure<'211, '212>](move _10)
     ↳⚡ unwind_continue
     storage_dead(_10)
     storage_dead(_11)
@@ -376,9 +376,9 @@ fn main()
     storage_live(_12)
     storage_live(_13)
     storage_live(_14)
-    _14 = &mut f
-    _13 = &two-phase-mut (*_14)
-    _12 = apply_to_mut<'529, {closure}<'418, '419>>[{built_in impl Sized for {closure}<'418, '419>}, impl_FnMut_tuple_for_closure<'418, '419>](move _13)
+    _14 = &'323 mut f
+    _13 = &'326 two-phase-mut (*_14)
+    _12 = apply_to_mut<'537, {closure}<'426, '427>>[{built_in impl Sized for {closure}<'426, '427>}, impl_FnMut_tuple_for_closure<'426, '427>](move _13)
     ↳⚡ unwind_continue
     storage_dead(_13)
     storage_dead(_14)
@@ -386,7 +386,7 @@ fn main()
     storage_live(_15)
     storage_live(_16)
     _16 = copy f
-    _15 = apply_to_once<{closure}<'753, '754>>[{built_in impl Sized for {closure}<'753, '754>}, impl_FnOnce_tuple_for_closure<'753, '754>](move _16)
+    _15 = apply_to_once<{closure}<'761, '762>>[{built_in impl Sized for {closure}<'761, '762>}, impl_FnOnce_tuple_for_closure<'761, '762>](move _16)
     ↳⚡ unwind_continue
     storage_dead(_16)
     storage_dead(_15)

@@ -19,11 +19,11 @@ fn main()
 {
     let mut _0: (); // return
     let x: i32; // local
-        where x :< i32;
-        where x := i32;
+        where x :< i32 (modulo loans and bottoms);
+        where x := i32 (modulo loans and bottoms);
     let y: i32; // local
-        where y :< i32;
-        where y := i32;
+        where y :< i32 (modulo loans and bottoms);
+        where y := i32 (modulo loans and bottoms);
     let mut _3: Ordering; // anonymous local
     let mut _4: &'1 i32; // anonymous local
     let mut _5: &'2 i32; // anonymous local
@@ -39,12 +39,12 @@ fn main()
     fake_read(y)
     storage_live(_3)
     storage_live(_4)
-    _4 = &x
+    _4 = &'4 x
     storage_live(_5)
     storage_live(_6)
-    _6 = &y
-    _5 = &(*_6)
-    _3 = cmp<'10, '11>(move _4, move _5)
+    _6 = &'5 y
+    _5 = &'6 (*_6)
+    _3 = cmp<'13, '14>(move _4, move _5)
     ↳⚡ unwind_continue
     storage_dead(_5)
     storage_dead(_4)

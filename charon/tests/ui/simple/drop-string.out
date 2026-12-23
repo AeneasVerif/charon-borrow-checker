@@ -102,6 +102,7 @@ fn main()
     storage_live(s)
     s = new()
     ↳⚡ unwind_continue
+    fake_read(s)
     storage_live(_2)
     _2 = new()
     ↳⚡ drop[impl_Destruct_for_String::drop_glue<'0>] s

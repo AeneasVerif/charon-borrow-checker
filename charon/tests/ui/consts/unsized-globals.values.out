@@ -178,7 +178,7 @@ pub fn inline_const()
 {
     let mut _0: (); // return
     let mut _1: &'2 Outer<[u16]>[{built_in impl MetaSized for [u16]}]; // anonymous local
-        where _1 :< &'0 Outer<[u16]>[{built_in impl MetaSized for [u16]}];
+        where _1 :< &'0 Outer<[u16]>[{built_in impl MetaSized for [u16]}] (modulo loans and bottoms);
     let mut _2: *const MaybeUninit<[u8; 12usize]>[{built_in impl Sized for [u8; 12usize]}]; // anonymous local
     let mut _3: *const Outer<[u16]>[{built_in impl MetaSized for [u16]}]; // anonymous local
 

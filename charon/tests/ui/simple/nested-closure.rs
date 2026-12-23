@@ -1,3 +1,4 @@
+//@ charon-args=--charon-borrow-check --hide-marker-traits
 struct Foo<'a, T>(&'a T);
 
 impl<'a, T> Foo<'a, T>

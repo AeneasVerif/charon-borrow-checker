@@ -87,7 +87,7 @@ fn transform_operation(std_items: &Transform, ctx: &TransformCtx, statement: &mu
                 operand,
             ),
         ) => {
-            if let (TyKind::Ref(_, src_ty, src_kind), TyKind::Ref(_, tgt_ty, tgt_kind)) =
+            if let (TyKind::Ref(src_kind, _, src_ty, _), TyKind::Ref(tgt_kind, _, tgt_ty, _)) =
                 (operand.ty().kind(), tgt_ty.kind())
                 && let TyKind::Array(elem_ty, len, elem_ty_is_sized) = src_ty.kind()
                 && let TyKind::Slice(..) = tgt_ty.kind()
@@ -246,9 +246,10 @@ impl<'a, 'b> IndexVisitor<'a, 'b> {
         };
         let output_ty = {
             TyKind::Ref(
+                RefKind::mutable(mut_access),
                 Region::Erased,
                 output_inner_ty.clone(),
-                RefKind::mutable(mut_access),
+                None,
             )
             .into_ty()
         };
@@ -420,7 +421,7 @@ impl<'a, 'b> IndexVisitor<'a, 'b> {
         let output_var =
             if matches!(pe, Subslice { .. }) && matches!(place.ty().kind(), TyKind::Array(..)) {
                 let array_ref_ty =
-                    TyKind::Ref(Region::Erased, place.ty().clone(), mutability).into_ty();
+                    TyKind::Ref(mutability, Region::Erased, place.ty().clone(), None).into_ty();
                 let array_ref_var = self.ctx.fresh_var(None, array_ref_ty.clone());
                 self.ctx.insert_assn_stmt(
                     array_ref_var.clone(),

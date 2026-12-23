@@ -1,0 +1,142 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+// Full name: test_crate::Tr
+trait Tr<Self>
+
+// Full name: test_crate::Sub
+trait Sub<'b, Self>
+{
+    proof ImpliedClause0: (Self: Tr)
+    vtable: test_crate::Sub::{vtable}<'b>
+}
+
+// Full name: test_crate::Holder
+struct Holder<T>
+where
+    TraitClause0: (T: Tr),
+{
+  _0: T,
+}
+
+// Full name: test_crate::require
+fn require<'a, 'b>()
+where
+    Outlives0: ('b: 'a),
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let mut _1: (); // anonymous local
+
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_1)
+    _1 = ()
+    check _1 := ()
+    _0 = noretag move _1
+    check _1 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_1)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    return
+}
+
+// Full name: test_crate::{Holder<T>[TraitClause0::ImpliedClause0]}::check
+#[charon::borrow_check(should_fail, does_fail)]
+fn check<'b, 'a, '_2, T>(self: &'_2 Holder<T>[TraitClause0::ImpliedClause0])
+where
+    TraitClause0: (T: Sub<'b>),
+    Outlives0: (Holder<T>[TraitClause0::ImpliedClause0]: 'a),
+    Outlives1: (T: '_2),
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let self: &'1 Holder<T>[TraitClause0::ImpliedClause0]; // arg #1
+        where self :< &'_2 Holder<T>[TraitClause0::ImpliedClause0] (modulo loans and bottoms);
+    let _2: (); // anonymous local
+    let mut _3: (); // anonymous local
+    let mut _4: (); // anonymous local
+
+    // error: BorrowCheck("undeclared outlives relation 'b: 'a")
+    check self := &'_2 Holder<T>[TraitClause0::ImpliedClause0]
+    storage_live(_0)
+    check _0 := ∅
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_3)
+    _3 = ()
+    check _3 := ()
+    _0 = noretag move _3
+    check _3 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_3)
+    set 'b: 'a
+    check 'b: 'a
+    storage_live(_2)
+    storage_live(_4)
+    // error: BorrowCheck("undeclared outlives relation 'b: 'a")
+    _4 = require<'a, 'b>()
+    ↳⚡ storage_dead(self)
+        unwind_continue
+    _2 = noretag move _4
+    storage_dead(_4)
+    storage_dead(_2)
+    _0 = const ()
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::contained_lifetime
+fn contained_lifetime<'a, 'b>()
+where
+    Outlives0: (&'b i32: 'a),
+{
+    let mut _0: (); // return
+        where _0 :< () (modulo loans and bottoms);
+    let _1: (); // anonymous local
+    let mut _2: (); // anonymous local
+    let mut _3: (); // anonymous local
+
+    storage_live(_0)
+    check _0 :< () (modulo loans and bottoms)
+    storage_live(_2)
+    _2 = ()
+    check _2 := ()
+    _0 = noretag move _2
+    check _2 := ∅
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    storage_dead(_2)
+    check 'b: 'a
+    storage_live(_1)
+    storage_live(_3)
+    _3 = require<'a, 'b>()
+    ↳⚡ check _0 := ()
+        check _1 := ∅
+        check _3 := ∅
+        storage_dead(_3)
+        storage_dead(_1)
+        storage_dead(_0)
+        unwind_continue
+    check _3 := ()
+    check _0 := ()
+    check _1 := ∅
+    _1 = noretag move _3
+    check _3 := ∅
+    check _1 := ()
+    storage_dead(_3)
+    check _0 := ()
+    check _1 := ()
+    storage_dead(_1)
+    _0 = const ()
+    check _0 := ()
+    check _0 :< () (modulo loans and bottoms)
+    return
+}
+
+
+
